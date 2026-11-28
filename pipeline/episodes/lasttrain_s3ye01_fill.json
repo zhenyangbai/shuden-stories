@@ -1,0 +1,124 @@
+{
+ "title": "The Terminus — Ep 1: The Bench",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s3e01m",
+ "voice": true,
+ "captions": true,
+ "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos, no badges), his chunky mustard-yellow knitted scarf, brown trousers and dark boots, no hat, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket, her cherry-red knitted scarf, dark trousers and brown boots, a small beige shoulder bag, and a vintage film camera (no visible brand) on a strap. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A tiny old wooden terminus platform at the very end of a single snowy track in rural Hokkaido. A long weathered wooden bench stands across the frame in the foreground, seen dead STRAIGHT-ON and centred, running off both edges of the frame. Directly behind it, centred and softly out of focus, an old cream one-car diesel railcar with a red stripe faces the camera, standing still, its doors CLOSED, its windows glowing warm, nobody inside. Snow-heavy pines on both sides, an old warm lamp glowing at the top right. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, perfectly frontal, symmetrical MEDIUM shot framed from just above head height down to about the knees, exactly as in the reference image. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter, BLUE HOUR just before dawn: deep cold blue light on the snow, warm amber from the lamp and the railcar's windows, light steady snowfall glinting gold in the lamplight, breath vapour and steam from the cup in the cold. MOOD: hushed, lonely, the last days of something — about to be interrupted.",
+ "music": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, gentle gated drum machine entering at 8 s, around 78 BPM, nostalgic and dreamy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+ "ref_prompt": "Takumi sits alone at the RIGHT end of the bench, facing the camera, holding a small steaming thermos cup in both hands; the rest of the bench is empty; the railcar stands behind, facing the camera, doors closed, windows glowing.",
+ "shots": [
+  {
+   "prompt": "One continuous take, the frame never moves. Takumi sits alone at the RIGHT end of the bench exactly as in the start frame; the rest of the bench stays EMPTY. Light steady snowfall. NOBODY SPEAKS: his mouth stays closed the whole time. [0-4s] He sits very still holding the steaming thermos cup in both hands, breath and steam misting, looking ahead; he takes one small sip. [4-5.5s] A camera shutter clicks somewhere off-screen to the LEFT. [5.5-8s] He slowly lowers the cup and turns his head toward the LEFT edge of the frame, where the sound came from, faintly surprised. The railcar behind stays exactly where it is, doors closed.",
+   "mute": true,
+   "caption": "THE TERMINUS\nEp 1 · The Bench",
+   "caption_parts": [
+    [
+     0.3,
+     5.0,
+     "THE TERMINUS\nEp 1 · The Bench"
+    ]
+   ],
+   "audio": "Wind, soft falling snow, the railcar's diesel engine idling low behind, then one crisp film-camera shutter click off-screen at about 4.5 s. No voices."
+  },
+  {
+   "prompt": "Same locked-off frontal medium view, the framing does not change. Light steady snowfall. From the very first frame Takumi is looking toward the LEFT edge of the frame, exactly as in the start frame. [0-3s] Rin (exactly the young woman in the portrait reference: fluffy cream earmuffs, cherry-red scarf, cream puffer jacket) walks in from the LEFT edge of the frame along the platform IN FRONT OF the bench (between the bench and the camera), lowering her film camera from her eye; she never walks through or behind the bench. [3-5s] She stops at the far LEFT end of the bench, turns and sits down on it, leaving a WIDE empty gap of bench between them. [5-8s] She settles, rests the camera in her lap and gives Takumi one brief curious sideways glance, then looks ahead. The camera stays perfectly still. Rin does NOT touch her earmuffs, her hair or her scarf; her earmuffs stay on the whole time. Takumi looks back ahead. NOBODY SPEAKS: both mouths stay closed the whole time.",
+   "mute": true,
+   "audio": "Footsteps crunching in snow, wind, the diesel engine idling. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated on the bench with a small gap between them, exactly as in the start frame: NO cuts, NO cut to a closer shot, NO zoom, the framing never changes for all 8 seconds. Light steady snowfall. [0-3.5s] Takumi, still looking straight ahead, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3.5-4.5s] Rin turns her head and looks at him. [4.5-7s] Rin answers with a small smile, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [7-8s] He glances at her for a moment. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Takumi, then Rin (each speaking aloud on camera with clearly visible lip movement; saying exactly these words, nothing added)",
+   "line": "…撮るなら、今のうちですよ。 — だから来たんです。",
+   "caption": "\"Take it while you still can.\"\n\"That's why I came.\"",
+   "caption_parts": [
+    [
+     0.4,
+     3.4,
+     "\"Take it while you still can.\""
+    ],
+    [
+     4.6,
+     7.2,
+     "\"That's why I came.\""
+    ]
+   ],
+   "audio": "Wind, soft snow, the diesel engine idling, their two quiet voices. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated as in the start frame: NO cuts, NO cut to a closer shot, NO zoom, the framing never changes. Light steady snowfall. [0-0.5s] The railcar's horn sounds once behind them. [0.5s onward] Behind them the railcar, its doors staying CLOSED, starts to pull away immediately, moving straight back AWAY from the camera down the track, getting smaller and smaller, its red tail lights glowing, until it is small in the distance by the end. [0.5-3s] AT THE SAME TIME Takumi, looking ahead, says flatly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3-4s] Rin's eyes widen in shock, lips closed. [4-8s] Rin slowly turns her head and shoulders to look back over her shoulder at the departing railcar, her lips staying closed, utterly silent — she makes NO sound at all: no gasp, no 'ha', no word, no sigh; Takumi calmly takes a sip from his cup. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Takumi only (speaking aloud with clearly visible lip movement, between 0.5 and 3 seconds; saying exactly these words, nothing added). Rin never speaks aloud in this shot.",
+   "line": "…今日の列車、あれだけですよ。",
+   "caption": "\"That's the only train today.\"",
+   "caption_parts": [
+    [
+     0.05,
+     2.4,
+     "\"That's the only train today.\""
+    ],
+    [
+     2.55,
+     4.85,
+     "(Rin, thinking) \"…Wait. No way.\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…え。うそでしょ。",
+    "at": 2.55,
+    "voice": "Aoede",
+    "style": "[softly, stunned, a young woman's private inner thought, almost a whisper]",
+    "gain": 1.6
+   },
+   "audio": "One long low diesel horn at the very start, the engine revving as the railcar pulls away and fades into the distance, his quiet voice from 0.5 s, wind. Rin makes no sound at all. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated as in the start frame: NO cuts, NO cut to a closer shot, NO zoom, the framing never changes. Light steady snowfall. [0-0.5s] The railcar's horn sounds once behind them. [0.5s onward] Behind them the railcar, its doors staying CLOSED, starts to pull away immediately, moving straight back AWAY from the camera down the track, getting smaller and smaller, its red tail lights glowing, until it is small in the distance by the end. [0.5-3s] AT THE SAME TIME Takumi, looking ahead, says flatly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3-4s] Rin's eyes widen in shock, lips closed. [4-8s] Rin slowly turns her head and shoulders to look back over her shoulder at the departing railcar, her lips staying closed, utterly silent — she makes NO sound at all: no gasp, no 'ha', no word, no sigh; Takumi calmly takes a sip from his cup. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Takumi only (speaking aloud with clearly visible lip movement, between 0.5 and 3 seconds; saying exactly these words, nothing added). Rin never speaks aloud in this shot.",
+   "line": "…今日の列車、あれだけですよ。",
+   "caption": "\"That's the only train today.\"",
+   "caption_parts": [
+    [
+     0.05,
+     2.4,
+     "\"That's the only train today.\""
+    ],
+    [
+     2.55,
+     4.85,
+     "(Rin, thinking) \"…Wait. No way.\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…え。うそでしょ。",
+    "at": 2.55,
+    "voice": "Aoede",
+    "style": "[softly, stunned, a young woman's private inner thought, almost a whisper]",
+    "gain": 1.6
+   },
+   "audio": "One long low diesel horn at the very start, the engine revving as the railcar pulls away and fades into the distance, his quiet voice from 0.5 s, wind. Rin makes no sound at all. No other voices."
+  }
+ ],
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s3e01l"
+  }
+ ],
+ "corner_tag": "あと10日 · 10 days left",
+ "first_frame": "refs_s3e01m/opening.png",
+ "music_options": {
+  "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, gentle gated drum machine entering at 8 s, around 78 BPM, nostalgic and dreamy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "CP2_mellowsax": "Mellow Japanese city-pop instrumental: dreamy chorus-drenched clean guitar, warm Rhodes, a soft saxophone-like synth melody, round bass and laid-back drums, around 82 BPM, cosy and wistful. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "CP3_lofi": "Lo-fi city-pop instrumental: dusty vinyl crackle, warm detuned electric piano, a soft muted-guitar riff, mellow bass and a relaxed head-nod beat, around 80 BPM, intimate, warm and a little melancholy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "CP4_ballad": "Slow 1980s Japanese city-pop ballad instrumental: lush DX7-style electric piano, shimmering synth strings, fretless bass, a gentle clean guitar melody and soft brushed drum machine, around 72 BPM, tender and heart-fluttering. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "CP5_airy": "Airy, sparkling winter city-pop instrumental: bright synth bells, light funky clean guitar, airy synth pads, smooth bass and crisp soft drums, around 90 BPM, stylish, hopeful and full of first-love excitement. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: blue-hour dawn, a young man alone on a snowy platform bench, quiet and a little lonely — the music starts audibly from the very first second, sparse and soft. 8-16 s: a young woman walks in and sits at the other end of the bench — the music lifts with a light, curious, slightly playful melody, like something new beginning. 16-24 s: they exchange two quiet lines and look at each other — warm, tender, a gentle heart-flutter, staying soft under the voices. 24-31 s: the only train of the day pulls away behind them while she realises she has missed it — a small rising swell, then it drops to a single held, unresolved note at the very end, like a cliffhanger. No vocals. Fill the WHOLE 31+ seconds with no early ending."
+ },
+ "hook": {
+  "text": "This station closes\nin 10 days.",
+  "start": 0,
+  "end": 3.6
+ }
+}

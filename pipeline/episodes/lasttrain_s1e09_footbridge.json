@@ -1,0 +1,66 @@
+{
+  "title": "The Last Train — Ep 9: Early spring",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e09",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki (standing on the LEFT) wears a classic belted beige trench coat over a navy-blue crew-neck knit sweater, with a small leather shoulder bag strap over her shoulder; her soft chin-length dark-brown bob with wispy curtain bangs frames her face. Ren (standing on the RIGHT facing her) wears a tailored charcoal-grey wool overcoat over a dark knit sweater, and ALWAYS wears his thin round gold-wire glasses. Both keep their mouths and lips gently closed when not speaking. There are ONLY these TWO people in the frame (one Saki, one Ren; no other pedestrians visible). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): an old open-air pedestrian footbridge (overpass) spanning across suburban Tokyo railway tracks at early-spring dusk. Weathered grey-blue metal railings and tall chain-link side fences line both sides of the narrow concrete bridge deck; beyond the fence in the background blooms a white plum blossom tree (ume) against a warm pink, amber, and soft violet sunset sky over low suburban rooftops and overhead railway catenary wires. No readable text, signs, or posters anywhere. FIXED CAMERA: a locked-off, eye-level medium two-shot along the middle of the footbridge: Saki stands on the LEFT facing right-front (three-quarter profile so her face and eyes are clearly visible) and Ren stands on the RIGHT facing left-front (three-quarter profile so his face and glasses are clearly visible), standing a step apart facing each other with the sunset sky and plum blossoms softly blurred behind them. This exact camera angle never changes. SEASON: early spring dusk, warm pink-and-amber sunset light, white plum blossoms beyond the footbridge fence, a gentle evening breeze. MOOD: aching farewell and the heartbreak of letting someone go.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "In the middle of the old pedestrian footbridge over the railway tracks at early-spring sunset, seen in an eye-level medium two-shot: Saki (on the left, with her chin-length dark-brown bob, wearing a beige trench coat over a navy knit sweater) and Ren (on the right facing her, wearing his thin round gold-wire glasses and a charcoal-grey wool overcoat) stand a step apart facing each other in three-quarter profile so both of their faces are clearly visible against the pink-and-amber sunset sky and blooming white plum tree beyond the chain-link fence, with both of their mouths and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. There are ONLY TWO people in the frame (Saki on the left in her beige trench coat; Ren on the right in his charcoal wool overcoat and round gold-wire glasses). [0-8s] Saki and Ren stand facing each other a step apart in the middle of the pedestrian footbridge in the warm pink-and-amber sunset light as a train passes on the tracks underneath the bridge, sending a soft evening breeze through their hair and coats and subtle warm reflections across the chain-link fence. They look into each other's eyes in heavy, unspoken silence, breathing softly. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both Saki and Ren keep their mouths and lips firmly CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 9 · The footbridge",
+      "audio": "A commuter train rumbling steadily underneath the footbridge, soft evening wind brushing past the fence. Strictly environmental ambience only; no voices."
+    },
+    {
+      "prompt": "Same locked-off view on the pedestrian footbridge at sunset, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Ren (the man in the charcoal wool overcoat and round gold-wire glasses on the right) is COMPLETELY SILENT — his mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); his lips NEVER part or move at all. [0-5s] Saki (the short-haired woman in the beige trench coat on the left) takes a small step closer to Ren, looking straight up into his eyes with pleading, tear-bright emotion, and speaks her single line aloud in a soft, trembling voice, with ONLY Saki's lips visibly moving in sync with every syllable while Ren's lips stay completely closed. [5-8s] Immediately after finishing her sentence, Saki closes her lips completely and holds Ren's gaze with silent, hopeful longing; Ren looks back at her in painful, conflicted silence with his lips firmly closed.",
+      "speaker": "ONLY Saki (the short-haired woman in the beige trench coat on the left, speaking aloud in a soft trembling voice with visible lip movement; the man in the charcoal coat and glasses Ren on the right stays 100% silent with his lips firmly closed and motionless)",
+      "line": "一言でいいから。行くなって、言ってほしい。",
+      "caption": "Just one word. Tell me not to go.",
+      "caption_parts": [
+        [
+          0.8,
+          5.8,
+          "Just one word. Tell me not to go."
+        ]
+      ],
+      "audio": "Saki's soft trembling voice only (Ren makes no sound), gentle evening wind and a faint distant railway crossing chime."
+    },
+    {
+      "prompt": "Same locked-off view on the pedestrian footbridge at sunset, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the beige trench coat on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-4.5s] Ren (in the charcoal wool overcoat and round gold-wire glasses on the right) lowers his eyes for a brief beat, then looks back at Saki, forcing a small, tender, heartbroken smile, and speaks his short line aloud softly and gently, with ONLY Ren's lips visibly moving in sync with every syllable. [4.5-8s] Immediately after finishing his line, Ren closes his lips completely and holds his fragile, sad smile. Beside him on the left, Saki's face falls in quiet devastation as she realizes he is letting her go, her lips remaining firmly closed through the last frame.",
+      "speaker": "ONLY Ren (the man in the charcoal wool overcoat and round gold-wire glasses on the right, speaking aloud softly and gently with visible lip movement; Saki in the beige trench coat on the left stays 100% silent with her lips firmly closed and motionless)",
+      "line": "…大阪、頑張って。",
+      "caption": "…Good luck in Osaka.",
+      "caption_parts": [
+        [
+          2.2,
+          5.2,
+          "…Good luck in Osaka."
+        ]
+      ],
+      "audio": "Ren's low gentle voice only (Saki makes no sound), soft evening wind across the bridge."
+    },
+    {
+      "prompt": "Same view on the pedestrian footbridge at sunset. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Ren (the man in the charcoal wool overcoat and round gold-wire glasses on the right) is COMPLETELY SILENT — his mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s). [0-2.5s] Looking into Ren's eyes one last time with quiet, heartbroken resolve, ONLY Saki (the short-haired woman in the beige trench coat on the left) whispers her single word aloud softly and closes her lips. [2.5-5.5s] Saki turns away to the left and walks steadily off to the left, exiting completely out of the left side of the frame without looking back. [5.5-8s] Ren stands completely alone on the right side of the empty footbridge in the fading sunset light as another train rumbles underneath, looking after her in silent sorrow with his lips firmly closed as a very slow push-in moves slightly toward him. Hold to the last frame.",
+      "speaker": "ONLY Saki (the short-haired woman in the beige trench coat on the left, whispering her single word softly in the first 2 seconds before turning and walking out of frame on the left; Ren on the right stays 100% silent with his lips firmly closed)",
+      "line": "…さよなら。",
+      "caption": "…Goodbye.",
+      "caption_parts": [
+        [
+          0.4,
+          2.5,
+          "…Goodbye."
+        ]
+      ],
+      "audio": "Saki's soft whispered goodbye, her footsteps walking away and fading out, then a train rumbling underneath the bridge and evening wind."
+    }
+  ],
+  "refs_switch": {
+    "shot": 4,
+    "refs": "refs_s1e09d"
+  },
+  "music_volume": 0.24
+}

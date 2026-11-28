@@ -32,6 +32,12 @@ VIEWS = {
          "wearing fluffy cream faux-fur earmuffs, her oversized cream puffer jacket and her cherry-red knitted scarf, a vintage "
          "film camera (no visible brand) on a strap",
          "on a tiny snowy terminus platform in rural Hokkaido, a wooden station hut with a glowing stove window softly blurred behind her"),
+ "mei": ("Mei, a pretty young Japanese woman with long wavy brown hair worn half-up with a lemon-yellow scrunchie and a few "
+         "sun freckles, wearing her natural straw sun hat and a soft yellow-and-white gingham summer dress",
+         "beside a small railway crossing in a Japanese seaside town in summer, the blue sea and a seawall softly blurred behind her"),
+ "yuuto": ("Yuuto, a handsome young Japanese man with tousled curly black hair and a thin silver ear cuff, wearing his faded "
+           "teal work shirt untucked with a white towel around his neck",
+           "beside a small railway crossing in a Japanese seaside town in summer, a single track and green hills softly blurred behind him"),
 }
 SHOTS = {
  "front": ("Head-and-shoulders portrait, facing the camera directly, looking into the lens with a soft, natural, slightly "

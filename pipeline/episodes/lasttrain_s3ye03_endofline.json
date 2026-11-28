@@ -1,0 +1,86 @@
+{
+  "title": "The Terminus — Ep 3: The End of the Line",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e03g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos, no badges), his chunky mustard-yellow knitted scarf, brown trousers and dark boots, no hat, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket, her cherry-red knitted scarf, dark trousers and brown boots, a small beige shoulder bag, and a vintage film camera (no visible brand) on a strap. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Rin also wears her cherry-red knit mittens. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The very END of the single railway line: an old weathered wooden buffer stop (a heavy timber frame with a small round red lamp on top, no signs, no lettering) stands in the CENTRE foreground, its snowy top beam at about waist height between the two people; behind it the two snowy rails run straight back away from the camera toward the tiny wooden station far in the distance; bare birch trees and deep snow on both sides, mountains on the horizon. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, standing eye-level, perfectly frontal, symmetrical MEDIUM shot framed from just above their heads down to about the knees, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter, a crisp sunny morning: deep blue sky, low sunlight from the side lighting their faces warmly, long blue shadows on the snow, fine glittering diamond dust (tiny ice crystals) drifting in the air, NO falling snow, breath vapour. MOOD: fresh, bright, playful, a first flirtation.",
+  "music": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "ref_prompt": "Rin stands on the LEFT of the buffer stop and Takumi on the RIGHT, both facing the camera, the buffer stop's snowy top beam between them in the foreground.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame. Glittering diamond dust drifts in the sunlight. [0-4.5s] Takumi brushes the snow off the top beam of the buffer stop with his bare hand, as he does every morning; Rin raises her film camera and takes a photo of the buffer stop, then lowers it. [4.8-6.8s] Takumi, still looking down at the beam, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [6.8-8s] Rin just smiles to herself, lips closed. Rin does NOT touch her earmuffs, hair or scarf. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks in this shot.",
+      "line": "…帰らなかったんだ。",
+      "caption": "\"…So you didn't go home.\"",
+      "caption_parts": [
+        [
+          0.3,
+          4.6,
+          "THE TERMINUS\nEp 3 · The End of the Line"
+        ],
+        [
+          5.0,
+          7.0,
+          "\"…So you didn't go home.\""
+        ]
+      ],
+      "audio": "Wind, the soft crunch of snow, a hand brushing snow off wood, one film-camera shutter click at about 3 s, his quiet voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both standing exactly as in the start frame: NO cuts, NO zoom. [0-1s] Takumi looks down at the buffer stop. [1-5s] Takumi, a little too casually, still looking at the buffer stop, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [5-8s] Rin looks at him, then down at the buffer stop, and a small mischievous smile spreads across her face, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks in this shot.",
+      "line": "ここ、ふたりで触ると、離れられないって。…地元の言い伝え。",
+      "caption": "\"They say if two people touch this together, they can never part.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.4,
+          "\"They say if two people touch this together…\""
+        ],
+        [
+          3.4,
+          5.4,
+          "\"…they can never part. Just a local legend.\""
+        ]
+      ],
+      "audio": "Wind, the faint crunch of snow, his quiet voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both standing: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed the whole time. [0-2s] Rin, without hesitating, places her red-mittened hand flat on the top beam of the buffer stop. [2-4s] She reaches over, takes Takumi's bare hand and places it on top of her mittened hand on the beam. [4-8s] Takumi freezes, staring down at their hands; Rin looks at their hands with a soft, satisfied smile. Their hands stay together on the beam until the end. Rin does NOT touch her earmuffs, hair or scarf.",
+      "mute": true,
+      "audio": "Wind, the soft rustle of a knitted mitten on wood. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both standing with their hands together on the buffer stop's beam as in the start frame: NO cuts, NO zoom. [0-1s] Rin looks up at Takumi. [1-3.5s] Rin, teasing, says softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [3.5-8s] Takumi turns his face away toward the distant station, his ears going red, a small helpless smile; Rin keeps smiling at him. Their hands stay together on the beam. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Takumi never speaks aloud in this shot.",
+      "line": "…これで、離れられないね。",
+      "caption": "\"…Now we can never part.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.6,
+          "\"…Now we can never part.\""
+        ]
+      ],
+      "audio": "Wind, her soft voice, then only the wind. No other voices."
+    }
+  ],
+  "corner_tag": "あと8日 · 8 days left",
+  "first_frame": "refs_s3e03g/opening.png",
+  "music_options": {
+    "CP7_cutecitypop": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP10_sunnydrive": "Sunny, breezy city-pop instrumental: bright clean funky guitar, sparkling electric piano, a cheerful synth-bell hook, bouncy bass and crisp light drums, around 96 BPM, fresh, youthful and full of first-love excitement. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP11_sweetbells": "Sweet winter city-pop instrumental: twinkling glockenspiel and synth bells over warm Rhodes chords, soft round bass, gentle shaker and rim clicks, around 86 BPM, cute, airy and romantic. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP12_playfulfunk": "Playful light-funk city-pop instrumental: muted guitar cuts, a bubbly synth bass, a cheeky clavinet-like riff, a whistle-like synth melody, light claps, around 100 BPM, mischievous, bright and fun. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a crisp, sunny snowy morning at the very end of a railway line, he brushes snow off the old buffer stop while she takes a photo, then he quietly notices she didn't go home — the music starts audibly from the very first second, bright, fresh and light. 8-16 s: he casually tells her a local legend — the music turns a little curious and mysterious, gentle. 16-24 s: without hesitating she puts her hand on the buffer stop and pulls his hand on top of hers — a heart-fluttering sparkle, a sweet rising lift. 24-31 s: she teases him and he looks away, blushing — cute, playful and warm, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "Touch it together,\nand you'll never part.",
+    "start": 0,
+    "end": 3.6
+  }
+}

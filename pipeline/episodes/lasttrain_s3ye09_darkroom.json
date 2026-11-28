@@ -1,0 +1,105 @@
+{
+  "title": "The Terminus — Ep 9: The Darkroom",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e09g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (indoors at night, identical in every shot): Rin wears NO earmuffs, an oversized cream cable-knit sweater and her cherry-red knitted scarf loosely around her neck. Takumi wears a grey hoodie and his chunky mustard-yellow knitted scarf. Nobody holds anything. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A TINY makeshift DARKROOM in the old station storeroom at night, lit ONLY by a single deep-RED safelight bulb at the top centre; everything bathed in rich red light with deep shadows; old wooden plank walls, a closed wooden door in the background, a narrow counter with developing trays and unlabelled brown bottles, wet photo prints hanging from a thin line with wooden pegs — one print hangs in the CENTRE between them showing the two of them cheek to cheek in a snowy selfie; it stays exactly where it is. RIN is on the LEFT and TAKUMI on the RIGHT, shoulder to shoulder, faces close. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, frontal MEDIUM CLOSE-UP from the chest up, both faces LARGE, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Only the deep red safelight: soft red highlights on skin and hair, deep shadows, faces clearly readable. MOOD: hushed, intimate, breath-held, then tender.",
+  "music": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy.",
+  "ref_prompt": "Rin on the left and Takumi on the right stand shoulder to shoulder, faces close, looking up at the photo print of themselves hanging between them.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. MINIMAL MOVEMENT. [0-2.5s] Both look at the print hanging between them; both mouths closed. [2.5-3.5s] Takumi turns his head toward the door behind them, about to leave. [3.5-6s] Rin quickly puts her hand on his arm and says one urgent line in a hushed voice, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together, and freezes. [6-8s] Takumi turns back to her; her hand stays on his arm; both lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement, urgent but hushed; saying EXACTLY these words and nothing else — no word before or after them). Takumi never speaks in this shot.",
+      "line": "開けないで！フィルム、だめになる。",
+      "caption": "THE TERMINUS\nEp 9 · The Darkroom\n\"Don't open it! The film will be ruined.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE TERMINUS\nEp 9 · The Darkroom"
+        ],
+        [
+          3.6,
+          6.1,
+          "\"Don't open it! The film will be ruined.\""
+        ]
+      ],
+      "audio": "A hushed tiny room: the faint hum of the safelight, a drip of water, her urgent whisper. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. They stand shoulder to shoulder, faces close. MINIMAL MOVEMENT. [0-1s] Takumi looks at Rin. [1-2.5s] Takumi asks two quiet words, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT. [2.5-3.5s] A short pause. [3.5-5s] Rin answers with two quiet words, SPEAKING ALOUD, her lips visibly moving in sync, not looking at him; Takumi is SILENT. [5-8s] Silence: they stand very close, not looking at each other, both shy, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi, then Rin (each speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "…何分？ — …3分。",
+      "caption": "\"…How long?\"\n\"…3 minutes.\"",
+      "caption_parts": [
+        [
+          1.1,
+          2.6,
+          "\"…How long?\""
+        ],
+        [
+          3.6,
+          5.1,
+          "\"…3 minutes.\""
+        ]
+      ],
+      "audio": "The steady TICK-TICK of a mechanical kitchen timer starts and continues, the faint safelight hum, their two quiet voices. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. They stand shoulder to shoulder, faces close. MINIMAL MOVEMENT. [0-1.5s] Silence; Takumi takes a breath. [1.5-4.5s] Takumi, turning to look at Rin, asks one quiet line, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [4.5-5.5s] Rin slowly turns to face him. [5.5-7s] Rin answers softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT. [7-8s] They look into each other's eyes, faces very close, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi, then Rin (each speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Takumi's question is read いくなって いったら、こまる？ in standard Tokyo Japanese and ENDS on the word こまる with a rising question intonation — he does NOT add と, の, か or any other sound after こまる. Rin answers こまらない.",
+      "line": "…行くなって言ったら、困る？ — …困らない。",
+      "caption": "\"…If I told you not to go… would that be a problem?\"\n\"…No.\"",
+      "caption_parts": [
+        [
+          1.6,
+          4.6,
+          "\"…If I told you not to go… would that be a problem?\""
+        ],
+        [
+          5.6,
+          7.1,
+          "\"…No.\""
+        ]
+      ],
+      "audio": "The steady tick of the kitchen timer, the faint safelight hum, their two quiet voices. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NO KISS. SIMPLE, SLOW MOVEMENTS. [0-2s] Rin reaches up with her RIGHT hand and gently unclips the photo print of the two of them from the line between them (the wooden peg stays on the line). [2-3s] She presses the print into Takumi's hands at chest height; he holds it in both hands, the image facing him. [3-4s] Rin, looking up at him, says two soft words, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT. [4-4.8s] A kitchen timer rings somewhere off to the side; they both glance toward the sound, then back at each other. [4.8-7s] Takumi, holding the print, murmurs one soft line to her, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, smiling, lips closed. [7-8s] Rin laughs softly with her lips closed; they stay close. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin, then Takumi (each speaking aloud with clearly visible lip movement, softly; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "…持ってて。 — …あと3分、ほしい。",
+      "caption": "\"…Keep it.\"\n\"…I want 3 more minutes.\"",
+      "caption_parts": [
+        [
+          3.2,
+          4.4,
+          "\"…Keep it.\""
+        ],
+        [
+          4.9,
+          7.2,
+          "\"…I want 3 more minutes.\""
+        ]
+      ],
+      "audio": "The timer's steady tick, the soft rustle of photo paper, her two soft words, then at about 4 seconds the bright RING of a mechanical kitchen timer bell, then quiet; his soft murmur, a soft laugh. No other voices."
+    }
+  ],
+  "corner_tag": "あと2日 · 2 days left",
+  "first_frame": "refs_s3e09g/opening.png",
+  "music_options": {
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny red-lit darkroom at night; he turns to leave and she stops him — don't open the door, the film will be ruined — the music starts audibly from the very first second, hushed, intimate, a little suspenseful. 8-16 s: he asks how long, she says three minutes; a kitchen timer ticks; they stand close, shy — soft, tender, heart-fluttering, staying quiet under the voices. 16-24 s: he finally asks if it would be a problem if he told her not to go; she says no — the music slowly swells, warm and emotional. 24-32 s: she takes their photo off the line and gives it to him, keep it; the timer rings; he says he wants three more minutes; she laughs softly — sweet, glowing and romantic, ending on a soft, warm, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP15_blizzardballad": "Moody late-night city-pop ballad instrumental: dark warm Rhodes chords, a lonely fretless-bass melody, shimmering synth pads, a slow heartbeat-like drum machine, a soft saxophone-like synth lead in the swell, around 70 BPM, aching and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny red-lit darkroom at night; he turns to leave and she stops him — don't open the door, the film will be ruined — the music starts audibly from the very first second, hushed, intimate, a little suspenseful. 8-16 s: he asks how long, she says three minutes; a kitchen timer ticks; they stand close, shy — soft, tender, heart-fluttering, staying quiet under the voices. 16-24 s: he finally asks if it would be a problem if he told her not to go; she says no — the music slowly swells, warm and emotional. 24-32 s: she takes their photo off the line and gives it to him, keep it; the timer rings; he says he wants three more minutes; she laughs softly — sweet, glowing and romantic, ending on a soft, warm, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP19_redlight": "Intimate late-night city-pop instrumental: soft muted Rhodes, a ticking clock-like rim-click groove, a breathy synth-flute melody, warm fretless bass, gentle analog pads swelling in the second half, around 74 BPM, hushed, shy and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny red-lit darkroom at night; he turns to leave and she stops him — don't open the door, the film will be ruined — the music starts audibly from the very first second, hushed, intimate, a little suspenseful. 8-16 s: he asks how long, she says three minutes; a kitchen timer ticks; they stand close, shy — soft, tender, heart-fluttering, staying quiet under the voices. 16-24 s: he finally asks if it would be a problem if he told her not to go; she says no — the music slowly swells, warm and emotional. 24-32 s: she takes their photo off the line and gives it to him, keep it; the timer rings; he says he wants three more minutes; she laughs softly — sweet, glowing and romantic, ending on a soft, warm, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP17_sunrisepolaroid": "Sunrise city-pop instrumental: shimmering 80s electric piano, a bright chorus-guitar melody, warm synth pads, round bass and a soft laid-back beat, a little music-box sparkle, around 84 BPM, hopeful, sweet and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny red-lit darkroom at night; he turns to leave and she stops him — don't open the door, the film will be ruined — the music starts audibly from the very first second, hushed, intimate, a little suspenseful. 8-16 s: he asks how long, she says three minutes; a kitchen timer ticks; they stand close, shy — soft, tender, heart-fluttering, staying quiet under the voices. 16-24 s: he finally asks if it would be a problem if he told her not to go; she says no — the music slowly swells, warm and emotional. 24-32 s: she takes their photo off the line and gives it to him, keep it; the timer rings; he says he wants three more minutes; she laughs softly — sweet, glowing and romantic, ending on a soft, warm, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP14_midnightkotatsu": "Late-night lo-fi city-pop instrumental: soft warm Rhodes, a gentle muted-guitar riff, a dreamy synth-bell melody, round bass, a soft brushed beat and faint vinyl warmth, around 76 BPM, cosy, shy and tender. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny red-lit darkroom at night; he turns to leave and she stops him — don't open the door, the film will be ruined — the music starts audibly from the very first second, hushed, intimate, a little suspenseful. 8-16 s: he asks how long, she says three minutes; a kitchen timer ticks; they stand close, shy — soft, tender, heart-fluttering, staying quiet under the voices. 16-24 s: he finally asks if it would be a problem if he told her not to go; she says no — the music slowly swells, warm and emotional. 24-32 s: she takes their photo off the line and gives it to him, keep it; the timer rings; he says he wants three more minutes; she laughs softly — sweet, glowing and romantic, ending on a soft, warm, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "2 days left.\n3 minutes in the dark. They can't open the door.",
+    "start": 0,
+    "end": 3.6
+  }
+}

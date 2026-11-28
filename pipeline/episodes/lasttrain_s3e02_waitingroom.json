@@ -1,0 +1,89 @@
+{
+  "title": "The Terminus — Ep 2: The Waiting Room",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, wintry, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e02",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the rust-orange scarf): a Japanese man of about 34, the last attendant of this tiny station; tousled black hair, a strong jaw with light stubble, warm crinkled eyes, a guarded, quiet face. Voice: low, calm, dry, few words. RIN (matches the reference photos of the woman with the glasses and the cherry-red scarf): a Japanese woman of about 29, a photographer from Tokyo; dark hair in a messy low bun with loose strands, CLEAR OVAL GLASSES that she wears in EVERY shot, a searching, slightly tired face. Voice: soft, clear, a little guarded. WARDROBE (identical in every shot): Takumi wears his heavy navy station-attendant greatcoat (no logos, no badges), his rust-orange knitted scarf, dark fingerless gloves, dark trousers and black boots, no hat. Rin wears her navy duffle coat with toggles, her chunky cherry-red knitted scarf, dark jeans and boots, and a vintage film camera on a strap around her neck. SIZE AND SCALE: Rin is only a little shorter than Takumi — seated side by side at the same distance from the camera, the top of her head is level with about his eyebrows and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The tiny old wooden waiting room of the terminus station: worn plank walls, one long wooden bench along the back wall facing the camera, a small frosted window in the wall behind the bench showing pale blue snowy light, a cast-iron pot-bellied stove glowing orange at the RIGHT edge of the frame with a dented kettle steaming on top, and the entrance door just off-frame to the RIGHT. No signs, no posters, no timetables, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal MEDIUM two-shot framed from the waist up, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter, a few minutes after dawn: cold blue light through the frosted window, warm orange glow from the stove, no falling snow inside, faint breath vapour. MOOD: stranded, quiet, the first thaw between two strangers.",
+  "music": "A tender, intimate winter score built on warm Rhodes electric piano and a delicate music-box melody, around 64 BPM, no drums at first. 0-8 s (she is alone, stranded): a lone music-box melody, slow and fragile, over a faint low pad, lonely and cold, with space for a door creaking open near the end. 8-16 s (he comes in and pours her tea): warm Rhodes chords enter underneath the music box, like warmth spreading from a stove; a soft round bass joins. 16-24 s (he tells her the next train is tomorrow; she sighs): pull back almost to silence under the dialogue, just sustained Rhodes chords and a few music-box notes, gentle and resigned. 24-32 s (she asks if there is anywhere to stay; he almost smiles): a light brushed beat and a short rising Rhodes phrase lift the mood, ending on a warm, hopeful, slightly unresolved chord, like the first thaw between two strangers. The music starts right away at a quiet but audible level (no silent intro), stays soft under the dialogue, and fills the WHOLE length with no early ending.",
+  "ref_prompt": "Rin sits alone on the LEFT half of the bench, facing the camera, both hands on the film camera in her lap; the right half of the bench is empty; the stove and steaming kettle at the right edge.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves. Rin sits alone on the LEFT half of the bench exactly as in the start frame; the RIGHT half stays EMPTY. NOBODY SPEAKS: her mouth stays closed the whole time. [0-4s] She sits very still, breath faintly misting, looking down at the camera in her lap, then slowly turns her head to glance back over her shoulder at the frosted window, where the train is gone. [4-5.5s] She lets out a small silent breath and looks down again. [5.5-8s] The door off-frame to the RIGHT creaks open; she looks up and turns her head toward the RIGHT edge of the frame.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 2 · The Waiting Room",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 2 · The Waiting Room"
+        ]
+      ],
+      "audio": "The stove crackling softly, the kettle hissing, wind outside, then a wooden door creaking open at about 5.5 s with a gust of wind. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, the framing never changes. From the very first frame Rin is looking toward the RIGHT edge of the frame, exactly as in the start frame. [0-2.5s] Takumi (exactly the man in the portrait reference: tousled black hair, light stubble, navy greatcoat, rust-orange scarf) walks in from the RIGHT edge of the frame, brushing snow off his shoulders. [2.5-5.5s] Without a word he lifts the kettle off the stove and pours tea into a small cup. [5.5-8s] He holds the cup out to Rin and she takes it in both hands; he sits down on the RIGHT half of the bench. NOBODY SPEAKS: both mouths stay closed the whole time.",
+      "mute": true,
+      "audio": "Boots on wooden boards, the door thudding shut, tea pouring from the kettle, the stove crackling. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated as in the start frame, the framing never changes. Rin holds the steaming cup in both hands. [0.5-3.5s] Takumi, looking ahead, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3.5-8s] Rin closes her eyes, lowers her head and lets out a long silent sigh over the cup; Takumi sits still with his hands resting on his knees, looking ahead. Takumi has NO cup and does NOT drink anything. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks in this shot.",
+      "line": "次の列車は、明日の朝です。",
+      "caption": "\"The next train is tomorrow morning.\"",
+      "caption_parts": [
+        [
+          0.6,
+          3.6,
+          "\"The next train is tomorrow morning.\""
+        ]
+      ],
+      "audio": "The stove crackling, the kettle, his quiet voice, then only a soft breath and the stove. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated, the framing never changes. [0-1s] Rin looks up from the cup and turns her head toward Takumi. [1-3.5s] Rin asks softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [3.5-8s] Takumi pauses, glances at the stove, then at her; the corner of his mouth lifts into the faintest smile. Nobody says anything more. Takumi has NO cup and does not drink; Rin keeps holding her cup. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Takumi never speaks in this shot.",
+      "line": "…泊まるところ、ありますか？",
+      "caption": "\"…Is there anywhere to stay?\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.7,
+          "\"…Is there anywhere to stay?\""
+        ]
+      ],
+      "audio": "The stove crackling, the kettle hissing, her quiet voice, then silence and the stove. No other voices."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s3e02c"
+    },
+    {
+      "shot": 3,
+      "refs": "refs_s3e02d"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s3e02e"
+    }
+  ],
+  "corner_tag": "あと9日 · 9 days left",
+  "first_frame": "refs_s3e02/opening.png",
+  "handoff_pick": true,
+  "music_options": {
+    "M1_ep2score": "A tender, intimate winter score built on warm Rhodes electric piano and a delicate music-box melody, around 64 BPM, no drums at first. 0-8 s (she is alone, stranded): a lone music-box melody, slow and fragile, over a faint low pad, lonely and cold, with space for a door creaking open near the end. 8-16 s (he comes in and pours her tea): warm Rhodes chords enter underneath the music box, like warmth spreading from a stove; a soft round bass joins. 16-24 s (he tells her the next train is tomorrow; she sighs): pull back almost to silence under the dialogue, just sustained Rhodes chords and a few music-box notes, gentle and resigned. 24-32 s (she asks if there is anywhere to stay; he almost smiles): a light brushed beat and a short rising Rhodes phrase lift the mood, ending on a warm, hopeful, slightly unresolved chord, like the first thaw between two strangers. The music starts right away at a quiet but audible level (no silent intro), stays soft under the dialogue, and fills the WHOLE length with no early ending.",
+    "M2_ep2score": "A tender, intimate winter score built on warm Rhodes electric piano and a delicate music-box melody, around 64 BPM, no drums at first. 0-8 s (she is alone, stranded): a lone music-box melody, slow and fragile, over a faint low pad, lonely and cold, with space for a door creaking open near the end. 8-16 s (he comes in and pours her tea): warm Rhodes chords enter underneath the music box, like warmth spreading from a stove; a soft round bass joins. 16-24 s (he tells her the next train is tomorrow; she sighs): pull back almost to silence under the dialogue, just sustained Rhodes chords and a few music-box notes, gentle and resigned. 24-32 s (she asks if there is anywhere to stay; he almost smiles): a light brushed beat and a short rising Rhodes phrase lift the mood, ending on a warm, hopeful, slightly unresolved chord, like the first thaw between two strangers. The music starts right away at a quiet but audible level (no silent intro), stays soft under the dialogue, and fills the WHOLE length with no early ending.",
+    "M3_ep2score": "A tender, intimate winter score built on warm Rhodes electric piano and a delicate music-box melody, around 64 BPM, no drums at first. 0-8 s (she is alone, stranded): a lone music-box melody, slow and fragile, over a faint low pad, lonely and cold, with space for a door creaking open near the end. 8-16 s (he comes in and pours her tea): warm Rhodes chords enter underneath the music box, like warmth spreading from a stove; a soft round bass joins. 16-24 s (he tells her the next train is tomorrow; she sighs): pull back almost to silence under the dialogue, just sustained Rhodes chords and a few music-box notes, gentle and resigned. 24-32 s (she asks if there is anywhere to stay; he almost smiles): a light brushed beat and a short rising Rhodes phrase lift the mood, ending on a warm, hopeful, slightly unresolved chord, like the first thaw between two strangers. The music starts right away at a quiet but audible level (no silent intro), stays soft under the dialogue, and fills the WHOLE length with no early ending.",
+    "M4_ep2score": "A tender, intimate winter score built on warm Rhodes electric piano and a delicate music-box melody, around 64 BPM, no drums at first. 0-8 s (she is alone, stranded): a lone music-box melody, slow and fragile, over a faint low pad, lonely and cold, with space for a door creaking open near the end. 8-16 s (he comes in and pours her tea): warm Rhodes chords enter underneath the music box, like warmth spreading from a stove; a soft round bass joins. 16-24 s (he tells her the next train is tomorrow; she sighs): pull back almost to silence under the dialogue, just sustained Rhodes chords and a few music-box notes, gentle and resigned. 24-32 s (she asks if there is anywhere to stay; he almost smiles): a light brushed beat and a short rising Rhodes phrase lift the mood, ending on a warm, hopeful, slightly unresolved chord, like the first thaw between two strangers. The music starts right away at a quiet but audible level (no silent intro), stays soft under the dialogue, and fills the WHOLE length with no early ending."
+  },
+  "hook": {
+    "text": "One train a day.\nShe missed it.",
+    "start": 0,
+    "end": 3.6
+  }
+}

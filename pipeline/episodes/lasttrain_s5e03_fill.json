@@ -1,0 +1,88 @@
+{
+ "title": "The Crossing — Ep 3: The Shower",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e03g",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears her natural straw sun hat and a sleeveless mid-calf sage-green summer sundress with a small white floral print and a thin belt, with sandals, and holds a small brown paper shopping bag. Yuuto wears his faded teal work shirt (darkened with rain on his right shoulder) and a white towel round his neck, and holds his old bicycle with one hand and a large transparent clear-vinyl umbrella in the other. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small railway level crossing in a Japanese seaside town during a sudden heavy summer evening shower: dark grey sky, soft diffused light, heavy rain streaking down, the asphalt and rails wet and glistening with puddles and reflections, the hydrangeas glossy with rain. Mei and Yuuto stand side by side, shoulder to shoulder, close behind the lowered black-and-yellow striped barrier arm, which runs across the frame at their waist height; IN FRONT of the barrier, between them and the camera, a single railway track (two steel rails set in the road) runs horizontally across the bottom of the frame from the left edge to the right edge; behind them a low old stone wall with blue hydrangeas, old houses and green hills softly blurred, summer sky. There is NO signal post, NO signal lights, NO crossing sign and NO barrier machinery anywhere in the frame — only the barrier arm. MEI is on the LEFT and YUUTO on the RIGHT. No signs, no lettering, no readable text anywhere, including on any train. FIXED CAMERA: a locked-off, eye-level, frontal two-shot from across the track, both seen from head to feet, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late July, a sudden heavy evening shower (yuudachi), rain drumming on the umbrella. MOOD: tender, shy, a small sacrifice noticed.",
+ "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+ "ref_prompt": "Both stand close together under Yuuto's clear umbrella, which he tilts towards Mei so the rain pours onto his own right shoulder; Mei, on the left, laughing, brushes raindrops off her dress and glances sideways at his wet shoulder; Yuuto, on the right, holds the umbrella and his bicycle; the lowered barrier in front of them and the wet empty railway track across the foreground.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Heavy rain falls; the crossing bell rings off-screen. [0-2s] Mei's laugh fades as she notices the rain soaking Yuuto's shoulder. [2-5s] Mei turns her face up towards him and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): her mouth clearly OPENS and her lips visibly form each syllable in sync as she says one line; Yuuto is SILENT, lips pressed together, keeping the umbrella over her. [5-8s] Mei keeps looking at his wet shoulder, touched; Yuuto looks straight ahead. There is only ever ONE umbrella: Yuuto's clear one. It stays open and tilted towards Mei, so rain falls on Yuuto's right shoulder. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "あなたが濡れてる。",
+   "caption": "THE CROSSING\nEp 3 · The Shower\n\"…You're getting wet.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 3 · The Shower"
+    ],
+    [
+     2.1,
+     4.9,
+     "\"…You're getting wet.\""
+    ]
+   ],
+   "audio": "Heavy rain drumming on the clear umbrella and splashing on the road, the ding-ding-ding of the crossing bell, her one soft line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. Heavy rain; the bell keeps ringing. [0-1s] Yuuto keeps his eyes ahead. [1-3.5s] Yuuto says one short, calm line without looking at her, SPEAKING ALOUD, his lips visibly moving in sync; Mei is SILENT. [3.5-8s] Mei looks at him for a moment, then shyly edges a little closer to him under the umbrella, lips closed; Yuuto doesn't move, a faint smile. There is only ever ONE umbrella: Yuuto's clear one. It stays open and tilted towards Mei, so rain falls on Yuuto's right shoulder. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "…いいから。",
+   "caption": "\"…It's fine.\"",
+   "caption_parts": [
+    [
+     1.1,
+     3.4,
+     "\"…It's fine.\""
+    ]
+   ],
+   "audio": "Heavy rain on the umbrella, the crossing bell, his one calm line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-1.5s] They stand close under the umbrella in the rain. [1.5-6s] a short cream-and-green local train (no text on it) runs along the track in the FOREGROUND, from left to right, between the camera and them, passing right in front of the barrier; for a few seconds its moving green-and-cream side fills the lower and middle part of the frame and hides them, then its last car clears the frame and they are revealed again; the houses behind them stay still and nothing passes behind them, its wheels throwing up spray from the wet rails; as it clears they are revealed again, now standing shoulder to shoulder under the umbrella. [6-8s] The train has gone; Mei glances up at Yuuto and quickly looks away, smiling, lips closed. There is only ever ONE umbrella: Yuuto's clear one. It stays open and tilted towards Mei, so rain falls on Yuuto's right shoulder.",
+   "mute": true,
+   "audio": "Heavy rain, the bell, then the loud rumble, clatter and hiss of a local train passing right in front through the rain, spray, then rain again. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. The barrier stays exactly where it is. Mei holds her paper bag in her LEFT hand the whole time. [0-1.5s] Yuuto puts the umbrella handle into Mei's RIGHT hand and closes her fingers around it; from then on Mei's right hand GRIPS the umbrella handle and holds the umbrella up over her own head for the rest of the shot — the umbrella is always held by a hand, it never floats on its own. [1.5-4s] Yuuto says one short line, SPEAKING ALOUD, his lips visibly moving in sync; Mei is SILENT, holding the umbrella. [4-6.5s] Yuuto turns and wheels his bicycle away to the RIGHT along the road on their side of the barrier, out into the rain, and leaves the frame at the right edge; he never crosses the barrier or the track. [6.5-8s] Mei, alone, holding the clear umbrella over her head in her right hand, watches the spot where he left, a small smile, lips closed. There is only ever ONE umbrella: the clear one, which Mei holds after he hands it over. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "返さなくていい。",
+   "caption": "\"You don't have to give it back.\"",
+   "caption_parts": [
+    [
+     1.6,
+     4.0,
+     "\"You don't have to give it back.\""
+    ]
+   ],
+   "audio": "Heavy rain on the umbrella, his one quiet line, the tick of bicycle wheels on wet asphalt fading away, rain. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. The barrier stays exactly where it is. Mei holds her paper bag in her LEFT hand the whole time. [0-1.5s] Yuuto puts the umbrella handle into Mei's RIGHT hand and closes her fingers around it; from then on Mei's right hand GRIPS the umbrella handle and holds the umbrella up over her own head for the rest of the shot — the umbrella is always held by a hand, it never floats on its own. [1.5-4s] Yuuto says one short line, SPEAKING ALOUD, his lips visibly moving in sync; Mei is SILENT, holding the umbrella. [4-6.5s] Yuuto turns and wheels his bicycle away to the RIGHT along the road on their side of the barrier, out into the rain, and leaves the frame at the right edge; he never crosses the barrier or the track. [6.5-8s] Mei, alone, holding the clear umbrella over her head in her right hand, watches the spot where he left, a small smile, lips closed. There is only ever ONE umbrella: the clear one, which Mei holds after he hands it over. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "返さなくていい。",
+   "caption": "\"You don't have to give it back.\"",
+   "caption_parts": [
+    [
+     1.6,
+     4.0,
+     "\"You don't have to give it back.\""
+    ]
+   ],
+   "audio": "Heavy rain on the umbrella, his one quiet line, the tick of bicycle wheels on wet asphalt fading away, rain. No other voices."
+  }
+ ],
+ "corner_tag": "7月 · July",
+ "first_frame": "refs_s5e03g/opening.png",
+ "hook": {
+  "text": "He only had\none umbrella.",
+  "start": 0,
+  "end": 3.6
+ }
+}

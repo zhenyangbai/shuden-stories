@@ -1,0 +1,55 @@
+{
+  "title": "The Last Train — Final episode: Spring",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e10",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki wears a classic belted beige trench coat over a navy-blue crew-neck knit sweater, with her small silver-grey hard-shell rolling suitcase beside her (telescopic handle extended); her soft chin-length dark-brown bob with wispy curtain bangs frames her face. Ren wears a tailored charcoal-grey wool overcoat over a dark knit sweater and a soft grey wool scarf around his neck, and ALWAYS wears his thin round gold-wire glasses. Both keep their mouths and lips gently closed when not speaking. There are ONLY these TWO people on the platform (no other passengers or staff visible). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a small, empty open-air suburban Tokyo train platform late at night in spring. Immediately along the LEFT side of the frame stands the last commuter train (brushed silver-steel carriage with a warm yellow stripe) stopped at the platform with its sliding double doors wide OPEN and warm honey-amber interior light glowing onto the characters' faces. In the soft-focus background on the right are the weathered wooden platform bench, a softly glowing white drinks vending machine (all labels blurred with no text), the concrete station staircase leading up onto the platform in the back-right, and a blooming cherry blossom tree (sakura) beyond the fence with a few pale pink petals drifting slowly through the night air. No readable signs, numbers, or text anywhere. FIXED CAMERA: a locked-off, eye-level MEDIUM TWO-SHOT (framed from mid-thigh/knees up so the characters fill 65–75% of the vertical screen height, matching the intimate closeness of the other episodes): the open train door is immediately on the left; Saki stands in the left-centre foreground in three-quarter front view with the top of her rolling suitcase beside her, and the staircase and cherry tree are visible in the soft-focus right background. This exact camera angle never changes. SEASON: spring night past midnight, one year later; gentle cherry blossom petals drifting slowly through warm amber train light and cool night air. MOOD: bittersweet longing turning into breathless, joyful reunion.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses. For this finale, let the piano grow warmer and hopeful towards the end.",
+  "ref_prompt": "An intimate eye-level medium shot (framed from mid-thigh/knees up so Saki fills about 65–70% of the vertical frame height) on the suburban train platform late at night in spring: immediately on the left is the wide-open door of the silver-and-yellow commuter train glowing with warm amber interior light; Saki (with her chin-length dark-brown bob, wearing her beige trench coat over a navy knit sweater) stands in the left-centre foreground right beside the open train door, her hand resting on the extended handle of her small silver-grey suitcase at the bottom of the frame, seen in three-quarter front view so her face is large and clearly visible as she looks wistfully toward the right background (where the empty wooden bench, softly blurred vending machine, staircase, and blooming cherry tree sit in soft focus), with her mouth and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Saki is the ONLY person in the frame (standing in the left-centre foreground in a close medium shot beside the open door of the last train, filling 65–70% of the vertical frame). [0-8s] The last train waits on the left with its open door glowing warmly onto Saki's face. Saki stands beside the open train door with her hand on her suitcase handle, looking wistfully toward the empty staircase in the right background, waiting for someone who hasn't arrived as a few cherry blossom petals drift slowly past in the night air. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: Saki keeps her mouth and lips firmly CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nFinal episode · The platform",
+      "audio": "The low steady hum of the idling commuter train, a soft gentle night breeze, distant night hush. Strictly environmental ambience only; no voices."
+    },
+    {
+      "prompt": "Same locked-off close medium view on the platform beside the open train door, the framing does not change. Saki is the ONLY person in the frame. [0-4s] Standing in the left-centre foreground beside the open train door, Saki looks toward the empty staircase in the right background one last time with quiet, heartbroken resignation, then slowly lowers her eyes in sorrow. [4-8s] Saki turns her head and shoulders slightly toward the open train door on the left, about to board alone, pausing at the threshold in silent heartbreak as cherry petals drift down. CRITICAL: Saki's mouth and lips stay 100% firmly CLOSED and motionless from 0s to 8s — she never speaks aloud, whispers, or moves her lips at any moment.",
+      "caption": "(…He didn't come.)",
+      "caption_parts": [
+        [
+          2.2,
+          5.5,
+          "(…He didn't come.)"
+        ]
+      ],
+      "audio": "The soft click of the suitcase handle, the low hum of the idling train, quiet night breeze. Strictly environmental ambience only; zero human voices."
+    },
+    {
+      "prompt": "Same locked-off close medium view on the platform beside the open train door, the framing does not change. [0-2.5s] The soft electronic train door chime rings as Saki stands in the left foreground beside the open train door, about to step inside. [2.5-8s] Suddenly, Ren (wearing his charcoal wool overcoat, grey scarf, and thin round gold-wire glasses) comes running urgently from the staircase in the right background straight into the right-centre foreground and stops right beside Saki in front of the open train door (so both Saki on the left and Ren on the right fill the close medium two-shot from thighs up), slightly out of breath. Saki turns back toward him with wide, astonished eyes. Both stand face to face in three-quarter view catching their breath with their mouths closed — nobody speaks any words in this shot.",
+      "audio": "A soft electronic train door chime, urgent running footsteps clattering up the stairs and across the concrete platform, stopping beside her, quiet breath. No spoken words."
+    },
+    {
+      "prompt": "Same locked-off close medium two-shot beside the open train door, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the beige trench coat on the left) is COMPLETELY SILENT — her mouth and lips stay closed in a tearful, radiant closed-lip smile for the entire 8 seconds (from 0s to 8s); she NEVER speaks or mouths any words. [0-4s] Standing right beside Saki in the right-centre foreground at the open train door, ONLY Ren (in his charcoal wool overcoat, grey scarf, and round gold-wire glasses) looks straight into Saki's eyes with a warm, earnest, breathless smile and speaks his single line aloud clearly and tenderly, with ONLY Ren's lips visibly moving in sync with every syllable. [4-8s] Immediately after finishing his line, Ren closes his lips. Saki beams at him through happy tears with her lips closed; Ren gently takes her hand, and together they turn to the left and step side by side through the open door into the warm-lit train carriage as cherry petals drift past. Hold to the last frame.",
+      "speaker": "ONLY Ren (the man in the charcoal wool overcoat, grey scarf, and round gold-wire glasses standing on the right beside Saki at the open train door, speaking aloud warmly and earnestly with visible lip movement; Saki on the left stays 100% silent with her lips closed in a happy tearful smile)",
+      "line": "今度は、乗り遅れない。",
+      "caption": "This time, I'm not missing it.",
+      "caption_parts": [
+        [
+          0.8,
+          4.2,
+          "This time, I'm not missing it."
+        ]
+      ],
+      "audio": "Ren's warm earnest voice only (Saki makes no spoken sound), coat fabric rustling softly as he takes her hand and they step onto the train, the low hum of the train."
+    }
+  ],
+  "refs_switch": {
+    "shot": 3,
+    "refs": "refs_s1e10b",
+    "ref_prompt": "Close medium two-shot (framed from mid-thigh/knees up so Saki and Ren fill 65–75% of the vertical screen): Saki (on the left in her beige trench coat) and Ren (on the right in his charcoal overcoat, grey scarf, and round gold-wire glasses) stand face to face right beside the open door of the last train on the left, with the platform bench, staircase, and cherry blossoms softly blurred in the right background."
+  },
+  "music_volume": 0.24
+}

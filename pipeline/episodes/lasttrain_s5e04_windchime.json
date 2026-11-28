@@ -1,0 +1,81 @@
+{
+ "title": "The Crossing — Ep 4: The Wind Chime",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e04g",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears her natural straw sun hat and a sleeveless mid-calf soft peach linen summer dress with sandals, and holds a small clear glass Japanese wind chime (furin) with a red goldfish painted on it by its short string in her right hand, a plain BLANK pale-blue paper strip hanging below it. Yuuto wears his faded teal work shirt and a white towel round his neck, and holds his old bicycle. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small railway level crossing in a Japanese seaside town at a calm summer dusk: a soft pink-and-orange sunset sky fading to blue, warm low light, the first warm street lamps glowing in the distance, a gentle breeze. Mei and Yuuto stand side by side, shoulder to shoulder, close behind the lowered black-and-yellow striped barrier arm, which runs across the frame at their waist height; IN FRONT of the barrier, between them and the camera, a single railway track (two steel rails set in the road) runs horizontally across the bottom of the frame from the left edge to the right edge; behind them a low old stone wall with blue hydrangeas, old houses and green hills softly blurred, summer sky. There is NO signal post, NO signal lights, NO crossing sign and NO barrier machinery anywhere in the frame — only the barrier arm. MEI is on the LEFT and YUUTO on the RIGHT. No signs, no lettering, no readable text anywhere, including on any train. FIXED CAMERA: a locked-off, eye-level, frontal two-shot from across the track, both seen from head to feet, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early August, dusk, a gentle sea breeze, the soft tinkle of the glass wind chime. MOOD: curious, shy, a small step closer.",
+ "music": "Golden-hour 80s city-pop instrumental: lush electric piano chords, a singing chorus-guitar lead, warm analog strings, smooth bass and a laid-back drum machine, around 88 BPM, romantic, nostalgic and glowing. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+ "ref_prompt": "Mei on the left holds the glass wind chime by its string in front of her and has just turned to look at Yuuto with a curious little smile, mouth closed; Yuuto on the right, hands on his bicycle, looks calmly ahead; the lowered barrier in front of them and the empty railway track across the foreground.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The crossing bell rings off-screen; the wind chime tinkles softly in the breeze. [0-2s] Mei looks at Yuuto, as if realising something. [2-5.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): her mouth clearly OPENS and her lips visibly form each syllable in sync as she says one line; Yuuto is SILENT, lips pressed together, and turns his head towards her. [5.5-8s] Mei waits for his answer with a curious smile, lips closed. There is only ever ONE wind chime, held by its string in Mei's right hand; its paper strip is blank. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "そういえば、名前、聞いてなかった。",
+   "caption": "THE CROSSING\nEp 4 · The Wind Chime\n\"I never asked your name.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 4 · The Wind Chime"
+    ],
+    [
+     2.3,
+     5.6,
+     "\"Come to think of it…\nI never asked your name.\""
+    ]
+   ],
+   "audio": "The ding-ding-ding of the crossing bell, the soft tinkle of a glass wind chime, a gentle breeze, her one curious line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. The bell keeps ringing. [0-1.5s] Yuuto looks at Mei, a little surprised. [1.5-3.5s] Yuuto SPEAKS OUT LOUD on camera, his mouth visibly opening and his lips moving in sync, saying ONE quiet word — his name; Mei is SILENT. [3.5-8s] Mei smiles to herself, lips closed, looking down at the wind chime; Yuuto looks away, a little shy, lips closed. There is only ever ONE wind chime, held by its string in Mei's right hand; its paper strip is blank. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY this word and nothing else). Mei never speaks in this shot.",
+   "line": "…悠人。",
+   "caption": "\"…Yuuto.\"",
+   "caption_parts": [
+    [
+     1.5,
+     3.6,
+     "\"…Yuuto.\""
+    ]
+   ],
+   "audio": "The crossing bell, the wind chime, his one quiet word. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-1.5s] They stand side by side at dusk. [1.5-6s] a short cream-and-green local train (no text on it) runs along the track in the FOREGROUND, from left to right, between the camera and them, passing right in front of the barrier; for a few seconds its moving green-and-cream side fills the lower and middle part of the frame and hides them, then its last car clears the frame and they are revealed again; the houses behind them stay still and nothing passes behind them; its rush of wind sets the glass wind chime in Mei's hand swinging and ringing wildly; as the train clears they are revealed again. [6-8s] The train has gone; Mei holds the chime up, laughing silently with her lips closed, and Yuuto smiles at her. There is only ever ONE wind chime, held by its string in Mei's right hand; its paper strip is blank.",
+   "mute": true,
+   "audio": "The bell, then the loud rumble, clatter and whoosh of a local train passing right in front, the glass wind chime ringing wildly in its wind, then the gentle breeze again. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. The barrier stays exactly where it is. [0-1s] Mei lowers the wind chime and turns to Yuuto. [1-4.5s] Mei SPEAKS OUT LOUD on camera, her mouth clearly opening and her lips forming each syllable in sync, saying one short, bright line; Yuuto is SILENT. [4.5-8s] Yuuto gives a small smile and a nod, lips closed; Mei beams, lips closed. There is only ever ONE wind chime, held by its string in Mei's right hand; its paper strip is blank. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "芽衣。…また明日ね。",
+   "caption": "\"I'm Mei. …See you tomorrow.\"",
+   "caption_parts": [
+    [
+     1.1,
+     4.5,
+     "\"I'm Mei.\n…See you tomorrow.\""
+    ]
+   ],
+   "audio": "The bell stopping, the wind chime, distant waves, her one bright line. No other voices."
+  }
+ ],
+ "corner_tag": "8月 · August",
+ "first_frame": "refs_s5e04g/opening.png",
+ "music_options": {
+  "SP1_seabreeze": "Breezy summer city-pop instrumental: bright 80s electric piano, a chorus-drenched clean guitar melody, warm synth pads, round fretless bass, light drum machine with shaker, around 92 BPM, sunny, nostalgic and sweet — softer for dusk. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP9_umbrella": "Gentle 80s Japanese city-pop ballad instrumental: glassy DX7 electric piano, shimmering synth strings, a soft clean-guitar melody with chorus, a fretless bass and a slow gated drum machine, around 70 BPM, tender and heart-aching. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP11_furin": "Twinkling dusk city-pop instrumental: celesta and glass-bell melody over warm Rhodes, airy synth pads, a soft fretless bass and a gentle shuffle beat, around 84 BPM, sweet, shy and magical. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP12_magichour": "Golden-hour 80s city-pop instrumental: lush electric piano chords, a singing chorus-guitar lead, warm analog strings, smooth bass and a laid-back drum machine, around 88 BPM, romantic, nostalgic and glowing. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP13_namae": "Soft piano-led city-pop ballad instrumental: gentle grand piano melody, warm Rhodes pads, light vibraphone accents, fretless bass and brushed drums, around 76 BPM, tender, intimate and hopeful. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a calm summer dusk at a small seaside railway crossing, pink-and-orange sky, a glass wind chime tinkling; a young woman turns to the young man beside her and realises she never asked his name — the music starts audibly from the very first second, soft, curious and twinkly. 8-16 s: he quietly tells her his name and she smiles to herself — shy, sweet and warm, staying under his voice. 16-24 s: a little green train rushes past in front of them and its wind sets the wind chime ringing; she laughs — the music lifts, sparkling and joyful. 24-32 s: she tells him her name and says \"see you tomorrow\" — warm, glowing, heart-fluttering, ending on a gentle open chord that rings out like a wind chime. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ },
+ "hook": {
+  "text": "They met every day.\nShe never asked his name.",
+  "start": 0,
+  "end": 3.6
+ }
+}

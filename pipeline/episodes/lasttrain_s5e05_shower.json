@@ -1,0 +1,79 @@
+{
+  "title": "The Crossing — Ep 5: Evening Shower",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e05v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a sleeveless sage-green floral sundress, hair damp. Yuuto wears his faded teal work shirt (damp) and a white towel round his neck. There is only ONE umbrella: a clear one. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A tiny old wooden bus shelter on a country seaside road during a sudden heavy summer evening shower: a plain wooden bench inside, rain pouring off the edge of its tin roof in a curtain, grey-blue light, wet asphalt and green rice fields behind. Mei sits on the LEFT of the bench, Yuuto on the RIGHT; a closed clear umbrella leans against the bench; seen frontally from outside the shelter. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Mid August, a sudden heavy evening shower drumming on the tin roof. MOOD: hushed, tender, waiting.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Both sit side by side on the bench, a little wet, looking out at the rain; the clear umbrella leans against the bench; mouths closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Heavy rain pours off the roof. [0-2s] They sit watching the rain. [2-4.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one soft line, still looking out; Yuuto is SILENT. [4.5-8s] Yuuto glances at her, then back at the rain, lips closed; Mei hugs her knees, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "…やまないね。",
+      "caption": "THE CROSSING\nEp 5 · Evening Shower\n\"…It won't stop.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 5 · Evening Shower"
+        ],
+        [
+          2.2,
+          4.5,
+          "\"…It won't stop.\""
+        ]
+      ],
+      "audio": "Heavy rain drumming on a tin roof and splashing on the road, her one soft line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-4s] Mei shivers slightly; Yuuto takes the dry white towel from round his neck and drapes it over her shoulders without a word. [4-8s] Mei looks at him, surprised; their shoulders are now almost touching; Yuuto keeps looking at the rain. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…このまま、やまなきゃいいのに。",
+        "at": 4.6,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          4.6,
+          7.6,
+          "(Yuuto, thinking) \"…I wish it would never stop.\""
+        ]
+      ],
+      "audio": "Heavy rain on the tin roof, the soft rustle of the towel. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-4s] The rain slowly eases to a drizzle; light brightens a little over the fields. [4-8s] Mei, wrapped in his towel, slowly leans her shoulder against his; Yuuto goes very still, lips closed.",
+      "mute": true,
+      "audio": "Rain easing to a soft drizzle, dripping eaves, a distant frog. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Yuuto picks up the clear umbrella and puts it into Mei's hand. [1.5-4s] Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one short line; Mei is SILENT, holding the umbrella in her right hand. [4-6.5s] Yuuto stands and runs out of the shelter to the RIGHT into the drizzle and out of frame. [6.5-8s] Mei, alone on the bench in his towel, holding the umbrella, smiles to herself, lips closed. The umbrella is always held by a hand.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+      "line": "返さなくていい。",
+      "caption": "\"You don't have to give it back.\"",
+      "caption_parts": [
+        [
+          1.5,
+          4.0,
+          "\"You don't have to give it back.\""
+        ]
+      ],
+      "audio": "Drizzle, his one quiet line, quick footsteps splashing away. No other voices."
+    }
+  ],
+  "corner_tag": "8月 · August",
+  "first_frame": "refs_s5e05v3/opening.png",
+  "hook": {
+    "text": "One bench.\nOne umbrella.\nNo bus coming.",
+    "start": 0,
+    "end": 3.6
+  }
+}

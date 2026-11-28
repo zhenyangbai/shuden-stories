@@ -1,0 +1,114 @@
+{
+  "title": "The First Train — Final episode: Good morning",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e10",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Hana wears her olive-green quilted jacket over a white T-shirt, her chunky sky-blue knit scarf, dark jeans and worn boots; a plain canvas tote bag (no print) on her lap and a small plain dark-grey hard-shell suitcase beside her. Sota (looks exactly like the man in the portrait reference: slim face, shaggy dark-brown hair falling over his forehead, light stubble) wears his slim-fitting dark charcoal hooded parka ZIPPED UP, dark trousers and sneakers, black over-ear headphones around his neck, and carries a plain dark-navy canvas duffel bag (no logo). SIZE AND SCALE: Sota is a slim man of ordinary build, only 5–10 cm taller than Hana. When they sit side by side on the bench at the same distance from the camera, his head is the SAME SIZE as hers and only slightly higher (the top of her head level with his eyebrows); his shoulders are only a little wider than hers and he takes up no more of the bench than she does. He is NOT large, NOT bulky, NOT broad-shouldered and NOT closer to the camera than she is. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a tiny, old open-air seaside station before dawn, full of character: a short weathered concrete platform with a small wooden canopy on painted iron posts, ONE old-fashioned lamp casting a warm amber pool of light, rusted white railings. An old wooden bench — worn, honey-coloured slats with a low backrest and dark-green iron armrests — runs ACROSS the frame from left to right in the middle ground; people sit ON its seat facing the camera, feet on the ground in front of it. Behind the bench: the yellow tactile strip, a single railway track, a low rusted railing, and beyond it the calm Seto Inland Sea with dark island silhouettes; the sky is deep pre-dawn blue fading to a thin band of pale peach at the horizon. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot: the bench is parallel to the bottom of the frame and fills most of its width; both people are seen from about the knees up, faces large and clear. This exact frontal angle never changes. SEASON: early spring, 4:58 a.m., the same little station as the first morning but the dawn is softer and lighter: a wide band of pale peach and pink over the sea, a small cherry tree in pale-pink bloom at the far LEFT edge of the platform, a few petals drifting slowly through the amber lamplight. The platform is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. MOOD: hushed, hopeful, then quietly joyful — the last morning, and the first.",
+  "music": "Slow, heartfelt Japanese city-pop ballad instrumental that builds: dreamy electric piano and soft synth pads at first, then gentle drums and a warm bass line join, around 76 BPM, nostalgic, tender, then hopeful.",
+  "ref_prompt": "Hana sits ALONE on the LEFT end of the bench facing the camera, her canvas tote on her lap, both hands on it; a small plain dark-grey hard-shell suitcase (no logo, no tags) stands upright on the ground at the left end of the bench beside her. The RIGHT half of the bench is completely EMPTY. She looks a little sad, eyes lowered. Pale dawn light and the amber lamp on her face.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Hana sits alone as in the reference; the right half of the bench stays empty. NOBODY SPEAKS: her mouth stays closed the whole time. [0-3s] Hana slowly turns her head to look at the empty seat beside her, her eyes lingering there. [3-5s] She lowers her eyes to her hands on the tote, a small, sad, resigned breath; a cherry petal drifts slowly past her. [5-6.5s] She lifts her gaze to the sea and the dawn, holding back tears. [6.5-8s] She hears footsteps and slowly turns her head towards the RIGHT edge of the frame, eyes widening.",
+      "mute": true,
+      "voiceover": {
+        "text": "…来なかったな。",
+        "at": 1.6,
+        "voice": "Aoede",
+        "style": "[barely audible whisper, close to the mic, sad]",
+        "gain": 1.6
+      },
+      "caption": "(…He didn't come.)",
+      "caption_parts": [
+        [
+          1.6,
+          5.4,
+          "(…He didn't come.)"
+        ]
+      ],
+      "audio": "Soft waves on the shore, birdsong starting, a faint lamp buzz, then hurried footsteps on concrete from the right at about 6 s. No voices at all."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-3s] Sota (exactly the man in the portrait reference) hurries in from the RIGHT edge of the frame, a little out of breath, a dark-navy canvas duffel bag over his shoulder, and sits down on the RIGHT end of the bench, setting the bag down at his feet. From the very first frame Hana is already looking towards the RIGHT edge of the frame where the footsteps come from, exactly as in the start frame — her head stays turned to the right, following him as he walks in and sits; she never faces the camera. She stares at him, frozen, her mouth closed. [3-8s] Sota, bright-eyed and awake for once, turns to her with a shy smile and greets her, SPEAKING ALOUD, his lips visibly moving in sync with the words. Hana keeps staring, lips pressed together, eyes filling. Natural scale: Sota sits at the same distance from the camera as Hana and is only slightly taller than her, his head the same size as hers. BACKGROUND CONTINUITY: the background stays EXACTLY as in the start frame for the whole shot — the tiled-roof station shelter with its glowing lamp on the RIGHT, the soft pink-and-peach dawn sky, the sea and islands, the cherry tree on the left, and the dark-grey suitcase standing at the LEFT end of the bench; nothing in the scene changes or is rebuilt.",
+      "speaker": "Sota only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Hana says nothing)",
+      "line": "…おはようございます。",
+      "caption": "\"…Good morning.\"",
+      "caption_parts": [
+        [
+          4.3,
+          7.4,
+          "\"…Good morning.\""
+        ]
+      ],
+      "audio": "Footsteps, a bag set down, soft waves, Sota's slightly breathless voice. No other voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. [0-3s] Hana looks down at the duffel bag at his feet, then back at his face and asks, SPEAKING ALOUD, her lips visibly moving, her voice catching. [3-8s] Sota answers with a small, sure smile, SPEAKING ALOUD, his lips visibly moving in sync. Hana covers her mouth with one hand, laughing and crying at once. Natural scale: Sota sits at the same distance from the camera as Hana and is only slightly taller than her, his head the same size as hers. BACKGROUND CONTINUITY: the background stays EXACTLY as in the start frame for the whole shot — the tiled-roof station shelter with its glowing lamp on the RIGHT, the soft pink-and-peach dawn sky, the sea and islands, the cherry tree on the left, and the dark-grey suitcase standing at the LEFT end of the bench; nothing in the scene changes or is rebuilt.",
+      "speaker": "Hana, then Sota (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "その荷物…？ — 今日からは、朝の人になります。",
+      "caption": "\"That bag…?\"\n\"From today, I'm a morning person.\"",
+      "caption_parts": [
+        [
+          1.2,
+          3.2,
+          "\"That bag…?\""
+        ],
+        [
+          3.4,
+          6.6,
+          "\"From today… I'm a morning person.\""
+        ]
+      ],
+      "audio": "Soft waves, birdsong, the distant railway-crossing bell starting, their two quiet voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. [0-3s] Behind them, the short old cream-and-orange two-car local train SLOWLY rolls in along the track right behind the bench, gently braking, its windows glowing warm, exactly like the train in the reference image. ALL ITS DOORS STAY FIRMLY SHUT for the WHOLE shot — closed doors, no openings. It comes to a FULL STOP directly behind them at about 3 s, exactly as in the reference image, and then stays COMPLETELY STILL in frame until the last frame — it does not drive on or leave. Nothing passes in front of the people. [0-2s] Hana wipes her eyes and glances back at the arriving train. [2-5s] She smiles at Sota and tells him gently, SPEAKING ALOUD, her lips visibly moving in sync. [5-7s] Sota laughs softly and holds out his hand to her, palm up. [7-8s] She puts her hand in his; they smile at each other. Petals drift through the warm light. Hold to the last frame. Natural scale: Sota sits at the same distance from the camera as Hana and is only slightly taller than her, his head the same size as hers. BACKGROUND CONTINUITY: the background stays EXACTLY as in the start frame for the whole shot — the tiled-roof station shelter with its glowing lamp on the RIGHT, the soft pink-and-peach dawn sky, the sea and islands, the cherry tree on the left, and the dark-grey suitcase standing at the LEFT end of the bench; nothing in the scene changes or is rebuilt.",
+      "speaker": "Hana only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Sota says nothing)",
+      "line": "電車、来ましたよ。",
+      "caption": "\"The train's here.\"",
+      "caption_parts": [
+        [
+          2.8,
+          5.2,
+          "\"The train's here.\""
+        ],
+        [
+          5.6,
+          7.95,
+          "始発 THE FIRST TRAIN · Final episode"
+        ]
+      ],
+      "audio": "Train wheels approaching and slowing, a soft brake hiss as it stops at about 3 s, then the quiet idling train, waves, birdsong, Hana's warm voice. No other voices."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s2e10l"
+    },
+    {
+      "shot": 3,
+      "refs": "refs_s2e10j"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s2e10k"
+    }
+  ],
+  "music_options": {
+    "I_plasticlove": "Classic 1980s Japanese city-pop instrumental, golden-era style: lush layered electric pianos, tight funky bass, clean guitar cutting, a gentle four-on-the-floor groove, warm horn section swells, around 92 BPM, glossy, nostalgic and romantic.",
+    "J_nightdrive": "Dreamy, late-80s Japanese city-pop instrumental: glittering DX7 electric piano, gated-reverb drums, a melodic fretless bass and a soft synth-brass melody, around 84 BPM, wistful, soft-focus, like neon fading into dawn.",
+    "K_aor": "Smooth AOR-flavoured Japanese city-pop ballad: clean chorus-guitar arpeggios, warm Rhodes, a soft string pad, melodic bass and laid-back drums, a lyrical guitar lead in the second half, around 74 BPM, tender and cinematic.",
+    "L_breeze": "Light, airy Japanese resort-pop / city-pop instrumental by the sea: marimba and vibraphone accents, bright electric piano, bouncy bass, soft shaker and drums, a sweet flute-and-sax melody, around 96 BPM, hopeful, spring morning, a fresh start."
+  },
+  "hook": {
+    "text": "The first train to Tokyo.\nShe thought she'd ride it alone.",
+    "start": 0,
+    "end": 3.6
+  },
+  "music_premixed": true,
+  "video_model": "gemini-omni-1.2-flash"
+}

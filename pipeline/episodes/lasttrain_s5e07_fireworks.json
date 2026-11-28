@@ -1,0 +1,70 @@
+{
+  "title": "The Crossing — Ep 7: Fireworks",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e07v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a deep navy cotton yukata with a white morning-glory pattern and a soft yellow obi, hair in a loose low bun with the lemon-yellow scrunchie. Yuuto wears a dark grey jinbei. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Summer festival night on the stone steps of the sea wall, seen FROM BEHIND them slightly to the side: huge colourful fireworks blooming over the dark sea in front of them, their silhouettes rim-lit by the glow. Mei sits on the LEFT, Yuuto on the RIGHT, side by side on the same step, faces turned partly towards each other in profile. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late August, festival night, fireworks booming over the sea. MOOD: reconciliation without words, breathless.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Seen from behind: they sit side by side on the steps, a small gap between them, looking at the fireworks over the sea; their hands rest on the step, NOT touching; mouths closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Fireworks bloom over the sea. [0-3s] They sit with a small awkward gap between them, watching. [3-6s] Mei, in profile, SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one soft word; Yuuto is SILENT. [6-8s] Yuuto turns his head slightly towards her, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "…きれい。",
+      "caption": "THE CROSSING\nEp 7 · Fireworks\n\"…Beautiful.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 7 · Fireworks"
+        ],
+        [
+          3.0,
+          5.6,
+          "\"…Beautiful.\""
+        ]
+      ],
+      "audio": "Fireworks booming and crackling over the sea, a distant festival crowd, her one soft word. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-8s] Yuuto is not watching the fireworks at all — he looks at Mei's profile lit by their colours; Mei keeps watching the sky. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…花火なんか、見てない。",
+        "at": 2.0,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          2.0,
+          4.8,
+          "(Yuuto, thinking) \"…I'm not watching the fireworks.\""
+        ]
+      ],
+      "audio": "Fireworks booming, crackling sparks. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-5s] A big golden firework fills the sky; Yuuto's hand slowly moves across the stone step and covers Mei's hand. [5-8s] Mei looks down at their hands, then turns her hand over and laces her fingers with his, lips closed.",
+      "mute": true,
+      "audio": "A huge firework boom and a long golden crackle. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-8s] Holding hands, they lean a little closer; Mei rests her head on Yuuto's shoulder as the final burst of fireworks lights the sea; both faces, in profile, softly smiling, lips closed.",
+      "mute": true,
+      "audio": "The grand finale of fireworks, then the hush of the sea and a distant cheer. No voices."
+    }
+  ],
+  "corner_tag": "8月 · August",
+  "first_frame": "refs_s5e07v3/opening.png",
+  "hook": {
+    "text": "They didn't apologise.\nThey didn't have to.",
+    "start": 0,
+    "end": 3.6
+  }
+}

@@ -812,6 +812,98 @@ S.music_options.update({9: {
 }})
 S.music_override.update({9: (S.music_options[9]['CP17_sunrisepolaroid'], 0.30)})   # user picked CP17 (13 Nov)
 
+# ---------------------------------------------------------------------------------------------------------------
+# Ep 10 — closing day: the terminus (opening = B edited, 13 Nov: same bench as Ep 1; Rin standing with her suitcase, Takumi seated). She waves goodbye and walks off; the last
+# train leaves; she comes back and sits with NO gap. Finale A — she stays.
+# ---------------------------------------------------------------------------------------------------------------
+WEAR10 = ("WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos), his chunky "
+          "mustard-yellow knitted scarf, brown trousers and dark boots, no hat, no gloves. Rin wears her fluffy cream earmuffs, her "
+          "oversized cream puffer jacket, her cherry-red knitted scarf, dark trousers and brown boots, and carries a small vintage brown leather suitcase in her LEFT hand "
+          "(the only suitcase)." + SCALE)
+LASTNIGHT = ("The tiny old wooden terminus platform at the end of the single snowy track in rural Hokkaido on its LAST NIGHT: deep "
+             "blue-black sky, gentle snowfall. A long weathered wooden bench stands across the frame in the foreground, seen dead "
+             "STRAIGHT-ON and centred. Directly behind it, centred, the old cream one-car diesel railcar with a red stripe faces the "
+             "camera, its windows and headlights glowing warm. Snow-heavy pines on both sides, an old warm lamp glowing at the top "
+             "right. No signs, no lettering, no readable text, no destination board text anywhere. FIXED CAMERA: a locked-off, "
+             "eye-level, perfectly frontal, symmetrical MEDIUM shot, exactly as in the reference image; this exact angle never "
+             "changes. " + NOBODY_ELSE)
+episode(10, "terminus", "Ep 10: The Terminus", [TAKUMI, RIN], WEAR10, LASTNIGHT,
+        "Last night, deep winter: cold blue night, gentle falling snow, warm light from the railcar windows and the old lamp on "
+        "their faces, breath vapour. MOOD: quiet, aching, then tender and warm.",
+        "Rin stands on the left in front of the bench holding her small suitcase in her left hand, looking down at Takumi "
+        "with a sad smile; Takumi sits alone on the right half of the bench, head bowed; the glowing railcar with its door "
+        "open behind them.",
+        [
+            {"prompt": ("ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. "
+                        "NOBODY SPEAKS: both mouths stay closed the whole time. SIMPLE, SLOW MOVEMENTS. [0-2.5s] Rin stands "
+                        "still holding her suitcase, looking down at Takumi; he stays seated, head bowed. "
+                        "[2.5-4.5s] She gives him a small sad smile and a little wave goodbye with her free RIGHT hand. "
+                        "[4.5-8s] Carrying the suitcase, she walks away to the LEFT and out of the frame; she is gone by 7.5 seconds. Takumi stays seated "
+                        "on the right, looking down at his hands; he does not wave. Rin does NOT touch her earmuffs, hair or scarf."),
+             "mute": True,
+             "caption": "THE TERMINUS\nEp 10 · The Terminus",
+             "caption_parts": [[0.3, 4.5, "THE TERMINUS\nEp 10 · The Terminus"]],
+             "audio": "A quiet snowy night: the idling rumble of the diesel railcar, soft snowfall, her footsteps crunching away "
+                      "in the snow. No voices."},
+            {"prompt": ("ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO "
+                        "zoom. NOBODY SPEAKS: Takumi's mouth stays closed the whole time. Rin is NOT in this shot. [0-2s] Takumi "
+                        "sits alone on the right side of the bench, head bowed, completely still. [2-3s] Behind him the railcar's "
+                        "doors slide shut. [3-8s] The railcar slowly pulls away, moving straight away from the camera down the "
+                        "single track into the snowy dark, its rear lights shrinking; Takumi does not turn around, his eyes closed, "
+                        "jaw tight."),
+             "mute": True,
+             "audio": "The hiss of the doors closing, the diesel engine revving and the railcar slowly rumbling away into the "
+                      "distance, fading; then only the soft snowfall. No voices."},
+            {"prompt": ("ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO "
+                        "zoom. The departing railcar is still visible far away down the track exactly as in the start frame, a small "
+                        "glowing shape; it keeps slowly receding and fades into the snowy dark by about 4 seconds — it does NOT "
+                        "vanish suddenly. [0-1.5s] Takumi sits alone, head bowed. "
+                        "[1.5-2.5s] Rin walks back in from the LEFT carrying her suitcase, sets it down "
+                        "on the snow and sits down right next to him with NO gap, her shoulder touching his. [2.5-5s] Rin, looking ahead, says one line "
+                        "softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi lifts his head, stunned, SILENT, lips "
+                        "pressed together. [5-5.5s] A short pause. [5.5-7.5s] Rin turns to him with a small smile and says three "
+                        "soft words, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT. [7.5-8s] Both lips closed. "
+                        + LIPS_SILENT),
+             "speaker": "Rin only (speaking aloud with clearly visible lip movement, softly; saying EXACTLY these words and "
+                        "nothing else — no word before or after them). Takumi never speaks in this shot.",
+             "line": "最後の列車、乗り遅れちゃった。 — …今度は、わざと。",
+             "caption": "\"I missed the last train.\"\n\"…On purpose, this time.\"",
+             "caption_parts": [[2.6, 5.1, "\"I missed the last train.\""], [5.6, 7.6, "\"…On purpose, this time.\""]],
+             "audio": "Soft snowfall, her footsteps in the snow, her two soft lines. No other voices."},
+            {"prompt": ("ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO "
+                        "zoom. They sit side by side on the bench with NO gap, shoulders touching. The departing railcar is still a "
+                        "tiny light far down the track exactly as in the start frame; it slowly fades away into the snowy dark — it "
+                        "does NOT vanish suddenly. "
+                        "[0-1s] Takumi looks at her. [1-3.5s] Takumi says one quiet line, a tearful half-smile, SPEAKING ALOUD, his "
+                        "lips visibly moving in sync; Rin is SILENT. [3.5-4.2s] A short pause. [4.2-5.2s] Rin answers with one "
+                        "soft word, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT. [5.2-8s] Rin rests her head "
+                        "on Takumi's shoulder; he leans his head gently against hers; both close their eyes, smiling, lips closed; "
+                        "the old lamp at the top right slowly dims and goes out; snow keeps falling. " + LIPS_SILENT),
+             "speaker": "Takumi, then Rin (each speaking aloud with clearly visible lip movement; saying EXACTLY these words "
+                        "and nothing else — no word before or after them)",
+             "line": "…次の列車は、もう来ないよ。 — 知ってる。",
+             "caption": "\"…There won't be another train.\"\n\"I know.\"\nThe station closed. They didn't.",
+             "caption_parts": [[0.2, 2.7, "\"…There won't be another train.\""], [3.3, 4.4, "\"I know.\""],
+                               [5.0, 7.1, "The station closed.\nThey didn't."]],   # shot 4 start trimmed 28 fr + 6 interpolated (14 Nov)
+             "audio": "Soft snowfall, his quiet line, her one soft word, then silence and the faint hum of the lamp fading out. "
+                      "No other voices."},
+        ],
+        corner_tag="閉駅の日 · Closing day",
+        refs="refs_s3e10g",
+        first_frame="refs_s3e10g/opening.png",
+        )
+S.hooks[10] = "The last train leaves tonight.\nShe has a ticket."
+ARC10 = 'Score written to picture for a 32-second season finale, following its beats exactly: 0-8 s: the last night at a snowy station, the last train waiting with its doors open; she stands with her suitcase, waves goodbye to him and walks away — the music starts audibly from the very first second, tender, sad and nostalgic. 8-16 s: he sits alone, head bowed, as the doors close and the last train slowly pulls away into the dark — aching, lonely, the melody thinning out. 16-24 s: footsteps; she comes back and sits right beside him — she missed the last train, on purpose this time — the music lifts with quiet joy and warmth, a hopeful swell. 24-32 s: he says there won\'t be another train, she says I know, rests her head on his shoulder, the station lamp goes out — full, warm and emotional, then softening to a gentle, glowing final chord with a long ring-out. No vocals. Fill the WHOLE 32+ seconds with no early ending.'
+S.music_options.update({10: {
+    'CP8_dreamyballad': 'Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. ' + ARC10,
+    'CP1_winternight': 'Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. ' + ARC10,
+    'CP17_sunrisepolaroid': 'Sunrise city-pop instrumental: shimmering 80s electric piano, a bright chorus-guitar melody, warm synth pads, round bass and a soft laid-back beat, a little music-box sparkle, around 84 BPM, hopeful, sweet and nostalgic. ' + ARC10,
+    'CP15_blizzardballad': 'Moody late-night city-pop ballad instrumental: dark warm Rhodes chords, a lonely fretless-bass melody, shimmering synth pads, a slow heartbeat-like drum machine, a soft saxophone-like synth lead in the swell, around 70 BPM, aching and romantic. ' + ARC10,
+    'CP20_lasttrain': 'Cinematic city-pop finale ballad instrumental: a solo felt-piano intro, then lush 80s electric piano, warm analog string pads, a soaring synth-lead melody in the swell, fretless bass and a slow gated drum machine entering for the reunion, around 72 BPM, bittersweet then triumphant and warm. ' + ARC10,
+}})
+S.music_override.update({10: (S.music_options[10]['CP17_sunrisepolaroid'], 0.30)})   # user picked CP17 (14 Nov)
+
+S.lock(10)  # Ep 10 FINAL (14 Nov): opening = B edited (Rin standing with suitcase); shots = fill 2 (end-frame locked) / take 3 / take 3 (train kept receding) / take 1 (first 28 fr trimmed + 6 interpolated, lamp fade added in edit), no inner voice, music CP17
 S.lock(9)   # Ep 9 FINAL (13 Nov): opening B; shots = take 2 / take 1 / take 3 (と muted) / photo fill 1 (end-frame locked, extra words muted, start re-aligned to shot 3), no inner voice, music CP17
 S.lock(8)   # Ep 8 FINAL (13 Nov): opening A (D tried); shots = take 2 / take 2 / take 1 (0.3 s blend at cut) / take 3 (light denoise), Omni inner voice take 1, music CP15
 S.lock(7)   # Ep 7 FINAL (13 Nov): The Last Photo — opening B; shots = take 2 / selfie fill 2 (end-frame locked) / take 1 / take 3 (audio denoised), Omni inner voice take 2, music CP17

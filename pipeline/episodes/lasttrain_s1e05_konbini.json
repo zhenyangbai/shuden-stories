@@ -1,0 +1,72 @@
+{
+  "title": "The Last Train — Ep 5: Late autumn",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e05",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. MIO (matches the reference photos of the long-haired woman): a Japanese woman of about 30, Ren's ex; long, glossy, wavy chestnut-brown hair worn loose over one shoulder, bold red lipstick, sharp elegant features, a thin gold necklace; confident, polished and a little cool, with a hint of sadness in her eyes. Voice: cool, poised, slightly teasing. WARDROBE (identical in every shot): Saki (on the LEFT) wears a classic beige belted trench coat over a dark navy crew-neck knit sweater and a deep burgundy wool scarf wrapped neatly around her neck; her soft chin-length dark-brown bob with wispy curtain bangs frames her face. Mio (on the RIGHT) wears her tailored camel wool coat over a cream ribbed turtleneck sweater, a thin gold necklace, bold red lipstick, and her long glossy wavy chestnut-brown hair worn loose over one shoulder. There are ONLY these TWO people in the convenience store (one Saki, one Mio). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): inside a small Japanese convenience store (konbini) at 2 a.m. Soft warm-white ceiling lights, a narrow aisle with shelves of snacks on the LEFT (all packaging soft-focus and completely unreadable with no text), and an OPEN-FRONT heated hot-drinks warmer cabinet on the RIGHT glowing with warm amber-orange light (no glass door blocking the shelves — the open metal shelves inside hold a single last small plain gold-and-brown metal can of hot coffee on the middle shelf). At the far end of the aisle in the soft-focus background, the glass front entrance shows the dark, cold late-autumn street outside at 2 a.m. FIXED CAMERA: a locked-off, eye-level medium two-shot looking down the aisle: Saki stands on the LEFT side in three-quarter view facing the warmer cabinet on the right; Mio stands beside her on the RIGHT side (slightly further down the aisle next to the open warmer cabinet) facing Saki and the warmer shelf. This exact camera angle never changes. SEASON: late autumn, 2 a.m., quiet and cold outside; inside the convenience store, the warm amber glow of the hot-drinks cabinet contrasts with the quiet late-night aisle. MOOD: a tense, unexpected 2 a.m. encounter between two women who love the same man.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "In the convenience store aisle in front of the glowing amber open-front hot-drinks warmer cabinet on the right, Saki (on the left, with her chin-length dark-brown bob, beige trench coat and burgundy scarf) and Mio (on the right, with her long wavy chestnut-brown hair, bold red lipstick, cream turtleneck and camel coat) stand side by side, both reaching their right hands into the open warmer shelf toward the same single small metal can of hot coffee, their fingers just brushing as they turn their heads to look at each other in quiet recognition. Both women have their mouths and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. There are ONLY TWO people in the convenience store (Saki on the left in her beige trench coat and burgundy scarf; Mio on the right in her camel coat and red lipstick). [0-3s] Saki and Mio stand side by side in front of the glowing amber open-front hot-drinks warmer shelf on the right; both reach their hands into the open warmer shelf for the same last small metal can of hot coffee at the exact same moment, and their fingers brush against the can and each other. [3-8s] Both women pause, pull their hands back slightly from the can, and turn their heads to look directly into each other's eyes, freezing in quiet astonishment as they recognise each other from the café. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both Saki and Mio keep their mouths and lips firmly CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 5 · The konbini",
+      "audio": "The low steady hum of convenience store fridges, the soft metallic brush of fingers against a warm tin can, a quiet intake of breath. No voices."
+    },
+    {
+      "prompt": "Same locked-off view in the convenience store aisle, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the beige trench coat and burgundy scarf on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. IMPORTANT: Neither woman reaches for or touches the coffee can in this shot — both women keep their hands down at their sides for the entire 8 seconds, and the warm metal coffee can stays untouched on the open warmer shelf. [0-4.5s] Standing with her hands relaxed at her sides and looking straight at Saki, Mio (the long-haired woman in the camel coat and bold red lipstick on the right) smiles coolly with a poised, knowing expression and speaks her single sentence aloud, with ONLY Mio's red-lipsticked lips visibly moving in sync with every syllable. [4.5-8s] After Mio finishes her sentence, she immediately closes her lips; both women hold each other's gaze in the quiet aisle with their hands down at their sides and their lips gently closed right through the final frame.",
+      "speaker": "ONLY Mio (the long-haired woman in the camel coat and bold red lipstick on the right, speaking aloud coolly with visible lip movement; the short-haired woman in the beige trench coat and burgundy scarf Saki stays 100% silent with her lips firmly closed and motionless)",
+      "line": "れんのカフェの子でしょ。",
+      "caption": "You're the girl from Ren's café.",
+      "caption_parts": [
+        [
+          1.1,
+          3.6,
+          "You're the girl from Ren's café."
+        ]
+      ],
+      "audio": "Mio's cool poised voice only (Saki makes no sound, no chime), steady fridge hum."
+    },
+    {
+      "prompt": "Same locked-off view in the convenience store aisle, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Mio (the long-haired woman in the camel coat and bold red lipstick on the right) is COMPLETELY SILENT — her red-lipsticked mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-4.5s] Saki (the short-haired woman in the beige trench coat and burgundy scarf on the left) glances down for a beat, uncomfortable, then looks back up at Mio and answers quietly and hesitantly, with ONLY Saki's lips visibly moving in sync with every syllable while Mio's lips stay completely closed. [4.5-8s] Saki closes her lips. Keeping her own mouth firmly closed in a calm, unreadable expression, Mio reaches into the open warmer shelf, picks up the last warm metal can of coffee, and places it gently into Saki's hand. Both keep their lips closed through the last frame.",
+      "speaker": "ONLY Saki (the short-haired woman in the beige trench coat and burgundy scarf on the left, speaking aloud softly and hesitantly with visible lip movement; the long-haired woman in the camel coat and red lipstick Mio stays 100% silent with her lips firmly closed and motionless)",
+      "line": "…ただの、友達です。",
+      "caption": "…We're just friends.",
+      "caption_parts": [
+        [
+          1.4,
+          4.4,
+          "…We're just friends."
+        ]
+      ],
+      "audio": "Saki's soft hesitant voice only (Mio makes no sound), the soft clink of the warm metal can placed in Saki's hand, quiet fridge hum."
+    },
+    {
+      "prompt": "Same locked-off view in the convenience store aisle, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the beige trench coat and burgundy scarf on the left, holding the warm metal can) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-4.5s] Looking at Saki with a quiet, sad little half-smile, ONLY Mio (the long-haired woman in the camel coat and bold red lipstick) speaks her line aloud in a soft, wistful voice, with ONLY Mio's red-lipsticked lips visibly moving in sync while Saki's lips stay closed. [4.5-8s] Mio closes her lips, turns away, and walks slowly off down the aisle toward the glass front door in the background, leaving Saki standing ALONE in the foreground holding the warm can in both hands, staring after her in quiet, stunned sadness. Hold to the last frame.",
+      "speaker": "ONLY Mio (the long-haired woman in the camel coat and bold red lipstick, speaking aloud quietly and wistfully with visible lip movement; Saki in the beige trench coat and burgundy scarf stays 100% silent with her lips firmly closed and motionless)",
+      "line": "あの人、あのホームで一年、私を待ってたのよ。",
+      "caption": "He waited for me on that platform for a year.",
+      "caption_parts": [
+        [
+          0.5,
+          4.6,
+          "He waited for me on that platform for a year."
+        ]
+      ],
+      "audio": "Mio's quiet wistful voice only (Saki makes no sound), Mio's soft footsteps walking away down the aisle, the steady hum of fridges."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s1e05b"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s1e05d"
+    }
+  ],
+  "music_volume": 0.24
+}

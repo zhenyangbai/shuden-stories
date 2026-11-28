@@ -1,0 +1,95 @@
+{
+  "title": "The Terminus — Ep 8: The Lanterns",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e08g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos) and his chunky mustard-yellow knitted scarf, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket and her cherry-red knitted scarf, bare hands; no bag, no camera, no phone. Each of them holds one small round glowing paper lantern (no writing) in both hands at waist height in every shot. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The tiny old wooden terminus platform in rural Hokkaido at DUSK (blue hour): the snowy platform under the old wooden station eaves, a long string of round PAPER LANTERNS (plain cream and soft red paper, NO writing, NO letters, NO symbols) hanging along the eaves on the left and receding down the platform to the centre, glowing warm amber, snow-heavy pines and a deep blue-violet sky with a last band of pink. RIN stands on the LEFT and TAKUMI on the RIGHT, side by side facing the camera, each holding a small glowing paper lantern in both hands at waist height. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, perfectly frontal, symmetrical MEDIUM shot from head to thighs, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Blue-hour dusk: warm amber lantern light on their faces against the cold blue snow and sky, breath vapour glowing, NO falling snow. MOOD: tender at first, then quietly heartbroken.",
+  "music": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy.",
+  "ref_prompt": "Rin on the left and Takumi on the right stand side by side facing the camera, each holding a glowing paper lantern in both hands at waist height, glancing at each other.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. MINIMAL, SLOW MOVEMENT. [0-2.5s] They stand side by side holding their glowing lanterns, glancing at each other with small smiles; both mouths closed. [2.5-3.3s] Rin's smile fades; she looks down at the lantern in her hands, not at him. [3.3-6.3s] Rin says one quiet line, SPEAKING ALOUD, her lips visibly moving in sync, with a short pause in the middle; Takumi is SILENT, lips pressed together, watching her. [6.3-8s] Rin keeps looking down at her lantern, lips closed. Both keep holding their lanterns the whole time. Rin does NOT touch her earmuffs, hair or scarf. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Takumi never speaks in this shot.",
+      "line": "東京のギャラリーが…展示しないかって。",
+      "caption": "THE TERMINUS\nEp 8 · The Lanterns\n\"A gallery in Tokyo… wants to show my photos.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE TERMINUS\nEp 8 · The Lanterns"
+        ],
+        [
+          3.4,
+          6.4,
+          "\"A gallery in Tokyo… wants to show my photos.\""
+        ]
+      ],
+      "audio": "A still, cold dusk: faint wind, the soft rustle of paper lanterns, her one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. They stand side by side, each holding a glowing lantern in both hands. MINIMAL MOVEMENT. [0-3s] Silence: Takumi looks down at the lantern in his hands, his jaw tight, lips closed; Rin waits, looking at him. [3-6s] Takumi, still looking at his lantern, says one short line with a forced gentle smile, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [6-8s] Rin's eyes glisten; both lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Rin never speaks in this shot.",
+      "line": "行けよ。いい写真なんだから。",
+      "caption": "\"Go. They're good photos.\"",
+      "caption_parts": [
+        [
+          3.1,
+          6.1,
+          "\"Go. They're good photos.\""
+        ]
+      ],
+      "audio": "Faint wind, the rustle of paper lanterns, his one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. They stand side by side, each holding a glowing lantern in both hands. MINIMAL MOVEMENT. [0-1s] Rin turns her head and looks up at Takumi. [1-3s] Rin says one short, hurt line, SPEAKING ALOUD, her lips visibly moving in sync, her voice small; Takumi is SILENT, lips pressed together. [3-8s] Silence: Takumi looks away down the platform, lips closed; Rin keeps looking at him, hurt, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Takumi never speaks in this shot.",
+      "line": "…止めてくれないんだ。",
+      "caption": "\"…So you won't stop me.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.2,
+          "\"…So you won't stop me.\""
+        ]
+      ],
+      "audio": "Faint wind, the rustle of paper lanterns, her one small line, then silence. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed the whole time. [0-3s] Rin lowers her eyes, turns away and walks slowly out of the frame to the LEFT, carrying her lantern; she is gone by 3 seconds. [3-8s] Takumi stands alone holding his glowing lantern, looking toward where she went, then down; his eyes sad, lips pressed together, completely still. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption": "(Takumi, thinking) \"…The truth is, I don't want her to go.\"",
+      "caption_parts": [
+        [
+          4.2,
+          7.2,
+          "(Takumi, thinking) \"…The truth is, I don't want her to go.\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…本当は、行ってほしくない。",
+        "at": 4.0,
+        "voice": "OmniTakumi",
+        "gain": 1.4
+      },
+      "audio": "Faint wind, her soft footsteps in the snow fading away, the gentle rustle of paper lanterns. No voices."
+    }
+  ],
+  "corner_tag": "あと3日 · 3 days left",
+  "first_frame": "refs_s3e08g/opening.png",
+  "music_options": {
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: blue-hour dusk on a snowy station platform, the two of them holding glowing paper lanterns; she quietly tells him a Tokyo gallery wants to show her photos — the music starts audibly from the very first second, warm and tender but already wistful. 8-16 s: a long silence, then he tells her to go, that they are good photos — soft and restrained, staying gentle under his voice, a sad undertone. 16-24 s: she asks, hurt, so he won't stop her; he looks away — aching, the harmony darkening. 24-32 s: she walks away with her lantern, her footsteps fading; he stands alone and thinks that the truth is he doesn't want her to go — heartbroken and tender, a lonely melody, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP17_sunrisepolaroid": "Sunrise city-pop instrumental: shimmering 80s electric piano, a bright chorus-guitar melody, warm synth pads, round bass and a soft laid-back beat, a little music-box sparkle, around 84 BPM, hopeful, sweet and nostalgic, turning wistful. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: blue-hour dusk on a snowy station platform, the two of them holding glowing paper lanterns; she quietly tells him a Tokyo gallery wants to show her photos — the music starts audibly from the very first second, warm and tender but already wistful. 8-16 s: a long silence, then he tells her to go, that they are good photos — soft and restrained, staying gentle under his voice, a sad undertone. 16-24 s: she asks, hurt, so he won't stop her; he looks away — aching, the harmony darkening. 24-32 s: she walks away with her lantern, her footsteps fading; he stands alone and thinks that the truth is he doesn't want her to go — heartbroken and tender, a lonely melody, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP15_blizzardballad": "Moody late-night city-pop ballad instrumental: dark warm Rhodes chords, a lonely fretless-bass melody, shimmering synth pads, a slow heartbeat-like drum machine, a soft saxophone-like synth lead, around 70 BPM, aching and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: blue-hour dusk on a snowy station platform, the two of them holding glowing paper lanterns; she quietly tells him a Tokyo gallery wants to show her photos — the music starts audibly from the very first second, warm and tender but already wistful. 8-16 s: a long silence, then he tells her to go, that they are good photos — soft and restrained, staying gentle under his voice, a sad undertone. 16-24 s: she asks, hurt, so he won't stop her; he looks away — aching, the harmony darkening. 24-32 s: she walks away with her lantern, her footsteps fading; he stands alone and thinks that the truth is he doesn't want her to go — heartbroken and tender, a lonely melody, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP18_lanternlight": "Twilight city-pop ballad instrumental: warm Wurlitzer electric piano, a gentle nylon-guitar melody, soft analog string pads, a music-box counter-melody, round bass and a very soft brushed beat, around 70 BPM, nostalgic, bittersweet and tender. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: blue-hour dusk on a snowy station platform, the two of them holding glowing paper lanterns; she quietly tells him a Tokyo gallery wants to show her photos — the music starts audibly from the very first second, warm and tender but already wistful. 8-16 s: a long silence, then he tells her to go, that they are good photos — soft and restrained, staying gentle under his voice, a sad undertone. 16-24 s: she asks, hurt, so he won't stop her; he looks away — aching, the harmony darkening. 24-32 s: she walks away with her lantern, her footsteps fading; he stands alone and thinks that the truth is he doesn't want her to go — heartbroken and tender, a lonely melody, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP13_duskradio": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: blue-hour dusk on a snowy station platform, the two of them holding glowing paper lanterns; she quietly tells him a Tokyo gallery wants to show her photos — the music starts audibly from the very first second, warm and tender but already wistful. 8-16 s: a long silence, then he tells her to go, that they are good photos — soft and restrained, staying gentle under his voice, a sad undertone. 16-24 s: she asks, hurt, so he won't stop her; he looks away — aching, the harmony darkening. 24-32 s: she walks away with her lantern, her footsteps fading; he stands alone and thinks that the truth is he doesn't want her to go — heartbroken and tender, a lonely melody, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "3 days left.\nShe got her dream offer. He told her to go.",
+    "start": 0,
+    "end": 3.6
+  }
+}

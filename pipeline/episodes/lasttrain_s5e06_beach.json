@@ -1,0 +1,79 @@
+{
+  "title": "The Crossing — Ep 6: The Beach",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e06v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a white short-sleeved linen shirt-dress, barefoot, holding her sandals. Yuuto wears his faded teal work shirt and a white towel round his neck. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet sandy beach at dusk, the sky deep orange and violet over a calm sea, a low concrete sea wall behind. Mei stands on the LEFT, barefoot, holding her sandals; Yuuto stands a step apart on the RIGHT, hands in his pockets; seen at eye level from slightly in front and to the side. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Mid August, dusk, soft waves. MOOD: wistful, tense, the first crack.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Mei faces the sea, troubled, holding her sandals; Yuuto, a step apart, looks at her; long shadows on the sand; mouths closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Soft waves. [0-2s] Mei looks at the sea, gathering courage. [2-5.5s] Mei turns to Yuuto and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line; Yuuto is SILENT. [5.5-8s] Yuuto's face falls slightly; he looks away at the sea, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "九月には、東京に戻るの。",
+      "caption": "THE CROSSING\nEp 6 · The Beach\n\"I go back to Tokyo in September.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 6 · The Beach"
+        ],
+        [
+          2.2,
+          5.6,
+          "\"I go back to Tokyo\nin September.\""
+        ]
+      ],
+      "audio": "Soft waves, a distant gull, her one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] Yuuto keeps looking at the sea. [2-4s] Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, two flat quiet syllables, not looking at her; Mei is SILENT. [4-8s] Mei stares at him, hurt, waiting for more; he says nothing more, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+      "line": "…そっか。",
+      "caption": "\"…I see.\"",
+      "caption_parts": [
+        [
+          2.0,
+          4.0,
+          "\"…I see.\""
+        ]
+      ],
+      "audio": "Waves, his one flat word. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-4s] Mei waits, her eyes glistening; Yuuto doesn't turn. [4-8s] Mei turns away and starts walking off along the sand to the LEFT, sandals in hand. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…引き止めてよ。",
+        "at": 1.2,
+        "voice": "Aoede",
+        "style": "[softly, a young woman's private inner thought, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          1.2,
+          3.6,
+          "(Mei, thinking) \"…Ask me to stay.\""
+        ]
+      ],
+      "audio": "Waves, her bare footsteps on the sand. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-3s] Mei walks away to the LEFT out of frame. [3-8s] Yuuto, alone, finally turns to look where she went, then walks slowly away to the RIGHT, the dusk sky behind him; the beach is left empty with their two lines of footprints going opposite ways.",
+      "mute": true,
+      "audio": "Waves, slow footsteps on sand fading, the wind. No voices."
+    }
+  ],
+  "corner_tag": "8月 · August",
+  "first_frame": "refs_s5e06v3/opening.png",
+  "hook": {
+    "text": "Summer has an end date.\nShe just told him.",
+    "start": 0,
+    "end": 3.6
+  }
+}
