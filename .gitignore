@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Pipeline generated media, refs, and build caches
+pipeline/output/
+pipeline/archive/
+pipeline/branding/
+pipeline/portraits/
+pipeline/refs_*/
+pipeline/episodes/.build/

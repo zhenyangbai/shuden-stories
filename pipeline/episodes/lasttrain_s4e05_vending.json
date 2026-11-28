@@ -1,0 +1,93 @@
+{
+  "title": "The Local Train — Ep 5: The Vending Machine",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e05",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a long navy trench coat over her oatmeal cardigan, her hair slightly damp from the rain. Haru wears a dark olive waxed field jacket over his charcoal overshirt and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet rainy-evening alley beside a pair of softly glowing vending machines (blurred, no readable text or logos): wet asphalt reflecting warm white and amber light, steady rain falling behind. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot under the narrow eave. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Slate-blue rainy evening, wet asphalt reflecting warm white and amber vending-machine glow, heavy rain falling just beyond the eave. MOOD: close, sheltered, unsaid feelings.",
+  "music": "Dreamy 80s Japanese city-pop ballad for a rainy night: lush DX7-style electric piano, airy synth strings, fretless bass, slow brushed drum machine, 72 BPM, tender and longing.",
+  "ref_prompt": "Natsuki (left) and Haru (right) shelter shoulder to shoulder under a narrow eave beside blurred glowing vending machines, sharing ONE wired black earphone: it is in Natsuki's left ear, the thin cable running to the field recorder in Haru's hand. Rain pours behind them.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both shelter as in the reference, sharing the earphone. Rain pours steadily behind them. [0-3.8s] Natsuki, without looking at him, asks quietly, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, watching the rain. [3.8-8s] Haru's jaw tightens slightly; he keeps his eyes on the rain. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "どこに行くのか、聞かないんですか？",
+      "caption": "\"You're not going to ask where I'm going?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"You're not going to ask where I'm going?\""
+        ]
+      ],
+      "audio": "Heavy rain on asphalt, vending machine hum, Natsuki's soft voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. [0-4s] Haru answers without turning, honest and low, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT and turns to look at his profile. [4-8s] Rain drums on the eave above them. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "聞いたら、行かないでって言いそうで。",
+      "caption": "\"If I ask, I'll end up asking you to stay.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "\"If I ask, I'll end up asking you to stay.\""
+        ]
+      ],
+      "audio": "Rain, Haru's low steady voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. [0-4s] Natsuki looks down and answers him anyway, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT and finally turns to her. [4-8s] They look at each other in the vending-machine glow. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "…東京です。最後の金曜に、出ます。",
+      "caption": "\"…Tokyo. I leave on the last Friday.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "\"…Tokyo. I leave on the last Friday.\""
+        ]
+      ],
+      "audio": "Rain, Natsuki's quiet voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. [0-4s] A cold gust blows rain under the eave; Natsuki steps half a pace closer and their shoulders press together. [4-8s] Haru's fingers brush hers along the earphone cable and stay there. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.8,
+          4.0,
+          "(Natsuki, thinking) \"I wish he'd just said it.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 5"
+        ]
+      ],
+      "voiceover": {
+        "text": "言ってくれたら、よかったのに。",
+        "at": 0.8,
+        "voice": "NatsukiOmni",
+        "gain": 3.0
+      },
+      "audio": "Steady rain, a gust of wind, distant thunder fading. No voices.",
+      "caption": "(Natsuki, thinking) \"I wish he'd just said it.\""
+    }
+  ],
+  "handoff_soften": true,
+  "music_options": {
+    "E_rain_citypop_ballad": "Dreamy 80s Japanese city-pop ballad for a rainy night: lush DX7-style electric piano, airy synth strings, fretless bass, slow brushed drum machine, 72 BPM, tender and longing.",
+    "F_lofi_rain": "Lo-fi hip hop for a rainy evening: dusty warm piano chords, soft vinyl crackle, mellow boom-bap drums, round sub bass, 70 BPM, cozy and wistful.",
+    "G_solo_piano_minor": "Sparse solo grand piano in a minor key with long sustain and gentle rubato, 60 BPM, quiet, melancholy and intimate, like unspoken words.",
+    "H_ambient_guitar_musicbox": "Ambient reverb-washed electric guitar swells with soft synth pads and a delicate music-box melody, 64 BPM, hushed, glowing and bittersweet."
+  },
+  "hook": {
+    "text": "One earphone. No umbrella.\n\"If I ask, I'll ask you to stay.\"",
+    "start": 0,
+    "end": 3.6
+  }
+}

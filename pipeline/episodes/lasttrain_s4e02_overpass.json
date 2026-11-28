@@ -1,0 +1,91 @@
+{
+  "title": "The Local Train — Ep 2: The Overpass",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e02",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman in the oatmeal cardigan): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face; always carrying a small kraft-paper-wrapped bouquet of autumn wildflowers (or a single wrapped stem). Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a cozy oatmeal knit cardigan over a plain white tee, a long dark skirt, and carries her kraft-paper-wrapped wildflower bouquet. Haru wears a charcoal cotton overshirt over a heather-grey tee, dark trousers, and keeps his small black handheld field recorder with him. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet pedestrian footbridge (rikkyo) spanning over coastal railway tracks at sunset: wire-mesh safety fence running horizontally behind them, warm amber sky and distant ocean out of focus. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot along the walkway. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep amber sunset over coastal railway tracks, breeze moving Natsuki's hair and flower petals. MOOD: warm recognition, slight shyness, sudden urgency.",
+  "music": "Warm, nostalgic coastal-town instrumental: soft fingerpicked acoustic guitar and gentle solo cello, unhurried around 68 BPM, starting almost inaudibly from the very first second, tender and intimate.",
+  "ref_prompt": "Haru stands ALONE on the right near the wire-mesh fence, one black wired earphone in his ear, holding his handheld field recorder; the left side of the walkway is EMPTY.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. NOBODY SPEAKS. [0-3s] Haru stands ALONE at the fence with one wired earphone in, holding his field recorder as a local train rumbles softly below. [3-6s] Natsuki walks in from the LEFT holding her kraft-paper bouquet, pauses in recognition, and steps up beside him at the railing. [6-8s] She glances at the recorder in his hand. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption": "THE LOCAL TRAIN\nEp 2 · The Overpass",
+      "caption_parts": [
+        [
+          0.3,
+          4.2,
+          "THE LOCAL TRAIN\nEp 2 · The Overpass"
+        ]
+      ],
+      "audio": "Distant train passing below, evening coastal wind, footsteps approaching from left. No voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. [0-3.8s] Natsuki turns slightly toward him and asks shyly, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, caught slightly by surprise. [3.8-8s] Haru lowers his field recorder slightly and turns his head toward her. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "あの、先週の電車のかた…ですよね？",
+      "caption": "\"Um… you're from last week's train, right?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"Um… you're from last week's train, right?\""
+        ]
+      ],
+      "audio": "Evening wind, Natsuki's soft clear voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. [0-3.5s] Haru smiles warmly, glancing at her wildflower bouquet, and replies, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT, blinking in soft surprise. [3.5-8s] Natsuki looks down slightly, hiding a warm smile. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "はい。野の花の人、ですよね。",
+      "caption": "\"Yeah. The wildflowers, right?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.2,
+          "\"Yeah. The wildflowers, right?\""
+        ]
+      ],
+      "audio": "Evening wind, Haru's gentle warm voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. NOBODY SPEAKS: both mouths stay closed. [0-4s] Natsuki holds her bouquet closer with a soft warm smile in the sunset light, thinking quietly without moving her lips, while Haru looks gently at her. [4-8s] A local train passes below behind the wire-mesh fence; both Natsuki and Haru calmly turn their heads together to watch the train glide away below, quiet and unhurried. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.6,
+          3.4,
+          "(Natsuki, thinking) \"He remembered.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 2"
+        ]
+      ],
+      "voiceover": {
+        "text": "覚えててくれたんだ。",
+        "at": 0.6,
+        "voice": "Leda",
+        "style": "[softly, sweetly, like a young woman in her early twenties, touched]",
+        "gain": 1.6
+      },
+      "audio": "Evening breeze, gentle local train passing below at 4s, quiet coastal sunset ambience. No voices."
+    }
+  ],
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "She thought he wouldn't remember her.\nHe remembered the flowers.",
+    "start": 0,
+    "end": 3.6
+  }
+}

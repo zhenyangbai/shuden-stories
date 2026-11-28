@@ -1,0 +1,22 @@
+{
+ "title": "The Crossing — Ep 3: The Melon Order (VO take: Mei inner voice)",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e03_vo",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the young woman behind the counter in the reference): a pretty young Japanese woman; long wavy brown hair pulled back into ONE low ponytail with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes; a white T-shirt with thin red stripes under a pale-blue apron. Voice: bright, quick, a little impatient and teasing; here, very soft. YUUTO (the young man on the bicycle in the reference): tousled curly black hair, a thin silver ear cuff, a sand-coloured work shirt over a white T-shirt. Voice: low, calm. Keep both faces and outfits exactly as in the reference.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION: a tiny old wooden shaved-ice stand by the sea road on a bright midsummer afternoon, sky-blue cloth awning, the sea softly blurred behind. No readable text anywhere.",
+ "music": "Light, sunny summer city-pop instrumental, very soft.",
+ "ref_prompt": "Close two-shot at a seaside shaved-ice stand: Mei (left) leans on the counter, Yuuto (right) sits astride his bicycle; they look at each other.",
+ "shots": [
+  {
+   "prompt": "One continuous take, the frame never moves. Both exactly as in the reference at the shaved-ice stand. [0-4.5s] Mei looks down at the counter and murmurs very softly to herself, almost a whisper, SPEAKING ALOUD, a happy, surprised private thought, a small smile; Yuuto is SILENT. [4.5-8s] Both are quiet.",
+   "speaker": "Mei only (murmuring very softly to herself, almost a whisper; saying EXACTLY these words and nothing else — no word before or after them)",
+   "line": "…覚えてたんだ。",
+   "caption": "(vo take)",
+   "audio": "A completely QUIET moment: no music, no wind, no cicadas, no waves, no traffic, no other sounds at all. Only Mei's soft, close, intimate murmur. No other voices."
+  }
+ ]
+}

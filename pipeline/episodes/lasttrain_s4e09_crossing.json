@@ -1,0 +1,93 @@
+{
+  "title": "The Local Train — Ep 9: The Level Crossing",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e09",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a camel wool coat over a cream turtleneck, a long dark skirt and a soft burgundy knit scarf. Haru wears a navy wool peacoat over a grey crew-neck knit and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): At a quiet coastal neighborhood railway level crossing (fumikiri) at deep-indigo twilight: a yellow-and-black striped barrier arm cuts horizontally across the midground, soft red signal glow blurred behind. No signs, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Deep-indigo twilight at a coastal neighborhood level crossing, yellow-and-black barrier arm down, soft red signal glow. MOOD: electric, the moment he finally says it.",
+  "music": "Warm indie-folk: gently strummed acoustic guitar slowly building with soft swelling strings and light piano, 74 BPM, hopeful and heart-racing, the moment of a confession.",
+  "ref_prompt": "Natsuki (left) and Haru (right) stand close together on the near side of the closed crossing barrier, facing each other in three-quarter view; a blurred local train rushes past behind the barrier, wind lifting Natsuki's hair and scarf.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. A local train ROARS past behind the barrier, moving steadily from left to right, wind whipping Natsuki's hair and scarf. [0-3.5s] Haru turns to her and says something short and heartfelt, SPEAKING ALOUD, his lips visibly moving, but the deafening train noise swallows his voice; Natsuki is SILENT, leaning in, unable to hear. [3.5-6.5s] The train keeps rushing past in the same direction; Natsuki looks at him, puzzled. [6.5-8s] The last car clears off the RIGHT side; the tracks behind the barrier are now EMPTY, the barrier stays down and the red signal keeps blinking; both stay still. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud, but his voice is almost completely drowned by the train; saying exactly these words, nothing added)",
+      "line": "好きです。",
+      "caption": "\"…\" (lost under the train)",
+      "caption_parts": [
+        [
+          0.4,
+          3.2,
+          "\"…\" (lost under the train)"
+        ]
+      ],
+      "audio": "A deafening local train rushing past and the crossing bell ringing; Haru's voice is buried under it, barely audible; the train roar fades as the last car passes, the bell keeps ringing. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The rails behind them stay completely EMPTY and still for the whole shot; nothing passes and nothing arrives. The crossing bell stops ringing and the red signal goes dark. The striped barrier arm stays DOWN and completely STATIONARY in exactly the same position for the whole shot; it never lifts, moves or swings. [0-3.5s] Natsuki asks him, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, breathing out. [3.5-8s] They stand in the sudden quiet; the barrier stays down and still and the empty rails stay empty. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "今、なんて言ったんですか？",
+      "caption": "\"What did you just say?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.0,
+          "\"What did you just say?\""
+        ]
+      ],
+      "audio": "Crossing bell stopping, sudden quiet, Natsuki's voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The striped barrier arm stays DOWN and completely STATIONARY for the whole shot, never moving; total quiet. The rails behind them stay completely EMPTY and still for the whole shot; nothing passes and nothing arrives. [0-4s] Haru looks right at her and says it again, clearly, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT. [4-8s] Natsuki's eyes shine; she presses her lips together, holding back a smile. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "好きです。…今度は、聞こえました？",
+      "caption": "\"I like you. …Did you hear it this time?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "\"I like you. …Did you hear it this time?\""
+        ]
+      ],
+      "audio": "Quiet evening air, distant surf, Haru's steady voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. [0-4s] Natsuki takes his hand. [4-8s] They stay standing side by side, hand in hand, close together in the indigo twilight, looking at each other with small smiles; nobody walks anywhere. The striped barrier arm stays DOWN and completely STATIONARY the whole time, never moving. The rails stay completely EMPTY and still the whole time; nothing passes and nothing arrives. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.6,
+          3.8,
+          "(Natsuki, thinking) \"I heard it the first time.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 9"
+        ]
+      ],
+      "voiceover": {
+        "text": "最初から、聞こえてたよ。",
+        "at": 0.6,
+        "voice": "NatsukiOmni",
+        "gain": 3.0
+      },
+      "audio": "Quiet evening air, distant ocean surf. No voices.",
+      "caption": "(Natsuki, thinking) \"I heard it the first time.\""
+    }
+  ],
+  "handoff_soften": true,
+  "music_options": {
+    "E_indie_folk_swell": "Warm indie-folk: gently strummed acoustic guitar slowly building with soft swelling strings and light piano, 74 BPM, hopeful and heart-racing, the moment of a confession.",
+    "F_dream_pop": "Dreamy Japanese dream-pop: shimmering reverb-washed electric guitar, soft synth pads, a gentle heartbeat kick drum, 70 BPM, breathless, glowing twilight.",
+    "G_piano_strings_bloom": "Emotional piano with a string quartet that starts sparse and blooms warmly, 66 BPM, cinematic Japanese drama confession scene, tender and swelling.",
+    "H_celesta_musicbox": "Delicate celesta and music-box melody over soft pizzicato strings and a warm pad, 68 BPM, tender, innocent and glowing."
+  },
+  "hook": {
+    "text": "He finally confessed.\nA passing train drowned it out.",
+    "start": 0,
+    "end": 3.6
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "The Local Train — Ep 3: The Flower Shop (VO take: Natsuki inner voice)",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e03_vo",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a cozy oatmeal knit cardigan over a plain white tee and a long dark skirt. Haru wears a charcoal cotton overshirt over a heather-grey tee and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Outside a tiny, warm-lit neighborhood flower shop on a quiet narrow Japanese street at dusk: blurred buckets of autumn flowers and warm amber shopfront glass behind. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot from the street. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Warm amber shopfront glow spilling onto a quiet tiled street at dusk, a few emptied flower buckets stacked by the door. MOOD: a sweet meeting with sudden bad news underneath.",
+  "music": "Warm, nostalgic coastal-town instrumental: soft fingerpicked acoustic guitar and gentle solo cello, unhurried around 68 BPM, starting almost inaudibly from the very first second, tender and intimate.",
+  "ref_prompt": "Natsuki (left) and Haru (right, matching his attached reference portrait exactly) stand close together outside the warm-lit flower shop, facing each other in a three-quarter angle. Haru holds ONE warm canned coffee in each hand (two cans total). Natsuki holds a single kraft-paper-wrapped wildflower stem. Haru is only slightly taller than Natsuki.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both stand outside the warm-lit flower shop exactly as in the reference. [0-4.5s] Natsuki looks down and murmurs very softly to herself, almost a whisper, SPEAKING ALOUD, a shy, affectionate private confession; Haru is SILENT. [4.5-8s] Both are quiet.",
+      "speaker": "Natsuki only (murmuring very softly to herself, almost a whisper; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "ほんとは、来るかなって待ってた。",
+      "caption": "(vo take)",
+      "audio": "A completely QUIET moment: no music, no wind, no traffic, no street noise, no other sounds at all. Only Natsuki's soft, close, intimate murmur. No other voices."
+    }
+  ]
+}

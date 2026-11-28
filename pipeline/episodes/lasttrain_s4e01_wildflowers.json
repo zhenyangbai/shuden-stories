@@ -1,0 +1,79 @@
+{
+  "title": "The Local Train — Ep 1: The Last Car",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e01",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman in the oatmeal cardigan): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face; always carrying a small kraft-paper-wrapped bouquet of autumn wildflowers (or a single wrapped stem). Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a cozy oatmeal knit cardigan over a plain white tee, a long dark skirt, and carries her kraft-paper-wrapped wildflower bouquet. Haru wears a charcoal cotton overshirt over a heather-grey tee, dark trousers, and keeps his small black handheld field recorder with him. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside a quiet vintage wood-trimmed Japanese coastal local train car: a moss-green velvet bench seat runs horizontally across the frame, with a wide wood-framed train window directly behind them framing the golden-hour ocean. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, symmetrical straight-on frontal MEDIUM shot framed from just above head height down to about the knees. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late-October golden hour, warm amber sunlight streaming through the wide train window behind them, ocean glinting outside. MOOD: quiet, sunlit, a small unspoken curiosity.",
+  "music": "Warm, nostalgic coastal-town instrumental: soft fingerpicked acoustic guitar and gentle solo cello, unhurried around 68 BPM, starting almost inaudibly from the very first second, tender and intimate.",
+  "ref_prompt": "Natsuki (left) and Haru (right) sit side-by-side on the same green velvet bench with a polite gap between them, facing forward; Natsuki holds her kraft-paper wildflower bouquet and Haru holds his small black field audio recorder.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both seated on the green velvet bench as in the reference. The train is MOVING steadily along the coast: outside the wide window behind them, the sparkling ocean horizon and occasional utility poles glide continuously past from LEFT to RIGHT, with gentle train sway. NOBODY SPEAKS: both mouths stay closed. [0-4s] Haru holds his field recorder lightly in his lap, listening; Natsuki shifts the kraft-paper bouquet in her hands, paper rustling softly. [4-8s] Haru glances slightly down at his recorder, then turns his head slightly toward Natsuki's bouquet, faintly amused. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption": "THE LOCAL TRAIN\nEp 1 · The Last Car",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE LOCAL TRAIN\nEp 1 · The Last Car"
+        ]
+      ],
+      "audio": "Rhythmic clack of local train rails, coastal wind, crisp rustle of kraft paper at 2s. No voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. The train is MOVING steadily along the coast in the exact same direction: outside the wide window behind them, ocean waves and occasional utility poles glide continuously from LEFT to RIGHT (never right to left). [0-3.5s] Natsuki notices him looking, hugs the bouquet slightly closer, turns slightly toward him and asks shyly, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, lips closed. [3.5-8s] Haru lowers the recorder slightly and smiles gently, shaking his head no, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "あの…紙の音、入っちゃいました？",
+      "caption": "\"Um… did the paper get in your recording?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.3,
+          "\"Um… did the paper get in your recording?\""
+        ]
+      ],
+      "audio": "Train rail rhythm, Natsuki's quiet voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. The train is MOVING steadily along the coast in the exact same direction: outside the wide window behind them, ocean and occasional utility poles glide steadily from LEFT to RIGHT (never right to left). [0-3.5s] Haru turns his head slightly toward her and answers warmly, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT, blinking in soft surprise. [3.5-8s] Both look forward as warm golden sunlight glows on their hair. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "ええ。でも、悪くない音でしたよ。",
+      "caption": "\"Yeah. Though it wasn't a bad sound.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.3,
+          "\"Yeah. Though it wasn't a bad sound.\""
+        ]
+      ],
+      "audio": "Train rail rhythm, Haru's calm low voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. The train is MOVING steadily along the coast in the exact same direction: outside the wide window behind them, sparkling ocean and occasional utility poles glide from LEFT to RIGHT (never right to left). NOBODY SPEAKS: both mouths stay closed. [0-4s] Natsuki looks down at her wildflowers and hides a small smile. [4-8s] Haru presses record again and rests the recorder lightly on his lap as golden light warms the carriage. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 1"
+        ]
+      ],
+      "audio": "Soft click of a button, steady coastal train hum fading gently. No voices."
+    }
+  ],
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "She rode the 4:40 local every Friday.\nHe recorded the sound of her paper bag.",
+    "start": 0,
+    "end": 3.6
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "title": "The Local Train — Ep 4: The Pier",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e04",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a cozy oatmeal knit cardigan over a plain white tee and a long dark skirt. Haru wears a charcoal cotton overshirt over a heather-grey tee and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet concrete coastal breakwater and seawall steps at low tide during golden hour: wide calm ocean horizon and soft pink-gold sky behind, gentle reflections on the water. No signs, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot along the seawall steps. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Soft pink-gold twilight over calm low-tide water, gentle sea breeze. MOOD: vulnerable, breath-catching reveal.",
+  "music": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+  "ref_prompt": "Natsuki (left) and Haru (right) sit close together on the concrete seawall steps. Natsuki already has Haru's single black wired earphone in her right ear, the thin cable running to the small black field recorder in Haru's hands; her eyes are wide in surprise.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both seated as in the reference, the earphone already in Natsuki's ear. [0-3.8s] Natsuki presses the earphone closer, then turns to him in stunned disbelief and asks, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, looking out at the water. [3.8-8s] Waves lap softly against the concrete. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "これ…電車の日の、私の声？",
+      "caption": "\"Wait… is that my voice from the train?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"Wait… is that my voice from the train?\""
+        ]
+      ],
+      "audio": "Gentle waves, faint tinny playback from the earphone, Natsuki's stunned voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. [0-1s] Both hold EXACTLY the pose of the first image: Natsuki in profile looking at Haru, Haru looking at her; nobody turns toward the camera and the framing does not change. [1-3.8s] Haru lifts the recorder slightly, his thumb resting on its button, and says quietly and honestly, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT. [3.8-8s] He waits, not pressing the button, looking at her. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "嫌なら、今ここで消します。",
+      "caption": "\"If it bothers you, I'll delete it right now.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"If it bothers you, I'll delete it right now.\""
+        ]
+      ],
+      "audio": "Waves lapping, Haru's calm low voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. [0-1s] Natsuki is still in PROFILE looking at Haru, exactly as in the first image; she does NOT turn toward the camera. [1-4s] Still facing Haru, she gently puts her hand over his on the recorder and says, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, frozen. [4-8s] She looks down at their hands, her smile sad. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "消さないで。…もうすぐ、この町を出るから。",
+      "caption": "\"Don't. …I'm leaving this town soon.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.9,
+          "\"Don't. …I'm leaving this town soon.\""
+        ]
+      ],
+      "audio": "Waves, Natsuki's quiet voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. NOBODY SPEAKS: both mouths stay closed. [0-1s] Both hold EXACTLY the pose of the first image; the framing does not change. [1-4.5s] Haru turns his head to look at her, stunned and quiet; Natsuki's hands rest in her lap exactly as in the first image. [4.5-8s] Natsuki leans an inch closer until her shoulder rests against his, both looking out at the pink-gold water. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.8,
+          4.4,
+          "(Haru, thinking) \"I only record what I'm afraid I'll forget.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 4"
+        ]
+      ],
+      "voiceover": {
+        "text": "忘れそうな時間だけ、残しておきたくて。",
+        "at": 0.8,
+        "voice": "HaruOmni",
+        "gain": 3.0
+      },
+      "audio": "Calm sea waves, distant buoy bell. No voices.",
+      "caption": "(Haru, thinking) \"I only record what I'm afraid I'll forget.\""
+    }
+  ],
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "He kept a recording of her voice.\nShe asked him not to delete it.",
+    "start": 0,
+    "end": 3.6
+  }
+}

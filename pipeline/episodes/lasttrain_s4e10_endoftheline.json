@@ -1,0 +1,93 @@
+{
+  "title": "The Local Train — Ep 10: The End of the Line",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e10",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a camel wool coat over a cream turtleneck, a long dark skirt and a soft burgundy knit scarf. Haru wears a navy wool peacoat over a grey crew-neck knit and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside a quiet vintage wood-trimmed Japanese coastal local train car: a moss-green velvet bench seat runs horizontally across the frame, with a wide wood-framed train window directly behind them framing the golden-hour ocean. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, symmetrical straight-on frontal MEDIUM shot framed from just above head height down to about the knees. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Golden-hour coastal sunlight flooding the vintage train car, a mirror of Episode 1's light, warmer and closer. MOOD: full-circle warmth, a happy surprise.",
+  "music": "Uplifting Japanese acoustic pop: bright strummed acoustic guitar, glockenspiel, soft hand claps and warm bass, 92 BPM, joyful, a full-circle happy ending.",
+  "ref_prompt": "Natsuki (left) and Haru (right) sit side by side on the same green velvet bench with NO gap between them, shoulders touching, facing forward. Natsuki holds a small kraft-paper bouquet of wildflowers; a small suitcase stands at her feet, and a second small suitcase stands at Haru's feet. Haru holds his field recorder.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. The train is MOVING steadily along the coast: outside the wide window behind them, the ocean and occasional utility poles glide from LEFT to RIGHT (never right to left). [0-3.5s] Natsuki glances down at the suitcase by Haru's feet, then up at him, and asks, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, looking straight ahead, fighting a smile. [3.5-8s] Natsuki keeps staring at him. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "その荷物…まさか。",
+      "caption": "\"That suitcase… don't tell me…\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.2,
+          "\"That suitcase… don't tell me…\""
+        ]
+      ],
+      "audio": "Steady coastal train rhythm, Natsuki's surprised voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The train keeps MOVING, the ocean gliding from LEFT to RIGHT behind them. [0-3.8s] Haru turns to her with a shy grin and says, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT, her mouth falling open slightly. [3.8-8s] Haru lifts the field recorder a little, as if as proof. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "東京の音も、録ってみたくなって。",
+      "caption": "\"I got curious what Tokyo sounds like.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"I got curious what Tokyo sounds like.\""
+        ]
+      ],
+      "audio": "Steady coastal train rhythm, Haru's warm voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The train keeps MOVING, the ocean gliding from LEFT to RIGHT behind them. [0-3.5s] Natsuki laughs with teary eyes and says, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, smiling. [3.5-8s] She wipes the corner of her eye with one finger. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "…ほんと、ずるい人。",
+      "caption": "\"…You really are impossible.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.0,
+          "\"…You really are impossible.\""
+        ]
+      ],
+      "audio": "Steady coastal train rhythm, Natsuki's laughing voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. The train keeps MOVING, the ocean gliding from LEFT to RIGHT. [0-4s] Natsuki rests her head on Haru's shoulder. [4-8s] Haru quietly presses record on his field recorder, and the ocean opens up wide in the golden window behind them. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.8,
+          4.2,
+          "(Haru, thinking) \"This one, I'll never forget.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Final episode"
+        ]
+      ],
+      "voiceover": {
+        "text": "この音は、忘れない。",
+        "at": 0.8,
+        "voice": "HaruOmni",
+        "gain": 2.5
+      },
+      "audio": "Soft click of a button, warm coastal train hum, distant sea waves. No voices.",
+      "caption": "(Haru, thinking) \"This one, I'll never forget.\""
+    }
+  ],
+  "handoff_soften": true,
+  "music_options": {
+    "E_acoustic_pop_joy": "Uplifting Japanese acoustic pop: bright strummed acoustic guitar, glockenspiel, soft hand claps and warm bass, 92 BPM, joyful, a full-circle happy ending.",
+    "F_cinematic_finale": "Warm cinematic piano with full strings rising to a gentle, emotional finale, 70 BPM, bittersweet joy, end-credits feeling.",
+    "G_citypop_sunset": "Breezy 80s Japanese city-pop: clean chorus electric guitar, Rhodes, fretless bass and soft drums, 96 BPM, a golden-hour seaside ride, happy and nostalgic.",
+    "H_ukulele_whistle": "Light ukulele and a soft whistled melody with brushed percussion and warm upright bass, 88 BPM, sweet, playful, a new beginning."
+  },
+  "hook": {
+    "text": "Her last ride on the local line.\nHe packed a suitcase too.",
+    "start": 0,
+    "end": 3.6
+  }
+}

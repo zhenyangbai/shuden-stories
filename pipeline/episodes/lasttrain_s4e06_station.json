@@ -1,0 +1,94 @@
+{
+  "title": "The Local Train — Ep 6: The Unmanned Station",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e06",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a camel wool coat over a cream turtleneck, a long dark skirt and a soft burgundy knit scarf. Haru wears a navy wool peacoat over a grey crew-neck knit and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside a tiny, weathered wooden unmanned coastal train station waiting room at dusk: warm overhead bulb, open wooden doorway behind framing the dim blue sea and empty platform. No signs, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot facing the wooden bench and doorway. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Blue-hour dusk inside a tiny weathered wooden coastal waiting room, single warm bulb overhead, sea visible through the open doorway, cold November air. MOOD: hurt, frustrated, the first real argument.",
+  "music": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+  "ref_prompt": "Natsuki stands in front of the old wooden bench on the left, facing Haru; Haru stands on the right near the open wooden doorway, recorder in his coat pocket. Both are clearly in frame, about two steps apart, tense.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both stand as in the reference. [0-3.8s] Natsuki faces him and asks, hurt and frustrated, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, caught off guard. [3.8-8s] Haru looks down at the wooden floor. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "どうして、行かないでって言わないんですか。",
+      "caption": "\"Why won't you just ask me to stay?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"Why won't you just ask me to stay?\""
+        ]
+      ],
+      "audio": "Coastal wind through the doorway, Natsuki's hurt voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. [0-4s] Haru looks up and answers gently, too gently, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT, her eyes glistening. [4-8s] Distant train headlights sweep across the platform outside. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "ずっと、行きたかった場所なんでしょう。",
+      "caption": "\"It's where you've always wanted to go, isn't it?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "\"It's where you've always wanted to go, isn't it?\""
+        ]
+      ],
+      "audio": "Wind, approaching train rumble, Haru's gentle voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The train's warm lights glow in the doorway as it stops with its doors shut. [0-3.5s] Natsuki gives a small, hurt laugh and says, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT. [3.5-8s] She walks past him and out through the doorway toward the train. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "…ずるいです、それ。",
+      "caption": "\"…That's not fair.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.0,
+          "\"…That's not fair.\""
+        ]
+      ],
+      "audio": "Train brakes hissing outside, Natsuki's quiet voice, footsteps on wood. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS. [0-1s] The last edge of Natsuki's camel coat slips away OUT THROUGH THE OPEN DOORWAY behind Haru onto the platform, and then Haru is ALONE in the waiting room. The wooden walls, the corner, the bench and the doorframe stay EXACTLY as they are: solid weathered wood that never opens, moves or changes. [1-4s] Warm train lights slide past the open doorway as the train pulls away with her on it. [4-8s] Haru stands under the single bulb, staring at the empty platform. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          1.0,
+          4.4,
+          "(Haru, thinking) \"The truth is, I was just scared.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 6"
+        ]
+      ],
+      "voiceover": {
+        "text": "本当は、怖かっただけだ。",
+        "at": 1.0,
+        "voice": "HaruOmni",
+        "gain": 3.0
+      },
+      "audio": "Train pulling away into coastal wind, then silence. No voices.",
+      "caption": "(Haru, thinking) \"The truth is, I was just scared.\""
+    }
+  ],
+  "handoff_min_sigma": 1.0,
+  "handoff_soften": true,
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "She wanted him to say \"stay.\"\nHe said the kind thing instead.",
+    "start": 0,
+    "end": 3.6
+  }
+}

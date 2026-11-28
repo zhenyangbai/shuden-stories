@@ -1,0 +1,22 @@
+{
+  "title": "The Local Train — Ep 5: The Vending Machine (VO take: Natsuki inner voice)",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e05",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a long navy trench coat over her oatmeal cardigan, her hair slightly damp from the rain. Haru wears a dark olive waxed field jacket over his charcoal overshirt and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet rainy-evening alley beside a pair of softly glowing vending machines (blurred, no readable text or logos): wet asphalt reflecting warm white and amber light, steady rain falling behind. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot under the narrow eave. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Slate-blue rainy evening, wet asphalt reflecting warm white and amber vending-machine glow, heavy rain falling just beyond the eave. MOOD: close, sheltered, unsaid feelings.",
+  "music": "Warm, nostalgic coastal-town instrumental: soft fingerpicked acoustic guitar and gentle solo cello, unhurried around 68 BPM, starting almost inaudibly from the very first second, tender and intimate.",
+  "ref_prompt": "Natsuki (left) and Haru (right) shelter shoulder to shoulder under a narrow eave beside blurred glowing vending machines, sharing ONE wired black earphone: it is in Natsuki's left ear, the thin cable running to the field recorder in Haru's hand. Rain pours behind them.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both shelter under the eave exactly as in the reference. [0-4.5s] Natsuki looks down and murmurs very softly to herself, almost a whisper, SPEAKING ALOUD, wistful and a little hurt; Haru is SILENT. [4.5-8s] Both are quiet.",
+      "speaker": "Natsuki only (murmuring very softly to herself, almost a whisper; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "言ってくれたら、よかったのに。",
+      "caption": "(vo take)",
+      "audio": "A completely QUIET moment: no rain, no music, no traffic, no other sounds at all. Only Natsuki's soft, close murmur. No other voices."
+    }
+  ]
+}

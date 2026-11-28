@@ -1,0 +1,93 @@
+{
+  "title": "The Local Train — Ep 8: The Coastal Cafe",
+  "resolution": "1080p",
+  "music_volume": 0.36,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e08",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a camel wool coat over a cream turtleneck, a long dark skirt and a soft burgundy knit scarf. Haru wears a navy wool peacoat over a grey crew-neck knit and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside a quiet, warm retro Japanese kissaten (coffee shop) at the window counter looking out toward the coastal train tracks at dusk: polished dark wood counter in the foreground, warm pendant lamp glow. No signs, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, straight-on medium shot across the counter. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. Both faces are clearly readable from the very first frame: a CLOSE MEDIUM TWO-SHOT, framed from mid-chest up, the two of them filling the frame together. SEASON: Warm retro kissaten window counter at dusk, dark polished wood, two steaming cups of hot coffee, coastal train tracks visible through the glass. MOOD: tender, bittersweet, five days left.",
+  "music": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+  "ref_prompt": "Natsuki (left) and Haru (right) sit side by side on stools at the window counter, two steaming coffee cups in front of them, Haru's field recorder on the counter between the cups. Both clearly in frame, turned slightly toward each other.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both seated as in the reference. [0-3.8s] Natsuki wraps her hands around her cup and asks him softly, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT, turning to her. [3.8-8s] Haru looks at her. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "最後に、ひとつだけお願いしてもいいですか。",
+      "caption": "\"Can I ask you one last favour?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.6,
+          "\"Can I ask you one last favour?\""
+        ]
+      ],
+      "audio": "Quiet cafe ambience, muffled train passing outside, Natsuki's soft voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. [0-3s] Haru, already turned toward Natsuki and looking right at her exactly as in the first image (he does NOT look down or away), answers at once, SPEAKING ALOUD, his lips visibly moving in sync, saying ONLY that one short phrase and nothing else; then his lips close and he stays SILENT for the rest of the shot; Natsuki is SILENT. [3-8s] Natsuki smiles a little at how fast he answered, looking down into her coffee. The tracks outside the window start EMPTY; around 3s a green-and-cream local train arrives from the distance on the left and glides past outside the window toward the right, in one steady direction. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "なんでも言って。",
+      "caption": "\"Anything. Just say it.\"",
+      "caption_parts": [
+        [
+          0.4,
+          2.8,
+          "\"Anything. Just say it.\""
+        ]
+      ],
+      "audio": "Soft cafe ambience, Haru's warm voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. [0-4s] Natsuki slides his field recorder across the counter toward him and says, SPEAKING ALOUD, her lips visibly moving in sync; Haru is SILENT. [4-8s] Haru looks down at the recorder in front of him. Outside the window, the train already passing in the first image keeps gliding toward the RIGHT in the same steady direction, its carriages moving out past the right edge, never stopping or reversing; once its last carriage has passed the tracks stay empty and no other train appears. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Natsuki only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "この町の音、全部録っておいてください。",
+      "caption": "\"Record every sound of this town for me.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "\"Record every sound of this town for me.\""
+        ]
+      ],
+      "audio": "Cafe hum, Natsuki's quiet voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. [0-5s] Haru rests his hand on the recorder and looks at her, not at it; Natsuki gazes out at the tracks. [5-8s] Warm pendant light glows over them as twilight deepens outside. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.8,
+          4.6,
+          "(Haru, thinking) \"The sound I want to keep most is your voice.\""
+        ],
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 8"
+        ]
+      ],
+      "voiceover": {
+        "text": "一番残したい音は、あなたの声なのに。",
+        "at": 0.8,
+        "voice": "HaruOmni",
+        "gain": 2.5
+      },
+      "audio": "Quiet room tone, distant crossing chime. No voices.",
+      "caption": "(Haru, thinking) \"The sound I want to keep most is your voice.\""
+    }
+  ],
+  "handoff_soften": true,
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "Five days before she leaves for Tokyo.\nShe asked him for one last favour.",
+    "start": 0,
+    "end": 3.6
+  }
+}

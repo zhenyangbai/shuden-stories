@@ -1,0 +1,87 @@
+{
+  "title": "The Local Train — Ep 7: One Earphone",
+  "resolution": "1080p",
+  "music_volume": 0.36,
+  "film": "warm, understated Japanese live-action TV drama",
+  "refs": "refs_s4e07",
+  "voice": true,
+  "captions": true,
+  "character": "NATSUKI (matches the reference photos of the young woman with soft shoulder-length dark-brown hair): a Japanese woman of about 25, a florist's assistant; soft shoulder-length dark-brown hair, gentle observant eyes, a calm warm face, smooth clear even skin with NO freckles. Voice: soft, clear, slightly shy. HARU (matches the reference photos of the young man in the charcoal overshirt): a Japanese man of about 28, a field sound recordist; neat dark hair, attentive thoughtful eyes, a quiet half-smile; carrying a small black handheld field audio recorder with a thin black wired monitor earphone. Voice: low, gentle, unhurried. WARDROBE (identical in every shot): Natsuki wears a camel wool coat over a cream turtleneck, a long dark skirt and a soft burgundy knit scarf. Haru wears a navy wool peacoat over a grey crew-neck knit and dark trousers, and keeps his small black handheld field recorder with its thin black wired earphone. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside a quiet vintage wood-trimmed Japanese coastal local train car: a BOX SEAT of two short moss-green velvet benches facing each other under a wide wood-framed window with a small ledge, the sea outside. No signs, no hand straps, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, side-on medium shot from the aisle, both people in profile facing each other. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Golden-hour sunlight slanting across the green velvet benches, dust motes in the amber air. MOOD: awkward silence after a fight, melting into tenderness.",
+  "music": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+  "ref_prompt": "Box seat seen side-on: Natsuki sits on the LEFT bench facing right, arms folded, cool and a little hurt; Haru sits on the RIGHT bench facing her, knees almost touching, leaning forward with his black field recorder and wired earphone in his hands. Sea window between and behind them.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. The train is MOVING steadily along the coast; the sea glides past the windows. [0-3.5s] Haru leans forward slightly and says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT, arms folded. [3.5-8s] Natsuki looks away to the window, then back at him. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "この前は、すみませんでした。",
+      "caption": "\"About the other night… I'm sorry.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.3,
+          "\"About the other night… I'm sorry.\""
+        ]
+      ],
+      "audio": "Rhythmic local train clatter, Haru's quiet voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. The train keeps MOVING; the sea glides past. [0-3.5s] Haru holds the single black wired earphone out across the aisle toward her and asks, SPEAKING ALOUD, his lips visibly moving in sync; Natsuki is SILENT. [3.5-8s] After a moment she takes the earphone and puts it in her ear. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Haru only (speaking aloud; saying exactly these words, nothing added)",
+      "line": "これ、聴いてもらえますか。",
+      "caption": "\"Will you listen to this?\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.0,
+          "\"Will you listen to this?\""
+        ]
+      ],
+      "audio": "Train rhythm, Haru's low voice. No other voices."
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. The train keeps MOVING. [0-5s] Natsuki listens to the earphone, very still; her eyes slowly fill and she presses her lips together. [5-8s] Haru watches her nervously across the aisle. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          0.8,
+          5.0,
+          "(his recording) \"Friday, 4:40… it's my favourite time of the week.\""
+        ]
+      ],
+      "voiceover": {
+        "text": "金曜の四時四十分が、一週間で一番好きな時間です。",
+        "at": 0.8,
+        "voice": "HaruOmni",
+        "gain": 2.5
+      },
+      "audio": "Train rhythm, soft hum of the carriage. No other voices.",
+      "caption": "(his recording) \"Friday, 4:40… it's my favourite time of the week.\""
+    },
+    {
+      "prompt": "One continuous take, the frame never moves. It starts EXACTLY on the first image: same framing, same poses, same head angles and hand positions; nobody turns toward the camera and the framing never changes. NOBODY SPEAKS: both mouths stay closed. The train keeps MOVING. [0-3s] Natsuki STAYS SEATED on her own bench on the LEFT the whole time and NEVER stands up; the earphone stays in her ear. Still smiling, she slowly leans forward across the narrow gap between the two benches. [3-8s] She rests her head gently against Haru's shoulder, eyes closing; Haru tilts his head toward hers, both still sitting on their own facing benches, golden light filling the carriage. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "mute": true,
+      "caption_parts": [
+        [
+          6.2,
+          7.95,
+          "各駅停車 THE LOCAL TRAIN · Ep 7"
+        ]
+      ],
+      "audio": "Train rhythm, velvet seat creak, warm carriage hum. No voices.",
+      "caption": "各駅停車 THE LOCAL TRAIN · Ep 7"
+    }
+  ],
+  "handoff_soften": true,
+  "music_options": {
+    "A_guitar_cello": "Soft fingerpicked nylon-string guitar and warm solo cello, 68 BPM, coastal autumn nostalgia.",
+    "B_felt_piano": "Intimate felt piano with subtle room reverb and warm upright bass, 66 BPM, gentle and tender.",
+    "C_rhodes_breeze": "Warm Rhodes electric piano with brushed snare and soft acoustic guitar, 72 BPM, golden-hour calm.",
+    "D_strings_minimal": "Sparse chamber strings and delicate acoustic guitar harmonics, 64 BPM, bittersweet and airy."
+  },
+  "hook": {
+    "text": "They hadn't spoken since the fight.\nThen he held out one earphone.",
+    "start": 0,
+    "end": 3.6
+  }
+}
