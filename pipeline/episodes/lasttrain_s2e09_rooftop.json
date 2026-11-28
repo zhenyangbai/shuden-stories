@@ -1,0 +1,122 @@
+{
+  "title": "The First Train — Ep 9: The last song",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e09",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Hana wears her olive-green quilted jacket over a cream sweater and her chunky sky-blue knit scarf. Sota wears his big dark charcoal hooded parka with black over-ear headphones around his neck. ONE small old cream-coloured portable radio with a glowing dial sits on the bench between them the whole time. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): the flat rooftop of a small, old local FM radio station building in a harbour town at night: a low wooden bench runs ACROSS the frame in the foreground facing the camera; behind it a low painted metal railing, a small unlit antenna mast off to one side, and beyond the railing the glittering lights of the town sloping down to a dark harbour, a few stars in the sky. One small warm lamp on the rooftop. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot: both people sit on the bench facing the camera, seen from the waist up, faces large and clear. This exact angle never changes. SEASON: early spring, about 1:00 a.m., a clear cold night: the harbour town's lights glitter below, a few stars, a warm glow from the small radio's dial and a single rooftop lamp. MOOD: tender, bittersweet, quiet — the night before she leaves.",
+  "music": "Slow Japanese 1980s city-pop ballad instrumental, like the last song on a late-night radio show: mellow electric piano, soft fretless bass, gentle drum machine, around 72 BPM, nostalgic and tender.",
+  "ref_prompt": "Hana and Sota sit side by side on a low wooden bench on the rooftop, facing the camera, close but not touching: Hana on the LEFT, Sota on the RIGHT, both seen from the waist up, faces large and clear. Between them on the bench sits ONE small old cream-coloured portable radio with a glowing dial (no text, no logo). Behind them a low railing and the night-time harbour town lights.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both already seated as in the reference. NOBODY ON SCREEN SPEAKS: both mouths stay closed. [0-4s] They sit quietly listening to the little radio between them. [4-8s] Hana's face changes; she turns sharply to look at Sota, surprised and hurt. Sota keeps looking straight ahead at the town lights.",
+      "mute": true,
+      "voiceover": {
+        "text": "…今夜で、この番組は、最終回です。",
+        "at": 0.2,
+        "voice": "Charon",
+        "style": "[warm, low, intimate late-night radio DJ, calm, a little wistful]",
+        "gain": 1.4
+      },
+      "caption": "RADIO: \"…Tonight is the final episode of this show.\"",
+      "caption_parts": [
+        [
+          0.2,
+          4.6,
+          "RADIO: \"…Tonight is the final episode\nof this show.\""
+        ]
+      ],
+      "audio": "A faint night breeze, distant harbour sounds, a soft crackle from the little radio. No voices on screen."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. [0-3s] Hana, still looking at him, asks her question, SPEAKING ALOUD, her lips visibly moving in sync. [3-7s] Sota, eyes on the town lights, answers simply, SPEAKING ALOUD, his lips visibly moving, a small calm smile. [7-8s] Hana stares at him, lips pressed together.",
+      "speaker": "Hana, then Sota (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "最終回って…どうして？ — …夜は、もういいかなって。",
+      "caption": "\"The final episode… why?\"\n\"…I think I'm done with nights.\"",
+      "caption_parts": [
+        [
+          0.5,
+          3.4,
+          "\"The final episode… why?\""
+        ],
+        [
+          4.8,
+          7.4,
+          "\"…I think I'm done with nights.\""
+        ]
+      ],
+      "audio": "Night breeze, the radio's soft hiss, their two quiet voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. NOBODY ON SCREEN SPEAKS: both mouths stay closed. [0-4s] They both look down at the little radio between them as it speaks. [4-8s] Hana slowly lifts her eyes to Sota, her eyes glistening; he keeps looking at the radio, a gentle, sad smile.",
+      "mute": true,
+      "voiceover": {
+        "text": "最後の一曲です。…始発で行く人へ。",
+        "at": 0.3,
+        "voice": "Charon",
+        "style": "[warm, low, intimate late-night radio DJ, gentle and tender]",
+        "gain": 1.4
+      },
+      "caption": "RADIO: \"One last song. …For the one leaving on the first train.\"",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "RADIO: \"One last song.\n…For the one leaving on the first train.\""
+        ]
+      ],
+      "audio": "Night breeze, the radio's hiss as a song begins to fade in. No voices on screen."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. [0-3s] Sota turns to Hana with a soft, brave smile and says his line, SPEAKING ALOUD, his lips visibly moving. [3-8s] Hana's lips press together; she smiles through tears and slowly leans her head against his shoulder; he stays still. Nobody else speaks. Hold to the last frame.",
+      "speaker": "Sota only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Hana says nothing)",
+      "line": "…いってらっしゃい。",
+      "voiceover": {
+        "text": "…ずるいよ。",
+        "at": 4.4,
+        "voice": "Aoede",
+        "style": "[barely audible whisper, close to the mic, sad]",
+        "gain": 1.6
+      },
+      "caption": "\"…Have a safe trip.\"",
+      "caption_parts": [
+        [
+          0.3,
+          3.0,
+          "\"…Have a safe trip.\""
+        ],
+        [
+          4.4,
+          6.4,
+          "(…That's not fair.)"
+        ],
+        [
+          6.6,
+          7.95,
+          "始発 THE FIRST TRAIN · Ep 9"
+        ]
+      ],
+      "audio": "Night breeze, the faint song from the radio, Sota's soft voice."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 4,
+      "refs": "refs_s2e09b"
+    }
+  ],
+  "music_options": {
+    "A_piano": "Tender night piano ballad, slow and intimate, around 62 BPM, the last night before a goodbye, warm and aching.",
+    "B_acoustic": "Soft fingerpicked acoustic guitar with a faint string pad under city lights at night, around 66 BPM, bittersweet and loving.",
+    "C_strings": "Slow cinematic strings swelling gently over soft piano, around 60 BPM, a starry rooftop goodbye, emotional but restrained.",
+    "D_citypopballad": "Slow Japanese 1980s city-pop ballad instrumental, like the last song on a late-night radio show: mellow electric piano, soft fretless bass, gentle drum machine, around 72 BPM, nostalgic and tender."
+  },
+  "hook": {
+    "text": "His last show.\nHis last song… for her.",
+    "start": 0,
+    "end": 3.6
+  }
+}

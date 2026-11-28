@@ -1,0 +1,106 @@
+{
+  "title": "The Terminus — Ep 7: The Bridge",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e07d",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos) with deep side pockets and his chunky mustard-yellow knitted scarf, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket, her cherry-red knitted scarf, BARE hands (no mittens, no gloves) and a vintage film camera (no visible brand) on a strap. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): An old weathered wooden railway trestle bridge over a wide FROZEN river in rural Hokkaido at DAWN: the snowy track and wooden handrail recede behind them, snowy hills and bare birch trees beyond; the low rising sun glows on the horizon exactly in the centre of the frame BETWEEN their heads, with a golden SUN PILLAR rising from it; glittering diamond dust in the air. RIN is on the LEFT and TAKUMI on the RIGHT, standing close, shoulders almost touching. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, frontal MEDIUM CLOSE-UP from the chest up, both faces LARGE, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter dawn: the rising sun backlighting them with warm golden rim light on hair, earmuffs and breath, soft light bouncing off the snow onto their faces, glittering diamond dust, NO falling snow. MOOD: luminous, sweet, playful, then bittersweet.",
+  "music": "Sunrise city-pop instrumental: shimmering 80s electric piano, a bright chorus-guitar melody, warm synth pads, round bass and a soft laid-back beat, a little music-box sparkle, around 84 BPM, hopeful, sweet and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "ref_prompt": "Rin on the left holds her film camera near her chin with both hands, looking sideways up at Takumi with a teasing smile; Takumi on the right looks down at her, embarrassed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. MINIMAL, SLOW MOVEMENT. [0-3s] Rin looks up at Takumi with a teasing smile, holding her film camera near her chin; both mouths closed. [3-5s] Rin says one short line to him, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together, looking away shyly. [5-8s] Rin turns the camera around in her hands so the lens points back at the two of them, and starts to raise it. Rin does NOT touch her earmuffs, hair or scarf. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else). Takumi never speaks in this shot.",
+      "line": "一緒に撮ろう。",
+      "caption": "THE TERMINUS\nEp 7 · The Bridge\n\"Let's take one together.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE TERMINUS\nEp 7 · The Bridge"
+        ],
+        [
+          3.1,
+          5.0,
+          "\"Let's take one together.\""
+        ]
+      ],
+      "audio": "A still, cold dawn: a faint wind, the soft creak of old wooden planks, her one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. ONLY THESE SIMPLE, SLOW MOVEMENTS. [0-1.5s] Rin holds her film camera out in front of them at arm's length with her RIGHT hand, slightly above head height, the lens pointing back at their two faces; the camera stays in her hand the whole time. [1.5-3.5s] Takumi, leaning down toward her, says one short reluctant line, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, smiling. [3.5-5s] Rin leans her head against his so they are CHEEK TO CHEEK, both looking up at the camera in her hand. [5-5.5s] She presses the shutter once. [5.5-8s] They stay cheek to cheek a moment longer; Rin laughs softly with her lips closed, Takumi smiles for the first time, a real shy smile. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else). Rin never speaks in this shot.",
+      "line": "…写真、苦手なんだけど。",
+      "caption": "\"…I hate having my photo taken.\"",
+      "caption_parts": [
+        [
+          0.2,
+          2.3,
+          "\"…I hate having my photo taken.\""
+        ]
+      ],
+      "audio": "Faint wind, his one quiet line, then a single crisp mechanical film-camera SHUTTER CLICK at about 5 seconds, a soft laugh. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. SMOOTH, CONTINUOUS MOVEMENT from the very first frame. [0-1.5s] Still cheek to cheek, Rin slowly lowers the camera from above their heads down to her chest and holds it there; they ease apart a little but stay very close, shoulders touching; both mouths closed. [1.5-3.5s] Rin, looking out at the sunrise, asks softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [3.5-4.5s] A short pause. [4.5-7s] Takumi, looking at the sunrise, answers quietly, SPEAKING ALOUD, his lips visibly moving in sync, with a short pause in the middle; Rin is SILENT. [7-8s] Rin looks up at him, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin, then Takumi (each speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "終わったら、どうするの？ — 札幌。…凛は？",
+      "caption": "\"When it's over, what will you do?\"\n\"Sapporo. …And you, Rin?\"",
+      "caption_parts": [
+        [
+          1.6,
+          3.6,
+          "\"When it's over, what will you do?\""
+        ],
+        [
+          4.6,
+          7.1,
+          "\"Sapporo. …And you, Rin?\""
+        ]
+      ],
+      "audio": "Faint wind, the creak of wooden planks, their two quiet voices. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. They stand very close, shoulders touching; Rin holds her film camera lowered at her chest. MINIMAL MOVEMENT. [0-1s] Rin lowers her eyes. [1-2.5s] Rin answers with one quiet word, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [2.5-8s] Silence: both look out at the sunrise, still standing close; Takumi's jaw tightens, his eyes sad, lips closed; Rin's fingers tighten around the camera. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying EXACTLY this one word and nothing else — no word before or after it). Takumi never speaks aloud in this shot.",
+      "line": "…東京。",
+      "caption": "\"…Tokyo.\"",
+      "caption_parts": [
+        [
+          1.1,
+          2.6,
+          "\"…Tokyo.\""
+        ],
+        [
+          4.6,
+          7.0,
+          "(Takumi, thinking) \"…If only I could tell her not to go.\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…行くなって、言えたら。",
+        "at": 4.4,
+        "voice": "OmniTakumi",
+        "gain": 1.4
+      },
+      "audio": "Faint wind, her single quiet word, then only the wind and distant ice cracking. No other voices."
+    }
+  ],
+  "corner_tag": "あと4日 · 4 days left",
+  "first_frame": "refs_s3e07d/opening.png",
+  "music_options": {
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP7_cutecitypop": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering, slowing and softening for the bittersweet ending. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP17_sunrisepolaroid": "Sunrise city-pop instrumental: shimmering 80s electric piano, a bright chorus-guitar melody, warm synth pads, round bass and a soft laid-back beat, a little music-box sparkle, around 84 BPM, hopeful, sweet and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP13_duskradio": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dawn on a snowy wooden bridge, a golden sun pillar; she teases him and says let's take a photo together — the music starts audibly from the very first second, light, warm and playful. 8-16 s: he grumbles that he hates photos, she lifts the camera and they lean cheek to cheek for a selfie, the shutter clicks — sweet, bubbly and heart-fluttering. 16-24 s: she lowers the camera and quietly asks what he will do when it is over; he says Sapporo, and asks about her — the music softens and slows, wistful, staying gentle under the voices. 24-32 s: she says Tokyo; silence; he thinks he wishes he could tell her not to go — tender, aching and bittersweet, ending on a soft, unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "4 days left.\nShe's photographed everything here. Except them.",
+    "start": 0,
+    "end": 3.6
+  }
+}

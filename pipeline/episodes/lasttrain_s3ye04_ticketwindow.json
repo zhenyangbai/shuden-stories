@@ -1,0 +1,89 @@
+{
+  "title": "The Terminus — Ep 4: The Ticket Window",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e04g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos, no badges), his chunky mustard-yellow knitted scarf, brown trousers and dark boots, no hat, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket, her cherry-red knitted scarf, dark trousers and brown boots, a small beige shoulder bag, and a vintage film camera (no visible brand) on a strap. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The tiny old wooden ticket window of the terminus station, seen from the waiting-room side: a worn wooden counter under an open sliding window in a weathered plank wall; inside the booth an old brass ticket-dating press, a small wooden rack of plain blank card tickets (no printing), an ink pad and a small wooden hand stamp; a single warm pendant lamp hangs above the counter inside; a window behind the booth shows a deep-blue snowy dusk. TAKUMI stands INSIDE the booth behind the counter; RIN stands OUTSIDE on the LEFT, leaning on the counter. No signs, no posters, no timetables, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, frontal MEDIUM shot framed from just above their heads down to about the waist, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter dusk: deep blue twilight outside, a single warm pendant lamp casting golden light on both faces and the counter, dust motes in the light, faint breath vapour. MOOD: nostalgic, tender, a first glimpse of who he is.",
+  "music": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "ref_prompt": "Takumi stands inside the booth behind the counter stamping a card ticket with the brass press; Rin leans in at the counter on the LEFT, watching him, her face turned three-quarters toward him.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame. NOBODY SPEAKS: both mouths stay closed the whole time. VERY SIMPLE, SLOW, MINIMAL MOVEMENT. [0-8s] Takumi stands still behind the counter holding ONE small blank card ticket in both hands at chest height, looking down at it quietly and fondly; once, slowly, he turns it over in his fingers. He does NOT stamp anything and does NOT touch the brass press or the stamp; they stay still on the counter. Rin leans on the counter, watching him, a small curious smile. Only gentle breathing and small blinks otherwise. Rin does NOT touch her earmuffs, hair or scarf.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 4 · The Ticket Window",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 4 · The Ticket Window"
+        ]
+      ],
+      "audio": "The soft hum of the lamp, wind outside, the faint rustle of card. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, exactly as in the start frame: NO cuts, NO zoom. [0-1s] Rin lifts her chin from her hand and looks up at Takumi. [1-3.5s] Rin asks softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [3.5-8s] Takumi pauses and looks down at the card ticket lying on the counter, thinking, his hands still; Rin waits, watching him, lips closed. Minimal, slow movement. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Takumi never speaks in this shot.",
+      "line": "…どうして、ここを選んだの？",
+      "caption": "\"…Why did you choose this place?\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.7,
+          "\"…Why did you choose this place?\""
+        ]
+      ],
+      "audio": "The lamp's hum, wind outside, her soft voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, exactly as in the start frame: NO cuts, NO zoom. Minimal, slow movement. [0-1s] Takumi keeps looking down at the card ticket on the counter. [1-5s] Takumi, looking down at the ticket, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [5-8s] Rin's face softens into a gentle smile as she looks at him; Takumi glances up at her. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks in this shot.",
+      "line": "じいちゃんの駅だから。最後まで、見届けたくて。",
+      "caption": "\"It was my grandpa's station. I want to see it through to the end.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.0,
+          "\"It was my grandpa's station.\""
+        ],
+        [
+          3.0,
+          5.4,
+          "\"I want to see it through to the end.\""
+        ]
+      ],
+      "audio": "The lamp's hum, wind outside, his quiet voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, exactly as in the start frame: NO cuts, NO zoom. ONLY THESE FEW SIMPLE, SLOW MOVEMENTS, nothing else. [0-1.5s] Rin lays her bare LEFT hand flat on the counter, palm down, fingers together, between them; her LEFT hand stays flat on the counter until 4s. Her right hand stays down at her side, out of the way. [1.5-2.3s] Takumi presses the small wooden hand stamp once onto the open blue ink pad on the counter. [2.3-3.5s] He presses the inked stamp gently straight down onto the BACK OF HER LEFT HAND — in the centre of the back of the hand, between the knuckles and the wrist, NOT on her fingers — ONE time, holds it for a moment, lifts it straight up and puts it down on the counter. His other hand stays still. [3.5s onward] A CLEARLY VISIBLE STAMP MARK is now printed in the CENTRE OF THE BACK OF HER LEFT HAND (not on the fingers): a bold DARK-BLUE INK SNOWFLAKE, about the size of a large coin, crisp and easy to see against her pale skin (a simple six-armed snowflake shape, no letters). Her fingers have NO marks. The snowflake stays on the back of her LEFT hand, clearly visible, until the very end of the shot — it never moves, fades or disappears, and there is only ONE snowflake. [4-5s] Rin raises her LEFT hand to chest height and turns the back of it toward the camera to look at the blue snowflake, then turns her face toward Takumi so her face and mouth are clearly visible to the camera; she keeps her LEFT hand raised with the snowflake on its back facing the camera until the end. [5-7.5s] Rin, smiling, says exactly ONE short line, SPEAKING ALOUD, her lips clearly opening and closing with every syllable, in sync. [7.5-8s] Rin keeps smiling with her lips closed. Takumi is SILENT the whole time, lips pressed together; after the stamp he looks away with a shy, embarrassed smile. Nobody touches anything else. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only, one line only, between 5 and 7.5 seconds, speaking aloud with clearly visible lip movement. She says EXACTLY these six syllable groups and nothing else — no word before them (no 「いや」, no 「えー」), no word after them: 「洗えないじゃん、これ。」 Takumi never speaks.",
+      "line": "…洗えないじゃん、これ。",
+      "caption": "\"…Now I can't wash this off.\"",
+      "caption_parts": [
+        [
+          5.1,
+          7.6,
+          "\"…Now I can't wash this off.\""
+        ]
+      ],
+      "audio": "The lamp's hum, two soft taps of a rubber stamp (ink pad, then her hand), wind outside, her soft voice. No other voices."
+    }
+  ],
+  "corner_tag": "あと7日 · 7 days left",
+  "first_frame": "refs_s3e04g/opening.png",
+  "music_options": {
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP7_cutecitypop": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP13_duskradio": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP11_sweetbells": "Sweet winter city-pop instrumental: twinkling glockenspiel and synth bells over warm Rhodes chords, soft round bass, gentle shaker and rim clicks, around 86 BPM, cute, airy and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a tiny old ticket window at snowy dusk under a warm lamp, he quietly looks at an old card ticket while she watches him — the music starts audibly from the very first second, warm, nostalgic and gentle. 8-16 s: she softly asks why he chose this place — curious and tender, staying soft under the voice. 16-24 s: he says it was his grandpa's station and he wants to see it through to the end — touching, a small emotional swell. 24-32 s: she holds out her hand and he stamps a little snowflake on it; she grins — sweet, playful sparkle, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "He's the last attendant\nthis station will ever have.",
+    "start": 0,
+    "end": 3.6
+  }
+}

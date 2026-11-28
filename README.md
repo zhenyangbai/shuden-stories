@@ -7,7 +7,7 @@ Repository for the **終電 Last Train Stories** production pipeline and its age
 ```
 .
 ├── pipeline/          # Video, audio, reference-frame, caption, and review pipeline
-│   ├── seasons/       # Season definitions (S1–S4 + template)
+│   ├── seasons/       # Season definitions (S1–S5 + template)
 │   ├── episodes/      # Generated & locked episode JSON specs
 │   ├── scripts/       # Render loop, queue, and QA helper scripts
 │   └── README.md      # Detailed pipeline architecture & usage

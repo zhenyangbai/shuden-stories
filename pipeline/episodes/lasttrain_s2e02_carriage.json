@@ -1,0 +1,106 @@
+{
+  "title": "The First Train — Ep 2: That voice",
+  "resolution": "1080p",
+  "music_volume": 0.24,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e02",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Hana wears her olive-green quilted jacket over a white T-shirt, a chunky sky-blue knit scarf wrapped around her neck, dark jeans and worn boots; a plain canvas tote bag (no print) on her lap. Sota wears his big dark charcoal hooded parka zipped up, dark trousers and sneakers, black over-ear headphones around his neck; he looks exhausted after a night of work. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): the inside of an old, slightly worn two-car local train on a coastal line, at sunrise: a long bench seat upholstered in faded warm-red moquette runs ACROSS the frame from left to right, facing the camera; behind it a row of wide windows with rounded corners shows ONLY open, calm Seto Inland Sea and a few small far-away islands near the horizon, the low sun rising over the water. Nothing is close to the windows: NO poles, NO posts, NO railings, NO wires, NO buildings outside, just distant sea and islands. The train glides very gently; the distant islands drift only VERY slowly from LEFT to RIGHT, barely moving. Silver grab poles at each end of the bench, a row of hanging straps along the top of the frame, warm cream walls. No advertisements, no maps, no signs, no screens, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal view from the opposite bench across the aisle: the seat is parallel to the bottom of the frame; both people are seen from about the thighs up, faces large and clear. This exact angle never changes. SEASON: midwinter, a few mornings later, about 5:20 a.m., sunrise: the sun is just rising over the sea, flooding the carriage with low golden light through the windows; warm, quiet, sleepy. MOOD: intimate and quietly funny — a small, secret discovery.",
+  "music": "Light, curious and gently comic: celesta / music-box melody over soft pizzicato strings and a little glockenspiel, around 90 BPM, a tiptoeing 'small secret discovery' feeling, warm and sweet, never silly.",
+  "ref_prompt": "Hana sits on the LEFT part of the long bench seat facing the camera, holding her phone face-down in both hands on her lap, one small white wired earbud in her left ear, its thin white cable running down to the phone; her canvas tote beside her. Sota sits asleep at the RIGHT end of the same bench, a gap of empty seat between them, his head resting against the window pillar, eyes closed, mouth closed, hands in his parka pockets, headphones around his neck. Golden sunrise light on both.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves; the sea and islands drift slowly past the windows behind them. [0-3s] Hana sits listening to her earbud, phone face-down in her hands, relaxed, eyes half-closed in the warm light; her lips stay closed. [3-5s] Her eyes open fully; she goes completely still, listening hard. [5-8s] Very slowly she turns her head and looks along the bench at the sleeping man at the other end. Sota sleeps on, eyes closed, mouth closed. NOBODY SPEAKS in this shot.",
+      "mute": true,
+      "voiceover": {
+        "text": "…今夜は、ここまで。おやすみなさい。",
+        "at": 0.3,
+        "voice": "Charon",
+        "style": "[warm, low, intimate late-night radio DJ, slightly sleepy]",
+        "gain": 1.4
+      },
+      "caption": "\"…That's all for tonight. Good night.\"",
+      "caption_parts": [
+        [
+          0.3,
+          4.6,
+          "\"…That's all for tonight. Good night.\""
+        ]
+      ],
+      "audio": "The soft rhythmic clatter of train wheels, a gentle sway creak, faint tinny radio from her earbud. No voices on screen."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change; the sea drifts slowly past behind them. NOBODY SPEAKS: both mouths stay closed the whole time. [0-3s] Hana looks down at the phone in her hands, then back at Sota, her lips pressed together, eyes narrowing in suspicion. [3-6s] She leans a little towards him along the bench, studying his face. [6-8s] Sota, still asleep, shifts slightly, his head settling against the window pillar again.",
+      "mute": true,
+      "voiceover": {
+        "text": "…この声？",
+        "at": 1.0,
+        "voice": "Aoede",
+        "style": "[softly whispering, stunned]",
+        "gain": 1.6
+      },
+      "caption": "(…That voice?)",
+      "caption_parts": [
+        [
+          1.0,
+          6.0,
+          "(…That voice?)"
+        ]
+      ],
+      "audio": "Train wheels, the carriage creaking softly. No voices at all."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change; the scenery outside glides from LEFT to RIGHT. [0-2s] Hana is still leaning slightly towards Sota, watching him. [2-4s] Sota, fast asleep with his eyes closed, smiles faintly and mumbles his line in his sleep, SPEAKING ALOUD softly: his lips visibly move in sync with the words, eyes staying closed. [4-8s] Hana's eyes go wide; she clamps a hand over her mouth to stop herself laughing, her shoulders shaking silently. Hana makes no sound. Sota sleeps on, mouth closed.",
+      "speaker": "Sota (asleep, sleepily mumbling aloud with eyes closed and clearly visible lip movement; saying exactly these words, nothing added; Hana says nothing)",
+      "line": "…おやすみなさい…",
+      "voiceover": {
+        "text": "おやすみなさい",
+        "at": 2.25,
+        "voice": "Charon",
+        "style": "[sleepy mumble, soft and quick]",
+        "gain": 1.5
+      },
+      "caption": "\"…good night…\"",
+      "caption_parts": [
+        [
+          2.1,
+          4.6,
+          "\"…good night…\""
+        ]
+      ],
+      "audio": "Train wheels, a soft creak, Sota's sleepy mumble, a stifled breath of laughter from Hana."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change; golden light. [0-2s] Hana lowers her hand, still smiling, and takes the white earbud out of her ear. [2-5s] She looks at the sleeping Sota and whispers to him very softly, SPEAKING ALOUD, her lips visibly moving in sync with her words; Sota stays asleep, mouth closed. [5-8s] She turns to face forward with a private, delighted little smile, the sunrise warm on her face. Hold to the last frame.",
+      "speaker": "Hana (whispering aloud with clearly visible lip movement; saying exactly these words, nothing added; Sota says nothing)",
+      "line": "…おやすみなさい、DJさん。",
+      "caption": "\"…Good night, Mr. DJ.\"",
+      "caption_parts": [
+        [
+          2.2,
+          5.6,
+          "\"…Good night, Mr. DJ.\""
+        ],
+        [
+          6.2,
+          7.9,
+          "始発 THE FIRST TRAIN · Ep 2"
+        ]
+      ],
+      "audio": "Train wheels slowing a little, the carriage creaking, Hana's whisper."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 1,
+      "refs": "refs_s2e02b"
+    }
+  ],
+  "hook": {
+    "text": "Her favourite night-radio DJ…\nsounds very familiar.",
+    "start": 0,
+    "end": 3.6
+  }
+}

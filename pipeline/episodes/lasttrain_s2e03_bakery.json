@@ -1,0 +1,105 @@
+{
+  "title": "The First Train — Ep 3: On air",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e03",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. WARDROBE (identical in every shot): Hana wears a white baker's jacket with the sleeves pushed up and a beige canvas apron dusted with flour; her hair is in her messy half-up ponytail, tied back with a sky-blue cotton bandana; a little flour on her forearms. She is alone in the kitchen. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): the small back kitchen of an old neighbourhood bakery before dawn: a long stainless-steel worktable dusted with flour runs ACROSS the frame in the foreground; behind it, on the left, the warm orange glow of a deck oven with its door closed; on the right, wooden racks of empty baking trays; a small square window showing deep-blue pre-dawn sky; on a wooden shelf at shoulder height on the right sits ONE small, old, cream-coloured radio with a round speaker grille and two knobs (no screen, no text, no logo). Warm tungsten work light, flour dust drifting in the air. No signs, no labels, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON medium shot across the worktable: Hana is seen from the waist up, facing the camera, her face large and clear; the radio is clearly visible beside her. This exact angle never changes. SEASON: midwinter, 5:30 a.m., still dark blue outside the small window; inside, the warm orange glow of the oven, a little steam, flour dust floating in the light. MOOD: cosy, private and funny — she is alone, and the radio is talking about her.",
+  "music": "Playful jazz-café trio at low volume: brushed drums, walking upright bass, light piano comping with a cheeky little melody, around 95 BPM, warm and charming, a secret being told.",
+  "ref_prompt": "Hana stands behind the steel worktable facing the camera, both hands pressed into a large ball of pale dough on the floured table, sleeves pushed up, looking down at her work with a calm, sleepy face. The small cream-coloured radio sits on the shelf at her right shoulder. She is seen from the waist up, her face large and clear.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. [0-8s] Hana kneads the dough with steady, practised pushes of the heels of her hands, flour puffing softly in the warm light; she is half-listening to the little radio on the shelf beside her, calm and sleepy. At about 5 s her hands slow down and she glances sideways at the radio. Her mouth stays closed: she does not speak at all. Nobody else is in the room.",
+      "mute": true,
+      "voiceover": {
+        "text": "…今朝、始発で、知らない人に、おはようございますって言われまして。",
+        "at": 0.3,
+        "voice": "Charon",
+        "style": "[warm, low, intimate late-night radio DJ, amused, chatting to listeners]",
+        "gain": 1.4
+      },
+      "caption": "RADIO: \"This morning on the first train, a stranger said 'good morning' to me.\"",
+      "caption_parts": [
+        [
+          0.3,
+          7.8,
+          "RADIO: \"This morning on the first train,\na stranger said 'good morning' to me.\""
+        ]
+      ],
+      "audio": "The soft thump and slap of dough on steel, the hum of the oven, a faint crackle from the small radio. No human voices."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-2s] Hana's hands stop dead in the dough. [2-5s] She slowly straightens up and turns her head to stare at the little radio, eyes going wide, her floury hands hovering in the air. [5-8s] She stays frozen, lips pressed together, a flush creeping into her cheeks. She does not speak at all.",
+      "mute": true,
+      "voiceover": {
+        "text": "僕、寝ぼけてて…おやすみなさいって、返しちゃったんです。",
+        "at": 0.4,
+        "voice": "Charon",
+        "style": "[warm, low late-night radio DJ, sheepish, laughing at himself]",
+        "gain": 1.4
+      },
+      "caption": "RADIO: \"I was half asleep… so I said 'good night' back.\"",
+      "caption_parts": [
+        [
+          0.4,
+          7.8,
+          "RADIO: \"I was half asleep…\nso I said 'good night' back.\""
+        ]
+      ],
+      "audio": "The oven hum, a faint radio crackle, Hana's small sharp intake of breath. No human voices."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-3s] Hana's hands stop in the dough again and she turns her head to stare at the radio; then she slowly brings both floury hands up and presses them over her mouth and nose. [3-6s] Above her hands her eyes crinkle: she is smiling hard behind them, cheeks pink, shoulders lifting with a silent giggle. [6-8s] She turns half away from the radio, embarrassed and delighted. She makes no sound and does not speak.",
+      "mute": true,
+      "voiceover": {
+        "text": "…その人、ちょっと笑ってたな。また、会えるかな。",
+        "at": 0.5,
+        "voice": "Charon",
+        "style": "[warm, low late-night radio DJ, soft and a little shy]",
+        "gain": 1.4
+      },
+      "caption": "RADIO: \"She laughed a little. …I hope I see her again.\"",
+      "caption_parts": [
+        [
+          0.5,
+          7.8,
+          "RADIO: \"She laughed a little.\n…I hope I see her again.\""
+        ]
+      ],
+      "audio": "The oven hum, the radio crackle, a muffled breath of laughter. No human voices."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-2s] Hana lowers her hands; there is a faint smudge of flour on her cheek. She looks at the little radio. [2-5s] She answers it softly, SPEAKING ALOUD, her lips visibly moving in sync with her words, a small private smile. [5-8s] She turns back to the dough and gives it one firm, happy push with both hands, still smiling. Hold to the last frame.",
+      "speaker": "Hana (speaking aloud softly with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "…会えますよ。明日も、始発で。",
+      "caption": "\"You will. Tomorrow, on the first train.\"",
+      "caption_parts": [
+        [
+          2.0,
+          5.6,
+          "\"You will.\nTomorrow, on the first train.\""
+        ],
+        [
+          6.2,
+          7.9,
+          "始発 THE FIRST TRAIN · Ep 3"
+        ]
+      ],
+      "audio": "The oven hum, Hana's soft voice, the thump of dough on the table."
+    }
+  ],
+  "music_options": {
+    "A_acoustic": "Warm, bright acoustic guitar and soft ukulele with light hand percussion, around 85 BPM, cosy early-morning bakery, gently happy and a little bashful.",
+    "B_jazzcafe": "Playful jazz-café trio at low volume: brushed drums, walking upright bass, light piano comping with a cheeky little melody, around 95 BPM, warm and charming, a secret being told.",
+    "C_musicbox": "Light, curious and gently comic: celesta / music-box melody over soft pizzicato strings and a little glockenspiel, around 90 BPM, a tiptoeing 'small secret discovery' feeling, warm and sweet, never silly.",
+    "D_piano": "Tender solo felt piano, close and intimate, slowly blooming into a warm, hopeful melody with a soft string pad, around 68 BPM, the feeling of a quiet heart-flutter at dawn."
+  },
+  "hook": {
+    "text": "The radio DJ is talking about her…\nand he has no idea.",
+    "start": 0,
+    "end": 3.6
+  }
+}

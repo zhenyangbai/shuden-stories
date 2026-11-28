@@ -1,0 +1,79 @@
+{
+  "title": "The Crossing — Ep 10: The Crossing",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e10v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears her natural straw sun hat and a sleeveless white summer dress. Yuuto wears his faded teal work shirt and a white towel round his neck, and holds his old bicycle. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small railway level crossing in a Japanese seaside town on a summer late afternoon, golden light. Mei and Yuuto stand side by side, shoulder to shoulder, close behind the lowered black-and-yellow striped barrier arm, which runs across the frame at their waist height; IN FRONT of the barrier, between them and the camera, a single railway track (two steel rails set in the road) runs horizontally across the bottom of the frame from the left edge to the right edge; behind them a low old stone wall with blue hydrangeas, old houses and green hills softly blurred, summer sky. There is NO signal post, NO signal lights, NO crossing sign and NO barrier machinery anywhere in the frame — only the barrier arm. MEI is on the LEFT and YUUTO on the RIGHT. No signs, no lettering, no readable text anywhere, including on any train. FIXED CAMERA: a locked-off, eye-level, frontal two-shot from across the track, both seen from head to feet, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: July, ONE YEAR LATER, golden late-afternoon light, cicadas, the crossing bell. MOOD: homecoming, quiet joy.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Mei has just stepped up beside Yuuto behind the lowered barrier, looking at him with a soft knowing smile; Yuuto turns to her, surprised; the empty track across the foreground.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The crossing bell rings. [0-2s] Yuuto stares at Mei, unable to believe it. [2-5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one soft line with a smile; Yuuto is SILENT. [5-8s] Yuuto's surprise melts into a slow smile, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "…この時間だと思った。",
+      "caption": "THE CROSSING\nEp 10 · The Crossing\n\"…I thought you'd be here at this time.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 10 · The Crossing"
+        ],
+        [
+          2.2,
+          5.2,
+          "\"…I thought you'd be here\nat this time.\""
+        ]
+      ],
+      "audio": "The ding-ding-ding of the crossing bell, cicadas, her one soft line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The bell keeps ringing. [0-1.5s] Yuuto looks at her. [1.5-5s] Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line; Mei is SILENT. [5-8s] Mei's eyes fill; she laughs softly, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+      "line": "…聞こえてたよ。去年の。",
+      "caption": "\"…I heard you. Last year.\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.0,
+          "\"…I heard you.\nLast year.\""
+        ]
+      ],
+      "audio": "The crossing bell, his one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-1.5s] They stand side by side. [1.5-6s] a short cream-and-green local train (no text on it) runs along the track in the FOREGROUND, from left to right, between the camera and them, passing right in front of the barrier; for a few seconds its moving green-and-cream side fills the lower and middle part of the frame and hides them, then its last car clears the frame and they are revealed again; the houses behind them stay still and nothing passes behind them; as it clears they are revealed holding hands. [6-8s] Mei smiles up at Yuuto.",
+      "mute": true,
+      "audio": "The bell, then the rumble and whoosh of a local train passing right in front, cicadas. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-8s] The bell stops. Holding hands, with Yuuto wheeling his bicycle with his other hand, they stand together looking ahead with quiet happy smiles as the golden light glows, lips closed. The barrier stays where it is.",
+      "mute": true,
+      "voiceover": {
+        "text": "…ただいま。",
+        "at": 3.2,
+        "voice": "Aoede",
+        "style": "[softly, a young woman's private inner thought, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          3.2,
+          5.4,
+          "(Mei, thinking) \"…I'm home.\""
+        ]
+      ],
+      "audio": "The bell stopping, cicadas, distant waves. No voices."
+    }
+  ],
+  "corner_tag": "一年後 · One year later",
+  "first_frame": "refs_s5e10v3/opening.png",
+  "hook": {
+    "text": "One year later.\nSame crossing.\nSame time.",
+    "start": 0,
+    "end": 3.6
+  }
+}

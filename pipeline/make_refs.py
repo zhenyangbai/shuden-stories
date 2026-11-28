@@ -87,6 +87,13 @@ def main():
     if "musicopts" in sys.argv:
         import music_options
         music_options.main(sys.argv[sys.argv.index("musicopts") + 1]); print("REFS_DONE"); return
+    if "extend" in sys.argv:   # refs extend <ep.json> <shotN> <src.mp4> <dest.mp4> [seconds]
+        import extend
+        try:
+            extend.main(sys.argv[sys.argv.index("extend") + 1:])
+        except Exception as e:
+            print("EXTEND_FAIL", repr(e)[:800])
+        print("REFS_DONE"); return
     if "fill" in sys.argv:   # refs fill <ep.json> <shotN> <first.jpg> <last.jpg|-> <prompt.txt> <dest.mp4>
         import fill
         fill.main(sys.argv[sys.argv.index("fill") + 1:]); print("REFS_DONE"); return
@@ -278,6 +285,9 @@ def main():
                   "pixel-identical: same framing, same crop, the man on the right in the exact same place and pose. Where she "
                   "was, show the empty round stool, the bare counter and the rainy window behind.")
         print("REFS_DONE"); return
+    if "s3grid" in sys.argv:   # refs s3grid -> Season 3 LinkedIn 16:9 grid poster
+        import runpy
+        runpy.run_path(str(ROOT / "branding/s3/make_grid16x9.py")); print("REFS_DONE"); return
     if "brand" in sys.argv:
         import branding
         branding.main(); print("REFS_DONE"); return

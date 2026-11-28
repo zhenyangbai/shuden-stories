@@ -1,0 +1,72 @@
+{
+  "title": "The Last Train — Ep 4: Autumn",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e04",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. MIO (matches the reference photos of the long-haired woman): a Japanese woman of about 30, Ren's ex; long, glossy, wavy chestnut-brown hair worn loose over one shoulder, bold red lipstick, sharp elegant features, a thin gold necklace; confident, polished and a little cool, with a hint of sadness in her eyes. Voice: cool, poised, slightly teasing. WARDROBE (identical in every shot): Saki wears a tailored charcoal-grey office blazer over a black crew-neck knit top, dark trousers, and carries her worn black leather tote bag over her left shoulder; her soft chin-length dark-brown bob with wispy curtain bangs frames her face; she holds a plain black smartphone in her hand (screen dark or plain soft glow, no text). Ren wears a black canvas barista apron over a crisp white button-down shirt with sleeves rolled to the elbows, his thin round gold-wire glasses, his slightly longer black hair tucked behind his ears. Mio wears a tailored camel wool coat over a cream ribbed turtleneck sweater, a thin gold necklace, bold red lipstick, and her long glossy wavy chestnut-brown hair worn loose over one shoulder. There are only these THREE people in the café (one Saki, one Ren, one Mio). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a small, warm, sunlit specialty coffee shop on the ground floor of an office building on a weekday morning. A chest-high light-wood barista counter runs from the bottom-centre of the frame back into the middle of the room, physically dividing the frame into two clearly separated sides: the BARISTA WORKSPACE on the RIGHT (behind the counter, with a brushed-silver espresso machine, grinder, and wooden back-wall shelves of plain ceramic cups behind the barista) and the CUSTOMER FLOOR on the LEFT (in front of the counter, next to big floor-to-ceiling windows letting in low golden autumn morning sunlight and a couple of potted green plants). The solid wooden counter sits BETWEEN Ren and the customers so Ren's waist and lower body are hidden behind the counter, while Saki stands on the open customer floor to the left of the counter. In the soft-focus background on the customer side near the sunny window, there is a single small wooden café table with one chair. FIXED CAMERA: a locked-off, eye-level medium three-shot looking along the counter: Saki stands in the left foreground on the customer side facing right across the counter; the wooden counter top is in the middle between them; Ren stands behind the counter on the right facing left across the counter towards Saki; the small window table is visible between them in the soft-focus background. This exact angle never changes. SEASON: early autumn weekday morning, about 8:30 a.m. Low golden morning sunlight streams through the big window on the left, catching the gentle wisps of steam rising from the espresso machine and casting warm honey light across the wooden counter. MOOD: bright, quiet morning warmth that turns in an instant from a shy, happy coincidence into breathless tension.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "The chest-high wooden barista counter runs through the middle of the frame BETWEEN Saki on the left and Ren on the right, clearly separating them. On the RIGHT side, BEHIND the wooden counter (inside the barista workspace, with the silver espresso machine behind him and the wooden counter in front of his waist), Ren stands in his black barista apron and white shirt, wearing his thin round gold-wire glasses, looking down in quiet concentration as he pours steamed milk from a small stainless-steel barista pitcher into a white ceramic cup (no cloth or rag anywhere). On the LEFT side, IN FRONT of the counter on the customer floor, Saki stands in her grey blazer with her black leather tote on her shoulder, looking down at the black smartphone in her hands. The small wooden café table and chair by the sunny window in the soft-focus background are COMPLETELY EMPTY — there are only TWO people in the frame (Saki and Ren).",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. The small window table in the background is completely empty. [0-3s] Ren stands ALONE behind the wooden counter on the RIGHT, looking down in quiet concentration as he carefully pours steamed milk from a small stainless-steel barista pitcher into a white ceramic cup, finishing a latte; the customer floor to the left of the counter is completely empty. [3-8s] Saki walks into the frame from the LEFT up to the customer side of the wooden counter, carrying her black leather tote over her left shoulder, her eyes completely fixated downward on the black smartphone screen in her hands without looking up at Ren at all. Behind the counter on the right, Ren finishes pouring and sets the stainless-steel milk pitcher and the cup on its saucer down on the counter, still looking down at his work. Neither of them looks up at the other yet. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both of them keep their mouths gently closed the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 4 · The café",
+      "audio": "Soft espresso machine hiss, the gentle pour of steamed milk, Saki's light footsteps walking up to the counter, ceramic cup and metal pitcher set down softly, quiet morning street ambience. No voices."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. There are ONLY TWO people in the café in this shot (Saki and Ren); the small window table in the background remains completely empty. [0-2s] Ren looks up from the counter towards his customer at the exact moment Saki lifts her head from her phone and looks straight at Ren; their eyes lock across the counter, they recognise each other, and both freeze in quiet astonishment. [2-8s] Once Saki sees Ren, she NEVER looks away and NEVER glances back down at her phone — she keeps her head raised and her eyes locked directly on Ren's face for the entire rest of the shot right through the final frame. Looking straight into Ren's eyes with wide, surprised eyes, Saki asks her question softly in disbelief, SPEAKING ALOUD while looking directly at Ren with her lips visibly moving in sync with every syllable. ONLY SAKI SPEAKS in this shot: Ren does NOT speak or mouth any words — he keeps looking back at Saki with his lips gently closed in a caught-off-guard, surprised expression right to the last frame.",
+      "speaker": "Saki ONLY (looking straight at Ren's face without looking away, speaking aloud softly in surprise with clearly visible lip movement; Ren stays completely silent with his lips closed)",
+      "line": "…れんさん？ ここで働いてるんですか？",
+      "caption": "…Ren? You work here?",
+      "caption_parts": [
+        [
+          3.2,
+          7.8,
+          "…Ren? You work here?"
+        ]
+      ],
+      "audio": "A ceramic cup set down on wood, Saki's soft surprised voice only (Ren makes no sound), gentle café ambience."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. There are ONLY TWO people in the café in this shot (Saki and Ren); the small window table in the background remains completely empty — nobody else is in the frame. [0-5s] Ren's surprise melts into a small, shy warm smile; keeping his hands resting lightly on the wooden counter by the cup, he answers quietly, SPEAKING ALOUD with his lips visibly moving in sync with every syllable. ONLY REN SPEAKS in this shot: Saki does NOT speak or mouth any words — she keeps her lips gently closed in a shy, happy smile, looking at him. [5-8s] Saki's closed-lip smile widens warmly as she looks across the sunlit counter at Ren, and the two of them share a quiet, happy moment, both keeping their mouths gently closed after Ren finishes his line.",
+      "speaker": "Ren ONLY (speaking aloud, warmly and quietly, with clearly visible lip movement; Saki stays silent with her lips closed)",
+      "line": "まいあさですよ。あなたのかいしゃの真下です。",
+      "caption": "Every morning. Right below your office.",
+      "caption_parts": [
+        [
+          1.0,
+          5.8,
+          "Every morning. Right below your office."
+        ]
+      ],
+      "audio": "Ren's calm warm voice only, soft espresso steam, quiet morning café ambience."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. The small window table in the background is COMPLETELY EMPTY. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the charcoal-grey blazer holding the black smartphone in the left foreground) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part, NEVER mouth words, and NEVER move at all. [0-4s] Mio (the woman with long wavy chestnut-brown hair, bold red lipstick, cream turtleneck and camel wool coat) steps in from the left and stands on the customer side of the counter right beside Saki, facing Ren across the counter. As Mio approaches and speaks her line aloud in a cool, poised voice (with ONLY Mio's red-lipsticked lips visibly moving in sync), Ren remains calm, mature and composed behind the counter — keeping a gentle, polite closed-lip smile while subtly stealing a quick glance at Saki beside Mio. Both Saki and Ren keep their lips completely CLOSED. [4-8s] Ren does not look stunned or panicked; he stays mature and composed behind the counter with a small, gentle closed-lip smile toward Mio, while quietly stealing another subtle, concerned glance at Saki to see how she is reacting. Saki (in the grey blazer) looks from Mio to Ren with her lips firmly CLOSED, her own smile fading slightly as she realises who this woman is. Hold to the last frame.",
+      "speaker": "ONLY Mio (the long-haired woman in the camel coat and bold red lipstick, speaking aloud with visible lip movement; the short-haired woman in the grey blazer Saki and the man Ren stay 100% silent with their lips firmly closed and motionless the entire shot)",
+      "line": "れん？ まだここで働いてるの？",
+      "caption": "Ren? You still work here?",
+      "caption_parts": [
+        [
+          0.8,
+          4.4,
+          "Ren? You still work here?"
+        ]
+      ],
+      "audio": "Light footsteps stepping up, Mio's clear voice only (Saki and Ren make no sound), a ceramic cup rattling faintly on its saucer, then quiet tension."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s1e04b"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s1e04d"
+    }
+  ],
+  "music_volume": 0.24
+}

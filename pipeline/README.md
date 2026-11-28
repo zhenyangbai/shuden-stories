@@ -7,7 +7,10 @@ AI-made Japanese short dramas for YouTube Shorts / TikTok / Instagram: 10 episod
 |---|---|---|
 | S1 終電 The Last Train (Saki & Ren) | `seasons/s1_last_train.py` | shipped — frozen (never overwrites, `--force` to regenerate) |
 | S2 始発 The First Train (Hana & Sota) | `seasons/s2_first_train.py` | shipped — all 10 episodes locked |
-| S3 | `seasons/_template.py` → copy it | plan: project doc `claude/terminus-season3-plan.md` |
+| S3 終点 The Terminus | `seasons/s3_terminus.py`, `seasons/s3y_terminus.py` (youthful rewrite) | shipped |
+| S4 各駅停車 The Local Train (Natsuki & Haru) | `seasons/s4_local_train.py` | shipped |
+| S5 踏切 The Crossing (Mei & Yuuto) | `seasons/s5_crossing.py` | in progress |
+| New season | `seasons/_template.py` → copy it | — |
 
 Finals: `output/FINAL_last_train_S1/`, `output/FINAL_first_train_S2/` (`.mp4` + `.srt`).
 Detailed production notes and lessons: the "AI Shorts" project doc `claude/first-train-season2-anthology.md`.

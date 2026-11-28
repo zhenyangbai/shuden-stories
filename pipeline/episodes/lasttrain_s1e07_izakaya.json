@@ -1,0 +1,66 @@
+{
+  "title": "The Last Train — Ep 7: Winter",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e07",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki (on the LEFT at the wooden counter) wears a fitted black ribbed turtleneck sweater and small delicate silver hoop earrings; her soft chin-length dark-brown bob with wispy curtain bangs frames her face. Ren (seated on the RIGHT beside her at the wooden counter) wears a warm charcoal-grey crew-neck wool knit sweater and ALWAYS wears his thin round gold-wire glasses. Both have their mouths gently closed when not speaking. There are ONLY these TWO people visible in the frame (one Saki, one Ren; no bartender or other patrons visible). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): inside a tiny, cosy traditional Japanese neighbourhood izakaya late on a midwinter night. In the foreground runs a worn, warm honey-brown hinoki wooden counter; on the counter in front of Saki and Ren sit two small white ceramic sake cups (ochoko), a small white ceramic sake flask (tokkuri), and a small ceramic dish of edamame. Above and behind them hang warm-glowing round red-and-amber paper lanterns (completely blank with NO writing or kanji) and soft-focus wooden shelves of dark glass bottles in the background (all labels completely blurred and unreadable with no text). Soft warm tungsten and amber lantern light pools over their faces; a wisp of warm steam drifts softly in the air. FIXED CAMERA: a locked-off, eye-level medium two-shot from the front-left of the counter: Saki sits on the LEFT and Ren sits beside her on the RIGHT in three-quarter view at the wooden counter. This exact camera angle never changes. SEASON: midwinter night, cold outside, warm, intimate and glowing with amber lantern light inside the tiny izakaya. MOOD: an overdue confession of love met with heartbreaking news.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "At the worn wooden counter of the cosy neighbourhood izakaya under the warm amber glow of blank round paper lanterns, Saki (on the left, with her chin-length dark-brown bob, black turtleneck sweater and small silver hoop earrings) and Ren (on the right beside her, wearing his thin round gold-wire glasses and grey wool sweater) sit side by side in three-quarter view; Saki holds the small white ceramic sake flask (tokkuri) in her right hand, gently pouring clear sake into the small white ceramic cup (ochoko) held by Ren, while both look down warmly at the cup with their mouths and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. There are ONLY TWO people in the frame (Saki on the left in her black turtleneck sweater; Ren on the right in his grey wool sweater and round gold-wire glasses). [0-4s] Saki finishes pouring sake from the small white ceramic flask into Ren's small white ceramic cup and sets the flask down on the wooden counter. [4-8s] Saki picks up her own small white sake cup; she and Ren lift their small cups slightly toward each other in a quiet toast, take a gentle sip, and lower their cups back toward the wooden counter in warm, quiet companionship. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both Saki and Ren keep their mouths and lips gently CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 7 · The izakaya",
+      "audio": "The gentle trickle of sake pouring into a small ceramic cup, the soft clink of ceramic on the wooden counter, quiet kitchen sizzle in the distance. No voices."
+    },
+    {
+      "prompt": "Same locked-off view at the izakaya counter, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the black turtleneck sweater on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. IMPORTANT: Neither person pours sake in this shot — both keep their hands resting calmly by their cups on the wooden counter. [0-5s] Looking down thoughtfully at his small white sake cup on the wooden counter, ONLY Ren (the man in the grey wool sweater and round gold-wire glasses on the right) speaks his single sentence aloud in a low, quiet, honest voice (stopping cleanly on '待ってたんじゃない' with no extra particle after it), with ONLY Ren's lips visibly moving in sync with every syllable while Saki turns her head to listen to him with her lips firmly closed. [5-8s] Ren closes his lips and adds no extra words; Saki looks at him silently in quiet anticipation with her lips closed through the last frame.",
+      "speaker": "ONLY Ren (the man in the grey wool sweater and round gold-wire glasses on the right, speaking aloud quietly with visible lip movement; the short-haired woman in the black turtleneck Saki stays 100% silent with her lips firmly closed and motionless)",
+      "line": "もう、みおを待ってたんじゃない。",
+      "caption": "I stopped waiting for Mio a long time ago.",
+      "caption_parts": [
+        [
+          0.8,
+          3.8,
+          "I stopped waiting for Mio a long time ago."
+        ]
+      ],
+      "audio": "Ren's low quiet voice only (Saki makes no sound), soft ambient warmth of the quiet izakaya."
+    },
+    {
+      "prompt": "Same locked-off view at the izakaya counter, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the black turtleneck sweater on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-5s] Ren (in the grey wool sweater and round gold-wire glasses on the right) turns his head to look straight into Saki's eyes and speaks his confession plainly, warmly and earnestly (stopping cleanly on 'あなたがいるからだ' with no extra particle after it), with ONLY Ren's lips visibly moving in sync with every syllable. [5-8s] Ren closes his lips and keeps his eyes locked on Saki. Saki stares back at him with wide, emotional eyes, holding her small cup on the counter with her lips firmly closed as his words sink in.",
+      "speaker": "ONLY Ren (the man in the grey wool sweater and round gold-wire glasses on the right, looking straight at Saki and speaking aloud earnestly with visible lip movement; Saki in the black turtleneck on the left stays 100% silent with her lips firmly closed and motionless)",
+      "line": "あのホームに行くのは、あなたがいるからだ。",
+      "caption": "I go to that platform because you're there.",
+      "caption_parts": [
+        [
+          1.4,
+          5.5,
+          "I go to that platform because you're there."
+        ]
+      ],
+      "audio": "Ren's calm earnest voice only (Saki makes no sound), the room falling into a hushed silence."
+    },
+    {
+      "prompt": "Same locked-off view at the izakaya counter, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Ren (the man in the grey wool sweater and round gold-wire glasses on the right) is COMPLETELY SILENT — his mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); his lips NEVER part or move at all. IMPORTANT: Neither person pours sake or moves the sake flask in this shot — both keep their hands resting calmly on the wooden counter. [0-4.5s] Looking into Ren's eyes with her own eyes glistening with unshed tears and heartbreak, ONLY Saki (the short-haired woman in the black turtleneck sweater on the left) speaks her single sentence aloud in a soft, trembling voice (stopping cleanly on '転勤になったの' with no extra particle after it), with ONLY Saki's lips visibly moving in sync with every syllable while Ren's lips stay completely closed. [4.5-8s] Saki closes her lips and lowers her eyes slightly in sorrow. Beside her, Ren freezes in quiet, devastated stillness, staring at Saki from behind his glasses with his lips firmly closed right through the final frame.",
+      "speaker": "ONLY Saki (the short-haired woman in the black turtleneck sweater on the left, speaking aloud softly and tearfully with visible lip movement; the man in the grey wool sweater and glasses Ren stays 100% silent with his lips firmly closed and motionless)",
+      "line": "私…大阪に転勤になったの。",
+      "caption": "I've been… transferred. To Osaka.",
+      "caption_parts": [
+        [
+          0.4,
+          4.6,
+          "I've been… transferred. To Osaka."
+        ]
+      ],
+      "audio": "Saki's soft trembling voice only (Ren makes no sound), a small ceramic cup set down softly on wood, then near silence."
+    }
+  ],
+  "refs_switch": {
+    "shot": 2,
+    "refs": "refs_s1e07b"
+  },
+  "music_volume": 0.24
+}

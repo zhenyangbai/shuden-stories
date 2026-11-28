@@ -1,0 +1,79 @@
+{
+  "title": "The Terminus — Ep 3: The End of the Line",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, wintry, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e03",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the rust-orange scarf): a Japanese man of about 34, the last attendant of this tiny station; tousled black hair, a strong jaw with light stubble, warm crinkled eyes, a guarded, quiet face. Voice: low, calm, dry, few words. RIN (matches the reference photos of the woman with the glasses and the cherry-red scarf): a Japanese woman of about 29, a photographer from Tokyo; dark hair in a messy low bun with loose strands, CLEAR OVAL GLASSES that she wears in EVERY shot, a searching, slightly tired face. Voice: soft, clear, a little guarded. WARDROBE (identical in every shot): Takumi wears his heavy navy station-attendant greatcoat (no logos, no badges), his rust-orange knitted scarf, dark fingerless gloves, dark trousers and black boots, no hat. Rin wears her navy duffle coat with toggles, her chunky cherry-red knitted scarf, dark jeans and boots, and a vintage film camera on a strap around her neck. SIZE AND SCALE: Rin is only a little shorter than Takumi — seated side by side at the same distance from the camera, the top of her head is level with about his eyebrows and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The very END of the single railway line: an old weathered wooden buffer stop with a small round red lamp stands across the frame where the two snowy rails end; behind it the rails run straight back away from the camera toward the tiny wooden station far in the distance; bare birch trees on both sides, deep untouched snow everywhere. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot from about the knees up, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter morning: soft white overcast light, light steady snowfall the whole time, breath vapour in the cold. MOOD: still, hushed, a quiet connection at the place where everything stops.",
+  "music": "Sparse, cold, tender score: felt piano and a soft bowed string pad, distant wind, around 64 BPM, starting almost inaudibly from the very first second.",
+  "ref_prompt": "Takumi stands alone on the RIGHT, in front of the wooden buffer stop, one gloved hand on the beam; the left half of the frame is empty snow.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves. Takumi stands alone on the RIGHT in front of the buffer stop exactly as in the start frame; the LEFT half stays EMPTY. Light steady snowfall. NOBODY SPEAKS: his mouth stays closed. [0-4s] He brushes the fresh snow off the small red lamp with his glove, then rests his hand on the beam, breath misting. [4-6s] He looks out past the end of the rails at the empty snow. [6-8s] Footsteps crunch in the snow off-screen to the LEFT; he turns his head toward the LEFT edge of the frame.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 3 · The End of the Line",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 3 · The End of the Line"
+        ]
+      ],
+      "audio": "Soft wind, falling snow, a glove brushing snow, then footsteps crunching through deep snow off-screen from about 6 s. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal view, the framing never changes. From the very first frame Takumi is looking toward the LEFT edge of the frame, exactly as in the start frame. Light steady snowfall. [0-3s] Rin (exactly the woman in the portrait reference: clear oval glasses, cherry-red scarf, navy duffle coat) wades in from the LEFT edge of the frame through the deep snow, in front of the buffer stop, her film camera in her hands. [3-5s] She stops on the LEFT side of the buffer stop, a little apart from him. [5-8s] She raises the camera and takes a photograph of the buffer stop and the end of the rails; the shutter clicks. Takumi watches her. NOBODY SPEAKS: both mouths stay closed the whole time. Rin's glasses stay on the whole time.",
+      "mute": true,
+      "audio": "Boots crunching through deep snow, wind, then one crisp film-camera shutter click at about 6 s. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal view, both standing as in the start frame, the framing never changes. Light steady snowfall. [0-3.5s] Takumi, looking out at the snow beyond the end of the rails, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3.5-4.5s] Rin lowers her camera and looks at him. [4.5-7s] Rin answers softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [7-8s] He turns his head and looks at her. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi, then Rin (each speaking aloud on camera with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "線路の先には、何もないんです。 — …だから撮りたいの。",
+      "caption": "\"There's nothing past the end of the tracks.\"\n\"…That's why I want to photograph it.\"",
+      "caption_parts": [
+        [
+          0.4,
+          3.5,
+          "\"There's nothing past the end of the tracks.\""
+        ],
+        [
+          4.6,
+          7.4,
+          "\"…That's why I want to photograph it.\""
+        ]
+      ],
+      "audio": "Soft wind, falling snow, their two quiet voices. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal view, both standing, the framing never changes. Light steady snowfall. [0-3s] Rin turns toward Takumi and slowly raises her film camera to her eye, pointing it at HIM. [3-5s] Takumi, caught off guard, turns his face away and tugs his rust-orange scarf up over his chin, hiding a small embarrassed smile. [5-6s] The shutter clicks. [6-8s] Rin lowers the camera with a quiet, teasing little smile; snow keeps falling. NOBODY SPEAKS: both mouths stay closed the whole time.",
+      "mute": true,
+      "audio": "Soft wind, falling snow, one crisp film-camera shutter click at about 5.5 s, a soft breath of a laugh from Rin with no words. No voices."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s3e03c"
+    },
+    {
+      "shot": 3,
+      "refs": "refs_s3e03d"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s3e03e"
+    }
+  ],
+  "corner_tag": "あと8日 · 8 days left",
+  "first_frame": "refs_s3e03/opening.png",
+  "handoff_pick": true,
+  "hook": {
+    "text": "This is where\nthe tracks end.",
+    "start": 0,
+    "end": 3.6
+  }
+}

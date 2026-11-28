@@ -1,0 +1,129 @@
+{
+  "title": "The First Train — Ep 7: In daylight",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e07",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Hana, off duty, wears a cream cable-knit sweater under her open olive-green quilted jacket and her chunky sky-blue knit scarf, hair in her messy half-up ponytail, and holds ONE closed clear plastic umbrella, dripping. Sota wears his big dark charcoal hooded parka (hood down) with black over-ear headphones around his neck, hands in his pockets; his shaggy hair a little damp from the rain. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): inside the entrance of an old covered shopping arcade (shotengai) in a small seaside town on a rainy day: a high arched translucent roof lets in soft grey daylight; along both sides, shops with their metal shutters pulled down (plain, no writing, no graffiti); the floor is worn tiles with wet reflections. Behind the two people, the open end of the arcade shows a grey street in heavy, steady rain. No signs, no banners, no posters, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot from inside the arcade: both people stand side by side facing the camera, seen from the waist up, faces large and clear. This exact angle never changes. SEASON: midwinter, a rainy Sunday around noon: soft, even grey daylight, steady rain pouring outside, the arcade dry and quiet, wet reflections on the tiles. MOOD: awkward, funny and sweet — two dawn people who have never seen each other in daylight.",
+  "music": "Mellow Japanese city-pop instrumental for a rainy afternoon: electric piano, soft slap bass, clean guitar, light drums, around 88 BPM, warm and a little playful.",
+  "ref_prompt": "Hana and Sota stand side by side under the arcade roof, facing the camera, a small gap between them, both seen from the waist up, faces large and clear: Hana on the LEFT holding a closed, dripping clear plastic umbrella; Sota on the RIGHT, hands in his parka pockets, looking unusually wide awake. Behind them, outside the arcade entrance, heavy rain falls on a bright grey street.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both already standing as in the reference. [0-3s] From the very first second Sota looks at Hana, blinks in surprise at seeing her in daylight, and says his line, SPEAKING ALOUD, his lips visibly moving in sync. [3-5s] Hana answers briefly, SPEAKING ALOUD, her lips visibly moving, a shy little laugh. [5-8s] They both look away, awkward, then glance back. Rain pours behind them.",
+      "speaker": "Sota, then Hana (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "…明るいところで会うの、初めてですね。 — …ですね。",
+      "revoice": {
+        "texts": [
+          "…明るいところで会うの、初めてですね。",
+          null
+        ],
+        "voice": "Charon",
+        "style": "[low, warm, shy, a little surprised]",
+        "gain": 1.3
+      },
+      "caption": "\"…First time we've met in daylight.\"\n\"…Yeah.\"",
+      "caption_parts": [
+        [
+          0.7,
+          3.3,
+          "\"…First time we've met in daylight.\""
+        ],
+        [
+          3.4,
+          5.0,
+          "\"…Yeah.\""
+        ]
+      ],
+      "audio": "Heavy rain on the arcade roof and the street outside, water dripping from the umbrella, their two quiet lines."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-3s] Hana looks him up and down and says her line, SPEAKING ALOUD, her lips visibly moving, amused. [3-7s] Sota rubs the back of his neck and answers, SPEAKING ALOUD, his lips visibly moving, deadpan. [7-8s] Hana laughs silently, covering her mouth with her free hand.",
+      "speaker": "Hana, then Sota (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "起きてるの、初めて見ました。 — 起きてる俺、レアですよ。",
+      "revoice": {
+        "texts": [
+          null,
+          "起きてる俺、レアですよ。"
+        ],
+        "voice": "Charon",
+        "style": "[low, warm, deadpan, dry humour]",
+        "gain": 1.3
+      },
+      "caption": "\"I've never seen you awake.\"\n\"Awake me is pretty rare.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.6,
+          "\"I've never seen you awake.\""
+        ],
+        [
+          5.2,
+          7.9,
+          "\"Awake me is pretty rare.\""
+        ]
+      ],
+      "audio": "Rain on the roof, their voices, a soft laugh."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-2s] Hana stops laughing, takes a breath and looks down at her umbrella, suddenly nervous. [2-6s] She looks up at him and says her line, SPEAKING ALOUD, her lips visibly moving, quietly and bravely. [6-8s] Sota goes completely still, staring at her, his mouth closed.",
+      "speaker": "Hana only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Sota says nothing)",
+      "line": "…あの。「始発の人」、わたしです。",
+      "caption": "\"…Um. 'First Train Person'… that's me.\"",
+      "caption_parts": [
+        [
+          0.6,
+          5.8,
+          "\"…Um. 'First Train Person'…\nthat's me.\""
+        ]
+      ],
+      "audio": "Rain on the roof, Hana's quiet voice, then only rain."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-3s] Sota, stunned, slowly asks his question, SPEAKING ALOUD, his lips visibly moving. [3-5s] Hana nods firmly and answers, SPEAKING ALOUD, her lips visibly moving, trying not to laugh. [5-8s] Sota covers his face with one hand, embarrassed, and both of them burst out laughing. Hold to the last frame.",
+      "speaker": "Sota, then Hana (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "…いびき、ほんとに？ — かいてました。",
+      "revoice": {
+        "texts": [
+          "…いびき、ほんとに？",
+          null
+        ],
+        "voice": "Charon",
+        "style": "[low, warm, stunned, embarrassed]",
+        "gain": 1.3
+      },
+      "caption": "\"…I really snore?\"\n\"You really do.\"",
+      "caption_parts": [
+        [
+          0.4,
+          2.6,
+          "\"…I really snore?\""
+        ],
+        [
+          3.3,
+          5.6,
+          "\"You really do.\""
+        ],
+        [
+          6.6,
+          7.95,
+          "始発 THE FIRST TRAIN · Ep 7"
+        ]
+      ],
+      "audio": "Rain on the roof, their voices, shared laughter."
+    }
+  ],
+  "music_options": {
+    "A_pizzicato": "Playful rom-com pizzicato strings with light woodwinds and a bouncy upright bass, around 100 BPM, awkward, funny and sweet, a small confession.",
+    "B_rainguitar": "Soft indie acoustic guitar and light piano with gentle rain-day warmth, around 82 BPM, shy and hopeful.",
+    "C_citypoprain": "Mellow Japanese city-pop instrumental for a rainy afternoon: electric piano, soft slap bass, clean guitar, light drums, around 88 BPM, warm and a little playful.",
+    "D_pianorain": "Gentle felt piano with a soft celesta sparkle, playful then warm, around 76 BPM, a heart skipping a beat on a rainy day."
+  },
+  "hook": {
+    "text": "She finally tells him\nwho wrote that postcard.",
+    "start": 0,
+    "end": 3.6
+  }
+}

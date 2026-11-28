@@ -1,0 +1,74 @@
+{
+  "title": "The Last Train — Ep 8: New Year",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e08",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki (standing on the LEFT) wears a warm cream-white wool coat and a soft crimson-red knitted scarf wrapped around her neck; her soft chin-length dark-brown bob with wispy curtain bangs frames her face, her cheeks slightly pink from the winter cold. Ren (standing on the RIGHT beside her) wears a classic black wool overcoat and a charcoal-grey knitted scarf, and ALWAYS wears his thin round gold-wire glasses. Both keep their mouths and lips gently closed in every shot. There are ONLY these TWO people in the frame (one Saki, one Ren; no other visitors visible). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): outside at a small, quiet neighbourhood Shinto shrine on New Year's night during a gentle snowfall. In the right-front stands a traditional slatted wooden offering box (saisenbako) beneath the wooden shrine hall eaves, with a thick braided hemp bell rope (suzuo) hanging down in front of the offering box and a round brass bell at the top. Warm amber light from stone lanterns (toro) and the wooden shrine hall illuminates the softly falling snow; fresh snow dusts the wooden roof and stone ground; no readable writing, kanji, banners, or plaques anywhere. FIXED CAMERA: a locked-off, eye-level medium two-shot from the front-left (three-quarter front-profile view): Saki stands on the LEFT and Ren stands beside her on the RIGHT, side by side facing toward the wooden offering box on the right, so both of their faces and upper bodies are clearly visible in three-quarter view. This exact camera angle never changes. SEASON: New Year's night, gentle snowfall drifting through warm amber lantern light in the winter hush. MOOD: sacred winter stillness and quiet snow-covered serenity.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "At the small neighbourhood Shinto shrine on New Year's night in gently falling snow, seen in three-quarter view from the front-left: Saki (on the left, with her chin-length dark-brown bob, cream-white wool coat, and red knitted scarf) and Ren (on the right beside her, wearing his thin round gold-wire glasses, black wool coat, and grey scarf) stand side by side in front of the slatted wooden offering box and the thick braided hemp bell rope hanging down before them, looking calmly toward the shrine under the warm amber glow of stone lanterns, with both of their mouths and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. There are ONLY TWO people in the frame (Saki on the left in her white wool coat and red scarf; Ren on the right in his black wool coat, grey scarf, and round gold-wire glasses). [0-4s] Standing side by side in front of the wooden offering box in gently falling snow, Saki and Ren each toss a small coin into the slatted wooden offering box. [4-8s] Ren reaches out, grasps the thick braided hemp bell rope hanging in front of the offering box, and shakes it gently so the brass shrine bell rings out above them, then lowers his hand back down as both look up calmly at the shrine. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both Saki and Ren keep their mouths and lips gently CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 8 · The shrine",
+      "audio": "Two coins clattering softly into the slatted wooden offering box, the heavy hemp rope rustling and the clear metallic ring of the brass shrine bell, soft winter snow hush. No voices."
+    },
+    {
+      "prompt": "Same locked-off view at the snowy shrine, the framing does not change. [0-4.5s] Standing side by side before the wooden offering box in the gently falling snow, Saki (on the left in her white coat and red scarf) and Ren (on the right in his black coat, grey scarf, and round gold-wire glasses) bow deeply twice in unison toward the shrine, then raise their hands in front of their chests and clap their hands together twice cleanly. [4.5-8s] After the second clap, both keep their palms pressed flat together in front of their chests and gently close their eyes, holding completely still as snowflakes drift down around them through the last frame. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both keep their mouths and lips firmly CLOSED the entire time.",
+      "audio": "Coat fabric rustling softly during two bows, two crisp handclaps echoing slightly in the snowy night, then quiet winter stillness. No voices."
+    },
+    {
+      "prompt": "Same locked-off view at the snowy shrine, the framing does not change. [0-8s] Saki (on the left in her white wool coat and red scarf) and Ren (on the right in his black wool coat, grey scarf, and round gold-wire glasses) stand side by side completely still like a living photograph in the exact pose of the first frame, with their palms pressed flat together in front of their chests, their eyes gently closed, and BOTH OF THEIR MOUTHS AND LIPS 100% FIRMLY SEALED SHUT AND COMPLETELY MOTIONLESS from 0s to 8s. Soft snow falls gently around them, a few snowflakes settling on Saki's dark-brown hair and shoulders. CRITICAL: Neither Saki nor Ren speaks, whispers, mumbles, or moves their lips or jaw at any moment — their faces and closed lips remain completely still for the entire 8 seconds.",
+      "mute": true,
+      "voiceover": {
+        "text": "行かないでって、言って。",
+        "at": 2.0,
+        "voice": "Leda",
+        "style": "[sad, gentle]",
+        "gain": 1.8
+      },
+      "caption": "(Ask me to stay.)",
+      "caption_parts": [
+        [
+          2.0,
+          6.2,
+          "(Ask me to stay.)"
+        ]
+      ],
+      "audio": "Soft winter wind and falling snow hush, a single distant deep bronze bell chime resonating softly in the night. Strictly environmental ambience only; zero human voices."
+    },
+    {
+      "prompt": "Same locked-off view at the snowy shrine, the framing does not change. [0-4.5s] Both Saki (on the left in her white coat and red scarf) and Ren (on the right in his black coat, grey scarf, and round gold-wire glasses) remain completely still in the exact pose of the first frame with their palms pressed flat together in front of their chests, their eyes gently closed, and both of their mouths and lips 100% firmly sealed shut and motionless as snow drifts down. [4.5-8s] Slowly, both open their eyes, lower their hands down, and turn their heads toward each other, sharing a small, tender, wistful closed-lip smile in the falling snow. Hold on their quiet gaze to the last frame. CRITICAL: Neither Saki nor Ren speaks, whispers, or parts their lips at any moment — both keep their lips firmly closed for the entire 8 seconds.",
+      "mute": true,
+      "voiceover": {
+        "text": "彼女が、幸せになりますように。",
+        "at": 0.0,
+        "voice": "Orus",
+        "style": "[sad, gentle]",
+        "gain": 2.4
+      },
+      "caption": "(Let her go. Let her be happy.)",
+      "caption_parts": [
+        [
+          1.0,
+          4.5,
+          "(Let her go. Let her be happy.)"
+        ]
+      ],
+      "audio": "Soft winter snow hush, quiet coat fabric rustle as they lower their hands. Strictly environmental ambience only; zero human voices."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 3,
+      "refs": "refs_s1e08c"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s1e08"
+    }
+  ],
+  "music_volume": 0.24
+}

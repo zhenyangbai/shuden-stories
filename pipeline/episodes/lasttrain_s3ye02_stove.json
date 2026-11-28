@@ -1,0 +1,102 @@
+{
+  "title": "The Terminus — Ep 2: The Stove",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e02h",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Takumi wears his navy station-attendant greatcoat (no logos, no badges), his chunky mustard-yellow knitted scarf, brown trousers and dark boots, no hat, no gloves. Rin wears her fluffy cream earmuffs, her oversized cream puffer jacket, her cherry-red knitted scarf, dark trousers and brown boots, a small beige shoulder bag, and a vintage film camera (no visible brand) on a strap. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The tiny old wooden waiting room of the terminus station: worn plank walls, one long wooden bench against the back wall facing the camera, a large frosted multi-pane window centred behind the bench with low golden sunrise light glowing through it over snowy fields, a cast-iron pot-bellied stove glowing orange at the RIGHT edge of the frame with a dented kettle steaming on top. No signs, no posters, no timetables, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, perfectly frontal, symmetrical MEDIUM shot framed from just above their heads down to about the knees, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter, just after sunrise: low golden light glowing through the frosted window behind them, rim-lighting her earmuffs and his hair, the stove's warm orange light on their faces from the side, faint breath vapour and steam. MOOD: stranded, shy, the first warmth between two strangers.",
+  "music": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light slap-free bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+  "ref_prompt": "Rin sits on the LEFT of the bench and Takumi on the RIGHT with a small gap between them, both facing the camera; Rin's hands are tucked into her sleeves, the camera in her lap; Takumi holds a small steaming ceramic teacup; the stove and kettle glow at the right edge.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame. NOBODY SPEAKS: both mouths stay closed the whole time. Takumi holds a small steaming handleless ceramic teacup; there is ONLY ONE cup in the scene. [0-2.5s] Rin, cold, rubs her hands together and blows into them, breath misting. [2.5-4.5s] Takumi glances at her, hesitates, then holds his warm teacup out toward her without a word. [4.5-8s] She takes the cup in both hands and their fingers touch on it for a moment — both freeze, looking down at the cup — then he slowly lets go and she keeps holding the cup in both hands, warming them, until the end. The cup never disappears. Rin does NOT touch her earmuffs, hair or scarf.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 2 · The Stove",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 2 · The Stove"
+        ]
+      ],
+      "audio": "The stove crackling, the kettle hissing softly, the soft clink of the ceramic cup. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated exactly as in the start frame: NO cuts, NO zoom. Rin holds the steaming cup in both hands. [0-1s] She takes a small sip. [1-3.5s] Takumi, looking ahead, not at her, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3.5-6s] Rin lowers the cup and glances back over her shoulder at the frosted window, then lets out a small silent breath. [6-8s] She looks down into the cup. Takumi's hands are empty, resting on his knees; he has NO cup and does not drink. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks in this shot.",
+      "line": "次の列車は、明日の朝です。",
+      "caption": "\"The next train is tomorrow morning.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.7,
+          "\"The next train is tomorrow morning.\""
+        ]
+      ],
+      "audio": "The stove crackling, the kettle, his quiet voice, then only a soft breath and the stove. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated: NO cuts, NO zoom. [0-1s] Takumi hesitates, glancing at the stove. [1-3.5s] Takumi, still looking at the stove, says quietly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [3.5-8s] Rin slowly turns her head to look at him, the cup paused just below her lips, her eyebrows rising a little in surprise; her lips stay closed. Takumi keeps looking at the stove. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added). Rin never speaks aloud in this shot.",
+      "line": "…上に、空いてる部屋、あります。",
+      "caption": "\"…There's a spare room upstairs.\"",
+      "caption_parts": [
+        [
+          1.1,
+          3.7,
+          "\"…There's a spare room upstairs.\""
+        ],
+        [
+          4.3,
+          6.9,
+          "(Rin, thinking) \"…Wait, what does that mean?\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…それって、どういう意味？",
+        "at": 4.2,
+        "voice": "Aoede",
+        "style": "[softly, flustered, a young woman's private inner thought, almost a whisper]",
+        "gain": 1.6
+      },
+      "audio": "The stove crackling, his quiet voice, then only the stove and the kettle. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off frontal medium view, both seated: NO cuts, NO zoom. NOBODY SPEAKS ALOUD: both mouths stay closed the whole time. [0-3s] Takumi suddenly realises how that sounded: his eyes widen, he turns his face away toward the window and rubs the back of his neck, embarrassed, his ears going red. [3-6s] Rin hides a smile behind the cup, glancing sideways at him. [6-8s] He glances back at her; their eyes meet; both quickly look away. Rin does NOT touch her earmuffs, hair or scarf.",
+      "mute": true,
+      "caption": "(Takumi, thinking) \"…What am I saying?\"",
+      "caption_parts": [
+        [
+          0.15,
+          2.25,
+          "(Takumi, thinking) \"…What am I saying?\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…何言ってんだ、俺。",
+        "at": 0.05,
+        "voice": "Puck",
+        "style": "[quietly embarrassed, under his breath]",
+        "gain": 1.6
+      },
+      "audio": "The stove crackling, the kettle hissing. No voices."
+    }
+  ],
+  "corner_tag": "あと9日 · 9 days left",
+  "first_frame": "refs_s3e02h/opening.png",
+  "music_options": {
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP6_morningcafe": "Morning city-pop instrumental: warm Rhodes chords, a light muted funky guitar, soft round bass, a gentle shaker and rim-click groove, a sparkling vibraphone melody, around 84 BPM, cosy, sunny and sweet. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP7_cutecitypop": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light slap-free bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending.",
+    "CP9_lofi_citypop": "Lo-fi city-pop instrumental: dusty vinyl crackle, warm detuned Rhodes, a mellow chorus guitar riff, round bass and a relaxed head-nod beat, a little toy-piano sparkle, around 80 BPM, intimate, warm and a little playful. Score written to picture for a 31-second scene, following its beats exactly: 0-8 s: a cold little station waiting room at sunrise, she rubs her frozen hands and he quietly hands her his warm teacup, their fingers touch — the music starts audibly from the very first second, soft and warm, with a tiny sparkle at the touch. 8-16 s: he tells her the next train is tomorrow morning; she sighs — the music settles, gentle and a little wistful. 16-24 s: he awkwardly offers the spare room upstairs and she turns to him, surprised — a playful, curious little lift, like a heart skipping. 24-31 s: he realises how that sounded and turns away embarrassed while she hides a smile behind the cup — cute, warm and light, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 31+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "One train a day.\nShe missed it.",
+    "start": 0,
+    "end": 3.6
+  }
+}

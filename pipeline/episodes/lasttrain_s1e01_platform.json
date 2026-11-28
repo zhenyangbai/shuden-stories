@@ -1,0 +1,83 @@
+{
+  "title": "The Last Train — Ep 1: Spring",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e01",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki wears a knee-length beige cotton trench coat, unbelted and hanging open, its collar slightly crumpled from a long day; a navy crew-neck wool sweater; a chunky mustard-yellow knitted scarf; dark grey tapered trousers; scuffed black leather loafers; small silver hoop earrings. She carries a worn black leather tote bag with soft, creased handles. Her make-up is minimal and faded; a few strands of her blunt bangs have come loose; her eyes look tired after a long workday. Ren wears a knee-length dark wool overcoat over a charcoal knit sweater, a long grey knitted scarf hanging loosely around his neck, dark trousers and plain black leather shoes; thin round gold-wire glasses; slightly longer black hair tucked behind his ears; a soft beard shadow. He seems calm, a little melancholy, like someone who has done this many times. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a small, old country-style suburban station past midnight, full of character: a weathered wooden platform canopy on painted iron posts, hanging old-fashioned lamps with warm amber sodium light pooling on the worn concrete, a few potted plants and a little wooden notice board (blank, no writing) against a post. An old wooden bench — worn, honey-coloured wooden slats with a low slatted backrest and simple dark-green iron armrests at each end — runs ACROSS the frame from left to right in the middle ground, with the railway tracks behind it. People sit ON its flat seat in front of the backrest, facing the camera, feet on the ground in front of it. Behind the bench: the yellow tactile strip along the platform edge, the rails glinting amber, a low wooden fence, a quiet residential street with warm lit windows, and a cherry tree in full bloom glowing under a street lamp. Just to the right of the bench a drinks vending machine adds a small, soft cool-white accent of light. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium-wide view from the front of the platform: the bench is perfectly parallel to the bottom of the frame and fills most of its width, people sitting on it face the camera directly with their knees and feet clearly in front of the seat. This exact frontal angle never changes. SEASON: early spring, about 12:30 at night. The air is cold enough that breath faintly mists. The platform is completely empty apart from the two of them. The light is warm: amber pools from the old hanging platform lamps, a glowing street lamp behind the fence lighting the cherry tree, and warm windows in the houses beyond; the vending machine on the right adds only a small cool accent. Only now and then does a single real cherry petal drift down, slowly and irregularly, catching the light; never a shower of petals, never glowing specks or particles. MOOD: tender, nostalgic and warm despite the cold — the cosy loneliness of a sleeping town; two strangers sharing a small, kind moment at the end of a long day. Saki's cheeks and nose are slightly pink from the cold.",
+  "music": "Very sparse, intimate solo felt piano, close-miked with soft hammer and pedal noise and a little room tone, slow and tender, around 60 BPM, a few quiet notes with long silences, starting almost inaudibly from the very first second and growing only slightly, never entering suddenly, ending on a soft unresolved chord.",
+  "ref_prompt": "Ren sits alone on the RIGHT half of the long wooden bench, facing the camera, coat collar up, hands deep in his coat pockets, eyes lowered, very still. Saki stands on the platform at the LEFT side of the frame, IN FRONT of the bench on the camera side, a step to the left of the bench's left end, slightly out of breath, her tote bag slipping off her shoulder, looking back over her shoulder at the empty tracks behind the bench. The rest of the bench is empty.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. [0-3s] Ren sits ALONE on the RIGHT half of the bench in the warm pool of lamplight, hands resting on his knees, eyes lowered, perfectly still, a lone figure at the end of the night. Far down the line beyond the end of the platform, two small red tail lights of the last train glide away into the darkness and disappear; the train body itself is never in the frame. The left half of the bench is empty. A petal drifts down. [3-5s] Saki comes RUNNING into the frame from the LEFT edge, along the platform just in front of the bench (on the camera side), her trench coat flying open, her mustard scarf bouncing, one hand clutching the strap of her tote bag; her shoes clatter on the concrete. [5-8s] She stops short just in front of the LEFT end of the bench, too late, chest heaving, and stares down the line where the lights have vanished; a soft white cloud of breath mist forms in the cold air in front of her face. Her shoulders sag. Ren does not look up.",
+      "caption": "THE LAST TRAIN\nEp 1 · The platform",
+      "audio": "The fading rumble of the departed train far away, rails ticking as they cool, then Saki's fast footsteps clattering on concrete, her heavy breathing slowing down, the steady electric hum of the vending machine, the faint buzz of a fluorescent tube, a distant railway-crossing bell going quiet. No voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view; the framing does not change at all. [0-2s] Saki turns round to face the camera, takes one unhurried step and sits down on the LEFT end of the flat bench seat, facing the camera, her knees and feet in front of the bench; the old wooden slats visibly take her weight. [2-4s] She lowers the tote bag onto her lap and rests both hands on top of it, holding its handles. The tote bag stays on her lap from now on until the end of the episode. A wide, slightly awkward gap of empty bench separates her from Ren. [4-6s] With her mouth gently but firmly CLOSED, she steals a small sideways glance at Ren, quietly wondering about him — she is only thinking, not speaking. He is gazing at the empty tracks, hands resting on his knees. [6-8s] For a brief moment his eyes meet hers; both look away at once, slightly embarrassed, and she looks down at her hands. NOBODY SPEAKS in this shot: no voices, no whispering, no dialogue; Saki's lips stay pressed together and never move for the whole shot.",
+      "voiceover": {
+        "text": "この人も、乗り遅れた…？",
+        "at": 4.6,
+        "voice": "Leda",
+        "style": "[softly whispering]",
+        "gain": 1.6
+      },
+      "caption": "(Did he miss it too…?)",
+      "caption_parts": [
+        [
+          4.6,
+          7.8,
+          "(Did he miss it too…?)"
+        ]
+      ],
+      "audio": "A soft footstep on concrete, the creak of the wooden bench taking her weight, the leather tote settling on her lap, the vending machine hum, a moth tapping against a lamp. No voices at all."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. The tote bag stays on Saki's lap. [0-2s] Ren slips his right hand into his coat pocket and slowly draws it out again. He is holding ONE small, SEALED, UNOPENED can of hot tea — its pull-tab still closed, the top completely flat and intact. Absolutely no steam, smoke or vapour comes from the can at any time. He cups it for a moment, warming his fingers. His left hand stays on his knee. There is only this one can in the whole scene. [2-4s] He looks down at the can for a moment, as if deciding whether to speak. [4-6s] Without fuss he leans a little across the gap and holds the can out towards Saki at arm's length, his eyes on the can rather than on her, and says his line quietly, almost to himself. [6-8s] Saki looks at the can, then at him, surprised; she hesitates, then takes the sealed can carefully with both hands, feels its warmth, and gives a small silent nod. She says nothing at all — not a word, not a sound. Ren leans back, both his hands now resting on his knees.",
+      "speaker": "Ren (quietly, saying exactly these words, nothing added)",
+      "line": "冷えますね。",
+      "caption": "Cold tonight, isn't it.",
+      "caption_parts": [
+        [
+          3.6,
+          7.8,
+          "Cold tonight, isn't it."
+        ]
+      ],
+      "audio": "Coat fabric rustling, the faint metallic tap of the can, a small surprised breath from Saki, the vending machine hum."
+    },
+    {
+      "prompt": "Same locked-off frontal view, both seated, the framing does not change. The tote bag stays on Saki's lap. Saki holds the small SEALED can (tab closed, no steam) in both hands for the ENTIRE shot — it never leaves her hands, never disappears, never changes. Ren's hands stay resting on his knees for the whole shot; he holds nothing. [0-2s] Saki wraps both hands around the warm sealed can and holds it close to her chest, feeling its warmth; she glances down at it, then at Ren. [2-4s] With a small, shy half-smile she asks her question quietly, SPEAKING ALOUD: her lips visibly open and move in sync with every syllable. [4-6s] Ren keeps looking at the empty tracks; a faint private smile appears at the corner of his mouth, and he answers simply without looking at her, SPEAKING ALOUD: his lips visibly move in sync with his words. [6-8s] Saki's smile fades into quiet surprise. She turns her head and looks at him properly, studying his profile, as if seeing him for the first time. He keeps gazing at the tracks. A single real petal drifts down between them. Complete stillness; the can is still in her hands. Hold to the last frame.",
+      "speaker": "Saki, then Ren (both speaking aloud on camera with clearly visible, natural lip movement; each saying exactly these words, nothing added)",
+      "line": "いつも乗り遅れるんですか？ — わざとですよ。",
+      "caption": "\"Do you always miss it?\"\n\"On purpose.\"",
+      "caption_parts": [
+        [
+          0.5,
+          4.4,
+          "Do you always miss it?"
+        ],
+        [
+          4.6,
+          7.8,
+          "On purpose."
+        ]
+      ],
+      "audio": "The vending machine hum, a distant railway-crossing bell, the two quiet lines, then near silence."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s1e01b",
+      "ref_prompt": "Both of them are SITTING ON the flat wooden seat of the SAME backless bench, facing the camera, feet on the ground in front of it: Saki on its LEFT end, her worn black tote on her lap, both hands on its handles; Ren on its RIGHT half, collar up, hands in his coat pockets; a wide gap of empty seat between them. Their bodies rest on the seat with real weight. Nobody is standing, nobody is perched on anything else."
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s1e01c"
+    }
+  ],
+  "music_volume": 0.16
+}

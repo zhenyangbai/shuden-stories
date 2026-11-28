@@ -1,0 +1,74 @@
+{
+  "title": "The Last Train — Ep 2: Early summer",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e02",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki wears a light grey linen blazer over a white cotton blouse, a thin mustard-yellow cardigan draped over her shoulders, dark grey trousers and black loafers; her brown bob is slightly damp from the rain, a few strands stuck to her cheek; she carries the same worn black leather tote. Ren wears a dark olive-green work jacket over a white T-shirt, his thin round gold-wire glasses, his longer black hair tucked behind his ears; he looks relaxed, a regular here. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a tiny, old late-night ramen shop by the station, full of character: a long, straight, worn wooden counter runs ACROSS the frame from left to right in the foreground, and the customers sit on simple round stools on the far side of it, facing the camera. Behind them: the shop's front wall with a sliding glass door streaked with rain, a dark navy cloth curtain (noren) with NO lettering hanging at the entrance on the LEFT, a couple of red paper lanterns with no writing, worn wooden walls with blank wooden menu plaques (no readable writing), a small shelf with a radio and a cat figurine. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON medium shot from behind the counter, where the chef would stand, looking across the counter at the customers; the counter top and bowls fill the bottom of the frame; the chef is never visible except his hands when he serves. This exact angle never changes. SEASON: early summer, a warm, rainy night, about 12:40. Rain streams down the glass of the sliding front door behind them; the street outside is dark and wet, with blurred reflections of a street lamp. Inside it is warm, humid and golden: warm light from paper lanterns and a bare bulb, soft steam rising from the bowls and drifting through the light. MOOD: cosy, intimate, a little funny and shy — two people who keep missing the same train, now sharing the only warm place still open.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "Saki and Ren sit side by side on stools at the counter, facing the camera, a steaming bowl of ramen in front of each, close but not touching. Saki looks sideways at Ren with a small, embarrassed smile; Ren eats calmly.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. [0-3s] Ren sits ALONE at the counter on the RIGHT, facing the camera, eating ramen slowly from a steaming bowl, chopsticks in his right hand; the stool to his left is empty and there is no bowl in front of it. Behind him, rain streams down the glass door. [3-5s] Behind him on the LEFT, the dark navy curtain at the entrance parts and Saki ducks in out of the rain, shaking water from her hair, her tote clutched to her chest. [5-8s] She looks up, sees Ren at the counter, and freezes in surprise for a beat; then a small embarrassed smile. Ren glances up at her, recognises her, and gives a tiny nod, chopsticks still in his hand. Nobody speaks.",
+      "caption": "THE LAST TRAIN\nEp 2 · The ramen shop",
+      "audio": "Heavy rain outside, the slurp of noodles, the bubbling of a stock pot off-screen, the soft swish of the cloth curtain, Saki's breath as she shakes off the rain. No voices."
+    },
+    {
+      "prompt": "Same locked-off view across the counter; the framing does not change. [0-3s] Saki walks to the empty stool on the LEFT, next to Ren, and sits down facing the camera, setting her tote on her lap; she pushes a damp strand of hair off her cheek. [3-6s] With her mouth gently but firmly CLOSED, she steals a sideways glance at Ren and lets out a small rueful breath through her nose — she is only thinking, not speaking. Ren keeps eating, the corner of his mouth twitching in a faint smile. [6-8s] A pair of hands (the unseen chef, from the bottom of the frame, nearest the camera) silently sets a steaming bowl of ramen on the counter in front of Saki, and the hands withdraw; the bowl stays there in front of her to the last frame. She bows her head slightly in thanks. The chef says nothing. NOBODY SPEAKS in this shot: no voices, no whispering; Saki's lips stay pressed together the whole shot.",
+      "mute": true,
+      "voiceover": {
+        "text": "また乗り遅れた。今週、二回目。",
+        "at": 3.2,
+        "voice": "Leda",
+        "style": "[softly whispering, wry]",
+        "gain": 1.6
+      },
+      "caption": "(Missed it again. Twice this week.)",
+      "caption_parts": [
+        [
+          3.2,
+          7.8,
+          "(Missed it again. Twice this week.)"
+        ]
+      ],
+      "audio": "Rain, the stool scraping, the soft thud of a bowl set on wood, a stock pot bubbling. No voices at all."
+    },
+    {
+      "prompt": "Same locked-off view across the counter, both seated facing the camera, a steaming bowl in front of each. [0-3s] Saki snaps apart her wooden chopsticks, lifts some noodles, blows on them and takes a bite; her eyes close for a moment at the warmth. [3-5s] She lowers her chopsticks, hesitates, then turns towards Ren. [5-8s] She asks her question quietly, SPEAKING ALOUD: her lips visibly move in sync with her words. Ren stops eating, his chopsticks pausing above the bowl, and looks down into it.",
+      "speaker": "Saki (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "どうして、わざと乗り遅れるんですか？",
+      "caption": "Why do you miss it on purpose?",
+      "caption_parts": [
+        [
+          4.8,
+          7.8,
+          "Why do you miss it on purpose?"
+        ]
+      ],
+      "audio": "Wooden chopsticks snapping apart, a soft slurp, rain, the stock pot."
+    },
+    {
+      "prompt": "Same locked-off view across the counter, both seated facing the camera, bowls in front of them; the framing does not change. [0-1s] Ren sets his chopsticks down across his bowl. [1-4s] Still looking down into the steam, he answers quietly, SPEAKING ALOUD with his lips visibly moving in sync; a sad, gentle half-smile. [4-8s] Saki slowly turns her head and looks at him properly, her chopsticks forgotten in her hand; he keeps looking into his bowl. The steam drifts between them. Rain on the glass. Stillness. Hold to the last frame.",
+      "speaker": "Ren (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "昔、あの駅で待っててくれた人がいて。",
+      "caption": "Someone used to wait for me at that station.",
+      "caption_parts": [
+        [
+          1.0,
+          7.8,
+          "Someone used to wait for me at that station."
+        ]
+      ],
+      "audio": "Chopsticks laid on the bowl, rain, the stock pot, then near silence."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s1e02c"
+    }
+  ],
+  "music_volume": 0.16
+}

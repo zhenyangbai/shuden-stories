@@ -1,0 +1,115 @@
+{
+  "title": "The First Train — Ep 8: You should go",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e08",
+  "voice": true,
+  "captions": true,
+  "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Hana wears her white baker's jacket, a beige canvas apron and her sky-blue cotton bandana, a little flour on her sleeves, holding ONE plain white envelope. Sota wears his big dark charcoal hooded parka with black over-ear headphones around his neck, hands in his pockets. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): inside a small, old neighbourhood bakery just before opening: behind the two people, tall wooden shelves full of fresh golden bread, baskets of rolls and baguettes; warm pendant lights; on the left a tall shop window with soft blue-grey morning light. No price tags, no signs, no labels, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot: both people stand side by side facing the camera, seen from the waist up, faces large and clear. This exact angle never changes. SEASON: late winter, about 7:15 a.m., just before opening: soft blue-grey morning light through the shop window mixing with the warm glow of the bakery lights, shelves full of fresh golden bread. MOOD: bittersweet — good news that feels like a goodbye.",
+  "music": "Soft, sad lo-fi: muted Rhodes chords, gentle tape hiss, slow quiet drums, around 68 BPM, a quiet morning that just changed everything.",
+  "ref_prompt": "Hana and Sota stand side by side in front of the wooden bread shelves, facing the camera, a small gap between them, both seen from the waist up, faces large and clear: Hana on the LEFT holding ONE plain white envelope (no writing, no logo) in both hands at her chest; Sota on the RIGHT, hands in his parka pockets, looking at her.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Both already standing as in the reference. [0-4s] From the very first second Hana looks at the envelope and tells him her news, SPEAKING ALOUD, her lips visibly moving in sync, nervous and quiet. [4-8s] Sota's eyebrows rise; he looks from the envelope to her face, surprised, his mouth closed.",
+      "speaker": "Hana only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Sota says nothing)",
+      "line": "東京のパン屋さんから、声がかかったんです。",
+      "caption": "\"A bakery in Tokyo… offered me a job.\"",
+      "caption_parts": [
+        [
+          0.2,
+          4.2,
+          "\"A bakery in Tokyo…\noffered me a job.\""
+        ]
+      ],
+      "audio": "The soft hum of the bakery fridge, a quiet clock, Hana's voice. No other voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-3s] Sota breaks into a warm, genuine smile and says his line, SPEAKING ALOUD, his lips visibly moving. [3-6s] Hana looks down at the envelope and answers with one hesitant word, SPEAKING ALOUD, her lips visibly moving. [6-8s] She stays looking down, unsure, holding the envelope tighter.",
+      "speaker": "Sota, then Hana (both speaking aloud on camera with clearly visible lip movement; each saying exactly these words, nothing added)",
+      "line": "…すごいじゃないですか。 — でも…",
+      "revoice": {
+        "texts": [
+          "…すごいじゃないですか。",
+          null
+        ],
+        "voice": "Charon",
+        "style": "[low, warm, genuinely happy for her]",
+        "gain": 1.3
+      },
+      "caption": "\"…That's amazing.\"\n\"But…\"",
+      "caption_parts": [
+        [
+          0.7,
+          3.4,
+          "\"…That's amazing.\""
+        ],
+        [
+          4.8,
+          6.6,
+          "\"But…\""
+        ]
+      ],
+      "audio": "Fridge hum, their two quiet lines."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. [0-2s] Sota looks at her steadily, his smile kind. [2-5s] He says his line firmly and gently, SPEAKING ALOUD, his lips visibly moving in sync. [5-8s] Hana slowly lifts her eyes to him; her lips press together, her eyes glistening slightly. She says nothing.",
+      "speaker": "Sota only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; Hana says nothing)",
+      "line": "行くべきです。絶対。",
+      "revoice": {
+        "texts": [
+          "行くべきです。絶対。"
+        ],
+        "voice": "Charon",
+        "style": "[low, warm, firm and kind, hiding his own feelings]",
+        "gain": 1.3
+      },
+      "caption": "\"You should go. Definitely.\"",
+      "caption_parts": [
+        [
+          2.2,
+          5.2,
+          "\"You should go. Definitely.\""
+        ]
+      ],
+      "audio": "Fridge hum, a quiet clock, Sota's voice. No other voices."
+    },
+    {
+      "prompt": "Same locked-off frontal view, the framing does not change. NOBODY SPEAKS: both mouths stay closed. [0-3s] Hana forces a small smile and nods, lips pressed together. [3-6s] Sota looks away towards the window, his smile slowly fading. [6-8s] Both stand in silence side by side, not looking at each other. Hold to the last frame.",
+      "mute": true,
+      "voiceover": {
+        "text": "…止めて、ほしかったのに。",
+        "at": 2.4,
+        "voice": "Aoede",
+        "style": "[barely audible whisper, close to the mic, sad]",
+        "gain": 1.6
+      },
+      "caption": "(…I wanted you to stop me.)",
+      "caption_parts": [
+        [
+          2.4,
+          6.2,
+          "(…I wanted you to stop me.)"
+        ],
+        [
+          6.6,
+          7.95,
+          "始発 THE FIRST TRAIN · Ep 8"
+        ]
+      ],
+      "audio": "Fridge hum, a quiet clock ticking. No voices at all."
+    }
+  ],
+  "music_options": {
+    "A_piano": "Melancholy solo felt piano, slow and intimate, around 64 BPM, bittersweet: happy news that feels like a goodbye.",
+    "B_strings": "Bittersweet chamber strings, a slow cello melody over soft violins, around 62 BPM, tender and aching.",
+    "C_guitar": "Wistful fingerpicked acoustic guitar with a soft pad, around 70 BPM, warm but sad, holding back tears.",
+    "D_lofi": "Soft, sad lo-fi: muted Rhodes chords, gentle tape hiss, slow quiet drums, around 68 BPM, a quiet morning that just changed everything."
+  },
+  "hook": {
+    "text": "Her dream job is in Tokyo.\nHe told her to go.",
+    "start": 0,
+    "end": 3.6
+  }
+}

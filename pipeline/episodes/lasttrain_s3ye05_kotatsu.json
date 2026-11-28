@@ -1,0 +1,99 @@
+{
+  "title": "The Terminus — Ep 5: The Kotatsu",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e05g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (indoors at night, identical in every shot): Rin wears NO earmuffs, an oversized cream cable-knit sweater and her cherry-red knitted scarf loosely around her neck. Takumi wears a grey hoodie and his chunky mustard-yellow knitted scarf. Both sit with their legs under the kotatsu quilt. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small old tatami room upstairs in the station house at night: a low wooden kotatsu table covered with a thick, soft patterned quilt (plain colours, no text); on the tabletop a few printed photographs, a small paperback book and a bowl of mandarin oranges; a window behind Takumi shows snow falling in the blue night. TAKUMI sits on the FAR side of the kotatsu facing the camera; RIN sits on the LEFT side of the kotatsu, turned three-quarters toward the camera. No signs, no posters, no screens, no readable text anywhere. FIXED CAMERA: a locked-off, seated eye-level MEDIUM shot, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter night: the soft warm orange glow of the kotatsu heater leaking from under the quilt, one small warm table lamp, cold snow-blue moonlight through the window, gentle snow falling outside. MOOD: shy, cosy, heart-fluttering.",
+  "music": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "ref_prompt": "Takumi sits on the far side of the kotatsu facing the camera holding a paperback; Rin sits on the left side looking at her printed photographs.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame. NOBODY SPEAKS: both mouths stay closed the whole time. SIMPLE, SLOW, MINIMAL MOVEMENT. [0-8s] Rin quietly looks through her printed photographs, sliding one aside on the tabletop. Takumi holds the open paperback but is clearly still cold: shoulders hunched, he pulls the kotatsu quilt a little higher and gives one small shiver, pretending to keep reading. Snow falls outside the window.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 5 · The Kotatsu",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 5 · The Kotatsu"
+        ]
+      ],
+      "audio": "A quiet night room: the faint hum of the kotatsu heater, wind against the window, the soft rustle of photographs and a quilt. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. MINIMAL MOVEMENT. [0-1s] Rin glances up at Takumi. [1-2.5s] Rin asks softly, SPEAKING ALOUD, her lips visibly moving in sync; Takumi is SILENT, lips pressed together. [2.5-3.5s] A short pause. [3.5-5s] Takumi, eyes still on his book, answers briefly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [5-8s] He gives a tiny shiver; Rin looks back down at her photos, hiding a small smile, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin, then Takumi (each speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them)",
+      "line": "…寒い？ — …別に。",
+      "caption": "\"…Cold?\"\n\"…Not really.\"",
+      "caption_parts": [
+        [
+          1.1,
+          2.7,
+          "\"…Cold?\""
+        ],
+        [
+          3.6,
+          5.2,
+          "\"…Not really.\""
+        ]
+      ],
+      "audio": "The heater's faint hum, wind outside, their two quiet voices. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed the whole time. MINIMAL MOVEMENT. [0-2s] Rin looks at her photos and Takumi at his book, both still. [2-3s] At the SAME moment both of them suddenly FREEZE, eyes widening slightly — under the quilt their feet have touched (the feet are NOT shown; only their faces react). [3-5s] They glance at each other for a moment. [5-8s] Both quickly look back down — Rin at her photos with pink cheeks, Takumi at his book without turning the page. Neither of them moves away.",
+      "mute": true,
+      "caption": "(Rin, thinking) \"…He's not moving his foot.\"",
+      "caption_parts": [
+        [
+          5.7,
+          7.9,
+          "(Rin, thinking) \"…He's not moving his foot.\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…足、どけないんだ。",
+        "at": 5.5,
+        "voice": "OmniRin",
+        "gain": 1.4
+      },
+      "audio": "The heater's faint hum, wind outside, a tiny rustle of the quilt at about 2 s. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ALOUD: both mouths stay closed the whole time. MINIMAL MOVEMENT. [0-3s] Both stay frozen, eyes down — Rin at her photos, Takumi at his book without turning the page. [3-5.5s] Takumi's ears go red and he lifts the paperback slightly to hide the lower half of his face. [5.5-6.5s] At the SAME moment they both steal a quick glance at each other. [6.5-8s] Both look back down at once, smiling shyly. Neither of them moves away.",
+      "mute": true,
+      "caption": "(Takumi, thinking) \"…As if I could.\"",
+      "caption_parts": [
+        [
+          0.5,
+          2.6,
+          "(Takumi, thinking) \"…As if I could.\""
+        ]
+      ],
+      "voiceover": {
+        "text": "…どけられるわけ、ないだろ。",
+        "at": 0.3,
+        "voice": "OmniTakumi",
+        "gain": 1.4
+      },
+      "audio": "The heater's faint hum, wind outside, the soft rustle of a paperback. No voices."
+    }
+  ],
+  "corner_tag": "あと6日 · 6 days left",
+  "first_frame": "refs_s3e05g/opening.png",
+  "music_options": {
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP7_cutecitypop": "Cute, playful city-pop instrumental: bouncy electric piano, a plucky synth melody with a glockenspiel double, light bass, finger snaps and soft drums, around 92 BPM, shy, teasing and heart-fluttering. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP13_duskradio": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP14_midnightkotatsu": "Late-night lo-fi city-pop instrumental: soft warm Rhodes, a gentle muted-guitar riff, a dreamy synth-bell melody, round bass, a soft brushed beat and faint vinyl warmth, around 76 BPM, cosy, shy and tender. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a cosy tatami room at night, snow falling outside, she looks through photos while he pretends to read under the kotatsu — the music starts audibly from the very first second, soft, warm and intimate. 8-16 s: she asks if he is cold, he says not really — gentle and a little playful, staying soft under the voices. 16-24 s: their feet touch under the kotatsu and both freeze — a small heart-skip pause, then a tender, fluttering lift. 24-32 s: neither moves away; they steal a glance and smile shyly — sweet, warm and shy, ending on a soft, unresolved, smiling chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "His heater broke.\nThere's only one kotatsu.",
+    "start": 0,
+    "end": 3.6
+  }
+}

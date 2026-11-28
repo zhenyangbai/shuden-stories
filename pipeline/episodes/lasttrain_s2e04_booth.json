@@ -1,0 +1,116 @@
+{
+  "title": "The First Train — Ep 4: First Train Person",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s2e04",
+  "voice": true,
+  "captions": true,
+  "character": "SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. WARDROBE (identical in every shot): Sota wears a soft grey hoodie, his black over-ear headphones ON his ears (not around his neck) for the whole episode; his big charcoal parka hangs on the back of his chair. Shaggy hair, light stubble. He is alone in the booth. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a tiny, cosy local FM radio studio booth late at night: walls covered in grey acoustic foam panels, a wooden desk running across the frame in the foreground with a small mixing console of knobs and faders (no screens, no labels), a large black broadcast microphone on a sprung arm in front of the speaker, one warm desk lamp, and behind him on the wall a small round red light glowing (plain red, NO lettering). A small window behind him shows only darkness. Shelves of old CDs with blank spines. No signs, no posters, no screens, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON medium close shot across the desk: Sota is seen from the chest up, facing the camera, his face large and clear, the microphone beside his mouth but never hiding it. This exact angle never changes. SEASON: midwinter, 2:10 a.m.: pitch black outside the small window behind him; inside, only the warm desk lamp and the soft red glow of the on-air light. MOOD: intimate, late-night, a lonely man talking to the dark, then surprised into joy.",
+  "music": "Soft, nostalgic Japanese 1980s city-pop instrumental at low energy, like late-night radio: mellow electric piano, smooth fretless bass, light clean guitar chords, gentle drum machine, around 85 BPM, warm and dreamy.",
+  "ref_prompt": "Sota sits behind the desk facing the camera, over-ear headphones ON his head, leaning towards the microphone on its arm just in front of his chin (not covering his mouth), holding a small handwritten postcard in his right hand, reading it with a calm, sleepy, half-smiling face. He is seen from the chest up, his face large and clear.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. Sota is already holding the postcard up in front of him. [0-4s] From the very first second he reads into the microphone, SPEAKING ALOUD in a warm, low radio voice: his lips visibly move in sync with the words. [4-8s] He glances down at the card, a small curious smile, and settles in to read it. Nobody else is in the room.",
+      "speaker": "Sota (speaking aloud on air with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "次のお便り。ラジオネーム、始発の人さん。",
+      "revoice": {
+        "texts": [
+          "次のお便り。ラジオネーム、始発の人さん。"
+        ],
+        "voice": "Charon",
+        "style": "[warm, low, intimate late-night radio DJ, relaxed]",
+        "gain": 1.3
+      },
+      "caption": "\"Next message… from 'First Train Person.'\"",
+      "caption_parts": [
+        [
+          0.5,
+          4.4,
+          "\"Next message…\nfrom 'First Train Person.'\""
+        ]
+      ],
+      "audio": "The quiet hum of the booth, the soft rustle of the postcard, Sota's voice close to the microphone."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-6s] Sota reads the postcard aloud into the microphone, SPEAKING ALOUD, his lips visibly moving in sync with every word, his eyes on the card. [6-8s] He stops, still looking at the card; his eyebrows rise slowly as the words sink in. His mouth closes.",
+      "speaker": "Sota (reading aloud on air with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "五時二分の始発の、DJさんへ。…いびき、かいてますよ。",
+      "revoice": {
+        "texts": [
+          "五時二分の始発の、DJさんへ。…いびき、かいてますよ。"
+        ],
+        "voice": "Charon",
+        "style": "[warm, low late-night radio DJ, reading a listener's postcard aloud]",
+        "gain": 1.3
+      },
+      "caption": "\"'To the DJ on the 5:02 first train… you snore.'\"",
+      "caption_parts": [
+        [
+          0.6,
+          6.6,
+          "\"'To the DJ on the 5:02 first train…\nyou snore.'\""
+        ]
+      ],
+      "audio": "The booth hum, Sota's voice, then a beat of total silence."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-2s] Sota's mouth twitches. [2-6s] He bursts out laughing, a real, helpless laugh, leaning back in his chair and covering his mouth with the back of his hand, shoulders shaking, eyes squeezed shut. [6-8s] He wipes his eye and tries to compose himself, still grinning. He says no words, only laughter.",
+      "mute": false,
+      "caption": "(First time he's laughed on air.)",
+      "caption_parts": [
+        [
+          2.4,
+          6.5,
+          "(The first time he's ever laughed on air.)"
+        ]
+      ],
+      "audio": "Sota's warm, helpless laughter close to the microphone, the chair creaking. No words."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-3s] Still smiling, Sota leans back in to the microphone and asks, SPEAKING ALOUD, lips visibly moving, sheepish and amused. [3-4s] A short pause; he looks at the postcard. [4-7s] Softly, SPEAKING ALOUD into the microphone, lips visibly moving, he adds his second line, warm and shy. [7-8s] He smiles at the card. Hold to the last frame.",
+      "speaker": "Sota (speaking aloud on air with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "…俺、いびきかいてます？ — …始発の人。また、明日。",
+      "revoice": {
+        "texts": [
+          "…俺、いびきかいてます？",
+          "…始発の人。また、明日。"
+        ],
+        "voice": "Charon",
+        "style": "[warm, low late-night radio DJ, sheepish, smiling]",
+        "gain": 1.3
+      },
+      "caption": "\"…Do I really snore?\"\n\"…First Train Person. See you tomorrow.\"",
+      "caption_parts": [
+        [
+          0.7,
+          3.3,
+          "\"…Do I really snore?\""
+        ],
+        [
+          4.2,
+          7.2,
+          "\"…First Train Person.\nSee you tomorrow.\""
+        ],
+        [
+          7.25,
+          7.95,
+          "始発 THE FIRST TRAIN · Ep 4"
+        ]
+      ],
+      "audio": "The booth hum, Sota's voice close to the microphone."
+    }
+  ],
+  "music_options": {
+    "A_lofi": "Late-night lo-fi: soft Rhodes chords, gentle vinyl crackle, slow lazy boom-bap drums, round warm bass, around 70 BPM, a lonely 2 a.m. radio booth that slowly warms up.",
+    "B_citypop": "Soft, nostalgic Japanese 1980s city-pop instrumental at low energy, like late-night radio: mellow electric piano, smooth fretless bass, light clean guitar chords, gentle drum machine, around 85 BPM, warm and dreamy.",
+    "C_jazzpiano": "Late-night jazz piano trio, very soft: brushed drums, upright bass, a gentle swinging piano melody that turns playful and warm, around 80 BPM, smoky booth after midnight.",
+    "D_guitar": "Warm, sparse electric guitar with soft reverb and a quiet pad, slow and intimate, around 65 BPM, then a small brightening lift, like someone smiling alone at 2 a.m."
+  },
+  "hook": {
+    "text": "She wrote to his radio show.\nAnonymously.",
+    "start": 0,
+    "end": 3.6
+  }
+}

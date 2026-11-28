@@ -1,0 +1,62 @@
+{
+  "title": "The Last Train — Ep 6: Early winter",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e06",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki (on the LEFT of the wooden bench) wears a warm cream cable-knit cardigan over a simple white crew-neck top and a long charcoal-grey wool skirt; her soft chin-length dark-brown bob with wispy curtain bangs frames her face. Ren (on the RIGHT of the wooden bench beside her) wears a classic dark-navy wool duffle coat with wooden toggles over a heather-grey pullover hoodie and dark trousers, and ALWAYS wears his thin round gold-wire glasses. Both have their mouths gently closed when not speaking. There are ONLY these TWO people in the laundromat (one Saki, one Ren). Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): inside a small, warm neighborhood Japanese coin laundromat late at night in early winter. Along the RIGHT wall stands a row of large commercial stainless-steel front-loading drum dryers with round glass porthole doors, warm amber light glowing inside the drums as soft-colored clothes tumble slowly (all machine control panels blurred and completely unreadable with no text or numbers). Along the LEFT side sits a simple honey-colored wooden waiting bench. Warm-white ceiling lights with gentle halation; at the far end of the narrow room in the soft-focus background, a large plate-glass street window shows the dark wet pavement outside with rain streaks and warm amber streetlamp reflections on the glass. FIXED CAMERA: a locked-off, eye-level medium two-shot looking down the laundromat aisle: Saki (on the left) and Ren (on the right) sit side by side on the wooden bench in three-quarter view, facing slightly right toward the row of glowing round dryer doors across from them. This exact camera angle never changes. SEASON: early winter night, cold rain streaking down the front window outside; warm, humid, quiet and intimate inside the coin laundromat. MOOD: quiet confession, vulnerability, and unspoken feelings.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "Inside the warm coin laundromat at night, Saki (on the left, with her chin-length dark-brown bob, cream cable-knit cardigan over a white top, and long grey skirt) and Ren (on the right beside her, wearing his thin round gold-wire glasses, navy duffle coat with wooden toggles over a grey hoodie) sit side by side on the wooden waiting bench in three-quarter view, their hands resting in their laps, watching the warm amber glow of clothes tumbling inside the round glass doors of the front-loading dryers along the right wall. Rain streaks the dark street window in the background. Both Saki and Ren have their mouths and lips gently CLOSED.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. There are ONLY TWO people in the laundromat (Saki on the left in her cream cable-knit cardigan; Ren on the right in his navy duffle coat and round gold-wire glasses). [0-8s] Saki and Ren sit side by side on the wooden bench in quiet companionship, watching the clothes tumble behind the glowing round glass doors of the dryers along the right wall as rain streaks the window in the background. The orange light of the tumbling clothes reflects softly on their faces and Ren's glasses. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both Saki and Ren keep their mouths and lips firmly CLOSED the entire time — no talking, no whispering, no lip movement at all.",
+      "caption": "THE LAST TRAIN\nEp 6 · The laundromat",
+      "audio": "The steady, rhythmic low rumble and gentle thump of commercial clothes dryers turning, soft winter rain pattering against the street window. No voices."
+    },
+    {
+      "prompt": "Same locked-off view in the laundromat, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the cream cable-knit cardigan sitting on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-5s] Keeping his eyes on the tumbling clothes in the dryer across from them, ONLY Ren (the man in the navy duffle coat and round gold-wire glasses on the right) speaks his single sentence aloud in a low, quiet, reflective voice, with ONLY Ren's lips visibly moving in sync with every syllable while Saki listens silently beside him with her lips closed. [5-8s] Ren closes his lips and adds no extra words; both sit quietly watching the dryers turn with their mouths gently closed through the last frame.",
+      "speaker": "ONLY Ren (the man in the navy duffle coat and round gold-wire glasses on the right, speaking aloud quietly with visible lip movement; the short-haired woman in the cream cardigan Saki stays 100% silent with her lips firmly closed and motionless)",
+      "line": "三年前、みおは最終電車で大阪に行った。",
+      "caption": "Three years ago, Mio took the last train to Osaka.",
+      "caption_parts": [
+        [
+          0.5,
+          5.2,
+          "Three years ago, Mio took the last train to Osaka."
+        ]
+      ],
+      "audio": "Ren's low calm voice only (Saki makes no sound), the steady rumble of the dryers, soft rain on the glass."
+    },
+    {
+      "prompt": "Same locked-off view in the laundromat, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Saki (the short-haired woman in the cream cable-knit cardigan on the left) is COMPLETELY SILENT — her mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); her lips NEVER part or move at all. [0-5.5s] Ren (in the navy duffle coat and round gold-wire glasses on the right) lowers his head slightly, looking down at his hands with a quiet, wistful expression, and speaks his single sentence aloud softly (stopping cleanly on '待ってた' with no extra particle after it), with ONLY Ren's lips visibly moving in sync with every syllable. Beside him on the left, Saki turns her head to look at Ren's profile with quiet empathy, keeping her own lips firmly closed. [5.5-8s] Ren closes his lips and adds no extra words; Saki keeps looking at him silently with her lips closed as the dryers rumble on.",
+      "speaker": "ONLY Ren (the man in the navy duffle coat and round gold-wire glasses on the right, speaking aloud quietly and wistfully with visible lip movement; Saki in the cream cardigan on the left stays 100% silent with her lips firmly closed and motionless)",
+      "line": "戻ってくると思って、毎晩、ホームで待ってた。",
+      "caption": "I thought she'd come back. So I waited, every night.",
+      "caption_parts": [
+        [
+          2.0,
+          6.2,
+          "I thought she'd come back. So I waited, every night."
+        ]
+      ],
+      "audio": "Ren's quiet wistful voice only (Saki makes no sound), the steady rumble of dryers, rain pattering outside."
+    },
+    {
+      "prompt": "Same locked-off view in the laundromat, the framing does not change. CRITICAL LIP-SYNC RULE FOR THIS SHOT: Ren (the man in the navy duffle coat and round gold-wire glasses on the right) is COMPLETELY SILENT — his mouth and lips stay firmly CLOSED and motionless for the entire 8 seconds (from 0s to 8s); his lips NEVER part or move at all. [0-4s] Looking straight at Ren, ONLY Saki (the short-haired woman in the cream cable-knit cardigan on the left) asks her question softly and earnestly (stopping cleanly on '乗り遅れるの？' with no extra particle after it), with ONLY Saki's lips visibly moving in sync with every syllable while Ren's lips stay completely closed. [4-8s] Saki closes her lips. The tumbling dryer across from them clicks to a stop; in the sudden quiet, Ren turns his head to look directly into Saki's eyes from behind his glasses, holding her gaze in deep, unspoken emotion with his lips gently closed right through the final frame.",
+      "speaker": "ONLY Saki (the short-haired woman in the cream cable-knit cardigan on the left, speaking aloud softly and earnestly with visible lip movement; the man in the navy duffle coat and glasses Ren stays 100% silent with his lips firmly closed and motionless)",
+      "line": "じゃあ、どうして今も乗り遅れるの？",
+      "caption": "Then why do you still miss it?",
+      "caption_parts": [
+        [
+          0.4,
+          3.8,
+          "Then why do you still miss it?"
+        ]
+      ],
+      "audio": "Saki's soft earnest voice only (Ren makes no sound), a soft mechanical click as the dryer drum stops turning, then quiet rain on the window."
+    }
+  ],
+  "music_volume": 0.24
+}

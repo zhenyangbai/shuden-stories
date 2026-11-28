@@ -1,0 +1,80 @@
+{
+  "title": "The Terminus — Ep 6: The Blizzard",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s3e06g",
+  "voice": true,
+  "captions": true,
+  "character": "TAKUMI (matches the reference photos of the man with the mustard-yellow scarf): a handsome young Japanese man, the last attendant of this tiny station; medium-length black hair tucked behind one ear, a refined face, a faint shadow of stubble, quiet thoughtful eyes. Voice: low, calm, a little shy, few words. RIN (matches the reference photos of the young woman with the cream earmuffs and the cherry-red scarf): a pretty young Japanese woman, a photography student from Tokyo; dark hair in a messy half-up bun with loose strands and wispy see-through bangs, FLUFFY CREAM FAUX-FUR EARMUFFS that she wears in EVERY outdoor shot, bright curious eyes. Voice: soft, bright, a little teasing. WARDROBE (identical in every shot): Rin wears NO earmuffs, her oversized cream puffer jacket and her cherry-red knitted scarf. Takumi wears his navy station-attendant greatcoat (no logos) and his chunky mustard-yellow knitted scarf. SIZE AND SCALE: Rin is a little shorter than Takumi — seated at the same distance from the camera, the top of her head is level with about his chin and her head is the same size as his. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): The tiny old wooden waiting room of the terminus station at night during a fierce blizzard and a POWER CUT: all electric lights are OFF; the ONLY light is one small brass oil lantern with a warm flickering flame, standing on the long wooden bench between them; a frosted multi-pane window centred behind them shows snow driving sideways in the dark. RIN sits on the LEFT of the bench and TAKUMI on the RIGHT, facing the camera. No signs, no posters, no screens, no readable text anywhere. FIXED CAMERA: a locked-off, seated eye-level, frontal, symmetrical MEDIUM shot, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Deep winter night, a howling blizzard: pitch dark except the warm flickering oil-lantern light on their faces from below, deep shadows, breath faintly visible in the cold. MOOD: tense, then raw and intimate.",
+  "music": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "ref_prompt": "Rin sits on the left of the bench and Takumi on the right, a little apart, the oil lantern between them, both looking away from each other.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame. NOBODY SPEAKS: both mouths stay closed the whole time. MINIMAL MOVEMENT. [0-8s] They sit apart on the bench, both stubbornly looking away from each other — Rin down at her hands, Takumi toward the right — tense after an argument. The lantern flame flickers; the window rattles in the wind; their breath mists in the cold. Rin glances at him once, then looks away again.",
+      "mute": true,
+      "caption": "THE TERMINUS\nEp 6 · The Blizzard",
+      "caption_parts": [
+        [
+          0.3,
+          5.0,
+          "THE TERMINUS\nEp 6 · The Blizzard"
+        ]
+      ],
+      "audio": "A howling blizzard outside, wind rattling the window, the soft hiss of an oil lantern. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. MINIMAL MOVEMENT. [0-1.5s] Both still, looking away from each other. [1.5-4.5s] Takumi, still not looking at her, says quietly and firmly, SPEAKING ALOUD, his lips visibly moving in sync; Rin is SILENT, lips pressed together. [4.5-8s] Rin flinches slightly and lowers her eyes, hurt, lips closed; Takumi keeps looking away. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Takumi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Rin never speaks in this shot.",
+      "line": "…撮るなら、言ってよ。",
+      "caption": "\"…If you're going to shoot me, ask first.\"",
+      "caption_parts": [
+        [
+          1.6,
+          4.6,
+          "\"…If you're going to shoot me, ask first.\""
+        ]
+      ],
+      "audio": "The blizzard howling, the lantern's hiss, his quiet voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. MINIMAL MOVEMENT. [0-1.5s] Rin slowly turns her head and looks straight at Takumi. [1.5-6s] Rin says softly but clearly, SPEAKING ALOUD, her lips visibly moving in sync, a short pause in the middle; Takumi is SILENT, lips pressed together. [6-8s] Takumi slowly turns his head and looks back at her for the first time; their eyes meet in the lantern light. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Rin only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Takumi never speaks in this shot.",
+      "line": "じゃあ言う。…撮りたい。ずっと。",
+      "caption": "\"Then I'll say it. …I want to. Forever.\"",
+      "caption_parts": [
+        [
+          1.1,
+          2.9,
+          "\"Then I'll say it.\""
+        ],
+        [
+          2.9,
+          6.1,
+          "\"…I want to. Forever.\""
+        ]
+      ],
+      "audio": "The blizzard howling, the lantern's hiss, her soft voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE from the same locked-off view, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed the whole time. SIMPLE, SLOW MOVEMENT. [0-4.5s] Looking into each other's eyes, they slowly lean toward each other across the bench, their faces coming closer and closer in the warm lantern glow, eyes half-closing. [4.5s] Just before their lips touch, the ceiling lights suddenly snap back ON: the whole room floods with bright warm electric light. [4.8-8s] Startled, they jerk apart and sit up straight, looking away from each other, flustered and embarrassed; Rin covers her mouth with her hand; Takumi rubs the back of his neck. Their lips NEVER touch.",
+      "mute": true,
+      "audio": "The blizzard howling, the lantern's hiss, then at 4.5 s a sharp electric click and hum as the lights come back on. No voices."
+    }
+  ],
+  "corner_tag": "あと5日 · 5 days left",
+  "first_frame": "refs_s3e06g/opening.png",
+  "music_options": {
+    "CP8_dreamyballad": "Dreamy 80s city-pop ballad instrumental: lush DX7-style electric piano, airy synth strings, a soft flugelhorn-like synth melody, fretless bass and a slow brushed drum machine, around 72 BPM, tender and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP1_winternight": "Winter-night city-pop instrumental, slow and romantic: glassy 80s FM electric piano chords, a soft synth-bell lead melody, smooth fretless bass, a gentle gated drum machine, around 78 BPM, nostalgic and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP15_blizzardballad": "Moody late-night city-pop ballad instrumental: dark warm Rhodes chords, a lonely fretless-bass melody, shimmering synth pads like wind, a slow heartbeat-like drum machine, a soft saxophone-like synth lead in the swell, around 70 BPM, tense, aching and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP16_neonsnow": "Cinematic city-pop instrumental: slow pulsing analog synth arpeggio, lush 80s electric piano, airy pads, gated reverb drums entering at the swell, a yearning synth lead, around 76 BPM, dramatic, romantic and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "CP13_duskradio": "Dusk-radio city-pop instrumental: warm Rhodes chords, a mellow nylon-guitar melody, soft synth pads, round bass and a gentle laid-back beat, a little music-box sparkle, around 80 BPM, nostalgic, warm and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a dark station waiting room in a blizzard during a power cut, lit by one oil lantern; they sit apart after an argument — the music starts audibly from the very first second, sparse, tense and melancholic. 8-16 s: he coldly tells her to ask before photographing him; she flinches — low, aching, a little sad, staying soft under the voice. 16-24 s: she turns and confesses she wants to photograph him forever; he finally looks at her — the music warms and swells, emotional and romantic. 24-28 s: they slowly lean in for a kiss in the lantern glow — the music builds, breath-held, heart-pounding, then CUTS to near silence at 28.5 s when the lights snap on. 28.5-32 s: they jump apart, flustered — a light, awkward, slightly comic little sting, ending on an unresolved chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "No train. No power.\nTheir first fight.",
+    "start": 0,
+    "end": 3.6
+  }
+}

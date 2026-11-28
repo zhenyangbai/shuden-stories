@@ -1,0 +1,85 @@
+{
+  "title": "The Crossing — Ep 9: The Last Train of Summer",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e09v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears her natural straw sun hat and a light linen blouse with a cardigan over her arm, and has a medium suitcase. Yuuto wears his faded teal work shirt and a white towel round his neck. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small old seaside railway station platform on a bright, slightly hazy late-summer morning: a single wooden bench, potted morning glories, the sea beyond the fence. A cream-and-green two-car local train (no text on it) waits with its doors open behind them, DOORS facing the platform. Mei stands on the LEFT with her suitcase, Yuuto on the RIGHT, facing each other at arm's length; seen along the platform in three-quarter view, faces large. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Last day of August, morning, cicadas fading, the train idling. MOOD: bittersweet goodbye, words unsaid.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Mei with her suitcase faces Yuuto at arm's length on the platform; the train waits behind with doors open; both unsure; mouths closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The train idles. [0-8s] They stand facing each other; neither knows what to say; Mei grips her suitcase handle; Yuuto looks down, then up at her. Both mouths stay closed. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…言え。今、言え。",
+        "at": 3.0,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption": "THE CROSSING\nEp 9 · The Last Train of Summer",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 9 · The Last Train of Summer"
+        ],
+        [
+          3.0,
+          5.4,
+          "(Yuuto, thinking) \"…Say it. Say it now.\""
+        ]
+      ],
+      "audio": "A train idling, a few late cicadas, gulls. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Mei takes a breath. [1.5-3.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, starting one word, but a loud departure bell rings over it; Yuuto is SILENT, leaning in, straining to hear. [3.5-8s] The bell keeps ringing; Mei gives up, a sad little smile, and picks up her suitcase, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "好き──",
+      "caption": "\"I lo—\"",
+      "caption_parts": [
+        [
+          1.5,
+          3.5,
+          "\"I lo—\""
+        ]
+      ],
+      "audio": "Her one word cut off by a loud ringing station departure bell, the train idling. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-4s] Mei steps onto the train with her suitcase and turns in the doorway; Yuuto takes one step forward. [4-8s] The doors slide shut between them; Mei stands behind the door window, palm on the glass, lips closed.",
+      "mute": true,
+      "audio": "The departure bell stopping, the hiss and thud of train doors closing. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-8s] The train slowly pulls away to the LEFT, Mei's face in the door window sliding out of frame; Yuuto is left alone on the platform, watching it go, his hand half raised, lips closed.",
+      "mute": true,
+      "voiceover": {
+        "text": "…言えなかった。",
+        "at": 4.6,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          4.6,
+          6.8,
+          "(Yuuto, thinking) \"…I couldn't say it.\""
+        ]
+      ],
+      "audio": "The train's motor rising as it pulls away and fades, cicadas, the sea. No voices."
+    }
+  ],
+  "corner_tag": "8月31日 · Aug 31",
+  "first_frame": "refs_s5e09v3/opening.png",
+  "hook": {
+    "text": "She said it.\nThe bell was louder.",
+    "start": 0,
+    "end": 3.6
+  }
+}

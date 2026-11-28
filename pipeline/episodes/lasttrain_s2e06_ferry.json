@@ -1,0 +1,110 @@
+{
+ "title": "The First Train — Ep 6: Easier with a microphone",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "quiet, romantic Japanese live-action TV drama",
+ "refs": "refs_s2e06e",
+ "voice": true,
+ "captions": true,
+ "character": "HANA (matches the reference photos of the woman with the sky-blue scarf): a Japanese woman of about 26, a bakery apprentice; dark-brown hair in a messy half-up ponytail with loose strands around her face, a few freckles, straight brows, a calm, slightly sleepy face that lights up when she laughs. Voice: clear, light, a little dry. SOTA (matches the reference photos of the man with the headphones): a Japanese man of about 31, a late-night radio DJ; shaggy dark-brown hair falling over his forehead, light stubble, tired heavy-lidded eyes, a soft lopsided smile; black over-ear headphones ALWAYS resting around his neck in every shot. Voice: low, warm, sleepy and a little shy. SAKI (background cameo; matches the reference photo of the woman with the chin-length bob): a Japanese woman of about 28 with a soft chin-length dark-brown bob and wispy bangs. Silent, small in the background. REN (background cameo; matches the reference photo of the man with round gold glasses): a Japanese man of about 30 with slightly longer black hair and thin round gold-wire glasses. Silent, small in the background. WARDROBE (identical in every shot): Hana wears her olive-green quilted jacket over a white T-shirt and her chunky sky-blue knit scarf. Sota wears his big dark charcoal hooded parka with black over-ear headphones around his neck. In the far background, Saki (from Season 1) wears a beige trench coat and a mustard knitted scarf, with her soft chin-length dark-brown bob; Ren (from Season 1) wears a dark wool overcoat and grey scarf and his thin round gold-wire glasses. Saki and Ren are small, distant and silent, a background cameo only. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): the open upper deck of a small, old white car ferry crossing a calm island sea just after sunrise: in the foreground a long weathered wooden bench runs ACROSS the frame, facing the camera; directly behind it a white-painted railing, and beyond the railing only open glittering sea and a few far-away islands on the horizon (nothing close passes by). A plain orange life ring with no lettering hangs on the railing at the far left. No signs, no names, no numbers, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level, STRAIGHT-ON frontal medium shot: the two people on the bench are seen from the waist up, faces large and clear; the railing and sea fill the background. This exact angle never changes. SEASON: midwinter, about 7:30 a.m., just after sunrise: low golden sun from the left, glittering calm sea, cold bright air, their breath faintly visible. MOOD: warm, honest and gently funny — the moment he realises he is talking to her easily.",
+ "music": "Soft dreamy synth-pop instrumental: shimmering pads, gentle clean guitar arpeggios, light drum machine, around 90 BPM, sunlit, airy and youthful.",
+ "ref_prompt": "Hana and Sota sit side by side on the wooden bench in the foreground, facing the camera, close but not touching: Hana on the LEFT, Sota on the RIGHT, both seen from the waist up, faces large and clear. Far behind them on the RIGHT, small in the background at the railing, Saki and Ren stand side by side looking out at the sea, seen in profile, quiet and still.",
+ "shots": [
+  {
+   "prompt": "One continuous take, the frame never moves. Both already seated. The deck behind them is empty: only the white railing and the calm sea, nobody else in the background. [0-3.5s] From the very first second Hana turns to Sota and asks her question, SPEAKING ALOUD, her lips visibly moving in sync with her words; Sota looks out at the sea, his lips pressed together. [3.5-8s] Hana has finished speaking and is SILENT: lips PRESSED TOGETHER in a soft smile, mouth completely still, watching him. Sota thinks, glancing down at his hands with a small shy closed-mouth smile, lips pressed together, saying nothing.",
+   "speaker": "Hana only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; nobody else speaks)",
+   "line": "どうして、夜の仕事なんですか？",
+   "caption": "\"Why do you work nights?\"",
+   "caption_parts": [
+    [
+     0.3,
+     3.0,
+     "\"Why do you work nights?\""
+    ]
+   ],
+   "audio": "The low hum of the ferry engine, gentle waves against the hull, a gull far away, Hana's voice. No other voices."
+  },
+  {
+   "prompt": "Same locked-off frontal view, the framing does not change. The deck behind them is empty: only the white railing and the calm sea, nobody else in the background. [0-5s] Sota answers, SPEAKING ALOUD, his lips visibly moving in sync with his words, looking out at the sea rather than at her, a little embarrassed. [5-8s] He has finished and is SILENT: lips PRESSED TOGETHER, mouth completely still; only a small embarrassed closed-mouth smile and a slight shrug. Hana listens for the whole shot, watching him, her lips pressed together, mouth still.",
+   "speaker": "Sota only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; nobody else speaks)",
+   "line": "マイクの方が、楽なんです。…人と話すより。",
+   "caption": "\"A microphone's easier. …Than talking to people.\"",
+   "caption_parts": [
+    [
+     0.4,
+     5.4,
+     "\"A microphone's easier.\n…Than talking to people.\""
+    ]
+   ],
+   "audio": "Ferry engine hum, waves, Sota's quiet voice. No other voices.",
+   "revoice_unused": {
+    "texts": [
+     "マイクの方が、楽なんです。…人と話すより。"
+    ],
+    "voice": "Charon",
+    "style": "[low, warm, shy, a little embarrassed]",
+    "gain": 1.3
+   }
+  },
+  {
+   "prompt": "Same locked-off frontal view, the framing does not change. The deck behind them is empty: only the white railing and the calm sea, nobody else in the background. [0-2s] Hana tilts her head and smiles at him with closed lips. [2-5s] She says her line, SPEAKING ALOUD, her lips visibly moving, teasing and gentle. [5-8s] She is SILENT again, lips pressed together in a smile. Sota is SILENT for the WHOLE shot: lips PRESSED TOGETHER, mouth completely still; at 5s he freezes, then slowly turns to look at her, eyes widening as it sinks in, his mouth staying shut.",
+   "speaker": "Hana only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; nobody else speaks)",
+   "line": "…今、わたしと話してますけど。",
+   "caption": "\"…You're talking to me right now, though.\"",
+   "caption_parts": [
+    [
+     1.1,
+     4.6,
+     "\"…You're talking to me right now, though.\""
+    ]
+   ],
+   "audio": "Ferry engine hum, waves, Hana's voice. No other voices."
+  },
+  {
+   "prompt": "Same locked-off frontal view, the framing does not change. [0-3s] Sota, looking at Hana, breaks into a shy, surprised laugh and says his line, SPEAKING ALOUD, his lips visibly moving; Hana listens with her lips pressed together in a soft smile. [3-6s] Hana laughs softly too, silently, an open smile but no words; they look at each other. [6-8s] Both turn to look out at the bright sea, smiling with closed lips. Meanwhile FAR in the background: [0-1s] the deck behind them is empty. [1-6s] Saki and Ren walk into frame from the LEFT edge, side by side, strolling slowly along the railing toward the right, always in side profile and always small and far away; as they pass behind the bench, Saki glances at the young couple and smiles warmly, and slips her arm through Ren's. [6-8s] They stop by the railing on the right side and stand looking out at the sea. Saki and Ren never speak. Hold to the last frame.",
+   "speaker": "Sota only (speaking aloud with clearly visible lip movement; saying exactly these words, nothing added; nobody else speaks)",
+   "line": "…ほんとだ。",
+   "caption": "\"…You're right.\"",
+   "caption_parts": [
+    [
+     2.4,
+     3.6,
+     "\"…You're right.\""
+    ],
+    [
+     6.6,
+     7.95,
+     "始発 THE FIRST TRAIN · Ep 6"
+    ]
+   ],
+   "audio": "Ferry engine hum, waves, Sota's soft laugh and voice, a gull.",
+   "revoice_unused": {
+    "texts": [
+     "…ほんとだ。"
+    ],
+    "voice": "Charon",
+    "style": "[low, warm, surprised, starting to laugh]",
+    "gain": 1.3
+   }
+  }
+ ],
+ "music_options": {
+  "A_folk": "Warm acoustic folk guitar with soft mandolin and a light shaker, around 88 BPM, a bright seaside morning crossing, honest, open and gently happy.",
+  "B_pianocello": "Hopeful felt piano with a warm cello line, slowly opening up like the sun on the water, around 72 BPM, tender and sincere, a quiet breakthrough.",
+  "C_dreampop": "Soft dreamy synth-pop instrumental: shimmering pads, gentle clean guitar arpeggios, light drum machine, around 90 BPM, sunlit, airy and youthful.",
+  "D_waltz": "Light accordion and acoustic guitar in a gentle sea-breeze waltz, around 100 BPM, warm, a little playful and nostalgic, a small ferry on a calm sea."
+ },
+ "hook": {
+  "text": "He only talks to strangers on the radio.\nUntil her.",
+  "start": 0,
+  "end": 3.6
+ },
+ "refs_switch": [
+  {
+   "shot": 4,
+   "refs": "refs_s2e06w"
+  }
+ ],
+ "_note": "Ep 6 hand-edited 9 Nov (redo for lips; Sota's own Omni voice in shots 2 and 4). Locked copy: output/lasttrain_s2e06_ferry/episode_locked_v6.json. Do not regenerate from make_season2.py. Shot 4 = take 3 (take 2 distorted Saki's face at ~6.5 s)."
+}

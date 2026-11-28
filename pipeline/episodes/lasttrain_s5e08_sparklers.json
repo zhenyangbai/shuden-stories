@@ -1,0 +1,79 @@
+{
+  "title": "The Crossing — Ep 8: Sparklers",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e08v3",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a simple white cotton T-shirt and a long soft mustard skirt. Yuuto wears his faded teal work shirt. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Late night on the front step of Yuuto's closed bicycle shop (shutter half down, one warm bulb above), a quiet street. Mei sits on the LEFT of the low step, Yuuto on the RIGHT; close frontal two-shot at their eye level, faces large; a small metal bucket of water beside them. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: End of August, late night, crickets, the tiny crackle of sparklers. MOOD: intimate, honest, bittersweet.",
+  "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+  "ref_prompt": "Both sit on the step, EACH holding one lit senko-hanabi sparkler, sparks lighting their faces; mouths closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] They watch their sparklers crackle. Each of them holds ONE lit senko-hanabi sparkler, small crackling sparks lighting their faces from below. [2-5s] Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line, with a small challenging smile; Mei is SILENT. [5-8s] Mei grins and nods, accepting the game, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+      "line": "先に落ちたら、本当のこと言う。",
+      "caption": "THE CROSSING\nEp 8 · Sparklers\n\"Whoever's drops first tells the truth.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 8 · Sparklers"
+        ],
+        [
+          2.0,
+          5.2,
+          "\"Whoever's drops first\ntells the truth.\""
+        ]
+      ],
+      "audio": "Crickets, the tiny crackle of two sparklers, his one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. Each of them holds ONE lit senko-hanabi sparkler, small crackling sparks lighting their faces from below. [0-5s] They hold their sparklers very still, watching the glowing beads. [5-8s] Mei's glowing bead trembles and drops to the ground first; she gasps silently, lips closed; Yuuto looks at her.",
+      "mute": true,
+      "audio": "Crickets, crackling sparks, a tiny hiss as a glowing bead drops. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] Mei looks at her dead sparkler, then at Yuuto. [2-5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet honest line; Yuuto is SILENT. [5-8s] Yuuto's sparkler keeps glowing; he looks at her, stunned, lips closed.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "…帰りたくない。",
+      "caption": "\"…I don't want to go back.\"",
+      "caption_parts": [
+        [
+          2.0,
+          4.8,
+          "\"…I don't want to go back.\""
+        ]
+      ],
+      "audio": "Crickets, one sparkler still crackling, her one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS. [0-6s] Yuuto's sparkler slowly burns out and its glowing bead falls too; in the dim warm light of the bulb they sit in silence, shoulders touching. [6-8s] Mei leans her head against his shoulder, lips closed.",
+      "mute": true,
+      "voiceover": {
+        "text": "…俺も。",
+        "at": 2.4,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption_parts": [
+        [
+          2.4,
+          4.4,
+          "(Yuuto, thinking) \"…Me neither.\""
+        ]
+      ],
+      "audio": "Crickets, the last crackle fading, a distant wave. No voices."
+    }
+  ],
+  "corner_tag": "8月 · August",
+  "first_frame": "refs_s5e08v3/opening.png",
+  "hook": {
+    "text": "Whoever's sparkler drops first\nhas to tell the truth.",
+    "start": 0,
+    "end": 3.6
+  }
+}

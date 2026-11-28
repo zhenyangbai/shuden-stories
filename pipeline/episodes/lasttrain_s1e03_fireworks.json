@@ -1,0 +1,78 @@
+{
+  "title": "The Last Train — Ep 3: Midsummer",
+  "resolution": "1080p",
+  "film": "quiet, romantic Japanese live-action TV drama",
+  "refs": "refs_s1e03",
+  "voice": true,
+  "captions": true,
+  "character": "SAKI (matches the reference photos of the woman): a Japanese woman of about 28, an office worker; a soft, chin-length dark-brown bob with wispy curtain bangs, large expressive dark eyes, a tiny mole under her left eye, a gentle oval face, cheeks easily flushed by the cold; warm, a little shy, quick to smile. Voice: soft, quiet and a little hesitant. REN (matches the reference photos of the man): a Japanese man of about 30, a barista; slightly longer black hair tucked behind his ears, thin round gold-wire glasses that he ALWAYS wears in every shot, a soft beard shadow, thoughtful eyes with a hint of sadness and a small warm smile. Voice: low, calm and warm, few words. WARDROBE (identical in every shot): Saki wears a navy-blue cotton yukata printed with white morning-glory flowers, tied with a mustard-yellow obi, wooden geta sandals; her brown bob is tucked behind one ear with a small pearl hairpin; her cheeks are slightly flushed from the summer heat. Ren wears a plain charcoal-grey cotton yukata with a dark sash, his thin round gold-wire glasses, his longer black hair tucked behind his ears. There is only ONE black smartphone in the scene (lying face-down on the grass in front of Ren's knee until he picks it up in shot 3, leaving the grass completely empty); whenever its screen shows, it is only a plain soft glow with no text, no numbers, no images. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): a wide grassy riverbank embankment in a small Japanese town at night: a gentle slope of soft summer grass, a calm wide river below on the LEFT, the far bank with a dark line of trees and a few tiny lights; far away to the right, the festival crowd and food-stall lanterns are only soft blurred warm dots; nobody else is near them. FIXED CAMERA: a locked-off, eye-level medium shot from the front-right, low on the slope: the two of them sit side by side on the grass in the centre of the frame, facing the river on the LEFT, seen in three-quarter front view so both faces are visible; the river and the fireworks fill the upper-left background. This exact angle never changes. SEASON: midsummer night, warm and humid, about 8:30 pm, during the town's fireworks festival. Golden and soft pink fireworks bloom high over the far bank and reflect in the dark water, briefly lighting their faces with warm flickering light; between bursts, the soft glow of far-away festival lanterns. Crickets in the grass. MOOD: tender, hopeful, a little nervous — the summer moment when something could finally be said.",
+  "music": "Sparse, tender solo piano with soft room reverb, slow and melancholic like a Japanese TV drama theme, around 70 BPM, a few gentle notes with long pauses.",
+  "ref_prompt": "Saki and Ren sit side by side on the grassy riverbank slope, a small gap between them, facing the river on the LEFT of the frame, seen in three-quarter front view; a black smartphone lies face-down on the grass between them; a big golden firework blooms over the river in the upper left, its warm light on their faces.",
+  "shots": [
+    {
+      "prompt": "One continuous take, the frame never moves. [0-4s] Saki and Ren sit side by side on the grass slope with a small gap between them, watching the fireworks over the river. Golden bursts bloom and fade; their faces glow and darken with each one. Saki hugs her knees; Ren leans back on his hands. The phone lies face-down on the grass between them. [4-8s] A big golden chrysanthemum firework fills the sky; Saki's eyes widen in wonder and she smiles softly with her lips CLOSED; Ren glances at her instead of the sky for a moment, then back up. NOBODY SPEAKS OR MOUTHS ANY WORDS in this shot: both of them keep their mouths gently closed the entire time — no talking, no whispering, no lip movement at all; every reaction is in their eyes and small smiles.",
+      "caption": "THE LAST TRAIN\nEp 3 · The riverbank",
+      "audio": "Deep firework booms echoing over the water, crackling sparkles, crickets, a far-away festival crowd murmur. No voices."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-3s] Saki steals a glance at Ren's profile in the firework light, then looks down at her hands in her lap, gathering her courage, her mouth gently CLOSED — she is only thinking, not speaking. [3-6s] She takes a small breath and smooths the yukata over her knees; a faint nervous smile. [6-8s] She looks up at him again, about to speak but not yet. Ren keeps watching the fireworks. NOBODY SPEAKS in this shot: no voices, no whispering; Saki's lips stay pressed together the whole shot. The phone stays face-down on the grass.",
+      "mute": true,
+      "voiceover": {
+        "text": "今なら、言えるかも。",
+        "at": 3.0,
+        "voice": "Leda",
+        "style": "[softly whispering, nervous]",
+        "gain": 1.7
+      },
+      "caption": "(Maybe I can say it now.)",
+      "caption_parts": [
+        [
+          3.0,
+          7.8,
+          "(Maybe I can say it now.)"
+        ]
+      ],
+      "audio": "Firework booms, crickets, distant crowd. No voices at all."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-3s] Saki turns her head towards Ren and starts to speak, SPEAKING ALOUD, her lips visibly moving in sync. [3-5s] The single black phone lying face-down on the grass in front of Ren's knee buzzes loudly; Ren looks down at it. [5-8s] Ren reaches down with his right hand, picks THAT SAME phone up off the grass (leaving only empty grass where it lay — NO phone remains on the ground, there is only one phone) and turns it over in his hand; its screen lights his face with a plain white glow (no text visible). He freezes. Saki stops mid-sentence and looks at the phone in his hand.",
+      "speaker": "Saki (speaking aloud, softly, with clearly visible lip movement; saying exactly these words, nothing added)",
+      "line": "あの、れんさん…",
+      "caption": "Um, Ren…",
+      "caption_parts": [
+        [
+          0.4,
+          3.2,
+          "Um, Ren…"
+        ]
+      ],
+      "audio": "A firework boom, Saki's soft voice, then a sharp phone vibration buzzing on the grass, crickets."
+    },
+    {
+      "prompt": "Same locked-off view, the framing does not change. [0-3s] Ren stares at the glowing phone screen in his hand, stunned, and says the name quietly, SPEAKING ALOUD with his lips visibly moving. ONLY REN SPEAKS in this shot: Saki does NOT speak or mouth any words at all — her lips stay gently CLOSED the entire shot, her face still in quiet surprise. [3-6s] Ren gets up from the grass, holding the phone to his ear, and walks away along the slope to the LEFT and out of the frame without looking back. [6-8s] Saki is left sitting alone on the grass with her mouth gently closed, staring after him, her hands still in her lap; a last golden firework blooms and fades above the river. Hold on her alone to the last frame.",
+      "speaker": "Ren ONLY (speaking aloud, quietly, with clearly visible lip movement; Saki stays completely silent with her lips closed)",
+      "line": "…ミオ？",
+      "caption": "…Mio?",
+      "caption_parts": [
+        [
+          0.6,
+          3.2,
+          "…Mio?"
+        ]
+      ],
+      "audio": "The phone still buzzing then stopping, Ren's quiet voice only (Saki makes no sound), footsteps on grass moving away, one last firework boom fading."
+    }
+  ],
+  "refs_switch": [
+    {
+      "shot": 3,
+      "refs": "refs_s1e03c"
+    },
+    {
+      "shot": 4,
+      "refs": "refs_s1e03d"
+    }
+  ],
+  "music_volume": 0.26
+}

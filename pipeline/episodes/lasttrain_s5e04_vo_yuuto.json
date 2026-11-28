@@ -1,0 +1,24 @@
+{
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a mustard-yellow short-sleeved T-shirt and light denim shorts, NO hat; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie. Yuuto wears a plain white T-shirt under a dark-navy canvas work apron with a front pocket, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside Yuuto's small old bicycle repair shop, its wide front open to the street, warm late-afternoon light streaming in from behind them; bicycle wheels and tyres hanging on the walls, a cluttered workbench, green hills and the sea softly blurred through the open front. CLOSE chest-up two-shot: Mei on the LEFT and Yuuto on the RIGHT, crouched close together behind her old delivery bicycle, whose rear wheel and luggage rack fill the bottom of the frame; both in three-quarter view facing each other, both faces large. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early August, warm late-afternoon light, the tick of a freewheel, cicadas outside. MOOD: cosy, curious, close.",
+ "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+ "corner_tag": "8月 · August",
+ "title": "The Crossing — Ep 4: The Chain (VO take: Yuuto inner voice)",
+ "refs": "refs_s5e04r2",
+ "first_frame": "refs_s5e04r2/opening.png",
+ "ref_prompt": "Close two-shot in the bicycle shop: Mei (left) with a small faint grease smear on her right cheek smiles at Yuuto (right), who tries not to laugh; her bicycle's rear wheel at the bottom.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-4.5s] Yuuto looks down and murmurs very softly to himself, almost a whisper, SPEAKING ALOUD, a shy, flustered private thought; Mei is SILENT. [4.5-8s] Both are quiet.",
+   "speaker": "Yuuto only (murmuring very softly to himself, almost a whisper, in his low calm voice; saying EXACTLY these words and nothing else — no word before or after them)",
+   "line": "…近い。",
+   "caption": "(vo take)",
+   "audio": "A completely QUIET moment: no music, no wind, no cicadas, no traffic, no other sounds at all. Only Yuuto's soft, close, low murmur. No other voices."
+  }
+ ]
+}
