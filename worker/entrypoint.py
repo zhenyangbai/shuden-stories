@@ -1,0 +1,205 @@
+"""Cloud Run Job entrypoint wrapping the unmodified Shuden Stories pipeline/.
+
+Syncs required inputs from GCS into /app/pipeline/, runs the requested pipeline
+action, uploads generated outputs back to GCS, and optionally logs QA metrics
+to BigQuery.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+from typing import Iterable
+
+from google.cloud import storage
+
+PIPELINE_DIR = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+def _require_env(name: str) -> str:
+    val = _env(name)
+    if not val:
+        raise RuntimeError(f"Required environment variable {name} is not set.")
+    return val
+
+
+def _download_prefix(bucket: storage.Bucket, prefix: str, local_root: pathlib.Path) -> int:
+    count = 0
+    for blob in bucket.list_blobs(prefix=prefix):
+        if blob.name.endswith("/"):
+            continue
+        rel = blob.name[len(prefix):].lstrip("/")
+        dest = local_root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        blob.download_to_filename(str(dest))
+        count += 1
+    return count
+
+
+def _upload_dir(bucket: storage.Bucket, local_root: pathlib.Path, gcs_prefix: str) -> list[str]:
+    uploaded: list[str] = []
+    if not local_root.exists():
+        return uploaded
+    for path in sorted(local_root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(local_root).as_posix()
+        blob_name = f"{gcs_prefix.rstrip('/')}/{rel}"
+        bucket.blob(blob_name).upload_from_filename(str(path))
+        uploaded.append(f"gs://{bucket.name}/{blob_name}")
+    return uploaded
+
+
+def _run(cmd: list[str]) -> None:
+    print("+", " ".join(cmd), flush=True)
+    subprocess.run(cmd, cwd=str(PIPELINE_DIR), check=True)
+
+
+def _sync_common_inputs(bucket: storage.Bucket, ep_stem: str | None = None, refs_dir: str | None = None) -> None:
+    n_portraits = _download_prefix(bucket, "portraits/final/", PIPELINE_DIR / "portraits" / "final")
+    print(f"Synced {n_portraits} portrait files from GCS", flush=True)
+    if refs_dir:
+        n_refs = _download_prefix(bucket, f"refs/{refs_dir}/", PIPELINE_DIR / refs_dir)
+        print(f"Synced {n_refs} ref files for {refs_dir}", flush=True)
+    if ep_stem:
+        n_out = _download_prefix(bucket, f"output/{ep_stem}/", PIPELINE_DIR / "output" / ep_stem)
+        print(f"Synced {n_out} existing output files for {ep_stem}", flush=True)
+
+
+def _load_episode(ep_rel: str) -> tuple[pathlib.Path, dict]:
+    ep_path = PIPELINE_DIR / ep_rel
+    if not ep_path.exists():
+        raise FileNotFoundError(f"Episode JSON not found: {ep_path}")
+    return ep_path, json.loads(ep_path.read_text(encoding="utf-8"))
+
+
+def handle_make_refs(bucket: storage.Bucket) -> list[str]:
+    season = _require_env("SEASON_CODE")
+    ep_nums = _require_env("EPISODE_NUMS").split(",")
+    _sync_common_inputs(bucket)
+    _run([sys.executable, "make_refs.py", season, *[e.strip() for e in ep_nums if e.strip()]])
+    uploaded: list[str] = []
+    for ref_dir in sorted(PIPELINE_DIR.glob(f"refs_{season}e*")):
+        if ref_dir.is_dir():
+            uploaded += _upload_dir(bucket, ref_dir, f"refs/{ref_dir.name}")
+    return uploaded
+
+
+def handle_render_takes(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    shot_num = _require_env("SHOT_NUM")
+    takes = _env("TAKES", "3")
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _run([sys.executable, "drama.py", ep_rel, "--shots", shot_num, "--takes", takes])
+    return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+
+
+def handle_inspect_take(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    take_rel = _require_env("TAKE_REL_PATH")  # e.g. output/<ep>/takes/shot01_take1.mp4
+    ep_path, _ = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    qa_dir = PIPELINE_DIR / "output" / ep_path.stem / "qa"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    take_path = PIPELINE_DIR / take_rel
+    lip_out = qa_dir / f"{take_path.stem}_lipcheck.jpg"
+    _run(["bash", "scripts/lipcheck.sh", str(take_path), str(lip_out)])
+    dirs_res = subprocess.run(
+        [sys.executable, "dirs.py", str(take_path)],
+        cwd=str(PIPELINE_DIR),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    (qa_dir / f"{take_path.stem}_dirs.txt").write_text(dirs_res.stdout, encoding="utf-8")
+    return _upload_dir(bucket, qa_dir, f"output/{ep_path.stem}/qa")
+
+
+def handle_select_take(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    shot_num = int(_require_env("SHOT_NUM"))
+    take_rel = _require_env("TAKE_REL_PATH")
+    ep_path, _ = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    src = PIPELINE_DIR / take_rel
+    dest = PIPELINE_DIR / "output" / ep_path.stem / f"shot{shot_num:02d}.mp4"
+    shutil.copy2(src, dest)
+    return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+
+
+def handle_music_options(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    ep_path, _ = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    _run([sys.executable, "make_refs.py", "musicopts", ep_rel])
+    return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+
+
+def handle_assemble_and_hook(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    runs = _env("VIEWER_RUNS", "3")
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _run([sys.executable, "drama.py", ep_rel])
+    _run([sys.executable, "drama.py", ep_rel, "--review"])
+    _run([sys.executable, "hook.py", ep_rel])
+    hook_mp4 = PIPELINE_DIR / "output" / ep_path.stem / f"{ep_path.stem}_hook.mp4"
+    if hook_mp4.exists():
+        _run([sys.executable, "viewer_review.py", f"runs={runs}", str(hook_mp4)])
+    uploaded = _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+    uploaded += _upload_dir(bucket, PIPELINE_DIR / "output" / "viewer_review", "output/viewer_review")
+    return uploaded
+
+
+def handle_lock_episode(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    season = _require_env("SEASON_CODE")
+    ep_path, _ = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    _run([sys.executable, "series.py", "lock", ep_rel])
+    uploaded = _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+    for suffix in ("_hook.mp4", ".srt"):
+        candidate = PIPELINE_DIR / "output" / ep_path.stem / f"{ep_path.stem}{suffix}"
+        if candidate.exists():
+            dest_blob = f"final/{season}/{candidate.name}"
+            bucket.blob(dest_blob).upload_from_filename(str(candidate))
+            uploaded.append(f"gs://{bucket.name}/{dest_blob}")
+    return uploaded
+
+
+HANDLERS = {
+    "make_refs": handle_make_refs,
+    "render_takes": handle_render_takes,
+    "inspect_take": handle_inspect_take,
+    "select_take": handle_select_take,
+    "music_options": handle_music_options,
+    "assemble_and_hook": handle_assemble_and_hook,
+    "lock_episode": handle_lock_episode,
+}
+
+
+def main(argv: Iterable[str] | None = None) -> None:
+    _ = list(argv or sys.argv[1:])
+    action = _require_env("JOB_ACTION")
+    project = _require_env("GOOGLE_CLOUD_PROJECT")
+    bucket_name = _env("GCS_BUCKET", "shuden-stories-media")
+
+    if action not in HANDLERS:
+        raise ValueError(f"Unknown JOB_ACTION={action!r}. Supported: {sorted(HANDLERS)}")
+
+    client = storage.Client(project=project)
+    bucket = client.bucket(bucket_name)
+    uploaded = HANDLERS[action](bucket)
+    print(json.dumps({"action": action, "uploaded_count": len(uploaded), "uploaded": uploaded}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -6,16 +6,21 @@ Repository for the **終電 Last Train Stories** production pipeline and its age
 
 ```
 .
-├── pipeline/          # Video, audio, reference-frame, caption, and review pipeline
-│   ├── seasons/       # Season definitions (S1–S5 + template)
-│   ├── episodes/      # Generated & locked episode JSON specs
-│   ├── scripts/       # Render loop, queue, and QA helper scripts
-│   └── README.md      # Detailed pipeline architecture & usage
-├── .env.example       # Required environment variables
-└── .gitignore         # Excludes .env, .venv, and generated media/output
+├── docs/
+│   └── architecture.md  # Agent Factory architecture (Agent Engine, antigravity-preview-09-2026, Cloud Run, BigQuery, SSM, Code Mender)
+├── infra/               # GCP project setup notes & BigQuery storyline/telemetry DDL
+├── worker/              # Cloud Run Job render worker (Dockerfile, GCS entrypoint, Cloud Build)
+├── agents/              # Vertex AI Agent Engine (ADK) multi-agent package & deploy script
+├── pipeline/            # Video, audio, reference-frame, caption, and review pipeline
+│   ├── seasons/         # Season definitions (S1–S5 + template)
+│   ├── episodes/        # Generated & locked episode JSON specs
+│   ├── scripts/         # Render loop, queue, and QA helper scripts
+│   └── README.md        # Detailed pipeline architecture & usage
+├── .env.example         # Required environment variables
+└── .gitignore           # Excludes .env, .venv, and generated media/output
 ```
 
-*(Agent factory orchestration, agents, and workflows will live alongside `pipeline/` at the repo root.)*
+See [`docs/architecture.md`](docs/architecture.md) for the living Agent Factory design document.
 
 ## Quick Start
 
