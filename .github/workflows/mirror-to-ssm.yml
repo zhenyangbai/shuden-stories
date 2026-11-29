@@ -26,10 +26,10 @@ jobs:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SSM_MIRROR_SA }}
 
-      - name: Push main to Secure Source Manager
+      - name: Push main to Secure Source Manager (fast-forward only)
         env:
           SSM_TOKEN: ${{ steps.auth.outputs.access_token }}
           SSM_URL: https://shuden-ssm-875244194976-git.us-central1.sourcemanager.dev/shuden-stories/shuden-stories.git
         run: |
           git -c credential.helper='!f() { echo "username=oauth2"; echo "password=${SSM_TOKEN}"; }; f' \
-            push --force "$SSM_URL" HEAD:refs/heads/main
+            push "$SSM_URL" HEAD:refs/heads/main
