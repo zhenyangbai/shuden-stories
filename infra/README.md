@@ -13,13 +13,23 @@ GCP foundation provisioned for the Shuden Stories Agent Factory (leaving `pipeli
 | **BigQuery Tables** | `seasons`, `characters`, `episodes`, `shots`, `qa_runs` | `asia-southeast1` |
 | **Worker Service Account** | `shuden-worker@shuden-stories.iam.gserviceaccount.com` | Global |
 | **Factory Service Account** | `shuden-factory@shuden-stories.iam.gserviceaccount.com` | Global |
-| **Secure Source Manager** | `shuden-ssm` | `us-central1` |
+| **Secure Source Manager** | `shuden-ssm` (repo: `shuden-stories`, vulnerability scanning enabled) | `us-central1` |
+
+## Secure Source Manager & Cloud Build
+
+- **Web UI:** https://shuden-ssm-875244194976.us-central1.sourcemanager.dev/shuden-stories/shuden-stories
+- **Git HTTPS:** `https://shuden-ssm-875244194976-git.us-central1.sourcemanager.dev/shuden-stories/shuden-stories.git`
+- **Cloud Build GitOps trigger:** `.cloudbuild/triggers.yaml` (runs `worker/cloudbuild.yaml` on pushes to `main` touching `pipeline/**` or `worker/**`).
+- **GitHub → SSM auto-mirror:** `.github/workflows/mirror-to-ssm.yml` (configure `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SSM_MIRROR_SA` in GitHub repo secrets to enable automatic mirroring on every push).
+
+### Manual Mirror Push (from local machine)
+```bash
+git -c credential.helper='!f() { echo "username=oauth2"; echo "password=$(gcloud auth print-access-token)"; }; f' \
+  push ssm main:main
+```
 
 ## Re-applying BigQuery Schema
 
 ```bash
 bq --project_id=shuden-stories --location=asia-southeast1 query --use_legacy_sql=false < infra/bigquery_schema.sql
 ```
-
-## Notes
-- **Secure Source Manager (SSM)** is provisioned in `us-central1` (`shuden-ssm`) since `asia-southeast1` is not a supported SSM region and `us-central1` maximizes compatibility with preview integrations like Code Mender.

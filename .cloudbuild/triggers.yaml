@@ -1,0 +1,15 @@
+# Secure Source Manager -> Cloud Build GitOps triggers
+# Docs: https://cloud.google.com/secure-source-manager/docs/connect-cloud-build
+
+triggers:
+  - name: deploy-render-worker
+    project: shuden-stories
+    configFilePath: worker/cloudbuild.yaml
+    eventType: push
+    includedGitRefs: ^main$
+    includedFiles:
+      - "pipeline/**"
+      - "worker/**"
+    ignoredFiles:
+      - "**/*.md"
+    disabled: false
