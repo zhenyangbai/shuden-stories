@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Shuden Stories — Agent Factory Control UI</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f6f7f9;
+      --bg-dark: #111318;
+      --surface-light: #ffffff;
+      --surface-dark: #191d24;
+      --subtle-light: #eef1f5;
+      --subtle-dark: #222833;
+      --border-light: #d7dce5;
+      --border-dark: #2e3645;
+      --text-light: #161b22;
+      --text-dark: #e6edf3;
+      --muted-light: #57606a;
+      --muted-dark: #8b949e;
+      --brand-light: #2563eb;
+      --brand-dark: #60a5fa;
+      --brand-fg-light: #ffffff;
+      --brand-fg-dark: #0b1220;
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --subtle: var(--subtle-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-fg: var(--brand-fg-light);
+      --warn: var(--warn-light);
+      --danger: var(--danger-light);
+      --ok: var(--ok-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --subtle: var(--subtle-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-fg: var(--brand-fg-dark);
+        --warn: var(--warn-dark);
+        --danger: var(--danger-dark);
+        --ok: var(--ok-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --subtle: light-dark(var(--subtle-light), var(--subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-fg: light-dark(var(--brand-fg-light), var(--brand-fg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+      }
+
+      accent-color: var(--brand);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 1rem; margin: 0; font-weight: 650; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab[aria-pressed="true"] {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-color: var(--brand);
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100dvh - 102px);
+    }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    aside {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .ep-card {
+      text-align: left;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      cursor: pointer;
+    }
+    .ep-card[aria-current="true"] {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .ep-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .ep-title { font-weight: 600; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      white-space: nowrap;
+    }
+    .badge.gate { border-color: var(--warn); color: var(--warn); }
+    .badge.escalated { border-color: var(--danger); color: var(--danger); }
+    .badge.locked { border-color: var(--ok); color: var(--ok); }
+
+    section#detail {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 1040px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .panel h2 { font-size: 14px; margin: 0 0 0.65rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.45rem 0.85rem;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.primary {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-color: var(--brand);
+    }
+    button.btn.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+    .media-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: var(--bg);
+    }
+    .media-card img, .media-card video {
+      width: 100%;
+      border-radius: 6px;
+      display: block;
+      background: #000;
+    }
+    .media-card audio { width: 100%; margin-top: 0.35rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+    .empty { color: var(--muted); padding: 1.5rem 0.5rem; text-align: center; }
+
+    /* Native modal dialog styling per modern-web-guidance (dialog) */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      max-width: 480px;
+      width: calc(100% - 2rem);
+      padding: 1.15rem;
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgb(0 0 0 / 55%);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    dialog h1 { font-size: 1rem; margin: 0; }
+    dialog textarea, dialog input[type="text"] {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>終電 Shuden Stories — Agent Factory</h1>
+      <div id="env-meta" class="meta">Loading project metadata…</div>
+    </div>
+    <button id="refresh-btn" type="button" class="btn">Refresh</button>
+  </header>
+
+  <nav class="filters" aria-label="Filter episodes by creative gate">
+    <button type="button" class="tab" data-state="" aria-pressed="true">All</button>
+    <button type="button" class="tab" data-state="SCRIPT_GATE" aria-pressed="false">Script Gate</button>
+    <button type="button" class="tab" data-state="REF_GATE" aria-pressed="false">Ref Gate</button>
+    <button type="button" class="tab" data-state="MUSIC_GATE" aria-pressed="false">Music Gate</button>
+    <button type="button" class="tab" data-state="FINAL_GATE" aria-pressed="false">Final Gate</button>
+    <button type="button" class="tab" data-state="ESCALATED" aria-pressed="false">Escalated (5/5)</button>
+    <button type="button" class="tab" data-state="LOCKED" aria-pressed="false">Locked</button>
+  </nav>
+
+  <main>
+    <aside id="episode-list" aria-label="Episodes"></aside>
+    <section id="detail" aria-live="polite">
+      <div class="panel empty">Select an episode to inspect creative gate previews, shots, and QA telemetry.</div>
+    </section>
+  </main>
+
+  <dialog id="decision-dialog" aria-labelledby="dialog-title" closedby="any">
+    <h1 id="dialog-title">Confirm Gate Decision</h1>
+    <p id="dialog-summary" class="meta" style="margin:0;"></p>
+    <form method="dialog" id="decision-form">
+      <label for="decision-note" style="display:block;font-size:12px;margin-bottom:4px;">Reviewer note / prompt guidance (optional)</label>
+      <textarea id="decision-note" rows="3" placeholder="Notes for Director / Showrunner…"></textarea>
+      <div id="music-fields" hidden style="margin-top:0.6rem;">
+        <label for="music-pick-input" style="display:block;font-size:12px;margin-bottom:4px;">Selected music track</label>
+        <input id="music-pick-input" type="text" placeholder="e.g. opt_A_piano.mp3" />
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn primary">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const listEl = document.getElementById("episode-list");
+    const detailEl = document.getElementById("detail");
+    const metaEl = document.getElementById("env-meta");
+    const dialog = document.getElementById("decision-dialog");
+    const dialogTitle = document.getElementById("dialog-title");
+    const dialogSummary = document.getElementById("dialog-summary");
+    const noteInput = document.getElementById("decision-note");
+    const musicFields = document.getElementById("music-fields");
+    const musicPickInput = document.getElementById("music-pick-input");
+
+    let activeState = "";
+    let selectedEpisodeId = null;
+    let pendingAction = null;
+
+    // Fallback for browsers without <dialog closedby="any"> (e.g. Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dialog); });
+      dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+    }
+
+    function el(tag, attrs = {}, text = "") {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") node.className = v;
+        else if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+      }
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function badgeClass(state) {
+      if (state === "ESCALATED") return "badge escalated";
+      if (state === "LOCKED") return "badge locked";
+      if (state && state.endsWith("_GATE")) return "badge gate";
+      return "badge";
+    }
+
+    async function loadEpisodes() {
+      const qs = activeState ? `?state=${encodeURIComponent(activeState)}` : "";
+      const res = await fetch(`/api/episodes${qs}`);
+      const data = await res.json();
+      if (!res.ok) {
+        listEl.replaceChildren(el("div", { class: "empty" }, `Error: ${data.detail || res.statusText}`));
+        return;
+      }
+      metaEl.textContent = `GCP: ${data.project} · Region: ${data.region} · ${data.episodes.length} episode(s)`;
+      listEl.replaceChildren();
+      if (!data.episodes.length) {
+        listEl.appendChild(el("div", { class: "empty" }, "No episodes in BigQuery for this filter yet."));
+        return;
+      }
+      for (const ep of data.episodes) {
+        const btn = el("button", {
+          type: "button",
+          class: "ep-card",
+          "aria-current": ep.episode_id === selectedEpisodeId ? "true" : "false",
+        });
+        const top = el("div", { class: "ep-row" });
+        top.appendChild(el("span", { class: "ep-title" }, ep.title || ep.episode_id));
+        top.appendChild(el("span", { class: badgeClass(ep.state) }, ep.state));
+        const sub = el("div", { class: "meta", style: "margin-top:4px;" },
+          `${ep.season_code} · Ep ${ep.ep_number} · retries: ${ep.max_retry_count || 0}/5` +
+          (ep.hook_avg != null ? ` · hook ${ep.hook_avg}/10` : "")
+        );
+        btn.append(top, sub);
+        btn.addEventListener("click", () => selectEpisode(ep.episode_id));
+        listEl.appendChild(btn);
+      }
+    }
+
+    function openDecisionDialog(action, episode) {
+      pendingAction = { action, episodeId: episode.episode_id };
+      dialogTitle.textContent = `${action.replaceAll("_", " ").toUpperCase()} — ${episode.episode_id}`;
+      dialogSummary.textContent = `Current state: ${episode.state}`;
+      noteInput.value = "";
+      musicPickInput.value = episode.music_pick || "";
+      musicFields.hidden = action !== "pick_music";
+      dialog.showModal();
+    }
+
+    dialog.addEventListener("close", async () => {
+      const choice = dialog.returnValue;
+      dialog.returnValue = "";
+      if (choice !== "confirm" || !pendingAction) {
+        pendingAction = null;
+        return;
+      }
+      const { action, episodeId } = pendingAction;
+      pendingAction = null;
+      const res = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          note: noteInput.value.trim(),
+          music_pick: action === "pick_music" ? musicPickInput.value.trim() : "",
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(`Decision failed: ${err.detail || res.statusText}`);
+        return;
+      }
+      await loadEpisodes();
+      await selectEpisode(episodeId);
+    });
+
+    async function selectEpisode(episodeId) {
+      selectedEpisodeId = episodeId;
+      await loadEpisodes();
+      detailEl.replaceChildren(el("div", { class: "panel empty" }, "Loading episode details…"));
+      const res = await fetch(`/api/episodes/${encodeURIComponent(episodeId)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        detailEl.replaceChildren(el("div", { class: "panel empty" }, `Error: ${data.detail || res.statusText}`));
+        return;
+      }
+      renderDetail(data);
+    }
+
+    function renderDetail({ episode, shots, qa_runs, media }) {
+      detailEl.replaceChildren();
+
+      // Header + Actions panel
+      const header = el("div", { class: "panel" });
+      const top = el("div", { class: "ep-row" });
+      top.appendChild(el("h2", { style: "margin:0;font-size:16px;" }, `${episode.title} (${episode.episode_id})`));
+      top.appendChild(el("span", { class: badgeClass(episode.state) }, episode.state));
+      header.appendChild(top);
+      if (episode.hook_text) header.appendChild(el("p", { style: "margin:0.5rem 0 0;" }, `Hook: "${episode.hook_text}"`));
+      if (episode.synopsis) header.appendChild(el("p", { class: "meta", style: "margin:0.35rem 0 0;" }, episode.synopsis));
+      if (episode.pr_url) {
+        const linkWrap = el("p", { class: "meta", style: "margin:0.35rem 0 0;" });
+        const a = el("a", { href: episode.pr_url, target: "_blank", rel: "noopener noreferrer" }, "View GitHub PR");
+        linkWrap.appendChild(a);
+        header.appendChild(linkWrap);
+      }
+
+      const actions = el("div", { class: "actions" });
+      const mkBtn = (label, cls, action) => {
+        const b = el("button", { type: "button", class: `btn ${cls}` }, label);
+        b.addEventListener("click", () => openDecisionDialog(action, episode));
+        return b;
+      };
+      if (episode.state && episode.state.endsWith("_GATE")) {
+        actions.appendChild(mkBtn("Approve Gate", "primary", "approve"));
+        actions.appendChild(mkBtn("Request Revision", "danger", "request_revision"));
+      }
+      if (episode.state === "MUSIC_GATE") {
+        actions.appendChild(mkBtn("Pick Music Track", "primary", "pick_music"));
+      }
+      if (episode.state === "ESCALATED") {
+        actions.appendChild(mkBtn("Override & Resume Shots", "primary", "override_escalation"));
+      }
+      if (actions.childElementCount) header.appendChild(actions);
+      detailEl.appendChild(header);
+
+      // Media previews panel (Refs, Music, Finals, QA Sheets)
+      const mediaPanel = el("div", { class: "panel" });
+      mediaPanel.appendChild(el("h2", {}, "Media & Gate Previews (Signed GCS URLs)"));
+      const grid = el("div", { class: "media-grid" });
+      for (const ref of (media.refs || [])) {
+        const card = el("div", { class: "media-card" });
+        card.appendChild(el("div", { class: "meta" }, `Ref: ${ref.name}`));
+        card.appendChild(el("img", { src: ref.url, alt: ref.name, loading: "lazy" }));
+        grid.appendChild(card);
+      }
+      for (const track of (media.music_options || [])) {
+        const card = el("div", { class: "media-card" });
+        card.appendChild(el("div", { class: "meta" }, `Music: ${track.name}`));
+        card.appendChild(el("audio", { controls: "", src: track.url }));
+        grid.appendChild(card);
+      }
+      for (const vid of (media.finals || [])) {
+        const card = el("div", { class: "media-card" });
+        card.appendChild(el("div", { class: "meta" }, `Video: ${vid.name}`));
+        card.appendChild(el("video", { controls: "", src: vid.url }));
+        grid.appendChild(card);
+      }
+      for (const qa of (media.qa_sheets || [])) {
+        const card = el("div", { class: "media-card" });
+        card.appendChild(el("div", { class: "meta" }, `QA: ${qa.name}`));
+        card.appendChild(el("img", { src: qa.url, alt: qa.name, loading: "lazy" }));
+        grid.appendChild(card);
+      }
+      if (grid.childElementCount) mediaPanel.appendChild(grid);
+      else mediaPanel.appendChild(el("div", { class: "meta" }, "No GCS preview assets uploaded for this episode yet."));
+      detailEl.appendChild(mediaPanel);
+
+      // Shots panel
+      const shotsPanel = el("div", { class: "panel" });
+      shotsPanel.appendChild(el("h2", {}, `Shots (${shots.length})`));
+      if (shots.length) {
+        const tbl = el("table");
+        const thead = el("thead");
+        const hr = el("tr");
+        for (const h of ["#", "Speaker / Line", "Caption", "Retries", "Status"]) hr.appendChild(el("th", {}, h));
+        thead.appendChild(hr);
+        const tbody = el("tbody");
+        for (const s of shots) {
+          const tr = el("tr");
+          tr.appendChild(el("td", {}, String(s.shot_number)));
+          tr.appendChild(el("td", {}, `${s.speaker || "—"}: ${s.japanese_line || "(silent)"}`));
+          tr.appendChild(el("td", {}, s.english_caption || "—"));
+          tr.appendChild(el("td", {}, `${s.retry_count || 0}/5`));
+          tr.appendChild(el("td", {}, s.status || "—"));
+          tbody.appendChild(tr);
+        }
+        tbl.append(thead, tbody);
+        shotsPanel.appendChild(tbl);
+      } else {
+        shotsPanel.appendChild(el("div", { class: "meta" }, "No shots recorded in BigQuery yet."));
+      }
+      detailEl.appendChild(shotsPanel);
+
+      // QA runs panel
+      const qaPanel = el("div", { class: "panel" });
+      qaPanel.appendChild(el("h2", {}, `QA & Gate History (${qa_runs.length})`));
+      if (qa_runs.length) {
+        const tbl = el("table");
+        const thead = el("thead");
+        const hr = el("tr");
+        for (const h of ["Type", "Shot", "Decision", "Score / Hook", "Time"]) hr.appendChild(el("th", {}, h));
+        thead.appendChild(hr);
+        const tbody = el("tbody");
+        for (const q of qa_runs) {
+          const tr = el("tr");
+          tr.appendChild(el("td", {}, q.review_type));
+          tr.appendChild(el("td", {}, q.shot_number != null ? String(q.shot_number) : "—"));
+          tr.appendChild(el("td", {}, q.decision || "—"));
+          tr.appendChild(el("td", {}, q.hook_avg != null ? `hook ${q.hook_avg} / overall ${q.overall_avg}` : (q.score_out_of_10 != null ? `${q.score_out_of_10}/10` : "—")));
+          tr.appendChild(el("td", {}, q.created_at || "—"));
+          tbody.appendChild(tr);
+        }
+        tbl.append(thead, tbody);
+        qaPanel.appendChild(tbl);
+      } else {
+        qaPanel.appendChild(el("div", { class: "meta" }, "No QA or gate runs recorded yet."));
+      }
+      detailEl.appendChild(qaPanel);
+    }
+
+    for (const tab of document.querySelectorAll(".tab")) {
+      tab.addEventListener("click", () => {
+        for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-pressed", "false");
+        tab.setAttribute("aria-pressed", "true");
+        activeState = tab.dataset.state || "";
+        loadEpisodes();
+      });
+    }
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      loadEpisodes();
+      if (selectedEpisodeId) selectEpisode(selectedEpisodeId);
+    });
+
+    loadEpisodes();
+  </script>
+</body>
+</html>

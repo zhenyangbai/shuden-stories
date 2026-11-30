@@ -13,3 +13,14 @@ triggers:
     ignoredFiles:
       - "**/*.md"
     disabled: false
+
+  - name: deploy-web-ui
+    project: shuden-stories
+    configFilePath: web_ui/cloudbuild.yaml
+    eventType: push
+    includedGitRefs: ^main$
+    includedFiles:
+      - "web_ui/**"
+    ignoredFiles:
+      - "**/*.md"
+    disabled: false

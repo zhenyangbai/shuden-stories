@@ -11,6 +11,7 @@ Repository for the **終電 Last Train Stories** production pipeline and its age
 ├── infra/               # GCP project setup notes & BigQuery storyline/telemetry DDL
 ├── worker/              # Cloud Run Job render worker (Dockerfile, GCS entrypoint, Cloud Build)
 ├── agents/              # Vertex AI Agent Engine (ADK) multi-agent package & deploy script
+├── web_ui/              # Lightweight Cloud Run Web UI for creative gates & escalations
 ├── pipeline/            # Video, audio, reference-frame, caption, and review pipeline
 │   ├── seasons/         # Season definitions (S1–S5 + template)
 │   ├── episodes/        # Generated & locked episode JSON specs
