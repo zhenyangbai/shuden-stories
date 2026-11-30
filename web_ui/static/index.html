@@ -270,6 +270,78 @@
       gap: 0.5rem;
       margin-top: 0.5rem;
     }
+
+    /* Architecture view */
+    #arch-view {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #arch-view[hidden], #episodes-view[hidden], .filters[hidden] {
+      display: none;
+    }
+    .view-switch {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .arch-layer {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .arch-layer { grid-template-columns: 1fr; }
+    }
+    .arch-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .arch-row {
+      display: grid;
+      gap: 0.6rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .arch-node {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      cursor: pointer;
+    }
+    .arch-node[aria-pressed="true"] {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .arch-node-title { font-weight: 650; font-size: 13px; }
+    .arch-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0.1rem 0;
+    }
+    .arch-inspector {
+      border: 1px solid var(--brand);
+      background: var(--subtle);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--subtle);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
   </style>
 </head>
 <body>
@@ -278,10 +350,14 @@
       <h1>終電 Shuden Stories — Agent Factory</h1>
       <div id="env-meta" class="meta">Loading project metadata…</div>
     </div>
-    <button id="refresh-btn" type="button" class="btn">Refresh</button>
+    <div class="view-switch">
+      <button id="view-episodes-btn" type="button" class="tab" aria-pressed="true">Episodes</button>
+      <button id="view-arch-btn" type="button" class="tab" aria-pressed="false">Architecture</button>
+      <button id="refresh-btn" type="button" class="btn">Refresh</button>
+    </div>
   </header>
 
-  <nav class="filters" aria-label="Filter episodes by creative gate">
+  <nav id="gate-filters" class="filters" aria-label="Filter episodes by creative gate">
     <button type="button" class="tab" data-state="" aria-pressed="true">All</button>
     <button type="button" class="tab" data-state="SCRIPT_GATE" aria-pressed="false">Script Gate</button>
     <button type="button" class="tab" data-state="REF_GATE" aria-pressed="false">Ref Gate</button>
@@ -291,12 +367,68 @@
     <button type="button" class="tab" data-state="LOCKED" aria-pressed="false">Locked</button>
   </nav>
 
-  <main>
+  <main id="episodes-view">
     <aside id="episode-list" aria-label="Episodes"></aside>
     <section id="detail" aria-live="polite">
       <div class="panel empty">Select an episode to inspect creative gate previews, shots, and QA telemetry.</div>
     </section>
   </main>
+
+  <section id="arch-view" hidden aria-label="System Architecture">
+    <div class="panel">
+      <div class="ep-row" style="margin-bottom:0.75rem;">
+        <div>
+          <h2 style="margin:0;font-size:16px;">Shuden Stories Agent Factory — Live Architecture</h2>
+          <div class="meta">Click any service block below to inspect its runtime, region, and role in GCP project <code>shuden-stories</code>.</div>
+        </div>
+        <span class="badge locked">Project: shuden-stories</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.45rem;">
+        <div class="arch-layer">
+          <div class="arch-label">Control &amp; HITL</div>
+          <div class="arch-row" id="arch-layer-control"></div>
+        </div>
+        <div class="arch-arrow">↓ Creative Gate Decisions &amp; Session Triggers</div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Agent Runtimes</div>
+          <div class="arch-row" id="arch-layer-agents"></div>
+        </div>
+        <div class="arch-arrow">↓ Direct IAM Job Dispatch · Streamable HTTP MCP · BigQuery Queries</div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Media Compute &amp; AI</div>
+          <div class="arch-row" id="arch-layer-compute"></div>
+        </div>
+        <div class="arch-arrow">↓ Read/Write Media, Storyline Telemetry &amp; GitOps CI/CD</div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Source, CI/CD &amp; Data</div>
+          <div class="arch-row" id="arch-layer-data"></div>
+        </div>
+      </div>
+
+      <div id="arch-inspector" class="arch-inspector" style="margin-top:0.85rem;"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Services &amp; Purpose Reference</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Runtime / Resource</th>
+              <th>Region</th>
+              <th>Purpose in the Factory</th>
+            </tr>
+          </thead>
+          <tbody id="arch-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <dialog id="decision-dialog" aria-labelledby="dialog-title" closedby="any">
     <h1 id="dialog-title">Confirm Gate Decision</h1>
@@ -563,9 +695,9 @@
       detailEl.appendChild(qaPanel);
     }
 
-    for (const tab of document.querySelectorAll(".tab")) {
+    for (const tab of document.querySelectorAll("#gate-filters .tab")) {
       tab.addEventListener("click", () => {
-        for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-pressed", "false");
+        for (const t of document.querySelectorAll("#gate-filters .tab")) t.setAttribute("aria-pressed", "false");
         tab.setAttribute("aria-pressed", "true");
         activeState = tab.dataset.state || "";
         loadEpisodes();
@@ -576,6 +708,152 @@
       if (selectedEpisodeId) selectEpisode(selectedEpisodeId);
     });
 
+    // View switcher & interactive Architecture diagram
+    const episodesView = document.getElementById("episodes-view");
+    const gateFilters = document.getElementById("gate-filters");
+    const archView = document.getElementById("arch-view");
+    const viewEpisodesBtn = document.getElementById("view-episodes-btn");
+    const viewArchBtn = document.getElementById("view-arch-btn");
+
+    const ARCH_SERVICES = [
+      {
+        id: "web_ui",
+        layer: "control",
+        name: "Cloud Run Web UI (IAP)",
+        runtime: "shuden-web-ui (FastAPI + IAP)",
+        region: "asia-southeast1",
+        short: "Creative gate approvals, previews & escalations",
+        purpose: "Human-in-the-loop control surface protected by native Cloud Run IAP. Streams signed GCS URLs for refs, Lyria audio options, lipcheck sheets, and final MP4s; records gate approvals and overrides in BigQuery.",
+      },
+      {
+        id: "agent_engine",
+        layer: "agents",
+        name: "Vertex AI Agent Engine (ADK)",
+        runtime: "reasoningEngines/7286146897922752512",
+        region: "asia-southeast1 (global/gemini-3.8-flash)",
+        short: "Orchestrator + Director/QA LoopAgent (cap 5)",
+        purpose: "Runs shuden_factory_orchestrator, director_agent, and qa_critic_agent inside GCP IAM. Enforces the 5-retry cap via LoopAgent(max_iterations=5), queries BigQuery continuity, inspects gs:// media directly, and dispatches Cloud Run render jobs.",
+      },
+      {
+        id: "showrunner",
+        layer: "agents",
+        name: "Showrunner / Writer Agent",
+        runtime: "antigravity-preview-09-2026 (Managed Sandbox)",
+        region: "Gemini Interactions API",
+        short: "Clones repo, writes seasons/*.py, opens PRs",
+        purpose: "Managed coding sandbox invoked via Interactions API (background=True). Clones github.com/zhenyangbai/shuden-stories, reads past seasons and top hooks from BigQuery, authors seasons/s5_*.py, runs series.py, and opens GitHub PRs.",
+      },
+      {
+        id: "codemender",
+        layer: "agents",
+        name: "Code Mender",
+        runtime: "GCP Autonomous Security Agent",
+        region: "us-central1 (SSM)",
+        short: "Continuous vulnerability scanning & patch PRs",
+        purpose: "Audits the mirrored Secure Source Manager repository (pipeline/, worker/, agents/, web_ui/, Dockerfiles, Python deps) to detect security issues and propose tested remediation patches.",
+      },
+      {
+        id: "render_worker",
+        layer: "compute",
+        name: "Render Worker Job",
+        runtime: "shuden-render-worker (Cloud Run Job)",
+        region: "asia-southeast1",
+        short: "Unmodified pipeline/ + Python 3.12 + ffmpeg",
+        purpose: "Stateless container (4 vCPU, 8 GiB RAM, scales to 0) that syncs inputs from GCS, runs unmodified pipeline/ scripts (make_refs.py, drama.py, lipcheck.sh, dirs.py, hook.py, viewer_review.py), and uploads outputs back to GCS.",
+      },
+      {
+        id: "vertex_media",
+        layer: "compute",
+        name: "Vertex AI Media & LLMs",
+        runtime: "Omni · Nano Banana · Lyria · TTS · Gemini 3.8",
+        region: "global",
+        short: "Video, portraits, music, inner voice & QA",
+        purpose: "Called directly by shuden-render-worker and Agent Engine using native GCP service accounts (no API keys in sandboxes): Gemini Omni for 8s J-drama shots, Nano Banana for refs, Lyria for score, Gemini TTS for inner voice, and Gemini 3.8 for QA.",
+      },
+      {
+        id: "github_ssm",
+        layer: "data",
+        name: "GitHub → Secure Source Manager",
+        runtime: "zhenyangbai/shuden-stories → shuden-ssm",
+        region: "GitHub + us-central1",
+        short: "GitHub primary, WIF fast-forward mirror to SSM",
+        purpose: "GitHub is the single source of truth for code, seasons/*.py, and locked episode JSONs. Every push to main mirrors via Workload Identity Federation into shuden-ssm (vulnerability scanning enabled) to drive Cloud Build and Code Mender.",
+      },
+      {
+        id: "bigquery",
+        layer: "data",
+        name: "BigQuery Storyline Store",
+        runtime: "shuden-stories.shuden_stories (5 tables)",
+        region: "asia-southeast1",
+        short: "seasons, characters, episodes, shots, qa_runs",
+        purpose: "Structured narrative bible and production telemetry warehouse shared by Showrunner, Agent Engine, and the Web UI—tracking character continuity, episode gate states, shot retry counts, and viewer_review hook/swipe scores.",
+      },
+      {
+        id: "gcs",
+        layer: "data",
+        name: "GCS Media Bucket",
+        runtime: "gs://shuden-stories-media",
+        region: "asia-southeast1",
+        short: "portraits/, refs/, output/, final/",
+        purpose: "Durable media lake storing character portraits, opening/switch reference stills, candidate shot takes, lipcheck QA sheets, Lyria music previews, and shipped season finals (.mp4 + .srt).",
+      },
+    ];
+
+    function renderArchitecture() {
+      const layers = {
+        control: document.getElementById("arch-layer-control"),
+        agents: document.getElementById("arch-layer-agents"),
+        compute: document.getElementById("arch-layer-compute"),
+        data: document.getElementById("arch-layer-data"),
+      };
+      const inspector = document.getElementById("arch-inspector");
+      const tbody = document.getElementById("arch-table-body");
+      Object.values(layers).forEach((l) => l.replaceChildren());
+      tbody.replaceChildren();
+
+      const buttons = [];
+      function selectService(svc) {
+        buttons.forEach(({ id, btn }) => btn.setAttribute("aria-pressed", id === svc.id ? "true" : "false"));
+        inspector.replaceChildren();
+        const head = el("div", { class: "ep-row" });
+        head.appendChild(el("strong", {}, svc.name));
+        head.appendChild(el("span", { class: "badge" }, `${svc.region}`));
+        inspector.appendChild(head);
+        inspector.appendChild(el("div", { class: "meta", style: "margin-top:4px;" }, `Resource / Runtime: ${svc.runtime}`));
+        inspector.appendChild(el("p", { style: "margin:0.45rem 0 0;" }, svc.purpose));
+      }
+
+      for (const svc of ARCH_SERVICES) {
+        const btn = el("button", { type: "button", class: "arch-node", "aria-pressed": "false" });
+        btn.appendChild(el("div", { class: "arch-node-title" }, svc.name));
+        btn.appendChild(el("div", { class: "meta", style: "margin-top:2px;" }, svc.short));
+        btn.addEventListener("click", () => selectService(svc));
+        layers[svc.layer].appendChild(btn);
+        buttons.push({ id: svc.id, btn });
+
+        const tr = el("tr");
+        tr.appendChild(el("td", {}, svc.name));
+        tr.appendChild(el("td", {}, svc.runtime));
+        tr.appendChild(el("td", {}, svc.region));
+        tr.appendChild(el("td", {}, svc.purpose));
+        tbody.appendChild(tr);
+      }
+      selectService(ARCH_SERVICES[1]);
+    }
+
+    function setView(mode) {
+      const isArch = mode === "arch";
+      episodesView.hidden = isArch;
+      gateFilters.hidden = isArch;
+      archView.hidden = !isArch;
+      viewEpisodesBtn.setAttribute("aria-pressed", isArch ? "false" : "true");
+      viewArchBtn.setAttribute("aria-pressed", isArch ? "true" : "false");
+    }
+
+    viewEpisodesBtn.addEventListener("click", () => setView("episodes"));
+    viewArchBtn.addEventListener("click", () => setView("arch"));
+
+    renderArchitecture();
     loadEpisodes();
   </script>
 </body>
