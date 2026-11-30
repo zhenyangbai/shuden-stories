@@ -25,6 +25,7 @@ jobs:
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SSM_MIRROR_SA }}
+          token_format: access_token
 
       - name: Push main to Secure Source Manager (fast-forward only)
         env:
