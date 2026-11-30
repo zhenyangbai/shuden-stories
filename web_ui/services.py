@@ -149,6 +149,13 @@ def list_episode_media(episode_id: str, season_code: str, ep_number: int) -> dic
         elif fname.endswith(("_hook.mp4", "_captioned.mp4")):
             media["finals"].append(entry)
 
+    # Also surface shipped finals stored under final/<season_code>/ (e.g. S4E03_*.mp4, crossing_s5e01_*.mp4)
+    ep_tag = f"{season_code}e{ep_number:02d}".lower()
+    for blob in bucket.list_blobs(prefix=f"final/{season_code}/"):
+        fname = blob.name.split("/")[-1]
+        if fname.endswith(".mp4") and ep_tag in fname.lower():
+            media["finals"].append({"name": fname, "uri": f"gs://{GCS_BUCKET}/{blob.name}", "url": _sign_blob_url(blob)})
+
     return media
 
 
