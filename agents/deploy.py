@@ -30,21 +30,36 @@ def main() -> None:
         for line in REQ_FILE.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.startswith("#")
     ]
-    remote_agent = agent_engines.create(
-        app,
-        display_name="shuden-stories-factory",
-        description="Shuden Stories Agent Factory (ADK Orchestrator + Director/QA LoopAgent)",
-        requirements=requirements,
-        extra_packages=["shuden_factory"],
-        service_account=FACTORY_SA,
-        env_vars={
-            "GCS_BUCKET": GCS_BUCKET,
-            "GCP_REGION": "asia-southeast1",
-            "BQ_DATASET": "shuden_stories",
-            "RENDER_JOB_NAME": "shuden-render-worker",
-            "MAX_RETRY_CAP": "5",
-        },
-    )
+    env_vars = {
+        "GCS_BUCKET": GCS_BUCKET,
+        "GCP_REGION": "asia-southeast1",
+        "VERTEX_MODEL_LOCATION": "global",
+        "BQ_DATASET": "shuden_stories",
+        "RENDER_JOB_NAME": "shuden-render-worker",
+        "MAX_RETRY_CAP": "5",
+    }
+    existing = os.environ.get("AGENT_ENGINE_RESOURCE", "").strip()
+    if existing:
+        remote_agent = agent_engines.update(
+            resource_name=existing,
+            agent_engine=app,
+            display_name="shuden-stories-factory",
+            description="Shuden Stories Agent Factory (ADK Orchestrator + Director/QA LoopAgent)",
+            requirements=requirements,
+            extra_packages=["shuden_factory"],
+            service_account=FACTORY_SA,
+            env_vars=env_vars,
+        )
+    else:
+        remote_agent = agent_engines.create(
+            app,
+            display_name="shuden-stories-factory",
+            description="Shuden Stories Agent Factory (ADK Orchestrator + Director/QA LoopAgent)",
+            requirements=requirements,
+            extra_packages=["shuden_factory"],
+            service_account=FACTORY_SA,
+            env_vars=env_vars,
+        )
     print("Deployed Vertex AI Agent Engine resource:", remote_agent.resource_name)
 
 

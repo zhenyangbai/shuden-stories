@@ -18,9 +18,12 @@ FACTORY_SA = os.environ.get(
 # Bounded retry guardrail for Director <-> QA loop
 MAX_RETRY_CAP = int(os.environ.get("MAX_RETRY_CAP", "5"))
 
+# Route Vertex AI Gemini LLM calls to the global endpoint (while BQ/GCS/Cloud Run stay in asia-southeast1)
+os.environ["GOOGLE_CLOUD_LOCATION"] = os.environ.get("VERTEX_MODEL_LOCATION", "global")
+
 # Models / managed agents
-DIRECTOR_MODEL = os.environ.get("DIRECTOR_MODEL", "gemini-2.5-pro")
-QA_MODEL = os.environ.get("QA_MODEL", "gemini-2.5-pro")
+DIRECTOR_MODEL = os.environ.get("DIRECTOR_MODEL", "gemini-3.8-flash")
+QA_MODEL = os.environ.get("QA_MODEL", "gemini-3.8-flash")
 SHOWRUNNER_AGENT = os.environ.get("SHOWRUNNER_AGENT", "antigravity-preview-09-2026")
 GITHUB_REPO_URL = os.environ.get(
     "GITHUB_REPO_URL", "https://github.com/zhenyangbai/shuden-stories"
