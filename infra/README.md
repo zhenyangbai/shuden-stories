@@ -14,6 +14,9 @@ GCP foundation provisioned for the Shuden Stories Agent Factory (leaving `pipeli
 | **Worker Service Account** | `shuden-worker@shuden-stories.iam.gserviceaccount.com` | Global |
 | **Factory Service Account** | `shuden-factory@shuden-stories.iam.gserviceaccount.com` | Global |
 | **Secure Source Manager** | `shuden-ssm` (repo: `shuden-stories`, vulnerability scanning enabled) | `us-central1` |
+| **Cloud Run Web UI (IAP)** | `shuden-web-ui` (`https://shuden-web-ui-w2y37n4pta-as.a.run.app`) | `asia-southeast1` |
+| **Cloud Run Render Job** | `shuden-render-worker` | `asia-southeast1` |
+| **Vertex AI Agent Engine** | `projects/875244194976/locations/asia-southeast1/reasoningEngines/7286146897922752512` | `asia-southeast1` |
 
 ## Secure Source Manager & Cloud Build
 

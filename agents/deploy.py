@@ -38,7 +38,6 @@ def main() -> None:
         extra_packages=["shuden_factory"],
         service_account=FACTORY_SA,
         env_vars={
-            "GOOGLE_CLOUD_PROJECT": PROJECT_ID,
             "GCS_BUCKET": GCS_BUCKET,
             "GCP_REGION": "asia-southeast1",
             "BQ_DATASET": "shuden_stories",
