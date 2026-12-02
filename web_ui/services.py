@@ -22,7 +22,7 @@ NEXT_STATE_ON_APPROVE = {
     "SCRIPT_GATE": "REFS",
     "REF_GATE": "SHOTS",
     "MUSIC_GATE": "FINALIZE",
-    "FINAL_GATE": "LOCKED",
+    "FINAL_GATE": "final",
     "ESCALATED": "SHOTS",
 }
 
@@ -73,16 +73,29 @@ def _sign_blob_url(blob: storage.Blob) -> str:
         return f"https://storage.googleapis.com/{blob.bucket.name}/{blob.name}"
 
 
+def _parse_gs_uri(uri: str) -> tuple[str, str] | None:
+    if not uri or not uri.startswith("gs://"):
+        return None
+    rest = uri[5:]
+    if "/" not in rest:
+        return None
+    bucket_name, blob_path = rest.split("/", 1)
+    return bucket_name, blob_path
+
+
 def list_episodes(state: str | None = None, season_code: str | None = None) -> list[dict[str, Any]]:
     """List episodes from BigQuery with latest viewer_review hook/overall scores."""
     client = _bq()
     clauses: list[str] = []
     params: list[bigquery.ScalarQueryParameter] = []
     if state:
-        clauses.append("e.state = @state")
-        params.append(bigquery.ScalarQueryParameter("state", "STRING", state))
+        if state.upper() == "LOCKED":
+            clauses.append("LOWER(e.status) IN ('final', 'locked', 'shipped')")
+        else:
+            clauses.append("LOWER(e.status) = LOWER(@state)")
+            params.append(bigquery.ScalarQueryParameter("state", "STRING", state))
     if season_code:
-        clauses.append("e.season_code = @season_code")
+        clauses.append("e.season_id = @season_code")
         params.append(bigquery.ScalarQueryParameter("season_code", "STRING", season_code))
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
 
@@ -98,12 +111,31 @@ def list_episodes(state: str | None = None, season_code: str | None = None) -> l
       WHERE review_type = 'viewer_review'
     ),
     shot_retries AS (
-      SELECT episode_id, MAX(retry_count) AS max_retry_count
-      FROM {_table('shots')}
+      SELECT episode_id, COUNTIF(UPPER(decision) = 'RETRY') AS max_retry_count
+      FROM {_table('qa_runs')}
       GROUP BY episode_id
     )
     SELECT
-      e.*,
+      e.episode_id,
+      e.season_id AS season_code,
+      e.season_number,
+      e.episode_number AS ep_number,
+      e.slug,
+      COALESCE(e.full_title, e.title, e.episode_id) AS title,
+      e.hook_text,
+      e.corner_tag,
+      e.resolution,
+      e.music_prompt AS music_pick,
+      e.music_volume,
+      e.shot_count,
+      e.status AS state,
+      e.refs_gcs_prefix,
+      e.first_frame_gcs_uri,
+      e.final_gcs_uri,
+      e.srt_gcs_uri,
+      e.duration_s,
+      e.frames,
+      e.updated_at,
       v.hook_avg,
       v.overall_avg,
       v.median_swipe_s,
@@ -112,17 +144,15 @@ def list_episodes(state: str | None = None, season_code: str | None = None) -> l
     LEFT JOIN latest_viewer v ON e.episode_id = v.episode_id AND v.rn = 1
     LEFT JOIN shot_retries r ON e.episode_id = r.episode_id
     {where}
-    ORDER BY e.updated_at DESC, e.season_code DESC, e.ep_number ASC
+    ORDER BY e.season_number DESC, e.episode_number ASC
     """
     cfg = bigquery.QueryJobConfig(query_parameters=params)
     return [_serialize_row(r) for r in client.query(sql, job_config=cfg).result()]
 
 
-def list_episode_media(episode_id: str, season_code: str, ep_number: int) -> dict[str, list[dict[str, str]]]:
-    """List relevant GCS preview assets for creative gates and sign their URLs."""
+def list_episode_media(ep: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
+    """List relevant GCS preview assets for an episode and sign their URLs."""
     client = storage.Client(project=PROJECT_ID)
-    bucket = client.bucket(GCS_BUCKET)
-
     media: dict[str, list[dict[str, str]]] = {
         "refs": [],
         "music_options": [],
@@ -130,31 +160,45 @@ def list_episode_media(episode_id: str, season_code: str, ep_number: int) -> dic
         "takes": [],
         "finals": [],
     }
+    seen_uris: set[str] = set()
 
-    ref_prefix = f"refs/refs_{season_code}e{ep_number:02d}/"
-    for blob in bucket.list_blobs(prefix=ref_prefix):
-        if blob.name.endswith((".png", ".jpg", ".jpeg")):
-            media["refs"].append({"name": blob.name.split("/")[-1], "uri": f"gs://{GCS_BUCKET}/{blob.name}", "url": _sign_blob_url(blob)})
+    def add_blob(category: str, bucket_name: str, blob: storage.Blob) -> None:
+        uri = f"gs://{bucket_name}/{blob.name}"
+        if uri in seen_uris:
+            return
+        seen_uris.add(uri)
+        media[category].append(
+            {"name": blob.name.split("/")[-1], "uri": uri, "url": _sign_blob_url(blob)}
+        )
 
-    out_prefix = f"output/{episode_id}/"
-    for blob in bucket.list_blobs(prefix=out_prefix):
+    # 1. Direct URIs stored on the episode row (final_gcs_uri, first_frame_gcs_uri, refs_gcs_prefix)
+    for field, category in (("final_gcs_uri", "finals"), ("first_frame_gcs_uri", "refs")):
+        parsed = _parse_gs_uri(ep.get(field) or "")
+        if parsed:
+            bname, bpath = parsed
+            blob = client.bucket(bname).blob(bpath)
+            add_blob(category, bname, blob)
+
+    refs_prefix_parsed = _parse_gs_uri(ep.get("refs_gcs_prefix") or "")
+    if refs_prefix_parsed:
+        bname, prefix = refs_prefix_parsed
+        for blob in client.bucket(bname).list_blobs(prefix=prefix):
+            if blob.name.endswith((".png", ".jpg", ".jpeg")):
+                add_blob("refs", bname, blob)
+
+    # 2. Factory output bucket conventions (music_options/, qa/, takes/, _hook.mp4)
+    default_bucket = client.bucket(GCS_BUCKET)
+    episode_id = ep["episode_id"]
+    for blob in default_bucket.list_blobs(prefix=f"output/{episode_id}/"):
         fname = blob.name.split("/")[-1]
-        entry = {"name": fname, "uri": f"gs://{GCS_BUCKET}/{blob.name}", "url": _sign_blob_url(blob)}
         if "/music_options/" in blob.name and fname.endswith((".mp3", ".wav")):
-            media["music_options"].append(entry)
+            add_blob("music_options", GCS_BUCKET, blob)
         elif "/qa/" in blob.name and fname.endswith((".jpg", ".png")):
-            media["qa_sheets"].append(entry)
+            add_blob("qa_sheets", GCS_BUCKET, blob)
         elif "/takes/" in blob.name and fname.endswith(".mp4"):
-            media["takes"].append(entry)
+            add_blob("takes", GCS_BUCKET, blob)
         elif fname.endswith(("_hook.mp4", "_captioned.mp4")):
-            media["finals"].append(entry)
-
-    # Also surface shipped finals stored under final/<season_code>/ (e.g. S4E03_*.mp4, crossing_s5e01_*.mp4)
-    ep_tag = f"{season_code}e{ep_number:02d}".lower()
-    for blob in bucket.list_blobs(prefix=f"final/{season_code}/"):
-        fname = blob.name.split("/")[-1]
-        if fname.endswith(".mp4") and ep_tag in fname.lower():
-            media["finals"].append({"name": fname, "uri": f"gs://{GCS_BUCKET}/{blob.name}", "url": _sign_blob_url(blob)})
+            add_blob("finals", GCS_BUCKET, blob)
 
     return media
 
@@ -165,18 +209,56 @@ def get_episode_detail(episode_id: str) -> dict[str, Any] | None:
     params = [bigquery.ScalarQueryParameter("episode_id", "STRING", episode_id)]
     cfg = bigquery.QueryJobConfig(query_parameters=params)
 
-    ep_rows = [_serialize_row(r) for r in client.query(f"SELECT * FROM {_table('episodes')} WHERE episode_id = @episode_id", job_config=cfg).result()]
+    ep_sql = f"""
+    SELECT
+      e.episode_id,
+      e.season_id AS season_code,
+      e.season_number,
+      e.episode_number AS ep_number,
+      e.slug,
+      COALESCE(e.full_title, e.title, e.episode_id) AS title,
+      e.hook_text,
+      e.corner_tag,
+      e.resolution,
+      e.music_prompt AS music_pick,
+      e.music_volume,
+      e.character_text,
+      e.style_text AS synopsis,
+      e.shot_count,
+      e.status AS state,
+      e.refs_gcs_prefix,
+      e.first_frame_gcs_uri,
+      e.final_gcs_uri,
+      e.srt_gcs_uri,
+      e.duration_s,
+      e.frames,
+      e.updated_at
+    FROM {_table('episodes')} e
+    WHERE e.episode_id = @episode_id
+    """
+    ep_rows = [_serialize_row(r) for r in client.query(ep_sql, job_config=cfg).result()]
     if not ep_rows:
         return None
     ep = ep_rows[0]
 
-    shots = [
-        _serialize_row(r)
-        for r in client.query(
-            f"SELECT * FROM {_table('shots')} WHERE episode_id = @episode_id ORDER BY shot_number ASC",
-            job_config=cfg,
-        ).result()
-    ]
+    shots_sql = f"""
+    SELECT
+      episode_id,
+      shot_number,
+      prompt AS action_prompt,
+      speaker,
+      line AS japanese_line,
+      caption AS english_caption,
+      audio,
+      mute,
+      0 AS retry_count,
+      IF(mute, 'SILENT', 'DIALOGUE') AS status
+    FROM {_table('shots')}
+    WHERE episode_id = @episode_id
+    ORDER BY shot_number ASC
+    """
+    shots = [_serialize_row(r) for r in client.query(shots_sql, job_config=cfg).result()]
+
     qa_runs = [
         _serialize_row(r)
         for r in client.query(
@@ -186,7 +268,7 @@ def get_episode_detail(episode_id: str) -> dict[str, Any] | None:
     ]
 
     try:
-        media = list_episode_media(episode_id, ep["season_code"], int(ep["ep_number"]))
+        media = list_episode_media(ep)
     except Exception as exc:  # noqa: BLE001
         media = {"refs": [], "music_options": [], "qa_sheets": [], "takes": [], "finals": [], "error": str(exc)}
 
@@ -221,8 +303,8 @@ def apply_gate_decision(
     sql = f"""
     UPDATE {_table('episodes')}
     SET
-      state = @next_state,
-      music_pick = IF(@music_pick != '', @music_pick, music_pick),
+      status = @next_state,
+      music_prompt = IF(@music_pick != '', @music_pick, music_prompt),
       music_volume = IF(@music_volume IS NOT NULL, @music_volume, music_volume),
       updated_at = CURRENT_TIMESTAMP()
     WHERE episode_id = @episode_id
