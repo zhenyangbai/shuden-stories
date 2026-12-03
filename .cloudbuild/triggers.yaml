@@ -7,6 +7,8 @@ triggers:
     configFilePath: web_ui/cloudbuild.yaml
     eventType: push
     includedGitRefs: ^(refs/heads/)?main$
+    includedFiles: ^(web_ui|video_eval)/.*
+    ignoredFiles: .*\.md$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     disabled: false
 
@@ -15,6 +17,8 @@ triggers:
     configFilePath: worker/cloudbuild.yaml
     eventType: push
     includedGitRefs: ^(refs/heads/)?main$
+    includedFiles: ^(pipeline|worker|video_eval)/.*
+    ignoredFiles: .*\.md$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     disabled: false
 
@@ -23,6 +27,7 @@ triggers:
     configFilePath: .cloudbuild/codemender.yaml
     eventType: push
     includedGitRefs: ^(refs/heads/)?main$
+    ignoredFiles: ^(pipeline/episodes/.*|.*\.md)$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     disabled: false
 
@@ -31,5 +36,6 @@ triggers:
     configFilePath: .cloudbuild/codemender.yaml
     eventType: pull_request
     includedGitRefs: ^(refs/heads/)?main$
+    ignoredFiles: ^(pipeline/episodes/.*|.*\.md)$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     disabled: false
