@@ -2,32 +2,20 @@
 # Docs: https://cloud.google.com/secure-source-manager/docs/connect-cloud-build
 
 triggers:
-  - name: deploy-render-worker
-    project: shuden-stories
-    configFilePath: worker/cloudbuild.yaml
-    eventType: push
-    includedGitRefs: "^refs/heads/main$"
-    serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
-    includedFiles:
-      - "pipeline/**"
-      - "worker/**"
-      - "video_eval/**"
-    ignoredFiles:
-      - "**/*.md"
-    disabled: false
-
   - name: deploy-web-ui
     project: shuden-stories
     configFilePath: web_ui/cloudbuild.yaml
     eventType: push
-    includedGitRefs: "^refs/heads/main$"
+    includedGitRefs: ^(refs/heads/)?main$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
-    includedFiles:
-      - "web_ui/**"
-      - "video_eval/**"
-      - ".cloudbuild/triggers.yaml"
-    ignoredFiles:
-      - "**/*.md"
+    disabled: false
+
+  - name: deploy-render-worker
+    project: shuden-stories
+    configFilePath: worker/cloudbuild.yaml
+    eventType: push
+    includedGitRefs: ^(refs/heads/)?main$
+    serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     disabled: false
 
   - name: codemender-scan-on-push
