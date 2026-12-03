@@ -10,6 +10,7 @@ triggers:
     includedFiles:
       - "pipeline/**"
       - "worker/**"
+      - "video_eval/**"
     ignoredFiles:
       - "**/*.md"
     disabled: false
@@ -21,6 +22,7 @@ triggers:
     includedGitRefs: ^main$
     includedFiles:
       - "web_ui/**"
+      - "video_eval/**"
     ignoredFiles:
       - "**/*.md"
     disabled: false

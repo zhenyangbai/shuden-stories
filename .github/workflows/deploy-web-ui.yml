@@ -1,0 +1,45 @@
+name: Deploy Web UI via Cloud Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web_ui/**"
+      - "video_eval/**"
+      - ".github/workflows/deploy-web-ui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-web-ui
+  cancel-in-progress: false
+
+jobs:
+  cloud-build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SSM_MIRROR_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and deploy shuden-web-ui via Cloud Build
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          gcloud builds submit \
+            --project=shuden-stories \
+            --region=asia-southeast1 \
+            --config=web_ui/cloudbuild.yaml \
+            --substitutions="_IMAGE_TAG=${SHORT_SHA}" \
+            .
