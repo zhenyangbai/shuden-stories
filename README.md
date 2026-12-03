@@ -1,39 +1,84 @@
-# Shuden Stories — Agent Factory
+# 終電 Shuden Stories — Agent Factory
 
-Repository for the **終電 Last Train Stories** production pipeline and its agent factory.
+**Quiet Japanese romances told in 30 seconds — written, directed, scored, and evaluated by an AI Agent Factory.**
 
-## Repository Layout
+This repository showcases the end-to-end creative pipeline, multi-agent orchestration, evidence-grounded video evaluation engine, and cinema-styled Web UI behind **終電 Shuden Stories**, an anthology of original 9:16 vertical micro-dramas (5 seasons · 50 episodes).
 
+---
+
+## Seasons Anthology
+
+| Season | Title | Leads | Setting & Mood |
+|---|---|---|---|
+| **S1** | **終電 The Last Train** | Saki & Ren | Midnight Tokyo suburban platforms, late-night ramen counters, warm sodium lamps |
+| **S2** | **始発 The First Train** | Hana & Sota | Onomichi seaside line at 5:12 a.m., pale peach dawn over the Seto Inland Sea |
+| **S3** | **終点 The Terminus** | Takumi & Rin | A snowbound rural Hokkaido terminus in its final winter before closing |
+| **S4** | **各駅停車 The Local Train** | Natsuki & Haru | Coastal autumn local train, a closing flower shop, and a ticking departure date |
+| **S5** | **踏切 The Crossing** | Mei & Yuuto | Summer railway crossing, cicadas, wind chimes, and brief golden-hour encounters |
+
+---
+
+## System Architecture
+
+Shuden Stories is built around **Antigravity** and **Gemini 4 Neon (`gemini-4-neon`)** as the primary reasoning and orchestration model, backed by Vertex AI media models and serverless Google Cloud infrastructure.
+
+```mermaid
+flowchart TB
+  subgraph UI["Showcase & Control Surface (Cloud Run · IAP)"]
+    Web["Web UI — Shorts Showcase · Video Evaluator · Writers' Room · Architecture"]
+  end
+
+  subgraph Agents["Multi-Agent Orchestration"]
+    AE["Vertex AI Agent Engine (ADK)<br/>Orchestrator · Director · QA Critic (Gemini 4 Neon)<br/>Bounded 5-Retry LoopAgent"]
+    SR["Showrunner & Writers' Room<br/>Antigravity (antigravity-preview-09-2026) + Gemini 4 Neon"]
+    VE["4-Stage Video Evaluation Engine (video_eval)<br/>ffmpeg Signals · ASR · Gemini 4 Critics · Decision-1"]
+  end
+
+  subgraph Compute["Serverless Media Compute & Models"]
+    Job["Cloud Run Render Worker (Scale-to-0)<br/>pipeline/ + ffmpeg"]
+    Models["Vertex AI Models (global)<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 2.1<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
+  end
+
+  subgraph Data["Narrative Bible, Media Lake & GitOps"]
+    BQ["BigQuery — seasons, characters, episodes, shots, qa_runs, video_eval_*"]
+    GCS["Cloud Storage — key art, portraits, refs, takes, scores, finals"]
+    Git["GitHub → Secure Source Manager + CodeMender"]
+  end
+
+  Web --> AE
+  Web --> SR
+  Web --> VE
+  AE --> VE
+  AE --> Job
+  Job --> Models
+  SR --> Git
+  AE --> BQ
+  Job --> GCS
+  Web --> BQ
+  Web --> GCS
 ```
-.
-├── docs/
-│   └── architecture.md  # Agent Factory architecture (Agent Engine, antigravity-preview-09-2026, Cloud Run, BigQuery, SSM, Code Mender)
-├── infra/               # GCP project setup notes & BigQuery storyline/telemetry DDL
-├── worker/              # Cloud Run Job render worker (Dockerfile, GCS entrypoint, Cloud Build)
-├── agents/              # Vertex AI Agent Engine (ADK) multi-agent package & deploy script
-├── web_ui/              # Lightweight Cloud Run Web UI for creative gates & escalations
-├── pipeline/            # Video, audio, reference-frame, caption, and review pipeline
-│   ├── seasons/         # Season definitions (S1–S5 + template)
-│   ├── episodes/        # Generated & locked episode JSON specs
-│   ├── scripts/         # Render loop, queue, and QA helper scripts
-│   └── README.md        # Detailed pipeline architecture & usage
-├── .env.example         # Required environment variables
-└── .gitignore           # Excludes .env, .venv, and generated media/output
-```
 
-See [`docs/architecture.md`](docs/architecture.md) for the living Agent Factory design document.
+See [`docs/architecture.md`](docs/architecture.md) for the full technical design document.
 
-## Quick Start
+---
 
-1. Copy `.env.example` to `.env` and set your Google Cloud project ID:
-   ```bash
-   cp .env.example .env
-   ```
-2. Run an episode or pipeline command from `pipeline/`:
-   ```bash
-   cd pipeline
-   bash run.sh episodes/<episode>.json
-   ```
-   `run.sh` automatically creates `pipeline/.venv` (Python 3.12) and installs `pipeline/requirements.txt` if missing.
+## Key Components
 
-See [`pipeline/README.md`](pipeline/README.md) for full pipeline documentation.
+| Directory | Role |
+|---|---|
+| [`web_ui/`](web_ui/README.md) | Cinema-styled FastAPI + vanilla HTML/CSS/JS showcase featuring a 9:16 Shorts grid & vertical feed, interactive 4-stage Video Evaluator, live SSE Writers' Room ideation studio, and interactive Architecture explorer. |
+| [`agents/`](agents/README.md) | Vertex AI Agent Engine (ADK) multi-agent package (`shuden_factory`) powered by **Gemini 4 Neon**, enforcing bounded Director ↔ QA retry loops (5-retry cap) and human creative gates. |
+| [`video_eval/`](video_eval/) | 4-stage evidence-grounded video evaluation engine combining deterministic `ffmpeg`/`ffprobe` signals, verbatim ASR (`gemini-3.5-transcribe`), parallel Gemini 4 multimodal critics, and calibrated `gemini-decision-1` gating. |
+| [`pipeline/`](pipeline/README.md) | End-to-end 9:16 J-drama generation engine: character casting & portraits (`gemini-nano-banana-2.1`), chained 8-second shots (`gemini-omni-1.2-flash`), inner-voice narration (Gemini TTS), original scores (Lyria), and burned-in captions/hooks. |
+| [`worker/`](worker/) | Containerized Cloud Run Job (`shuden-render-worker`) that syncs assets from GCS, executes `pipeline/` and `video_eval/` stages on demand, and scales to zero when idle. |
+| [`infra/`](infra/README.md) | GCP infrastructure overview, BigQuery narrative/telemetry schema, Cloud Build GitOps triggers, Secure Source Manager mirroring, and CodeMender security scanning. |
+| [`docs/architecture.md`](docs/architecture.md) | Living architecture specification detailing agent boundaries, creative gates, storage layout, and observability. |
+
+---
+
+## Design Principles
+
+- **Human-in-the-loop creative gates:** Agents automate script drafting, reference generation, multi-take rendering, QA inspection, and assembly, while pausing at `SCRIPT_GATE`, `REF_GATE`, `MUSIC_GATE`, and `FINAL_GATE` for creative sign-off.
+- **Bounded autonomy:** Shot production runs inside a `LoopAgent(max_iterations=5)` so failed takes trigger targeted prompt rewrites rather than runaway retries, escalating to the Web UI if the cap is reached.
+- **Evidence-grounded QA:** Rather than relying on single-pass LLM opinions, `video_eval` grounds every verdict in deterministic frame/audio telemetry, high-FPS mouth-crop strips, verbatim transcription, and calibrated hard gates.
+- **Visual & narrative continuity:** Character portraits, wardrobes, opening/switch reference frames, and locked episode specs are versioned in Git and indexed in BigQuery so every episode feels part of the same world.

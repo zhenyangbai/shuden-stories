@@ -1,86 +1,41 @@
-# shuden-pipeline — 終電 Last Train Stories
+# Shuden Pipeline — 終電 Last Train Stories (`pipeline/`)
 
-AI-made Japanese short dramas for YouTube Shorts / TikTok / Instagram: 10 episodes per season, each ~32 s
-(4 shots × 8 s, 9:16, 1080p), Japanese audio with burned-in English captions.
+The core generative media engine behind **終電 Shuden Stories**: 10 episodes per season, each ~30 seconds (4 chained 8-second shots, 9:16 vertical, 1080p), with Japanese dialogue, original instrumental scores, and burned-in English captions and opening hooks.
 
-| Season | File | Status |
+## Seasons
+
+| Season | Definition | Status |
 |---|---|---|
-| S1 終電 The Last Train (Saki & Ren) | `seasons/s1_last_train.py` | shipped — frozen (never overwrites, `--force` to regenerate) |
-| S2 始発 The First Train (Hana & Sota) | `seasons/s2_first_train.py` | shipped — all 10 episodes locked |
-| S3 終点 The Terminus | `seasons/s3_terminus.py`, `seasons/s3y_terminus.py` (youthful rewrite) | shipped |
-| S4 各駅停車 The Local Train (Natsuki & Haru) | `seasons/s4_local_train.py` | shipped |
-| S5 踏切 The Crossing (Mei & Yuuto) | `seasons/s5_crossing.py` | in progress |
-| New season | `seasons/_template.py` → copy it | — |
+| **S1 終電 The Last Train** (Saki & Ren) | `seasons/s1_last_train.py` | Shipped (locked) |
+| **S2 始発 The First Train** (Hana & Sota) | `seasons/s2_first_train.py` | Shipped (locked) |
+| **S3 終点 The Terminus** (Takumi & Rin) | `seasons/s3_terminus.py`, `seasons/s3y_terminus.py` | Shipped |
+| **S4 各駅停車 The Local Train** (Natsuki & Haru) | `seasons/s4_local_train.py` | Shipped |
+| **S5 踏切 The Crossing** (Mei & Yuuto) | `seasons/s5_crossing.py` | Shipped |
+| **Season Template** | `seasons/_template.py` | Blueprint for new seasons |
 
-Finals: `output/FINAL_last_train_S1/`, `output/FINAL_first_train_S2/` (`.mp4` + `.srt`).
-Detailed production notes and lessons: the "AI Shorts" project doc `claude/first-train-season2-anthology.md`.
+## Production Architecture
 
-## How it fits together
-
-```
+```text
 seasons/sN_*.py ──(series.py)──► episodes/lasttrain_sNeNN_<slug>.json
                                         │
-make_refs.py  `refs sN M`  ─────────────┼─► refs_sNeMM/opening.png (+ switch refs)   Nano Banana
-run.sh → drama.py → engine_cast.py → engine.py ───┴─► output/<episode>/shotNN.mp4 → stitched → music → captions
-                                                 Gemini Omni (video+voice), Lyria (music), Gemini TTS (inner voice)
-make_refs.py  `refs hook …` ───────────────► output/<episode>/<episode>_hook.mp4 → copy to FINAL_…
+make_refs.py ───────────────────────────┼─► opening & switch reference frames (Nano Banana 2.1)
+drama.py → engine_cast.py → engine.py ──┴─► chained 8s shots (Gemini Omni 1.2 Flash)
+                                             → inner voice (Gemini TTS)
+                                             → score (Lyria) → stitch & captions
+hook.py ──────────────────────────────────► top opening hook burn-in → final .mp4 + .srt
 ```
 
-- **`series.py`** — shared look (`LOOK`, `KEEP`), the `Season` class (episode builder, hooks, music options/picks,
-  locking) and prompt snippets that fixed past problems (`LIPS_SILENT`, `NOBODY_ELSE`, `DOORS_SHUT`).
-- **`drama.py`** — the J-drama engine: Japanese voice rules, silent-shot rules, `caption_parts`, voice-overs,
-  `--takes N`. It drives **`engine_cast.py`** and **`engine.py`** (the original engine from the Mochi / HR channels:
-  shot generation, chaining by last frame, stitching, music, captions). Treat those two as the engine; change
-  behaviour in `drama.py` where possible.
-- Python env: `./.venv` (Python 3.12; `run.sh` rebuilds it from `requirements.txt` if it's missing). Requires `GOOGLE_CLOUD_PROJECT` in your environment or `.env` (see `../.env.example`), region `global`.
+### Core Modules
 
-## The render loop (how Claude drives the Mac)
+- **`series.py`** — Shared cinematography look (`LOOK`, `KEEP`), the `Season` builder (episode specs, hooks, music options, episode locking), and battle-tested continuity guardrails (`LIPS_SILENT`, `NOBODY_ELSE`, `DOORS_SHUT`).
+- **`drama.py`** — J-drama layer handling Japanese dialogue pacing, silent-shot enforcement, multi-part captions, inner-voice mixing, and multi-take generation.
+- **`engine_cast.py` & `engine.py`** — Underlying shot generation, last-frame chaining, audio/video stitching, score mixing, and subtitle burn-in.
+- **Casting & References (`characters.py`, `portraits.py`, `charsheet.py`, `make_refs.py`)** — Consistent studio portraits and scene-specific opening/switch reference frames via `gemini-nano-banana-2.1`.
+- **Audio, Post & Review (`tts.py`, `vo_variants.py`, `revoice.py`, `music_options.py`, `vedit.py`, `hook.py`, `review.py`, `viewer_review.py`)** — Inner-voice TTS variants, Lyria music previews, Omni video edits, hook caption overlays, and blind-viewer scoring.
+- **`scripts/`** — Local Antigravity render-loop helpers (`loop_watch.command`, `q.sh`, `lipcheck.sh`, `render_season.command`, `make_portraits.command`).
 
-Double-click `scripts/loop_watch.command` and leave it open. A request is one line in `output/loop_go`; the log is
-`output/loop.log` (`LOOP_START … LOOP_DONE`). Several chats can share the loop, so queue with
-`bash scripts/q.sh "<request>"` — it waits until the loop is idle and confirms the job started.
+## Hard-Won Production Rules
 
-| Request | What it does |
-|---|---|
-| `episodes/<ep>.json` | render missing shots, then stitch + music + captions (existing shots are kept) |
-| `episodes/<ep>.json --shots N --takes 3` | 3 takes of shot N → `output/<ep>/takes/shotNN_takeK.mp4` |
-| `episodes/<ep>.json --only N` | redo shot N locked between shot N-1's end and shot N+1's start (fixes a cut) |
-| `refs sN M …` | reference frames for season N, episodes M… (+ `refs_switch` refs with a `ref_prompt`) |
-| `refs editref <src.png> <dest.png> <instruction.txt>` | edit a reference image (skips if dest exists) |
-| `refs checktakes <mp4…>` | Gemini transcribes what is said in each take (unreliable on lips — check crops) |
-| `refs musicopts episodes/<ep>.json` | one Lyria track + preview per `music_options` style |
-| `refs vovar <ep.json> <shotN>` | inner-voice TTS variants |
-| `refs revoice episodes/<ep>.json <shotN> <take.mp4>` | swap on-camera speech for a TTS voice (on-air/radio lines) |
-| `refs vedit <src_mute.mp4> <dest.mp4> <instr.txt> [refs…]` | Omni video edit (good for removing people; not lips/faces) |
-| `refs hook episodes/<ep>.json` | burn the top hook caption → `<ep>_hook.mp4` |
-| `refs viewer runs=3 <mp4…>` | "stranger in the feed" review: hook score, swipe, overall |
-
-## Making an episode
-
-1. Write it in the season file (`python3 seasons/sN_….py --only M` writes just that JSON).
-2. `refs sN M` → check `refs_sNeMM/opening.png`. A character who walks in mid-episode: add
-   `portraits/final/<name>_front.png` to the switch-ref folder.
-3. Shot by shot: `--shots K --takes 3`, review (frame strip, mouth crops with `scripts/lipcheck.sh`, checktakes for
-   words, frame-diff the last 10 frames for glitches), copy the pick to `output/<ep>/shotKK.mp4`.
-4. Assemble (`episodes/<ep>.json`), `refs musicopts`, user picks → `S.music_override[M] = (style, 0.30)`, copy
-   `opt_<k>.mp3` to `<ep>_music.mp3`, assemble again, `refs hook`, check 768 frames, copy to `FINAL_…`.
-5. Lock it: `python3 series.py lock episodes/<ep>.json` and add `S.lock(M)` to the season file.
-
-## Rules that save time
-- Every re-encoded shot: `-r 24 -video_track_timescale 90000 -ar 48000 -ac 2` (else the concat drops frames).
-- Frame count = 192 × shots (768 for 4 shots).
-- Reject reframed takes, ad-libbed words, extras at the frame edge, trains with open doors while moving.
-- Lyria refuses prompts naming real artists. Omni `vedit` refuses clips with speech (feed a muted copy).
-- `rm` in this folder needs the Mac's delete permission; clean `takes/`, `music_options/` when a season ships.
-
-## Layout
-```
-series.py  seasons/  episodes/          code + episode JSONs (git)
-drama.py engine_cast.py engine.py run.sh          engine
-make_refs.py tts.py music_options.py hook.py revoice.py vedit.py vo_variants.py viewer_review.py review.py dirs.py
-characters.py portraits.py charsheet.py s3_candidates.py   casting / portraits
-branding.py                             channel banners, posters, Instagram assets
-scripts/                                loop_watch.command, q.sh, lipcheck.sh, render_season.command, make_portraits.command
-archive/                                one-off scripts from S1/S2 (kept for reference)
-refs_*/ portraits/ branding/ output/    media (not in git)
-```
+- **Frame-accurate concat:** Every re-encoded shot normalizes to `-r 24 -video_track_timescale 90000 -ar 48000 -ac 2` (192 frames per 8-second shot, 768 frames per 4-shot episode) to prevent concat frame drops.
+- **Continuity & lip-sync discipline:** Multi-take screening rejects reframed takes, ad-libbed words, stray extras at frame edges, and open doors on moving trains; mouth-crop strips verify silent shots stay silent.
+- **Model constraints:** Lyria prompts describe instrumentation, tempo, and mood without naming real artists; Omni `vedit` runs on muted clips when editing visual elements.

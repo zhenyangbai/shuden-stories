@@ -382,7 +382,7 @@ ARC4 = ('Score written to picture for a 32-second scene, following its beats exa
 
 # =================================================================================================================
 # STORYLINE v3 (16 Nov): Eps 3–10 around town, different backgrounds, occasional inner voice; Ep 10 returns to the
-# Ep 1 crossing. Plan: project doc claude/crossing-season4-v3-storyline.md. Openings: refs_s5v3/epNN.png.
+# Ep 1 crossing. Plan: project doc crossing-season4-v3-storyline.md. Openings: refs_s5v3/epNN.png.
 # =================================================================================================================
 def cam(where):
     return (where + " No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, "

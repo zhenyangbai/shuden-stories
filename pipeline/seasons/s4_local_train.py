@@ -192,7 +192,7 @@ episode(2, "overpass", "Ep 2: The Overpass", [NATSUKI, HARU], WEAR1, OVERPASS,
 
 
 # ===============================================================================================================
-# Eps 3–10 — REWRITE (22 Nov 2026), from the review in the project doc claude/local-train-season4-review.md
+# Eps 3–10 — REWRITE (22 Nov 2026), from the review in the project doc local-train-season4-review.md
 #   • Season spine: her flower shop closes this month and she is moving to Tokyo on "the last Friday".
 #     That is the deadline that gives every episode stakes, and every hook restates it.
 #   • Cold opens: shot 1 is the charged line, with BOTH leads in frame from the first frame. No title card;

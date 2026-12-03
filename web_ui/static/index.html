@@ -1228,7 +1228,7 @@
     <div id="seasons-landing">
       <div class="hero-banner">
         <div class="hero-eyebrow">終電 SHUDEN STORIES · ORIGINAL VERTICAL MICRO-DRAMAS</div>
-        <h2>Quiet Japanese romances told in 32 seconds.</h2>
+        <h2>Quiet Japanese romances told in 30 seconds.</h2>
         <p>
           An anthology of late-night platforms, first trains, and brief crossings — written, directed, and scored by our Agent Factory.
         </p>
@@ -1323,7 +1323,7 @@
       <div class="ep-row" style="margin-bottom:0.65rem;">
         <div>
           <h2 style="margin:0;font-size:16px;">Writers' Room — Season Ideation &amp; Live Agent Factory Demo</h2>
-          <div class="meta">Watch the agents query BigQuery continuity, stream a new season bible from Vertex AI (<code>gemini-4-neon</code> / <code>gemini-4-hydrogen</code>), validate canon, render visuals (<code>gemini-nano-banana-2.1</code>), and publish to BigQuery live.</div>
+          <div class="meta">Watch the agents query BigQuery continuity, stream a new season bible from Vertex AI (<code>gemini-4-neon</code>), validate canon, render visuals (<code>gemini-nano-banana-2.1</code>), and publish to BigQuery live.</div>
         </div>
         <span class="badge gate">Live Agent Stream</span>
       </div>
@@ -1379,7 +1379,7 @@
         </div>
         <div class="agent-node" data-agent="showrunner" data-status="idle">
           <div class="agent-node-head"><span>2. Showrunner Agent</span><span class="pulse-dot"></span></div>
-          <div class="meta">gemini-4-neon / hydrogen</div>
+          <div class="meta">gemini-4-neon</div>
         </div>
         <div class="agent-node" data-agent="checker" data-status="idle">
           <div class="agent-node-head"><span>3. Canon Checker</span><span class="pulse-dot"></span></div>
@@ -1404,7 +1404,7 @@
         </div>
         <div>
           <div class="meta" style="font-weight:600;margin-bottom:4px;">Live Model Output Stream</div>
-          <pre id="agent-stream-preview" class="stream-preview">// Streamed Gemini 4 Neon / Hydrogen output will appear here live during ideation…</pre>
+          <pre id="agent-stream-preview" class="stream-preview">// Streamed Gemini 4 Neon output will appear here live during ideation…</pre>
         </div>
       </div>
     </section>
@@ -1876,18 +1876,18 @@
         id: "agent_engine",
         layer: "agents",
         icon: "vertex_ai",
-        tags: ["Agent Engine", "ADK", "Gemini 4 Hydrogen", "Gemini 4 Neon"],
+        tags: ["Agent Engine", "ADK", "Gemini 4 Neon"],
         name: "Vertex AI Agent Engine (ADK)",
         runtime: "reasoningEngines/7286146897922752512",
-        region: "asia-southeast1 (global/gemini-4-hydrogen & gemini-4-neon)",
-        short: "Orchestrator + Director (Hydrogen) / QA (Neon) LoopAgent",
-        purpose: "Runs shuden_factory_orchestrator and director_agent on Gemini 4 Hydrogen, and qa_critic_agent on Gemini 4 Neon inside GCP IAM. Enforces the 5-retry cap via LoopAgent(max_iterations=5), queries BigQuery continuity, calls video_eval tools on gs:// takes/episodes, and dispatches Cloud Run render jobs.",
+        region: "asia-southeast1 (global/gemini-4-neon)",
+        short: "Orchestrator + Director / QA LoopAgent (Gemini 4 Neon)",
+        purpose: "Runs shuden_factory_orchestrator, director_agent, and qa_critic_agent on Gemini 4 Neon inside GCP IAM. Enforces the 5-retry cap via LoopAgent(max_iterations=5), queries BigQuery continuity, calls video_eval tools on gs:// takes/episodes, and dispatches Cloud Run render jobs.",
       },
       {
         id: "video_eval",
         layer: "agents",
         icon: "video_eval",
-        tags: ["Gemini 4 Neon", "Gemini 4 Hydrogen", "ASR", "Decision-1"],
+        tags: ["Gemini 4 Neon", "ASR", "Decision-1"],
         name: "Video Evaluation Engine (4-Stage)",
         runtime: "video_eval (ffmpeg + ASR + Gemini 4 Critics + Decision-1)",
         region: "Web UI · ADK QA · Render Worker",
@@ -1898,12 +1898,12 @@
         id: "showrunner",
         layer: "agents",
         icon: "gemini",
-        tags: ["Gemini 4 Neon", "Gemini 4 Hydrogen", "Nano Banana 2.1"],
+        tags: ["Antigravity", "Gemini 4 Neon", "Nano Banana 2.1"],
         name: "Writers' Room & Showrunner Agents",
         runtime: "SSE Ideation Pipeline + antigravity-preview-09-2026",
         region: "Vertex AI (global) + Interactions API",
-        short: "Live multi-agent ideation + PR-opening Showrunner sandbox",
-        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist → Showrunner gemini-4-neon / gemini-4-hydrogen → Canon Checker → Art Director gemini-nano-banana-2.1 → BQ Publisher) with the antigravity-preview-09-2026 coding sandbox that clones GitHub, authors seasons/*.py, runs series.py, and opens PRs.",
+        short: "Live multi-agent ideation + PR-opening Antigravity Showrunner",
+        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist → Showrunner gemini-4-neon → Canon Checker → Art Director gemini-nano-banana-2.1 → BQ Publisher) with the Antigravity (antigravity-preview-09-2026) coding sandbox that clones GitHub, authors seasons/*.py, runs series.py, and opens PRs.",
       },
       {
         id: "codemender",
@@ -1931,12 +1931,12 @@
         id: "vertex_media",
         layer: "compute",
         icon: "vertex_ai",
-        tags: ["Gemini 4 Neon", "Gemini 4 Hydrogen", "Omni", "Nano Banana", "Lyria", "Decision-1"],
+        tags: ["Gemini 4 Neon", "Omni", "Nano Banana", "Lyria", "Decision-1"],
         name: "Vertex AI Media, ASR & Decision Models",
-        runtime: "Gemini 4 Neon & Hydrogen · Omni · Nano Banana 2.1 · Lyria · TTS · Transcribe · Decision-1",
+        runtime: "Gemini 4 Neon · Omni · Nano Banana 2.1 · Lyria · TTS · Transcribe · Decision-1",
         region: "global",
-        short: "Gemini 4 reasoning, video, 16:9 key art, portraits, score & gating",
-        purpose: "Called directly via GCP service accounts: Gemini 4 Neon (QA critics, Showrunner season bibles), Gemini 4 Hydrogen (Director orchestration, fast refinement, blind viewer personas), Gemini Omni (8s J-drama shots), Nano Banana 2.1 (portraits/refs/16:9 season banners), Lyria (score), Gemini TTS (inner voice), gemini-3.5-transcribe (ASR), and gemini-decision-1 (calibrated scoring).",
+        short: "Gemini 4 Neon reasoning, video, 16:9 key art, portraits, score & gating",
+        purpose: "Called directly via GCP service accounts: Gemini 4 Neon (main model for Director orchestration, QA critics, Showrunner season bibles & refinement), Gemini 4 Hydrogen (fast blind viewer personas), Gemini Omni (8s J-drama shots), Nano Banana 2.1 (portraits/refs/16:9 season banners), Lyria (score), Gemini TTS (inner voice), gemini-3.5-transcribe (ASR), and gemini-decision-1 (calibrated scoring).",
       },
       {
         id: "github_ssm",
@@ -2961,7 +2961,7 @@
         openAgentConsole(false);
         streamRawBuffer = "";
         agentStreamPreview.textContent = "";
-        setIdeaStatus("Streaming live revision from Showrunner Agent (Gemini 4 Hydrogen)…");
+        setIdeaStatus("Streaming live revision from Showrunner Agent (Gemini 4 Neon)…");
         try {
           const data = await streamPost(
             "/api/ideation/refine/stream",

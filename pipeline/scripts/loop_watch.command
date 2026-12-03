@@ -1,6 +1,6 @@
 #!/bin/bash
-# Claude's render loop: double-click once and leave this window open (Ctrl+C or close to stop).
-# Claude writes a request into output/loop_go:  "refs [N ...]"  |  "season"  |  "episodes/<asmr_|lasttrain_>*.json [options]"
+# Antigravity's render loop: double-click once and leave this window open (Ctrl+C or close to stop).
+# Antigravity writes a request into output/loop_go:  "refs [N ...]"  |  "season"  |  "episodes/<asmr_|lasttrain_>*.json [options]"
 cd "$(dirname "$0")/.."
 for f in ../.env .env; do
   if [ -f "$f" ]; then set -a; source "$f"; set +a; fi
@@ -9,7 +9,7 @@ done
 export PYTHONUNBUFFERED=1 GOOGLE_CLOUD_PROJECT
 PY=.venv/bin/python
 mkdir -p output
-echo "Waiting for requests from Claude… leave this window open."
+echo "Waiting for requests from Antigravity… leave this window open."
 while true; do
   if [ -f output/loop_go ]; then
     ARGS="$(cat output/loop_go)"; rm -f output/loop_go

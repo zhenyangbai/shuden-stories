@@ -1,41 +1,18 @@
-# Infrastructure Setup (`shuden-stories`)
+# Infrastructure & Cloud Architecture (`infra/`)
 
-GCP foundation provisioned for the Shuden Stories Agent Factory (leaving `pipeline/` completely untouched).
+Google Cloud foundation powering the **終電 Shuden Stories** Agent Factory, designed to keep the core `pipeline/` decoupled while providing serverless media compute, structured narrative/QA telemetry, and automated security scanning.
 
-## Provisioned Resources
+## Cloud Topology (`shuden-stories`)
 
-| Resource | Name / URI | Location |
+| Layer | Resource | Purpose |
 |---|---|---|
-| **GCP Project** | `shuden-stories` (`875244194976`) | — |
-| **GCS Media Bucket** | `gs://shuden-stories-media` | `asia-southeast1` |
-| **Artifact Registry** | `asia-southeast1-docker.pkg.dev/shuden-stories/shuden-factory` | `asia-southeast1` |
-| **BigQuery Dataset** | `shuden-stories.shuden_stories` | `asia-southeast1` |
-| **BigQuery Tables** | `seasons`, `characters`, `episodes`, `shots`, `qa_runs` | `asia-southeast1` |
-| **Worker Service Account** | `shuden-worker@shuden-stories.iam.gserviceaccount.com` | Global |
-| **Factory Service Account** | `shuden-factory@shuden-stories.iam.gserviceaccount.com` | Global |
-| **Secure Source Manager** | `shuden-ssm` (repo: `shuden-stories`, vulnerability scanning enabled) | `us-central1` |
-| **Cloud Run Web UI (IAP)** | `shuden-web-ui` (`https://shuden-web-ui-w2y37n4pta-as.a.run.app`) | `asia-southeast1` |
-| **Cloud Run Render Job** | `shuden-render-worker` | `asia-southeast1` |
-| **Vertex AI Agent Engine** | `projects/875244194976/locations/asia-southeast1/reasoningEngines/7286146897922752512` | `asia-southeast1` |
+| **Media Lake** | Cloud Storage (`gs://shuden-stories-media`, `asia-southeast1`) | Stores 16:9 season key art, character portraits, opening/switch refs, candidate takes, Lyria scores, `video_eval` evidence strips, and shipped `.mp4` + `.srt` finals. |
+| **Narrative & Telemetry Warehouse** | BigQuery (`shuden_stories`, `asia-southeast1`) | Structured tables (`seasons`, `characters`, `episodes`, `shots`, `qa_runs`, `video_eval_runs`, `video_eval_issues`) shared across the Web UI, ADK agents, Writers' Room, and `video_eval`. |
+| **Multi-Agent Runtime** | Vertex AI Agent Engine (`asia-southeast1` + `global` models) | Hosts `shuden_factory` ADK agents powered by **Gemini 4 Neon** with native GCP IAM access to BigQuery, GCS, and Cloud Run Jobs. |
+| **Serverless Compute** | Cloud Run Service (`shuden-web-ui`, IAP) & Cloud Run Job (`shuden-render-worker`) | Serves the Showcase & Control Web UI and runs scale-to-zero `pipeline/` + `ffmpeg` + `video_eval` batch jobs. |
+| **GitOps & Security** | GitHub → Secure Source Manager (`shuden-ssm`) + Cloud Build + CodeMender | GitHub mirrors automatically to SSM via Workload Identity Federation; Cloud Build deploys `web_ui/` and `worker/` on push and runs CodeMender SARIF vulnerability scans. |
 
-## Secure Source Manager & Cloud Build
+## Files in This Directory
 
-- **Web UI:** https://shuden-ssm-875244194976.us-central1.sourcemanager.dev/shuden-stories/shuden-stories
-- **Git HTTPS:** `https://shuden-ssm-875244194976-git.us-central1.sourcemanager.dev/shuden-stories/shuden-stories.git`
-- **Cloud Build GitOps triggers:** `.cloudbuild/triggers.yaml`
-  - `deploy-render-worker`: runs `worker/cloudbuild.yaml` on pushes to `main` touching `pipeline/**`, `worker/**`, or `video_eval/**`.
-  - `deploy-web-ui`: runs `web_ui/cloudbuild.yaml` on pushes to `main` touching `web_ui/**` or `video_eval/**`.
-  - `codemender-scan-on-push` / `codemender-scan-on-pr`: runs `.cloudbuild/codemender.yaml` (Google CodeMender CLI `cm find --diff`) on pushes and pull requests to `main`, failing on `CRITICAL,HIGH` findings and uploading SARIF reports to `gs://shuden-stories-media/security/codemender/`.
-- **GitHub → SSM auto-mirror:** `.github/workflows/mirror-to-ssm.yml` (configure `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SSM_MIRROR_SA` in GitHub repo secrets to enable automatic mirroring on every push).
-
-### Manual Mirror Push (from local machine)
-```bash
-git -c credential.helper='!f() { echo "username=oauth2"; echo "password=$(gcloud auth print-access-token)"; }; f' \
-  push ssm main:main
-```
-
-## Re-applying BigQuery Schema
-
-```bash
-bq --project_id=shuden-stories --location=asia-southeast1 query --use_legacy_sql=false < infra/bigquery_schema.sql
-```
+- `bigquery_schema.sql` — DDL for the `shuden_stories` narrative bible and evaluation telemetry tables.
+- `backfill_bigquery.py` — Utility used to index existing seasons, characters, and shipped episodes into BigQuery.

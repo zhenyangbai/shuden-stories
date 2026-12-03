@@ -1,6 +1,6 @@
 """Writers' Room / Ideation Studio backend for Shuden Stories.
 
-Uses Vertex AI (global) gemini-4-neon (Showrunner) and gemini-4-hydrogen (fast refinement)
+Uses Vertex AI (global) gemini-4-neon (Showrunner & refinement)
 for structured season/character/background/storyline generation, and gemini-nano-banana-2.1
 for visual concept stills stored in GCS, with one-click persistence into BigQuery shuden_stories.
 """
@@ -19,7 +19,7 @@ from google.genai import types
 from services import BQ_DATASET, GCS_BUCKET, PROJECT_ID, _bq, _sign_blob_url, _table
 
 TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
-REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-hydrogen")
+REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
 IMAGE_MODEL = "gemini-nano-banana-2.1"
 
 HOUSE_LOOK = (

@@ -1,23 +1,18 @@
-# Shuden Stories — Cloud Run Web UI
+# Shuden Stories — Showcase & Control Web UI (`web_ui/`)
 
-Lightweight FastAPI + zero-dependency HTML/CSS/JS approval surface for human creative gates (`SCRIPT_GATE`, `REF_GATE`, `MUSIC_GATE`, `FINAL_GATE`) and 5-retry `ESCALATED` reviews.
+A FastAPI + zero-dependency HTML/CSS/JS web application serving as both the **public-style cinema showcase** for **終電 Shuden Stories** and the **live Agent Factory demo & creative-gate control surface**.
 
-- Reads/writes episode state & QA history in BigQuery (`shuden-stories.shuden_stories`).
-- Generates short-lived v4 signed URLs for GCS media previews (`opening.png`, `music_options/*.mp3`, `qa/*_lipcheck.jpg`, `<ep>_hook.mp4`).
-- Deploys to Cloud Run (`shuden-web-ui`, `asia-southeast1`) with `--no-allow-unauthenticated` (IAM/IAP protected).
+## Surfaces
 
-## Run Locally
+- **Seasons Showcase & 9:16 Shorts Player:** Presents all seasons with 16:9 key art, cast profiles, and an edge-to-edge **9:16 vertical Shorts grid** alongside a scroll-snapping **Vertical Feed** theater mode. Styled with a nocturnal ink and lantern-amber palette and `Shippori Mincho` display typography to match the series' late-night railway aesthetic.
+- **Interactive 4-Stage Video Evaluator:** Streams live SSE progress from `video_eval` on any shipped episode or GCS take—displaying calibrated scores, hard-gate pass/fail probabilities, clickable timestamped issues, rewrite instructions, and high-FPS visual evidence strips.
+- **Writers' Room (Live Agent Ideation):** Streams a multi-agent season pitch pipeline in real time over SSE—Continuity Archivist (BigQuery lookup) → Showrunner (`gemini-4-neon`) → Canon Checker → Art Director (`gemini-nano-banana-2.1` character portraits & 9:16 set stills) → BigQuery Publisher.
+- **Interactive Architecture Explorer:** Visualizes the Google Cloud topology across Control, Agents, Compute, and Data tiers.
+- **Creative Gate Approvals:** Connects to BigQuery (`shuden_stories`) and GCS signed/proxied media streams to review `SCRIPT_GATE`, `REF_GATE`, `MUSIC_GATE`, `FINAL_GATE`, and `ESCALATED` episodes.
 
-```bash
-cd web_ui
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-export GOOGLE_CLOUD_PROJECT=shuden-stories
-uvicorn app:app --reload --port 8080
-```
+## Module Layout
 
-## Deploy via Cloud Build
-
-```bash
-gcloud builds submit --project=shuden-stories --config=web_ui/cloudbuild.yaml .
-```
+- `app.py` — FastAPI routes, SSE streaming endpoints, and authenticated Range-capable media proxy.
+- `services.py` — BigQuery queries for seasons, episodes, creative gates, and `video_eval` telemetry, plus GCS signed URL generation.
+- `ideation.py` — Streaming Writers' Room pitch generation, iterative refinement (`gemini-4-neon`), visual concept rendering (`gemini-nano-banana-2.1`), and BigQuery persistence.
+- `static/index.html` — Single-file frontend with modern CSS (`light-dark()`, `aspect-ratio`, container queries, native `<dialog>`, scroll-snap).
