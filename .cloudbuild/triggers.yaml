@@ -6,7 +6,7 @@ triggers:
     project: shuden-stories
     configFilePath: worker/cloudbuild.yaml
     eventType: push
-    includedGitRefs: ^refs/heads/main$
+    includedGitRefs: "^refs/heads/main$"
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     includedFiles:
       - "pipeline/**"
@@ -20,7 +20,7 @@ triggers:
     project: shuden-stories
     configFilePath: web_ui/cloudbuild.yaml
     eventType: push
-    includedGitRefs: ^refs/heads/main$
+    includedGitRefs: "^refs/heads/main$"
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
     includedFiles:
       - "web_ui/**"
