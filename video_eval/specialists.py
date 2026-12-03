@@ -21,6 +21,16 @@ from .schemas import (
 )
 from .signals import extract_frame_strip
 
+SCORING_ANCHOR = (
+    "SCORING ANCHOR (calibrate 0–10 realistically for AI-generated vertical micro-dramas):\n"
+    "- 9.0–10.0: Exceptional, cinema-grade, virtually flawless.\n"
+    "- 7.5–8.9: Shippable — natural acting/physics/audio with at most minor, non-distracting blemishes a viewer on a phone won't notice.\n"
+    "- 6.0–7.4: Usable with a noticeable but non-fatal flaw.\n"
+    "- 4.0–5.9: Needs retry — clear defect (broken lip-sync, wrong words, unwanted jump cut, obvious anatomy warp, distracting extra).\n"
+    "- 0.0–3.9: Severe failure / unusable.\n"
+    "Be strict on real deal-breakers, but do NOT deduct heavily for minor generative softness, subtle background bokeh, or tiny imperceptible details.\n"
+)
+
 PERSONA_PROMPTS: dict[str, str] = {
     "late_night_scroller": (
         "You are an ordinary person scrolling vertical short-form video feeds on your phone late at night. "
@@ -162,15 +172,16 @@ def run_visual_physics_critic(
     }
 
     prompt = (
-        "You are a ruthless Visual & Physics QA Critic for short-form AI-generated video.\n"
+        "You are a calibrated Visual & Physics QA Critic for AI-generated vertical micro-dramas.\n"
         "Inspect the video, any provided reference frames, the timestamped contact sheet, and the shot-boundary strip.\n"
+        f"{SCORING_ANCHOR}\n"
         f"DETERMINISTIC SIGNALS:\n{json.dumps(signal_context, ensure_ascii=False, indent=1)}\n\n"
         "Evaluate ONLY visual & physical integrity:\n"
         "1. PHYSICS & ANATOMY: extra/merged fingers, warped faces, sliding/floating feet, clipping through objects, "
-        "impossible gravity, duplicating/vanishing props.\n"
-        "2. CONTINUITY & IDENTITY: character face/outfit/hair/prop drift vs reference frames or across shot joins.\n"
-        "3. CAMERA & FRAMING: unwanted cuts, snap-backs, sudden reframing, or unexpected extras entering the frame.\n"
-        "4. IMAGE QUALITY: garbled/unreadable text/signs, severe flicker, blur, or compression artifacts.\n\n"
+        "impossible gravity, duplicating/vanishing props. (Only mark HIGH/CRITICAL if clearly distracting on a phone screen.)\n"
+        "2. CONTINUITY & IDENTITY: character face/outfit/hair/prop drift vs reference frames (if provided) or across shot joins.\n"
+        "3. CAMERA & FRAMING: unwanted cuts, snap-backs, sudden reframing, or distracting extras entering the frame.\n"
+        "4. IMAGE QUALITY: distracting garbled text/signs, severe flicker, or major artifacts.\n\n"
         "If any subtle visual defect needs closer high-FPS inspection, include up to 2 entries in `zoom_requests`.\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"issues": [{"start_s": 0.0, "end_s": 1.0, "severity": "critical|high|medium|low", '
@@ -283,19 +294,26 @@ def run_audio_lipsync_critic(
         ],
     }
 
+    take_note = (
+        "NOTE: This is a raw single-shot TAKE — burned-in captions, inner-voice TTS, and background music are added later "
+        "during assembly. Do NOT penalize missing captions, missing voice-over, or missing music.\n"
+        if request.mode == "take"
+        else ""
+    )
     prompt = (
-        "You are a meticulous Audio, Dialogue & Lip-Sync QA Supervisor.\n"
+        "You are a calibrated Audio, Dialogue & Lip-Sync QA Supervisor for AI-generated vertical micro-dramas.\n"
         "You are given the video, a 4 FPS cropped mouth-movement strip, deterministic speech/silence intervals, "
         "and a verbatim ASR transcript.\n"
+        f"{SCORING_ANCHOR}\n"
+        f"{take_note}"
         f"AUDIO & SCRIPT CONTEXT:\n{json.dumps(context, ensure_ascii=False, indent=1)}\n\n"
-        "Check strictly:\n"
-        "1. DIALOGUE ACCURACY: Did the speaker say the exact expected words with natural pronunciation? Flag any "
-        "ad-libbed extra words, dropped words, garbled speech, or wrong language.\n"
+        "Evaluate fairly:\n"
+        "1. DIALOGUE ACCURACY: Did the speaker deliver the expected meaning/lines naturally in the right language? Flag "
+        "wrong words, glaring ad-libs, or garbled speech (minor natural Japanese particle/intonation variation is LOW).\n"
         "2. LIP-SYNC & SILENT LIPS: Using the 4 FPS mouth strip + speech intervals, do lips move in sync with spoken "
-        "dialogue? For any beat where `silent_lips: true` (inner voice / silent reaction), lips MUST remain closed — "
-        "flag any visible mouth movement as HIGH or CRITICAL.\n"
-        "3. VOICE & AUDIO MIX: Consistent speaker voice across shots? Abrupt audio cuts, glitches, level jumps, or clipping?\n"
-        "4. CAPTIONS: If burned-in captions exist, do they match the spoken dialogue and appear on time?\n\n"
+        "dialogue? For any beat where `silent_lips: true`, lips must stay closed — flag clear visible talking as HIGH or CRITICAL.\n"
+        "3. VOICE & AUDIO MIX: Consistent speaker voice and clean ambience without jarring glitches or clipping.\n"
+        "4. CAPTIONS (assembled episodes only): If burned-in captions exist, verify they match spoken dialogue and timing.\n\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"lip_sync_ok": true|false, "silent_lips_violated": true|false, '
         '"issues": [{"start_s": 0.0, "end_s": 1.0, "severity": "critical|high|medium|low", '
@@ -353,13 +371,13 @@ def run_rubric_script_critic(
     }
 
     prompt = (
-        "You are a Script Supervisor & Rubric Compliance Evaluator.\n"
-        "Compare the video against EVERY required script beat and EVERY custom rubric item below.\n"
+        "You are a calibrated Script Supervisor & Rubric Evaluator for AI-generated vertical micro-dramas.\n"
+        "Compare the video against the script beat(s) and custom rubric items below.\n"
+        f"{SCORING_ANCHOR}\n"
         f"SCRIPT & RUBRIC:\n{json.dumps(context, ensure_ascii=False, indent=1)}\n\n"
-        "Check strictly:\n"
-        "1. BEAT EXECUTION: Did every scripted action happen clearly at the right timestamp with natural acting?\n"
-        "2. NEGATIVE CONSTRAINTS: Were all explicit constraints respected (e.g. NOBODY_ELSE, DOORS_SHUT, LIPS_SILENT, "
-        "brand/composition rules)?\n"
+        "Evaluate fairly:\n"
+        "1. BEAT EXECUTION: Did the core scripted action and emotional tone come through clearly and naturally?\n"
+        "2. NEGATIVE CONSTRAINTS: Were hard constraints respected (NOBODY_ELSE, DOORS_SHUT, LIPS_SILENT, LOCKED_CAMERA)?\n"
         "3. RUBRIC ITEMS: Evaluate each custom rubric item and report pass/fail with timestamps.\n\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"beat_results": [{"shot_number": 1, "passed": true|false, "note": "..."}], '

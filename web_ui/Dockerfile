@@ -15,6 +15,8 @@ COPY web_ui/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY video_eval/ /app/video_eval/
+COPY agents/shuden_factory/ /app/agents/shuden_factory/
+COPY pipeline/episodes/ /app/pipeline/episodes/
 COPY web_ui/ /app/
 
 EXPOSE 8080

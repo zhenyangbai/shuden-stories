@@ -20,6 +20,7 @@ Usage:
 from env import gcp_project
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import pathlib
@@ -309,26 +310,39 @@ def generate_shot(client, refs, ep, i, res, dest, prev_frame=None, next_frame=No
     if i > 0:
         parts.append(f"PREVIOUS SHOT (for context): {ep['shots'][i - 1]['prompt']}")
     parts.append(f"THIS SHOT: {shot['prompt']}")
-    if next_frame:
+    if next_frame and i + 1 < len(ep["shots"]):
         parts.append(f"NEXT SHOT (for context): {ep['shots'][i + 1]['prompt']}")
     parts.append(SHOT_RULE)
     if shot.get("audio"):
         parts.append(f"SOUNDS IN THIS SHOT: {shot['audio']}")
     parts.append(AUDIO_RULE)
 
-    frames, sources = [], []
-    if prev_frame:
+    frames = []
+    frame_notes = []
+    if prev_frame and next_frame:
         frames.append(img_item(prev_frame.read_bytes()))
-        sources.append(f"<FIRST_FRAME>@Image{len(frames)}")
-        parts.insert(0, CONTINUE_RULE)
-    if next_frame:
         frames.append(img_item(next_frame.read_bytes()))
-        sources.append(f"<LAST_FRAME>@Image{len(frames)}")
-        parts.insert(1, END_RULE.format(n="second"))
-    ref_tags = " ".join(f"<IMAGE_REF_{n}>@Image{n + len(frames) + 1}" for n in range(len(refs)))
-    header = (f"[# Sources {' '.join(sources)}] " if sources else "") + f"[# References {ref_tags}]"
+        frame_notes.append(
+            "KEYFRAMES: Use the first image as the exact starting frame (0s) and the second image "
+            "as the exact final frame (8s), smoothly bridging the motion, expressions, and camera "
+            "between them with zero jump cuts."
+        )
+    elif prev_frame:
+        frames.append(img_item(prev_frame.read_bytes()))
+        frame_notes.append(
+            "STARTING FRAME: Use the first image as the exact starting frame (0s) — same set, "
+            "lighting, characters, positions and camera — and continue the action smoothly from there."
+        )
+    if refs:
+        start_idx = len(frames) + 1
+        end_idx = len(frames) + len(refs)
+        ref_range = f"image {start_idx}" if start_idx == end_idx else f"images {start_idx}–{end_idx}"
+        frame_notes.append(
+            f"REFERENCES: Use {ref_range} as character, wardrobe, and environment references to keep "
+            "faces, outfits, and lighting consistent (not as literal starting frames)."
+        )
     inputs = frames + list(refs)
-    prompt = header + "\n\n" + "\n\n".join(parts)
+    prompt = "\n\n".join(frame_notes + parts)
     inputs.append({"type": "text", "text": prompt})
 
     def once():
@@ -435,6 +449,10 @@ def main():
     ap.add_argument("--restore", type=int, metavar="N",
                     help="swap shot N with its saved previous take (shotNN_prev_take.mp4), then "
                          "re-stitch and remix with the existing music — no API calls")
+    ap.add_argument("--parallel", action="store_true",
+                    help="render independent shots in parallel (uses per-shot first_frame/last_frame keyframes)")
+    ap.add_argument("--workers", type=int, default=4,
+                    help="max concurrent Omni workers when --parallel is set (default 4)")
     args = ap.parse_args()
     if args.restore and (args.only or args.from_shot or args.until_shot or args.music):
         sys.exit("Use --restore on its own.")
@@ -497,40 +515,89 @@ def main():
             print(f"Redoing shot{'s' if first != last else ''} {first}"
                   f"{f'–{last}' if first != last else ''} of {n}"
                   f"{f', ending on the start of shot {last + 1}' if end_lock else ''}")
-        generated = 0
+        def _resolve_kf(val):
+            if not val:
+                return None
+            p = pathlib.Path(val)
+            if not p.is_absolute():
+                p = ROOT / p
+            return p if p.exists() else None
+
+        # Determine which shots need rendering
+        pending_indices = []
         for i, dest in enumerate(clips):
             redo = bool(first) and first <= i + 1 <= last
+            if args.only and (i + 1) != args.only:
+                continue
             if dest.exists() and not redo:
                 if not first:
                     print(f"Shot {i + 1}: exists, keeping")
                 continue
-            prev = None
-            if i > 0 and clips[i - 1].exists() and not ep["shots"][i].get("cut"):
-                prev = last_frame(clips[i - 1], out_dir / f"shot{i:02d}_last.png",
-                                  pick=bool(ep.get("handoff_pick", HANDOFF_PICK)))
-                if ep.get("handoff_clean", HANDOFF_CLEAN):
-                    prev = clean_handoff(client, ep, prev)
-                if ep.get("handoff_soften"):
-                    ref_img = ROOT / ep["refs"] / "opening.png"
-                    if ref_img.exists():
-                        prev = soften_handoff(prev, ref_img, float(ep.get("handoff_min_sigma", 0)))
-            nxt = end_lock if (redo and i + 1 == last) else None
-            old = dest.with_name(f"shot{i + 1:02d}_prev_take.mp4")
-            if dest.exists():  # keep the old take, just in case
-                dest.replace(old)
-            locks = [w for w, f in (("start", prev), ("end", nxt if prev else None)) if f]
-            lock_note = " (locked " + " + ".join(locks) + ")" if locks else ""
-            if generated and SHOT_PAUSE:
-                time.sleep(SHOT_PAUSE)  # spread requests out to stay under the per-minute quota
-            print(f"Shot {i + 1}/{n} @ {res}{lock_note}…")
-            generated += 1
-            try:
-                generate_shot(client, refs, ep, i, res, dest, prev, nxt)
-            except Exception:
-                if old.exists() and not dest.exists():
-                    old.replace(dest)
-                    print("  Kept the previous take.")
-                raise
+            pending_indices.append((i, dest, redo))
+
+        # Parallel keyframe mode: when --parallel is requested (or all pending shots have explicit first_frame)
+        all_have_kfs = bool(pending_indices) and all(
+            _resolve_kf(ep["shots"][i].get("first_frame")) is not None for i, _, _ in pending_indices
+        )
+        if (args.parallel or all_have_kfs) and len(pending_indices) > 1 and all_have_kfs:
+            max_w = max(1, min(args.workers, len(pending_indices)))
+            print(f"Parallel keyframe mode: rendering {len(pending_indices)} shots concurrently (workers={max_w})…")
+
+            def _run_one(item):
+                idx, dst, _ = item
+                sh = ep["shots"][idx]
+                prev_kf = _resolve_kf(sh.get("first_frame"))
+                next_kf = _resolve_kf(sh.get("last_frame"))
+                old_f = dst.with_name(f"shot{idx + 1:02d}_prev_take.mp4")
+                if dst.exists():
+                    dst.replace(old_f)
+                locks = [w for w, f in (("start", prev_kf), ("end", next_kf if prev_kf else None)) if f]
+                lock_note = " (locked " + " + ".join(locks) + ")" if locks else ""
+                print(f"Shot {idx + 1}/{n} @ {res}{lock_note} [parallel]…")
+                try:
+                    generate_shot(client, refs, ep, idx, res, dst, prev_kf, next_kf)
+                except Exception:
+                    if old_f.exists() and not dst.exists():
+                        old_f.replace(dst)
+                    raise
+
+            with ThreadPoolExecutor(max_workers=max_w) as pool:
+                futs = [pool.submit(_run_one, item) for item in pending_indices]
+                for fut in as_completed(futs):
+                    fut.result()
+        else:
+            generated = 0
+            for i, dest, redo in pending_indices:
+                sh = ep["shots"][i]
+                prev = _resolve_kf(sh.get("first_frame"))
+                if prev is None and i > 0 and clips[i - 1].exists() and not sh.get("cut"):
+                    prev = last_frame(clips[i - 1], out_dir / f"shot{i:02d}_last.png",
+                                      pick=bool(ep.get("handoff_pick", HANDOFF_PICK)))
+                    if ep.get("handoff_clean", HANDOFF_CLEAN):
+                        prev = clean_handoff(client, ep, prev)
+                    if ep.get("handoff_soften"):
+                        ref_img = ROOT / ep["refs"] / "opening.png"
+                        if ref_img.exists():
+                            prev = soften_handoff(prev, ref_img, float(ep.get("handoff_min_sigma", 0)))
+                nxt = _resolve_kf(sh.get("last_frame"))
+                if nxt is None and redo and i + 1 == last:
+                    nxt = end_lock
+                old = dest.with_name(f"shot{i + 1:02d}_prev_take.mp4")
+                if dest.exists():  # keep the old take, just in case
+                    dest.replace(old)
+                locks = [w for w, f in (("start", prev), ("end", nxt if prev else None)) if f]
+                lock_note = " (locked " + " + ".join(locks) + ")" if locks else ""
+                if generated and SHOT_PAUSE:
+                    time.sleep(SHOT_PAUSE)  # spread requests out to stay under the per-minute quota
+                print(f"Shot {i + 1}/{n} @ {res}{lock_note}…")
+                generated += 1
+                try:
+                    generate_shot(client, refs, ep, i, res, dest, prev, nxt)
+                except Exception:
+                    if old.exists() and not dest.exists():
+                        old.replace(dest)
+                        print("  Kept the previous take.")
+                    raise
 
     if not all(c.exists() for c in clips):
         sys.exit("Some shots are missing — run again to finish them.")

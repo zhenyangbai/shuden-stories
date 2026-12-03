@@ -34,7 +34,7 @@ SEASONS_META = [
 CHARACTERS_META = [
     ("saki", "Saki", ["s1"], 26, "Soft-spoken Japanese office worker on the last train", "Soft female", f"gs://{BUCKET}/portraits/final/saki_front.png"),
     ("ren", "Ren", ["s1"], 28, "Quiet, calm Japanese architect riding the last train", "Low calm male", f"gs://{BUCKET}/portraits/final/ren_front.png"),
-    ("mio", "Mio", ["s1", "s4"], 30, "Confident, elegant Japanese woman with wavy chestnut hair and red lipstick", "Clear warm female", f"gs://{BUCKET}/portraits/final/mio_front.png"),
+    ("mio", "Mio", ["s1"], 30, "Confident, elegant Japanese woman with wavy chestnut hair and red lipstick", "Clear warm female", f"gs://{BUCKET}/portraits/final/mio_front.png"),
     ("hana", "Hana", ["s2"], 25, "Warm early-shift bakery worker on the first train", "Bright gentle female", f"gs://{BUCKET}/portraits/final/hana_front.png"),
     ("sota", "Sota", ["s2"], 27, "Thoughtful night-shift worker heading home at dawn", "Calm gentle male", f"gs://{BUCKET}/portraits/final/sota_front.png"),
     ("natsuki", "Natsuki", ["s4"], 25, "Florist's assistant in oatmeal knit cardigan carrying autumn wildflowers", "Soft, clear, slightly shy female", f"gs://{BUCKET}/portraits/final/natsuki_front.png"),

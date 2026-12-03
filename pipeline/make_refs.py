@@ -96,6 +96,63 @@ def main():
         except Exception as e:
             print("EXTEND_FAIL", repr(e)[:800])
         print("REFS_DONE"); return
+    if "keyframes" in sys.argv:   # make_refs.py keyframes <ep.json> [--force]
+        k = sys.argv.index("keyframes")
+        ep_arg = pathlib.Path(sys.argv[k + 1])
+        ep_path = ep_arg if ep_arg.is_absolute() else (ROOT / ep_arg)
+        force = "--force" in sys.argv
+        ep = json.loads(ep_path.read_text(encoding="utf-8"))
+        refs_name = ep.get("refs") or f"refs_{ep_path.stem}"
+        refs_dir = ROOT / refs_name
+        refs_dir.mkdir(parents=True, exist_ok=True)
+        client = genai.Client(vertexai=True, project=gcp_project(), location="global")
+
+        # k0.png = opening frame (reuse existing opening.png if present)
+        k0 = refs_dir / "k0.png"
+        opening = refs_dir / "opening.png"
+        if force or not k0.exists():
+            if opening.exists() and not force:
+                k0.write_bytes(opening.read_bytes())
+                print(f"  ✓ {k0.relative_to(ROOT)} (copied from opening.png)")
+            else:
+                frame(client, ep, ep.get("ref_prompt") or ep["shots"][0]["prompt"], k0)
+                if not opening.exists():
+                    opening.write_bytes(k0.read_bytes())
+        print(f"KEYFRAME_READY 0 {k0.relative_to(ROOT)}", flush=True)
+
+        # Match cast face portraits for consistent faces across k1..kN
+        cast_text = str(ep.get("character", "")) + " " + str(ep.get("cast", ""))
+        face_items = [(n, p) for n, p in FACES.items() if n.upper() in cast_text.upper() and p.exists()]
+        no_text = "No subtitles or watermarks anywhere." if "Traditional Chinese" in ep.get("style", "") else "No text, subtitles or watermarks anywhere."
+
+        shots = ep.get("shots") or []
+        prev_kf = k0
+        for idx, sh in enumerate(shots, start=1):
+            dest_kf = refs_dir / f"k{idx}.png"
+            if force or not dest_kf.exists():
+                parts = [png(prev_kf)] + [png(p) for _, p in face_items]
+                face_labels = ", ".join(f"image {j + 2} = {n}" for j, (n, _) in enumerate(face_items))
+                face_note = (
+                    f" Reference portraits ({face_labels}) show the actors' exact faces — keep every person's face, hair, glasses, and age identical to their portrait."
+                    if face_labels else ""
+                )
+                prompt = (
+                    f"Image 1 is the EXACT STARTING FRAME (0s) of Shot {idx} of a live-action vertical 9:16 TV drama.{face_note}\n\n"
+                    f"Create the EXACT ENDING FRAME (8s) of Shot {idx}, immediately after all the actions described below finish. "
+                    f"Keep the EXACT same locked-off camera position, framing, set, lighting, colour grade, film grain, and outfits as Image 1 — "
+                    f"only update the characters' poses, positions, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
+                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}\n\n"
+                    f"All characters have natural, closed or relaxed mouths at the end of the shot. {no_text}"
+                )
+                gen(client, parts + [prompt], "9:16", dest_kf)
+            sh["first_frame"] = str(prev_kf.relative_to(ROOT))
+            sh["last_frame"] = str(dest_kf.relative_to(ROOT))
+            print(f"KEYFRAME_READY {idx} {dest_kf.relative_to(ROOT)}", flush=True)
+            prev_kf = dest_kf
+
+        ep_path.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
+        print("KEYFRAMES_DONE", flush=True)
+        return
     if "fill" in sys.argv:   # refs fill <ep.json> <shotN> <first.jpg> <last.jpg|-> <prompt.txt> <dest.mp4>
         import fill
         fill.main(sys.argv[sys.argv.index("fill") + 1:]); print("REFS_DONE"); return

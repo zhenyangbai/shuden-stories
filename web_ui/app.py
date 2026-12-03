@@ -3,15 +3,25 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import pathlib
 import re
 from typing import Any, Iterator, Literal
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from google.cloud import storage
 from pydantic import BaseModel, Field
 
+from auth import (
+    clear_session_cookie,
+    get_current_admin,
+    get_google_client_id,
+    is_public_mode,
+    require_admin,
+    set_session_cookie,
+    verify_google_id_token,
+)
 from ideation import (
     generate_concept_image,
     generate_season_pitch,
@@ -22,6 +32,7 @@ from ideation import (
     stream_save_pitch,
     stream_season_pitch,
 )
+from production_broadcast import production_hub
 from services import (
     BQ_DATASET,
     GCP_REGION,
@@ -80,6 +91,51 @@ class VideoEvalSubmitRequest(BaseModel):
     rubric_yaml: str = Field(default="", max_length=12000)
     viewer_runs: int = Field(default=3, ge=0, le=5)
     reference_image_uris: list[str] = Field(default_factory=list)
+
+
+class ProductionRunRequest(BaseModel):
+    episode_json: str = Field(..., min_length=3, max_length=400)
+    episode_id: str = Field(default="", max_length=120)
+    season_code: str = Field(default="", max_length=32)
+    ep_number: int = Field(default=1, ge=1, le=99)
+    slug: str = Field(default="", max_length=120)
+    title: str = Field(default="", max_length=300)
+    mode: Literal["cloud", "local"] = "local"
+    action: Literal["full", "redo_shot", "redo_music"] = "full"
+    shot_number: int | None = Field(default=None, ge=1, le=12)
+    human_note: str = Field(default="", max_length=2000)
+    takes_per_attempt: int = Field(default=3, ge=1, le=5)
+    max_retries_per_shot: int = Field(default=5, ge=1, le=8)
+    escalation_policy: Literal["best_take", "hard_stop"] = "best_take"
+    parallel_shots: bool = Field(default=False)
+
+
+class GoogleSignInRequest(BaseModel):
+    credential: str = Field(..., min_length=20)
+
+
+@app.get("/api/auth/status")
+def api_auth_status(request: Request) -> dict[str, Any]:
+    admin = get_current_admin(request)
+    return {
+        "is_admin": bool(admin),
+        "email": admin if admin and admin != "local-dev" else None,
+        "public_mode": is_public_mode(),
+        "google_client_id": get_google_client_id(),
+    }
+
+
+@app.post("/api/auth/google")
+def api_auth_google(payload: GoogleSignInRequest, response: Response) -> dict[str, Any]:
+    user = verify_google_id_token(payload.credential)
+    set_session_cookie(response, user["email"])
+    return {"is_admin": True, "email": user["email"], "name": user["name"]}
+
+
+@app.post("/api/auth/logout")
+def api_auth_logout(response: Response) -> dict[str, Any]:
+    clear_session_cookie(response)
+    return {"is_admin": not is_public_mode(), "email": None}
 
 
 @app.get("/healthz")
@@ -220,7 +276,11 @@ def api_get_episode(episode_id: str) -> dict:
 
 
 @app.post("/api/episodes/{episode_id}/decision")
-def api_gate_decision(episode_id: str, payload: GateDecisionRequest) -> dict:
+def api_gate_decision(
+    episode_id: str,
+    payload: GateDecisionRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         return apply_gate_decision(
             episode_id=episode_id,
@@ -238,7 +298,10 @@ def api_gate_decision(episode_id: str, payload: GateDecisionRequest) -> dict:
 
 
 @app.post("/api/ideation/season-pitch")
-def api_ideation_pitch(payload: SeasonPitchRequest) -> dict:
+def api_ideation_pitch(
+    payload: SeasonPitchRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         pitch = generate_season_pitch(
             concept=payload.concept,
@@ -252,7 +315,10 @@ def api_ideation_pitch(payload: SeasonPitchRequest) -> dict:
 
 
 @app.post("/api/ideation/refine")
-def api_ideation_refine(payload: RefinePitchRequest) -> dict:
+def api_ideation_refine(
+    payload: RefinePitchRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         pitch = refine_season_pitch(draft=payload.draft, instruction=payload.instruction)
         return {"pitch": pitch}
@@ -261,7 +327,10 @@ def api_ideation_refine(payload: RefinePitchRequest) -> dict:
 
 
 @app.post("/api/ideation/generate-image")
-def api_ideation_image(payload: ConceptImageRequest) -> dict:
+def api_ideation_image(
+    payload: ConceptImageRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         return generate_concept_image(
             kind=payload.kind,
@@ -274,7 +343,10 @@ def api_ideation_image(payload: ConceptImageRequest) -> dict:
 
 
 @app.post("/api/ideation/save-to-bigquery")
-def api_ideation_save(payload: SavePitchRequest) -> dict:
+def api_ideation_save(
+    payload: SavePitchRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         return save_pitch_to_bigquery(pitch=payload.pitch)
     except Exception as exc:  # noqa: BLE001
@@ -306,7 +378,10 @@ def api_get_eval_run(run_id: str) -> dict:
 
 
 @app.post("/api/eval/run")
-def api_submit_eval_run(payload: VideoEvalSubmitRequest) -> dict:
+def api_submit_eval_run(
+    payload: VideoEvalSubmitRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
         report = submit_video_eval(
             video_gcs_uri=payload.video_gcs_uri,
@@ -325,7 +400,10 @@ def api_submit_eval_run(payload: VideoEvalSubmitRequest) -> dict:
 
 
 @app.post("/api/eval/run/stream")
-def api_submit_eval_run_stream(payload: VideoEvalSubmitRequest) -> StreamingResponse:
+def api_submit_eval_run_stream(
+    payload: VideoEvalSubmitRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
     return _sse_response(
         submit_video_eval_stream(
             video_gcs_uri=payload.video_gcs_uri,
@@ -340,7 +418,10 @@ def api_submit_eval_run_stream(payload: VideoEvalSubmitRequest) -> StreamingResp
 
 
 @app.post("/api/ideation/season-pitch/stream")
-def api_ideation_pitch_stream(payload: SeasonPitchRequest) -> StreamingResponse:
+def api_ideation_pitch_stream(
+    payload: SeasonPitchRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
     return _sse_response(
         stream_season_pitch(
             concept=payload.concept,
@@ -352,14 +433,20 @@ def api_ideation_pitch_stream(payload: SeasonPitchRequest) -> StreamingResponse:
 
 
 @app.post("/api/ideation/refine/stream")
-def api_ideation_refine_stream(payload: RefinePitchRequest) -> StreamingResponse:
+def api_ideation_refine_stream(
+    payload: RefinePitchRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
     return _sse_response(
         stream_refine_pitch(draft=payload.draft, instruction=payload.instruction)
     )
 
 
 @app.post("/api/ideation/generate-image/stream")
-def api_ideation_image_stream(payload: ConceptImageRequest) -> StreamingResponse:
+def api_ideation_image_stream(
+    payload: ConceptImageRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
     return _sse_response(
         stream_concept_image(
             kind=payload.kind,
@@ -371,5 +458,173 @@ def api_ideation_image_stream(payload: ConceptImageRequest) -> StreamingResponse
 
 
 @app.post("/api/ideation/save-to-bigquery/stream")
-def api_ideation_save_stream(payload: SavePitchRequest) -> StreamingResponse:
+def api_ideation_save_stream(
+    payload: SavePitchRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
     return _sse_response(stream_save_pitch(pitch=payload.pitch))
+
+
+@app.get("/api/local-media")
+def api_local_media(path: str = Query(..., min_length=1)) -> FileResponse:
+    """Serve locally rendered pipeline media (takes, shots, music previews, finals) with Range support."""
+    if os.environ.get("K_SERVICE"):
+        raise HTTPException(status_code=404, detail="Local media proxy is disabled on Cloud Run.")
+    pipeline_root = (pathlib.Path(__file__).resolve().parent.parent / "pipeline").resolve()
+    target = pathlib.Path(path)
+    if not target.is_absolute():
+        target = pipeline_root / target
+    resolved = target.resolve()
+    try:
+        resolved.relative_to(pipeline_root)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Path must be inside pipeline/") from exc
+    if not resolved.exists() or not resolved.is_file():
+        raise HTTPException(status_code=404, detail=f"Local media not found: {path}")
+    mime, _ = mimetypes.guess_type(str(resolved))
+    return FileResponse(resolved, media_type=mime or "application/octet-stream")
+
+
+@app.get("/api/production/runs")
+def api_production_runs(limit: int = Query(default=10, ge=1, le=50)) -> dict:
+    """Read-only endpoint returning active/latest & recent production runs for public showcase."""
+    return production_hub.list_recent_runs(limit=limit)
+
+
+@app.get("/api/production/runs/{run_id}")
+def api_production_run_detail(run_id: str) -> dict:
+    run = production_hub.get_run_by_id(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Production run {run_id!r} not found")
+    return {"run": run}
+
+
+@app.get("/api/production/live")
+def api_production_live_stream() -> StreamingResponse:
+    """Read-only SSE stream letting public visitors watch an active production loop in real time."""
+    return _sse_response(production_hub.subscribe_live())
+
+
+@app.get("/api/production/specs")
+def api_list_production_specs() -> dict:
+    """List available episode JSON specs in pipeline/episodes/ for autonomous production."""
+    ep_dir = pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "episodes"
+    specs = []
+    if ep_dir.exists():
+        for p in sorted(ep_dir.glob("*.json")):
+            if "_vo_" in p.stem or "_fill" in p.stem:
+                continue
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                specs.append(
+                    {
+                        "episode_json": f"episodes/{p.name}",
+                        "episode_id": p.stem,
+                        "title": data.get("title") or p.stem,
+                        "shot_count": len(data.get("shots") or []),
+                        "hook_text": data.get("hook") or "",
+                    }
+                )
+            except Exception:  # noqa: BLE001
+                continue
+    return {"specs": specs}
+
+
+@app.get("/api/production/spec-preview")
+def api_production_spec_preview(episode_json: str = Query(..., min_length=3, max_length=400)) -> dict:
+    """Return reference images and per-shot first/last frames + prompts for an episode spec."""
+    import sys
+
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    pipeline_root = (repo_root / "pipeline").resolve()
+    agents_dir = repo_root / "agents"
+    for p in (str(repo_root), str(agents_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    target = pathlib.Path(episode_json)
+    if not target.is_absolute():
+        target = pipeline_root / target
+    resolved = target.resolve()
+    try:
+        resolved.relative_to(pipeline_root)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Spec must be inside pipeline/") from exc
+    if not resolved.exists():
+        raise HTTPException(status_code=404, detail=f"Spec not found: {episode_json}")
+
+    # Prefer the working copy in pipeline/output/<stem>/<stem>.json if keyframes were already generated there
+    working = pipeline_root / "output" / resolved.stem / f"{resolved.stem}.json"
+    spec_path = working if working.exists() else resolved
+    ep_spec = json.loads(spec_path.read_text(encoding="utf-8"))
+
+    from shuden_factory.production_loop import collect_episode_visuals
+
+    visuals = collect_episode_visuals(ep_spec)
+    return {
+        "episode_id": resolved.stem,
+        "title": ep_spec.get("title") or resolved.stem,
+        **visuals,
+    }
+
+
+@app.post("/api/production/run/stream")
+def api_production_run_stream(
+    payload: ProductionRunRequest,
+    _admin: str = Depends(require_admin),
+) -> StreamingResponse:
+    """Stream the autonomous 4-shot + music -> FINAL_GATE production loop over SSE (owner-only)."""
+    import sys
+
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    agents_dir = repo_root / "agents"
+    for p in (str(repo_root), str(agents_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    from shuden_factory.production_loop import ProductionConfig, stream_episode_production
+
+    cfg = ProductionConfig(
+        takes_per_attempt=payload.takes_per_attempt,
+        max_retries_per_shot=payload.max_retries_per_shot,
+        escalation_policy=payload.escalation_policy,
+        mode=payload.mode,
+        parallel_shots=payload.parallel_shots,
+    )
+    target_shots = [payload.shot_number] if payload.action == "redo_shot" and payload.shot_number else None
+    skip_shots = payload.action == "redo_music"
+    skip_music = payload.action == "redo_shot"
+
+    def _broadcast_gen() -> Iterator[dict[str, Any]]:
+        production_hub.start_run(
+            episode_id=payload.episode_id or pathlib.Path(payload.episode_json).stem,
+            episode_json=payload.episode_json,
+            title=payload.title or pathlib.Path(payload.episode_json).stem,
+            mode=payload.mode,
+        )
+        final_status = "DONE"
+        try:
+            for ev in stream_episode_production(
+                payload.episode_json,
+                episode_id=payload.episode_id or None,
+                season_code=payload.season_code,
+                ep_number=payload.ep_number,
+                slug=payload.slug,
+                title=payload.title,
+                target_shots=target_shots,
+                skip_shots=skip_shots,
+                skip_music=skip_music,
+                human_note=payload.human_note,
+                config=cfg,
+            ):
+                production_hub.publish(ev)
+                if ev.get("type") == "result":
+                    final_status = str(ev.get("status") or "DONE")
+                yield ev
+        except Exception:
+            final_status = "ERROR"
+            raise
+        finally:
+            production_hub.finish_run(status=final_status)
+
+    return _sse_response(_broadcast_gen())

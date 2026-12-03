@@ -80,6 +80,15 @@ def _load_episode(ep_rel: str) -> tuple[pathlib.Path, dict]:
     return ep_path, json.loads(ep_path.read_text(encoding="utf-8"))
 
 
+def _apply_working_override(ep_path: pathlib.Path) -> pathlib.Path:
+    """If GCS synced an in-loop episode_working.json override, apply it onto ep_path."""
+    override = PIPELINE_DIR / "output" / ep_path.stem / "episode_working.json"
+    if override.exists():
+        shutil.copy2(override, ep_path)
+        print(f"Applied working episode override from {override}", flush=True)
+    return ep_path
+
+
 def handle_make_refs(bucket: storage.Bucket) -> list[str]:
     season = _require_env("SEASON_CODE")
     ep_nums = _require_env("EPISODE_NUMS").split(",")
@@ -98,6 +107,7 @@ def handle_render_takes(bucket: storage.Bucket) -> list[str]:
     takes = _env("TAKES", "3")
     ep_path, ep = _load_episode(ep_rel)
     _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _apply_working_override(ep_path)
     _run([sys.executable, "drama.py", ep_rel, "--shots", shot_num, "--takes", takes])
     return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
 
@@ -135,12 +145,50 @@ def handle_select_take(bucket: storage.Bucket) -> list[str]:
     return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
 
 
+def handle_stitch_nomusic(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _apply_working_override(ep_path)
+    out_dir = PIPELINE_DIR / "output" / ep_path.stem
+    n_shots = len(ep.get("shots", []))
+    stitch_code = (
+        "import pathlib, engine; "
+        f"d = pathlib.Path({str(out_dir)!r}); "
+        f"clips = [d / f'shot{{i:02d}}.mp4' for i in range(1, {n_shots + 1})]; "
+        f"engine.stitch(clips, d / '{ep_path.stem}_nomusic.mp4')"
+    )
+    _run([sys.executable, "-c", stitch_code])
+    return _upload_dir(bucket, out_dir, f"output/{ep_path.stem}")
+
+
 def handle_music_options(bucket: storage.Bucket) -> list[str]:
     ep_rel = _require_env("EPISODE_JSON")
     ep_path, _ = _load_episode(ep_rel)
     _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    _apply_working_override(ep_path)
     _run([sys.executable, "make_refs.py", "musicopts", ep_rel])
     return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+
+
+def handle_select_music(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    option_key = _require_env("OPTION_KEY")
+    music_volume = _env("MUSIC_VOLUME", "")
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem)
+    out_dir = PIPELINE_DIR / "output" / ep_path.stem
+    src = out_dir / "music_options" / f"opt_{option_key}.mp3"
+    if not src.exists():
+        raise FileNotFoundError(f"Music option track not found: {src}")
+    dest = out_dir / f"{ep_path.stem}_music.mp3"
+    shutil.copy2(src, dest)
+    if music_volume:
+        working = out_dir / "episode_working.json"
+        data = json.loads(working.read_text(encoding="utf-8")) if working.exists() else ep
+        data["music_volume"] = float(music_volume)
+        working.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return _upload_dir(bucket, out_dir, f"output/{ep_path.stem}")
 
 
 def handle_assemble_and_hook(bucket: storage.Bucket) -> list[str]:
@@ -148,6 +196,7 @@ def handle_assemble_and_hook(bucket: storage.Bucket) -> list[str]:
     runs = _env("VIEWER_RUNS", "3")
     ep_path, ep = _load_episode(ep_rel)
     _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _apply_working_override(ep_path)
     _run([sys.executable, "drama.py", ep_rel])
     _run([sys.executable, "drama.py", ep_rel, "--review"])
     _run([sys.executable, "hook.py", ep_rel])
@@ -243,7 +292,9 @@ HANDLERS = {
     "render_takes": handle_render_takes,
     "inspect_take": handle_inspect_take,
     "select_take": handle_select_take,
+    "stitch_nomusic": handle_stitch_nomusic,
     "music_options": handle_music_options,
+    "select_music": handle_select_music,
     "assemble_and_hook": handle_assemble_and_hook,
     "lock_episode": handle_lock_episode,
     "evaluate_signals": handle_evaluate_signals,

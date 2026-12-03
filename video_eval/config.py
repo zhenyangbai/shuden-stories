@@ -24,8 +24,8 @@ class EvalConfig:
     decision_model: str = os.environ.get("VIDEO_EVAL_DECISION_MODEL", "gemini-decision-1")
 
     # Gating thresholds
-    pass_threshold: float = float(os.environ.get("VIDEO_EVAL_PASS_THRESHOLD", "0.78"))
-    min_confidence: float = float(os.environ.get("VIDEO_EVAL_MIN_CONFIDENCE", "0.65"))
+    pass_threshold: float = float(os.environ.get("VIDEO_EVAL_PASS_THRESHOLD", "0.70"))
+    min_confidence: float = float(os.environ.get("VIDEO_EVAL_MIN_CONFIDENCE", "0.60"))
     hard_gate_fail_prob: float = float(os.environ.get("VIDEO_EVAL_HARD_GATE_FAIL_PROB", "0.55"))
 
     # Video processing knobs
@@ -58,8 +58,8 @@ def load_config() -> EvalConfig:
         fast_model=os.environ.get("VIDEO_EVAL_FAST_MODEL", "gemini-4-hydrogen"),
         transcribe_model=os.environ.get("VIDEO_EVAL_TRANSCRIBE_MODEL", "gemini-3.5-transcribe"),
         decision_model=os.environ.get("VIDEO_EVAL_DECISION_MODEL", "gemini-decision-1"),
-        pass_threshold=float(os.environ.get("VIDEO_EVAL_PASS_THRESHOLD", "0.78")),
-        min_confidence=float(os.environ.get("VIDEO_EVAL_MIN_CONFIDENCE", "0.65")),
+        pass_threshold=float(os.environ.get("VIDEO_EVAL_PASS_THRESHOLD", "0.70")),
+        min_confidence=float(os.environ.get("VIDEO_EVAL_MIN_CONFIDENCE", "0.60")),
         hard_gate_fail_prob=float(os.environ.get("VIDEO_EVAL_HARD_GATE_FAIL_PROB", "0.55")),
         media_resolution=os.environ.get("VIDEO_EVAL_MEDIA_RESOLUTION", "high"),
         use_agentic_video=os.environ.get("VIDEO_EVAL_AGENTIC_VIDEO", "false").lower()

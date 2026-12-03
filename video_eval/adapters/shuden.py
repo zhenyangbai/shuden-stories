@@ -52,11 +52,22 @@ SHUDEN_HOUSE_RUBRIC: list[RubricItem] = [
 ]
 
 
+PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
+
+
 def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tuple[dict[str, Any], str]:
     if isinstance(episode_spec, dict):
         return episode_spec, str(episode_spec.get("episode_id") or episode_spec.get("title") or "episode")
     p = pathlib.Path(episode_spec)
-    return json.loads(p.read_text(encoding="utf-8")), p.stem
+    candidates = [
+        p,
+        PIPELINE_DIR / "output" / p.stem / f"{p.stem}.json",
+        PIPELINE_DIR / p,
+    ]
+    for cand in candidates:
+        if cand.exists():
+            return json.loads(cand.read_text(encoding="utf-8")), cand.stem
+    raise FileNotFoundError(f"Episode spec not found: {episode_spec} (searched {[str(c) for c in candidates]})")
 
 
 def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, duration_s: float = 8.0) -> ScriptBeat:

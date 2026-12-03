@@ -1,0 +1,1194 @@
+"""Autonomous end-to-end Episode Production Loop for 終電 Shuden Stories.
+
+Orchestrates:
+  1. Sequential shot production (shots 1..4) with bounded retries (max 5/shot),
+     4-stage video_eval, and Gemini 4 Neon Director prompt rewrites.
+  2. No-music stitch (<ep>_nomusic.mp4).
+  3. Autonomous Lyria music generation + Gemini 4 Neon Music Critic selection
+     (with optional prompt-refinement retry round).
+  4. Final stitch + voice-overs + captions + opening hook (<ep>_hook.mp4).
+  5. Full-episode 4-stage video_eval and handoff to FINAL_GATE for human approval.
+
+Supports both Cloud Run Jobs + GCS (`mode="cloud"`) and local `pipeline/`
+execution (`mode="local"`), and streams structured events for CLI or Web UI SSE.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from typing import Any, Callable, Iterator, Literal, Protocol
+
+from .config import GCS_BUCKET, MAX_RETRY_CAP, PROJECT_ID
+from .director_rewriter import rewrite_shot_prompt
+from .tools.bigquery_tools import log_qa_run, upsert_episode_state
+from .tools.cloud_run_jobs import (
+    assemble_and_hook,
+    generate_music_options,
+    patch_music_options,
+    patch_shot_prompt,
+    render_takes,
+    select_music,
+    select_take,
+    stitch_nomusic,
+)
+from .tools.video_eval_tools import (
+    evaluate_episode_video,
+    evaluate_music_options,
+    evaluate_shot_takes,
+)
+
+PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
+
+
+class ProductionBackend(Protocol):
+    """Execution backend for rendering, patching, stitching, and music promotion."""
+
+    def load_episode_spec(self, episode_json: str) -> dict[str, Any]: ...
+    def render_takes(self, episode_json: str, shot_number: int, takes: int) -> list[str]: ...
+    def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str: ...
+    def patch_shot_prompt(
+        self,
+        episode_json: str,
+        shot_number: int,
+        revised_prompt: str,
+        revised_audio: str = "",
+        mute: bool | None = None,
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]: ...
+    def stitch_nomusic(self, episode_json: str) -> str: ...
+    def generate_music_options(self, episode_json: str) -> list[str]: ...
+    def patch_music_options(self, episode_json: str, music_options: dict[str, str]) -> dict[str, Any]: ...
+    def select_music(self, episode_json: str, option_key: str, music_volume: float | None = None) -> str: ...
+    def assemble_and_hook(self, episode_json: str, viewer_runs: int = 3) -> str: ...
+
+
+class CloudRunBackend:
+    """Dispatches heavy media work to shuden-render-worker Cloud Run Jobs & GCS."""
+
+    def load_episode_spec(self, episode_json: str) -> dict[str, Any]:
+        p = pathlib.Path(episode_json)
+        if not p.exists():
+            p = PIPELINE_DIR / episode_json
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    def render_takes(self, episode_json: str, shot_number: int, takes: int) -> list[str]:
+        res = render_takes(episode_json=episode_json, shot_number=shot_number, takes=takes)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"render_takes failed for shot {shot_number}: {res}")
+        return list(res.get("take_gcs_uris") or [])
+
+    def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
+        stem = pathlib.Path(episode_json).stem
+        fname = pathlib.Path(winning_uri).name
+        rel = f"output/{stem}/takes/{fname}"
+        res = select_take(episode_json=episode_json, shot_number=shot_number, take_rel_path=rel)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"select_take failed for shot {shot_number}: {res}")
+        return f"gs://{GCS_BUCKET}/output/{stem}/shot{shot_number:02d}.mp4"
+
+    def patch_shot_prompt(
+        self,
+        episode_json: str,
+        shot_number: int,
+        revised_prompt: str,
+        revised_audio: str = "",
+        mute: bool | None = None,
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]:
+        return patch_shot_prompt(
+            episode_json=episode_json,
+            shot_number=shot_number,
+            revised_prompt=revised_prompt,
+            revised_audio=revised_audio,
+            mute=mute,
+            rules_applied=rules_applied,
+        )
+
+    def stitch_nomusic(self, episode_json: str) -> str:
+        res = stitch_nomusic(episode_json=episode_json)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"stitch_nomusic failed: {res}")
+        return str(res.get("nomusic_gcs_uri") or "")
+
+    def generate_music_options(self, episode_json: str) -> list[str]:
+        res = generate_music_options(episode_json=episode_json)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"generate_music_options failed: {res}")
+        return list(res.get("preview_gcs_uris") or [])
+
+    def patch_music_options(self, episode_json: str, music_options: dict[str, str]) -> dict[str, Any]:
+        return patch_music_options(episode_json=episode_json, music_options=music_options)
+
+    def select_music(self, episode_json: str, option_key: str, music_volume: float | None = None) -> str:
+        res = select_music(episode_json=episode_json, option_key=option_key, music_volume=music_volume)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"select_music failed: {res}")
+        return str(res.get("music_gcs_uri") or "")
+
+    def assemble_and_hook(self, episode_json: str, viewer_runs: int = 3) -> str:
+        res = assemble_and_hook(episode_json=episode_json, viewer_runs=viewer_runs)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"assemble_and_hook failed: {res}")
+        stem = pathlib.Path(episode_json).stem
+        return f"gs://{GCS_BUCKET}/output/{stem}/{stem}_hook.mp4"
+
+
+class LocalPipelineBackend:
+    """Runs the unmodified local pipeline/ scripts directly on this machine."""
+
+    def __init__(
+        self,
+        pipeline_dir: pathlib.Path | None = None,
+        log_callback: Callable[[str], None] | None = None,
+    ) -> None:
+        self.pipeline_dir = pipeline_dir or PIPELINE_DIR
+        self.log_callback = log_callback
+        self._lock = threading.Lock()
+        venv_py = self.pipeline_dir / ".venv" / "bin" / "python"
+        self.python = str(venv_py) if venv_py.exists() else sys.executable
+
+    def _working_path(self, episode_json: str) -> pathlib.Path:
+        stem = pathlib.Path(episode_json).stem
+        out_dir = self.pipeline_dir / "output" / stem
+        out_dir.mkdir(parents=True, exist_ok=True)
+        # Preserve exact <stem>.json filename because drama.py uses src.stem as the output folder name
+        working = out_dir / f"{stem}.json"
+        if not working.exists():
+            src = pathlib.Path(episode_json)
+            if not src.exists():
+                src = self.pipeline_dir / episode_json
+            shutil.copy2(src, working)
+        return working
+
+    def _run(self, cmd: list[str]) -> None:
+        env = dict(os.environ)
+        env.setdefault("GOOGLE_CLOUD_PROJECT", PROJECT_ID)
+        env.setdefault("PYTHONUNBUFFERED", "1")
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(self.pipeline_dir),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        lines: list[str] = []
+        assert proc.stdout is not None
+        for raw_line in proc.stdout:
+            line = raw_line.rstrip("\n")
+            if line:
+                lines.append(line)
+                if self.log_callback:
+                    self.log_callback(line)
+        rc = proc.wait()
+        if rc != 0:
+            tail = lines[-12:]
+            detail = "\n".join(tail) or f"exit code {rc}"
+            raise RuntimeError(f"{' '.join(cmd[:2])} failed:\n{detail}")
+
+    def load_episode_spec(self, episode_json: str) -> dict[str, Any]:
+        return json.loads(self._working_path(episode_json).read_text(encoding="utf-8"))
+
+    def prepare_keyframes(self, episode_json: str, force: bool = False) -> dict[str, Any]:
+        """Pre-generate k0..kN first/last keyframes with Nano Banana 2.1 and patch them into working JSON."""
+        working = self._working_path(episode_json)
+        cmd = [self.python, "make_refs.py", "keyframes", str(working)]
+        if force:
+            cmd.append("--force")
+        self._run(cmd)
+        return json.loads(working.read_text(encoding="utf-8"))
+
+    def render_takes(
+        self,
+        episode_json: str,
+        shot_number: int,
+        takes: int,
+        isolated_shot: bool = False,
+    ) -> list[str]:
+        working = self._working_path(episode_json)
+        if isolated_shot:
+            self._run([self.python, "drama.py", str(working), "--only", str(shot_number), "--takes", str(takes)])
+        else:
+            self._run([self.python, "drama.py", str(working), "--shots", str(shot_number), "--takes", str(takes)])
+        stem = pathlib.Path(episode_json).stem
+        takes_dir = self.pipeline_dir / "output" / stem / "takes"
+        return [str(p) for p in sorted(takes_dir.glob(f"shot{shot_number:02d}_take*.mp4"))]
+
+    def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
+        stem = pathlib.Path(episode_json).stem
+        dest = self.pipeline_dir / "output" / stem / f"shot{shot_number:02d}.mp4"
+        shutil.copy2(pathlib.Path(winning_uri), dest)
+        return str(dest)
+
+    def patch_shot_prompt(
+        self,
+        episode_json: str,
+        shot_number: int,
+        revised_prompt: str,
+        revised_audio: str = "",
+        mute: bool | None = None,
+        rules_applied: list[str] | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            working = self._working_path(episode_json)
+            ep = json.loads(working.read_text(encoding="utf-8"))
+            shot = ep["shots"][shot_number - 1]
+            if revised_prompt:
+                shot["prompt"] = revised_prompt
+            if revised_audio:
+                shot["audio"] = revised_audio
+            if mute is not None:
+                shot["mute"] = mute
+            if rules_applied:
+                shot["rules_applied"] = list(rules_applied)
+            working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
+            return {"status": "PATCHED", "working_path": str(working), "shot_number": shot_number}
+
+    def stitch_nomusic(self, episode_json: str) -> str:
+        working = self._working_path(episode_json)
+        ep = json.loads(working.read_text(encoding="utf-8"))
+        stem = pathlib.Path(episode_json).stem
+        out_dir = self.pipeline_dir / "output" / stem
+        n_shots = len(ep.get("shots", []))
+        dest = out_dir / f"{stem}_nomusic.mp4"
+        code = (
+            "import pathlib, engine; "
+            f"d = pathlib.Path({str(out_dir)!r}); "
+            f"clips = [d / f'shot{{i:02d}}.mp4' for i in range(1, {n_shots + 1})]; "
+            f"engine.stitch(clips, pathlib.Path({str(dest)!r}))"
+        )
+        self._run([self.python, "-c", code])
+        return str(dest)
+
+    def generate_music_options(self, episode_json: str) -> list[str]:
+        working = self._working_path(episode_json)
+        self._run([self.python, "make_refs.py", "musicopts", str(working)])
+        stem = pathlib.Path(episode_json).stem
+        opt_dir = self.pipeline_dir / "output" / stem / "music_options"
+        return [str(p) for p in sorted(opt_dir.glob("preview_*.mp4"))]
+
+    def patch_music_options(self, episode_json: str, music_options: dict[str, str]) -> dict[str, Any]:
+        working = self._working_path(episode_json)
+        ep = json.loads(working.read_text(encoding="utf-8"))
+        ep["music_options"] = dict(music_options)
+        working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
+        return {"status": "PATCHED", "option_keys": list(music_options.keys())}
+
+    def select_music(self, episode_json: str, option_key: str, music_volume: float | None = None) -> str:
+        stem = pathlib.Path(episode_json).stem
+        out_dir = self.pipeline_dir / "output" / stem
+        src = out_dir / "music_options" / f"opt_{option_key}.mp3"
+        dest = out_dir / f"{stem}_music.mp3"
+        shutil.copy2(src, dest)
+        if music_volume is not None:
+            working = self._working_path(episode_json)
+            ep = json.loads(working.read_text(encoding="utf-8"))
+            ep["music_volume"] = float(music_volume)
+            working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
+        return str(dest)
+
+    def assemble_and_hook(self, episode_json: str, viewer_runs: int = 3) -> str:
+        working = self._working_path(episode_json)
+        self._run([self.python, "drama.py", str(working)])
+        self._run([self.python, "hook.py", str(working)])
+        stem = pathlib.Path(episode_json).stem
+        return str(self.pipeline_dir / "output" / stem / f"{stem}_hook.mp4")
+
+
+@dataclass
+class ProductionConfig:
+    takes_per_attempt: int = 3
+    max_retries_per_shot: int = MAX_RETRY_CAP
+    max_music_rounds: int = 2
+    escalation_policy: Literal["best_take", "hard_stop"] = "best_take"
+    viewer_runs: int = 3
+    persist_gcp: bool = True
+    mode: Literal["cloud", "local"] = "cloud"
+    parallel_shots: bool = False
+
+
+@dataclass
+class ShotIterationSummary:
+    shot_number: int
+    attempts: int
+    verdict: str
+    winning_uri: str
+    score_0_10: float
+    flagged_warning: bool = False
+    rewrites: list[str] = field(default_factory=list)
+
+
+def _best_candidate_from_eval(eval_res: dict[str, Any], fallback_uris: list[str]) -> tuple[str, float]:
+    ranking = eval_res.get("ranking") or []
+    if ranking:
+        top = ranking[0]
+        uri = str(top.get("video_uri") or eval_res.get("winner_video_uri") or (fallback_uris[0] if fallback_uris else ""))
+        score = float(top.get("overall_score_0_10") or 0.0)
+        return uri, score
+    return str(eval_res.get("winner_video_uri") or (fallback_uris[0] if fallback_uris else "")), 0.0
+
+
+def _resolve_local_asset(rel_or_abs: str | None) -> str:
+    if not rel_or_abs:
+        return ""
+    s = str(rel_or_abs).strip()
+    if not s:
+        return ""
+    if s.startswith("gs://") or s.startswith("http://") or s.startswith("https://"):
+        return s
+    p = pathlib.Path(s)
+    if not p.is_absolute():
+        p = PIPELINE_DIR / p
+    return str(p) if p.exists() else ""
+
+
+def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
+    """Collect reference images (scene refs + cast portraits) and per-shot first/last frames + prompts."""
+    ref_images: list[dict[str, str]] = []
+    seen_uris: set[str] = set()
+
+    def _add_ref(name: str, path: pathlib.Path, kind: str) -> None:
+        uri = str(path)
+        if uri in seen_uris:
+            return
+        seen_uris.add(uri)
+        ref_images.append({"name": name, "uri": uri, "kind": kind})
+
+    refs_dir_name = str(ep_spec.get("refs") or "").strip()
+    opening_uri = ""
+    if refs_dir_name:
+        local_refs = PIPELINE_DIR / refs_dir_name
+        if local_refs.exists() and local_refs.is_dir():
+            for img in sorted(local_refs.glob("*")):
+                if img.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+                    if img.name == "opening.png":
+                        opening_uri = str(img)
+                    # Keep keyframe stills out of the general ref bar unless no other refs exist
+                    if not (img.stem.startswith("k") and img.stem[1:].isdigit()):
+                        _add_ref(img.name, img, "scene")
+
+    for p_entry in (ep_spec.get("portraits") or []):
+        p_str = str(p_entry)
+        p_path = pathlib.Path(p_str)
+        if not p_path.exists():
+            p_path = PIPELINE_DIR / p_str
+        if p_path.exists():
+            _add_ref(p_path.name, p_path, "portrait")
+
+    # Auto-match cast portraits in pipeline/portraits/final/*_front.png against ep_spec character/cast text
+    cast_text = (str(ep_spec.get("character") or "") + " " + str(ep_spec.get("cast") or "")).upper()
+    portraits_dir = PIPELINE_DIR / "portraits" / "final"
+    if portraits_dir.exists() and cast_text.strip():
+        for pf in sorted(portraits_dir.glob("*_front.png")):
+            cname = pf.stem.replace("_front", "").upper()
+            if cname and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+                _add_ref(f"{cname.title()} (portrait)", pf, "portrait")
+
+    shots_preview: list[dict[str, Any]] = []
+    for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):
+        ff = _resolve_local_asset(sh.get("first_frame"))
+        if not ff and idx == 1:
+            ff = _resolve_local_asset(ep_spec.get("first_frame")) or opening_uri
+        lf = _resolve_local_asset(sh.get("last_frame"))
+        shots_preview.append(
+            {
+                "shot_number": idx,
+                "first_frame_uri": ff,
+                "last_frame_uri": lf,
+                "shot_prompt": str(sh.get("prompt") or ""),
+                "shot_line": str(sh.get("line") or (sh.get("voiceover") or sh.get("vo") or {}).get("text") or ""),
+                "shot_caption": str(sh.get("caption") or ""),
+                "shot_audio": str(sh.get("audio") or ""),
+            }
+        )
+
+    raw_hook = ep_spec.get("hook")
+    hook_text = str(raw_hook.get("text") or "") if isinstance(raw_hook, dict) else str(raw_hook or "")
+
+    return {
+        "ref_images": ref_images,
+        "refs_dir": refs_dir_name,
+        "hook_text": hook_text.replace("\n", " "),
+        "shots_preview": shots_preview,
+    }
+
+
+def stream_episode_production(
+    episode_json: str,
+    *,
+    episode_id: str | None = None,
+    season_code: str = "",
+    ep_number: int = 1,
+    slug: str = "",
+    title: str = "",
+    target_shots: list[int] | None = None,
+    skip_shots: bool = False,
+    skip_music: bool = False,
+    human_note: str = "",
+    config: ProductionConfig | None = None,
+    backend: ProductionBackend | None = None,
+    eval_takes_fn: Callable[..., dict[str, Any]] = evaluate_shot_takes,
+    rewrite_shot_fn: Callable[..., Any] = rewrite_shot_prompt,
+    eval_music_fn: Callable[..., dict[str, Any]] = evaluate_music_options,
+    eval_episode_fn: Callable[..., dict[str, Any]] = evaluate_episode_video,
+    upsert_state_fn: Callable[..., dict[str, Any]] = upsert_episode_state,
+    log_qa_fn: Callable[..., dict[str, Any]] = log_qa_run,
+) -> Iterator[dict[str, Any]]:
+    """Run the autonomous episode production loop, yielding live structured events."""
+    cfg = config or ProductionConfig()
+    log_q: queue.Queue[str] = queue.Queue()
+    be: ProductionBackend = backend or (
+        LocalPipelineBackend(log_callback=log_q.put) if cfg.mode == "local" else CloudRunBackend()
+    )
+    t0 = time.monotonic()
+
+    def ev(stage: str, status: str, detail: str, **extra: Any) -> dict[str, Any]:
+        return {
+            "type": "production_event",
+            "stage": stage,
+            "status": status,
+            "detail": detail,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+            **extra,
+        }
+
+    def run_with_live_logs(stage: str, fn: Callable[[], Any]) -> Iterator[dict[str, Any]]:
+        """Execute a potentially long backend/eval call in a thread while streaming stdout logs & heartbeats."""
+        holder: dict[str, Any] = {}
+
+        def _target() -> None:
+            try:
+                holder["value"] = fn()
+            except BaseException as exc:  # noqa: BLE001
+                holder["error"] = exc
+
+        th = threading.Thread(target=_target, daemon=True)
+        th.start()
+        last_beat = time.monotonic()
+        while th.is_alive() or not log_q.empty():
+            try:
+                line = log_q.get(timeout=0.5)
+                yield {
+                    "type": "production_log",
+                    "stage": stage,
+                    "line": line,
+                    "elapsed_s": round(time.monotonic() - t0, 1),
+                }
+                last_beat = time.monotonic()
+            except queue.Empty:
+                if time.monotonic() - last_beat >= 4.0 and th.is_alive():
+                    yield {
+                        "type": "heartbeat",
+                        "stage": stage,
+                        "elapsed_s": round(time.monotonic() - t0, 1),
+                    }
+                    last_beat = time.monotonic()
+        th.join()
+        if "error" in holder:
+            raise holder["error"]
+        return holder.get("value")
+
+    ep_spec = be.load_episode_spec(episode_json)
+    stem = pathlib.Path(episode_json).stem
+    ep_id = episode_id or stem
+    ep_title = title or str(ep_spec.get("title") or stem)
+    total_shots = len(ep_spec.get("shots", [])) or 4
+    shots_to_run = target_shots if target_shots is not None else list(range(1, total_shots + 1))
+
+    visuals = collect_episode_visuals(ep_spec)
+    ref_images = visuals["ref_images"]
+    refs_dir_name = visuals["refs_dir"]
+    shots_preview = visuals["shots_preview"]
+
+    yield ev(
+        "init",
+        "running",
+        f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'}).",
+        agent="Orchestrator",
+        ref_images=ref_images,
+        refs_dir=refs_dir_name,
+        hook_text=visuals["hook_text"],
+        shots_preview=shots_preview,
+        parallel_shots=cfg.parallel_shots,
+        progress_pct=3,
+    )
+
+    # Optional Stage 0: Pre-generate k0..kN keyframes for Parallel Keyframe Mode
+    if cfg.parallel_shots and not skip_shots and hasattr(be, "prepare_keyframes"):
+        missing_kfs = any(
+            not (sp["first_frame_uri"] and sp["last_frame_uri"])
+            for sp in shots_preview
+            if sp["shot_number"] in shots_to_run
+        )
+        if missing_kfs:
+            yield ev(
+                "keyframes",
+                "running",
+                f"Pre-generating {total_shots + 1} locked keyframes (k0–k{total_shots}) with Nano Banana 2.1 for parallel shot rendering…",
+                agent="Art Director",
+                progress_pct=8,
+            )
+            ep_spec = yield from run_with_live_logs(
+                "keyframes",
+                lambda: be.prepare_keyframes(episode_json),  # type: ignore[attr-defined]
+            )
+            visuals = collect_episode_visuals(ep_spec)
+            ref_images = visuals["ref_images"]
+            shots_preview = visuals["shots_preview"]
+            yield ev(
+                "keyframes",
+                "done",
+                f"Generated all {total_shots + 1} keyframes (k0–k{total_shots}) — launching {len(shots_to_run)} shots in parallel!",
+                agent="Art Director",
+                ref_images=ref_images,
+                shots_preview=shots_preview,
+                progress_pct=16,
+            )
+        else:
+            yield ev(
+                "keyframes",
+                "done",
+                f"Using existing locked keyframes (k0–k{total_shots}) — launching {len(shots_to_run)} shots in parallel!",
+                agent="Art Director",
+                ref_images=ref_images,
+                shots_preview=shots_preview,
+                progress_pct=14,
+            )
+
+    if cfg.persist_gcp and not skip_shots:
+        try:
+            upsert_state_fn(
+                episode_id=ep_id,
+                season_code=season_code,
+                ep_number=ep_number,
+                slug=slug or stem,
+                title=ep_title,
+                state="SHOTS",
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+    shot_summaries: list[dict[str, Any]] = []
+    flagged_shots: list[int] = []
+
+    def _shot_frames_for(spec: dict[str, Any], sn: int) -> tuple[str, str]:
+        sh = (spec.get("shots") or [])[sn - 1]
+        ff = _resolve_local_asset(sh.get("first_frame"))
+        if not ff and sn == 1:
+            ff = _resolve_local_asset(spec.get("first_frame"))
+            if not ff and refs_dir_name:
+                op = PIPELINE_DIR / refs_dir_name / "opening.png"
+                if op.exists():
+                    ff = str(op)
+        lf = _resolve_local_asset(sh.get("last_frame"))
+        return ff, lf
+
+    def _call_render_takes(sn: int, isolated: bool) -> list[str]:
+        if isolated and isinstance(be, LocalPipelineBackend):
+            return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt, isolated_shot=True)
+        return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt)
+
+    # 1. Autonomous Shot Loop (Parallel Keyframe Mode OR Sequential Chaining)
+    if not skip_shots:
+        if cfg.parallel_shots and len(shots_to_run) > 1:
+            par_q: queue.Queue[dict[str, Any]] = queue.Queue()
+            par_results: dict[int, tuple[dict[str, Any], bool, bool]] = {}
+            par_errors: list[Exception] = []
+
+            def _worker(sn: int) -> None:
+                best_uri = ""
+                best_score = -1.0
+                rewrites: list[str] = []
+                passed = False
+                attempts_used = 0
+                last_verdict = "RETRY"
+                try:
+                    if human_note and target_shots and sn in target_shots:
+                        cs = be.load_episode_spec(episode_json)["shots"][sn - 1]
+                        par_q.put(ev(f"shot_{sn}", "running", f"Applying Director note to Shot {sn}…", shot_number=sn))
+                        patch = rewrite_shot_fn(
+                            shot_number=sn, current_shot=cs, eval_result=None, human_note=human_note, attempt=0
+                        )
+                        be.patch_shot_prompt(
+                            episode_json, sn, revised_prompt=patch.revised_prompt,
+                            revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
+                        )
+                        rewrites.append(patch.change_summary)
+
+                    for attempt in range(1, cfg.max_retries_per_shot + 1):
+                        attempts_used = attempt
+                        current_spec = be.load_episode_spec(episode_json)
+                        current_shot = current_spec["shots"][sn - 1]
+                        ff_uri, lf_uri = _shot_frames_for(current_spec, sn)
+                        shot_prompt = str(current_shot.get("prompt") or "")
+                        shot_line = str(current_shot.get("line") or (current_shot.get("voiceover") or current_shot.get("vo") or {}).get("text") or "")
+                        shot_caption = str(current_shot.get("caption") or "")
+                        shot_audio = str(current_shot.get("audio") or "")
+
+                        par_q.put(ev(
+                            f"shot_{sn}", "running",
+                            f"Shot {sn} [parallel] · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s) between keyframes…",
+                            agent="Director Agent", shot_number=sn, attempt=attempt,
+                            first_frame_uri=ff_uri, last_frame_uri=lf_uri,
+                            shot_prompt=shot_prompt, shot_line=shot_line, shot_caption=shot_caption, shot_audio=shot_audio,
+                            progress_pct=24,
+                        ))
+                        take_uris = _call_render_takes(sn, isolated=True)
+                        if not take_uris:
+                            raise RuntimeError(f"No take videos produced for shot {sn} on attempt {attempt}")
+
+                        par_q.put(ev(
+                            f"shot_{sn}", "running",
+                            f"Shot {sn} [parallel] · Attempt {attempt}: evaluating {len(take_uris)} take(s) with 4-stage video_eval…",
+                            agent="QA Critic", shot_number=sn, attempt=attempt,
+                            first_frame_uri=ff_uri, last_frame_uri=lf_uri,
+                            shot_prompt=shot_prompt, take_uris=take_uris, progress_pct=46,
+                        ))
+                        eval_res = eval_takes_fn(
+                            episode_json=episode_json, shot_number=sn, take_gcs_uris=take_uris,
+                            episode_id=ep_id, persist_gcp=cfg.persist_gcp,
+                        )
+                        verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
+                        last_verdict = verdict
+                        cand_uri, cand_score = _best_candidate_from_eval(eval_res, take_uris)
+                        if cand_score > best_score and cand_uri:
+                            best_score = cand_score
+                            best_uri = cand_uri
+                        eval_feedback = {
+                            "rationale": str(eval_res.get("rationale") or ""),
+                            "ranking": eval_res.get("ranking") or [],
+                            "top_issues": eval_res.get("top_issues") or [],
+                            "top_rewrite_instructions": eval_res.get("top_rewrite_instructions") or [],
+                        }
+                        if verdict == "PASS" and cand_uri:
+                            promoted = be.select_take(episode_json, sn, cand_uri)
+                            passed = True
+                            par_q.put(ev(
+                                f"shot_{sn}", "done",
+                                f"Shot {sn} PASSED on attempt {attempt} ({cand_score:.1f}/10) → promoted.",
+                                agent="QA Critic", shot_number=sn, attempt=attempt, score=cand_score,
+                                promoted_uri=promoted, first_frame_uri=ff_uri, last_frame_uri=lf_uri,
+                                shot_prompt=shot_prompt, progress_pct=65, **eval_feedback,
+                            ))
+                            break
+                        if attempt < cfg.max_retries_per_shot:
+                            par_q.put(ev(
+                                f"shot_{sn}", "running",
+                                f"Shot {sn} scored {cand_score:.1f}/10 ({verdict}) — Director (Gemini 4 Neon) rewriting prompt…",
+                                agent="Director Agent", shot_number=sn, attempt=attempt, score=cand_score,
+                                first_frame_uri=ff_uri, last_frame_uri=lf_uri, shot_prompt=shot_prompt, **eval_feedback,
+                            ))
+                            patch = rewrite_shot_fn(
+                                shot_number=sn, current_shot=current_shot, eval_result=eval_res,
+                                human_note=human_note, attempt=attempt,
+                            )
+                            be.patch_shot_prompt(
+                                episode_json, sn, revised_prompt=patch.revised_prompt,
+                                revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
+                            )
+                            rewrites.append(patch.change_summary)
+                            par_q.put(ev(
+                                f"shot_{sn}", "running",
+                                f"Prompt patched for Shot {sn}: {patch.change_summary}",
+                                agent="Director Agent", shot_number=sn, attempt=attempt,
+                                first_frame_uri=ff_uri, last_frame_uri=lf_uri,
+                                shot_prompt=patch.revised_prompt, rewrite_summary=patch.change_summary,
+                                rules_applied=patch.rules_applied,
+                            ))
+
+                    escalated = False
+                    if not passed:
+                        if cfg.escalation_policy == "hard_stop":
+                            escalated = True
+                            par_q.put(ev(
+                                f"shot_{sn}", "error",
+                                f"Shot {sn} hit {cfg.max_retries_per_shot}-retry cap — escalated for manual review.",
+                                shot_number=sn,
+                            ))
+                        else:
+                            promoted = be.select_take(episode_json, sn, best_uri)
+                            par_q.put(ev(
+                                f"shot_{sn}", "warn",
+                                f"Shot {sn} reached {cfg.max_retries_per_shot}-retry cap — promoted best take ({best_score:.1f}/10).",
+                                shot_number=sn, score=best_score, promoted_uri=promoted,
+                            ))
+                    par_results[sn] = (
+                        ShotIterationSummary(
+                            shot_number=sn, attempts=attempts_used,
+                            verdict="PASS" if passed else f"FALLBACK ({last_verdict})",
+                            winning_uri=best_uri, score_0_10=max(best_score, 0.0),
+                            flagged_warning=not passed, rewrites=rewrites,
+                        ).__dict__,
+                        not passed,
+                        escalated,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    par_errors.append(exc)
+                    par_q.put(ev(f"shot_{sn}", "error", f"Shot {sn} failed: {exc}", shot_number=sn))
+
+            with ThreadPoolExecutor(max_workers=min(4, len(shots_to_run))) as pool:
+                futs = [pool.submit(_worker, sn) for sn in shots_to_run]
+                last_beat = time.monotonic()
+                while any(not f.done() for f in futs) or not par_q.empty() or not log_q.empty():
+                    drained = False
+                    while not par_q.empty():
+                        yield par_q.get_nowait()
+                        drained = True
+                    while not log_q.empty():
+                        yield {
+                            "type": "production_log",
+                            "stage": "parallel_shots",
+                            "line": log_q.get_nowait(),
+                            "elapsed_s": round(time.monotonic() - t0, 1),
+                        }
+                        drained = True
+                    if not drained:
+                        time.sleep(0.25)
+                        if time.monotonic() - last_beat >= 4.0:
+                            yield {"type": "heartbeat", "stage": "parallel_shots", "elapsed_s": round(time.monotonic() - t0, 1)}
+                            last_beat = time.monotonic()
+
+            if par_errors:
+                raise par_errors[0]
+
+            for sn in sorted(shots_to_run):
+                summary, was_flagged, was_escalated = par_results[sn]
+                shot_summaries.append(summary)
+                if was_flagged:
+                    flagged_shots.append(sn)
+                if was_escalated:
+                    yield {
+                        "type": "result",
+                        "status": "ESCALATED",
+                        "episode_id": ep_id,
+                        "escalated_shot": sn,
+                        "shots": shot_summaries,
+                    }
+                    return
+        else:
+          for shot_num in shots_to_run:
+            best_uri = ""
+            best_score = -1.0
+            rewrites: list[str] = []
+            passed = False
+            attempts_used = 0
+            last_verdict = "RETRY"
+
+            # If a human note was supplied for a targeted redo, apply it before attempt 1
+            if human_note and target_shots and shot_num in target_shots:
+                current_shot = be.load_episode_spec(episode_json)["shots"][shot_num - 1]
+                yield ev(f"shot_{shot_num}", "running", f"Applying Director note to Shot {shot_num} before rendering…", shot_number=shot_num)
+                patch = rewrite_shot_fn(
+                    shot_number=shot_num,
+                    current_shot=current_shot,
+                    eval_result=None,
+                    human_note=human_note,
+                    attempt=0,
+                )
+                be.patch_shot_prompt(
+                    episode_json,
+                    shot_num,
+                    revised_prompt=patch.revised_prompt,
+                    revised_audio=patch.revised_audio,
+                    mute=patch.mute,
+                    rules_applied=patch.rules_applied,
+                )
+                rewrites.append(patch.change_summary)
+
+            for attempt in range(1, cfg.max_retries_per_shot + 1):
+                attempts_used = attempt
+                current_spec = be.load_episode_spec(episode_json)
+                current_shot = current_spec["shots"][shot_num - 1]
+                ff_uri, lf_uri = _shot_frames_for(current_spec, shot_num)
+                shot_prompt = str(current_shot.get("prompt") or "")
+                shot_line = str(current_shot.get("line") or (current_shot.get("voiceover") or current_shot.get("vo") or {}).get("text") or "")
+                shot_caption = str(current_shot.get("caption") or "")
+                shot_audio = str(current_shot.get("audio") or "")
+
+                yield ev(
+                    f"shot_{shot_num}",
+                    "running",
+                    f"Shot {shot_num} · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s)…",
+                    agent="Director Agent",
+                    shot_number=shot_num,
+                    attempt=attempt,
+                    first_frame_uri=ff_uri,
+                    last_frame_uri=lf_uri,
+                    shot_prompt=shot_prompt,
+                    shot_line=shot_line,
+                    shot_caption=shot_caption,
+                    shot_audio=shot_audio,
+                    progress_pct=int(((shot_num - 1) / (total_shots + 2)) * 100),
+                )
+                take_uris = yield from run_with_live_logs(
+                    f"shot_{shot_num}",
+                    lambda sn=shot_num: _call_render_takes(sn, isolated=bool(cfg.parallel_shots)),
+                )
+                if not take_uris:
+                    raise RuntimeError(f"No take videos produced for shot {shot_num} on attempt {attempt}")
+
+                yield ev(
+                    f"shot_{shot_num}",
+                    "running",
+                    f"Shot {shot_num} · Attempt {attempt}: evaluating {len(take_uris)} take(s) with 4-stage video_eval…",
+                    agent="QA Critic",
+                    shot_number=shot_num,
+                    attempt=attempt,
+                    first_frame_uri=ff_uri,
+                    last_frame_uri=lf_uri,
+                    shot_prompt=shot_prompt,
+                    take_uris=take_uris,
+                    progress_pct=int(((shot_num - 0.5) / (total_shots + 2)) * 100),
+                )
+                eval_res = yield from run_with_live_logs(
+                    f"shot_{shot_num}",
+                    lambda sn=shot_num, uris=take_uris: eval_takes_fn(
+                        episode_json=episode_json,
+                        shot_number=sn,
+                        take_gcs_uris=uris,
+                        episode_id=ep_id,
+                        persist_gcp=cfg.persist_gcp,
+                    ),
+                )
+                verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
+                last_verdict = verdict
+                cand_uri, cand_score = _best_candidate_from_eval(eval_res, take_uris)
+                if cand_score > best_score and cand_uri:
+                    best_score = cand_score
+                    best_uri = cand_uri
+
+                eval_feedback = {
+                    "rationale": str(eval_res.get("rationale") or ""),
+                    "ranking": eval_res.get("ranking") or [],
+                    "top_issues": eval_res.get("top_issues") or [],
+                    "top_rewrite_instructions": eval_res.get("top_rewrite_instructions") or [],
+                }
+
+                if verdict == "PASS" and cand_uri:
+                    promoted = be.select_take(episode_json, shot_num, cand_uri)
+                    passed = True
+                    yield ev(
+                        f"shot_{shot_num}",
+                        "done",
+                        f"Shot {shot_num} PASSED on attempt {attempt} ({cand_score:.1f}/10) → promoted.",
+                        agent="QA Critic",
+                        shot_number=shot_num,
+                        attempt=attempt,
+                        score=cand_score,
+                        promoted_uri=promoted,
+                        first_frame_uri=ff_uri,
+                        last_frame_uri=lf_uri,
+                        shot_prompt=shot_prompt,
+                        progress_pct=int((shot_num / (total_shots + 2)) * 100),
+                        **eval_feedback,
+                    )
+                    break
+
+                if attempt < cfg.max_retries_per_shot:
+                    yield ev(
+                        f"shot_{shot_num}",
+                        "running",
+                        f"Shot {shot_num} scored {cand_score:.1f}/10 ({verdict}) — Director (Gemini 4 Neon) rewriting prompt…",
+                        agent="Director Agent",
+                        shot_number=shot_num,
+                        attempt=attempt,
+                        score=cand_score,
+                        first_frame_uri=ff_uri,
+                        last_frame_uri=lf_uri,
+                        shot_prompt=shot_prompt,
+                        **eval_feedback,
+                    )
+                    patch = yield from run_with_live_logs(
+                        f"shot_{shot_num}",
+                        lambda sn=shot_num, cs=current_shot, er=eval_res, att=attempt: rewrite_shot_fn(
+                            shot_number=sn,
+                            current_shot=cs,
+                            eval_result=er,
+                            human_note=human_note,
+                            attempt=att,
+                        ),
+                    )
+                    be.patch_shot_prompt(
+                        episode_json,
+                        shot_num,
+                        revised_prompt=patch.revised_prompt,
+                        revised_audio=patch.revised_audio,
+                        mute=patch.mute,
+                        rules_applied=patch.rules_applied,
+                    )
+                    rewrites.append(patch.change_summary)
+                    yield ev(
+                        f"shot_{shot_num}",
+                        "running",
+                        f"Prompt patched for Shot {shot_num}: {patch.change_summary}",
+                        agent="Director Agent",
+                        shot_number=shot_num,
+                        attempt=attempt,
+                        first_frame_uri=ff_uri,
+                        last_frame_uri=lf_uri,
+                        shot_prompt=patch.revised_prompt,
+                        rewrite_summary=patch.change_summary,
+                        rules_applied=patch.rules_applied,
+                    )
+                    if cfg.persist_gcp:
+                        try:
+                            log_qa_fn(
+                                episode_id=ep_id,
+                                review_type="shot_retry",
+                                decision="RETRY",
+                                shot_number=shot_num,
+                                take_gcs_uri=cand_uri,
+                                score_out_of_10=cand_score,
+                                issues=[{"change_summary": patch.change_summary, "rules": patch.rules_applied}],
+                            )
+                        except Exception:  # noqa: BLE001
+                            pass
+
+            if not passed:
+                if cfg.escalation_policy == "hard_stop":
+                    if cfg.persist_gcp:
+                        try:
+                            upsert_state_fn(
+                                episode_id=ep_id,
+                                season_code=season_code,
+                                ep_number=ep_number,
+                                slug=slug or stem,
+                                title=ep_title,
+                                state="ESCALATED",
+                            )
+                        except Exception:  # noqa: BLE001
+                            pass
+                    yield ev(
+                        f"shot_{shot_num}",
+                        "error",
+                        f"Shot {shot_num} hit {cfg.max_retries_per_shot}-retry cap — escalated for manual review.",
+                        shot_number=shot_num,
+                    )
+                    yield {
+                        "type": "result",
+                        "status": "ESCALATED",
+                        "episode_id": ep_id,
+                        "escalated_shot": shot_num,
+                        "shots": shot_summaries,
+                    }
+                    return
+
+                # Recommended default: best-take fallback with warning flag so full cut still reaches FINAL_GATE
+                promoted = be.select_take(episode_json, shot_num, best_uri)
+                flagged_shots.append(shot_num)
+                yield ev(
+                    f"shot_{shot_num}",
+                    "warn",
+                    f"Shot {shot_num} reached {cfg.max_retries_per_shot}-retry cap — promoted best take ({best_score:.1f}/10) with FINAL_GATE warning.",
+                    shot_number=shot_num,
+                    score=best_score,
+                    promoted_uri=promoted,
+                )
+
+            shot_summaries.append(
+                ShotIterationSummary(
+                    shot_number=shot_num,
+                    attempts=attempts_used,
+                    verdict="PASS" if passed else f"FALLBACK ({last_verdict})",
+                    winning_uri=best_uri,
+                    score_0_10=max(best_score, 0.0),
+                    flagged_warning=not passed,
+                    rewrites=rewrites,
+                ).__dict__
+            )
+
+    # 2. Stitch 4 Shots (No Music)
+    yield ev("stitch_nomusic", "running", "Stitching all 4 selected shots into silent cut (<ep>_nomusic.mp4)…", agent="Post & Stitch", progress_pct=72)
+    nomusic_uri = yield from run_with_live_logs("stitch_nomusic", lambda: be.stitch_nomusic(episode_json))
+    yield ev("stitch_nomusic", "done", "Silent 4-shot cut stitched.", agent="Post & Stitch", nomusic_uri=nomusic_uri, progress_pct=76)
+
+    # 3. Autonomous Music Loop (Lyria Options -> Gemini 4 Neon Music Critic -> Promote)
+    music_summary: dict[str, Any] = {}
+    if not skip_music:
+        for music_round in range(1, cfg.max_music_rounds + 1):
+            yield ev(
+                "music",
+                "running",
+                f"Music Round {music_round}/{cfg.max_music_rounds}: generating Lyria score previews…",
+                agent="Music Critic",
+                round=music_round,
+                progress_pct=80,
+            )
+            preview_uris = yield from run_with_live_logs("music", lambda: be.generate_music_options(episode_json))
+            if not preview_uris:
+                raise RuntimeError("No music preview MP4s were generated.")
+
+            yield ev(
+                "music",
+                "running",
+                f"Music Round {music_round}: Gemini 4 Neon Music Critic evaluating {len(preview_uris)} score option(s)…",
+                agent="Music Critic",
+                round=music_round,
+                progress_pct=85,
+            )
+            music_res = yield from run_with_live_logs(
+                "music",
+                lambda uris=preview_uris: eval_music_fn(
+                    episode_json=episode_json,
+                    preview_gcs_uris=uris,
+                    episode_id=ep_id,
+                    human_note=human_note if skip_shots else "",
+                    persist_gcp=cfg.persist_gcp,
+                ),
+            )
+            winner_key = str(music_res.get("winner_option_key") or "")
+            rec_vol = float(music_res.get("recommended_volume") or 0.28)
+            m_verdict = str(music_res.get("verdict") or "PASS").upper()
+            m_score = float(music_res.get("overall_score_0_10") or 0.0)
+
+            if m_verdict == "PASS" or music_round >= cfg.max_music_rounds:
+                promoted_music = be.select_music(episode_json, winner_key, music_volume=rec_vol)
+                music_summary = {
+                    "round": music_round,
+                    "verdict": m_verdict,
+                    "winner_option_key": winner_key,
+                    "recommended_volume": rec_vol,
+                    "score_0_10": m_score,
+                    "rationale": music_res.get("rationale", ""),
+                    "music_uri": promoted_music,
+                    "ranking": music_res.get("ranking", []),
+                }
+                yield ev(
+                    "music",
+                    "done",
+                    f"Selected music track `{winner_key}` ({m_score:.1f}/10, vol={rec_vol:.2f}).",
+                    agent="Music Critic",
+                    music=music_summary,
+                    progress_pct=90,
+                )
+                break
+
+            refined_prompt = str(music_res.get("refined_lyria_prompt") or "").strip()
+            if refined_prompt:
+                yield ev(
+                    "music",
+                    "running",
+                    f"Music Round {music_round} scored {m_score:.1f}/10 — refining Lyria prompt for Round {music_round + 1}…",
+                    agent="Music Critic",
+                )
+                be.patch_music_options(
+                    episode_json,
+                    {
+                        f"R{music_round + 1}_refined": refined_prompt,
+                        f"R{music_round + 1}_minimal": f"{refined_prompt} Ultra-sparse acoustic instrumentation, quiet space for dialogue.",
+                    },
+                )
+
+    # 4. Final Stitch + Voice-Overs + Captions + Opening Hook
+    yield ev("assemble_and_hook", "running", "Mixing winning music, voice-overs, English captions, and opening hook…", agent="Post & Stitch", progress_pct=93)
+    final_uri = yield from run_with_live_logs(
+        "assemble_and_hook",
+        lambda: be.assemble_and_hook(episode_json, viewer_runs=cfg.viewer_runs),
+    )
+    yield ev("assemble_and_hook", "done", "Final stitched Short rendered with music & hook.", agent="Post & Stitch", final_uri=final_uri, progress_pct=96)
+
+    # 5. Full-Episode 4-Stage Video Eval
+    yield ev("final_eval", "running", "Running full-episode 4-stage video_eval (technical + rubric + blind viewers)…", agent="QA Critic", progress_pct=98)
+    final_eval = yield from run_with_live_logs(
+        "final_eval",
+        lambda: eval_episode_fn(
+            episode_json=episode_json,
+            video_gcs_uri=final_uri,
+            viewer_runs=cfg.viewer_runs,
+            episode_id=ep_id,
+            persist_gcp=cfg.persist_gcp,
+        ),
+    )
+    yield ev(
+        "final_eval",
+        "done",
+        f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
+        agent="QA Critic",
+        verdict=final_eval.get("verdict"),
+        score=final_eval.get("overall_score_0_10"),
+        progress_pct=99,
+    )
+
+    # 6. Hand off to FINAL_GATE for Human Approval
+    if cfg.persist_gcp:
+        try:
+            upsert_state_fn(
+                episode_id=ep_id,
+                season_code=season_code,
+                ep_number=ep_number,
+                slug=slug or stem,
+                title=ep_title,
+                state="FINAL_GATE",
+                final_gcs_uri=final_uri,
+                music_pick=str(music_summary.get("winner_option_key") or ""),
+                music_volume=music_summary.get("recommended_volume"),
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+    yield ev(
+        "final_gate",
+        "done",
+        "Episode ready at FINAL_GATE for your approval.",
+        final_uri=final_uri,
+        flagged_shots=flagged_shots,
+    )
+
+    yield {
+        "type": "result",
+        "status": "FINAL_GATE",
+        "episode_id": ep_id,
+        "title": ep_title,
+        "final_uri": final_uri,
+        "shots": shot_summaries,
+        "flagged_shots": flagged_shots,
+        "music": music_summary,
+        "final_eval": final_eval,
+        "elapsed_s": round(time.monotonic() - t0, 1),
+    }
+
+
+def run_episode_production(
+    episode_json: str,
+    *,
+    episode_id: str | None = None,
+    season_code: str = "",
+    ep_number: int = 1,
+    slug: str = "",
+    title: str = "",
+    takes_per_attempt: int = 3,
+    max_retries_per_shot: int = MAX_RETRY_CAP,
+    escalation_policy: Literal["best_take", "hard_stop"] = "best_take",
+    mode: Literal["cloud", "local"] = "cloud",
+) -> dict[str, Any]:
+    """Synchronous ADK/CLI wrapper running the full autonomous loop until FINAL_GATE."""
+    cfg = ProductionConfig(
+        takes_per_attempt=takes_per_attempt,
+        max_retries_per_shot=max_retries_per_shot,
+        escalation_policy=escalation_policy,
+        mode=mode,
+    )
+    final_result: dict[str, Any] = {}
+    for event in stream_episode_production(
+        episode_json,
+        episode_id=episode_id,
+        season_code=season_code,
+        ep_number=ep_number,
+        slug=slug,
+        title=title,
+        config=cfg,
+    ):
+        if event.get("type") == "result":
+            final_result = event
+    return final_result

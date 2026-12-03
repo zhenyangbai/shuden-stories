@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       color-scheme: light dark;
@@ -84,6 +85,13 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    body[data-readonly="true"] .admin-only { display: none !important; }
+    .auth-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-inline-start: 0.35rem;
+    }
     body {
       margin: 0;
       font-family: var(--font-sans);
@@ -562,8 +570,190 @@
       flex-direction: column;
       gap: 1.35rem;
     }
-    #seasons-view[hidden], #season-detail-view[hidden], #seasons-landing[hidden], #eval-view[hidden] {
+    #seasons-view[hidden], #season-detail-view[hidden], #seasons-landing[hidden], #eval-view[hidden], #production-view[hidden] {
       display: none;
+    }
+    #production-view {
+      max-inline-size: 1240px;
+      margin-inline: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .prod-approval-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .prod-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-block-start: 1rem;
+    }
+    .prod-progress-track {
+      block-size: 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: clip;
+    }
+    .prod-progress-fill {
+      block-size: 100%;
+      inline-size: 0%;
+      background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 75%, #fff));
+      transition: inline-size 0.35s ease;
+    }
+    .prod-shot-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-block-start: 0.9rem;
+    }
+    .prod-shot-tile {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      overflow: clip;
+      display: flex;
+      flex-direction: column;
+    }
+    .prod-shot-tile[data-status="running"] {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .prod-shot-tile[data-status="done"] {
+      border-color: var(--ok);
+    }
+    .prod-shot-tile[data-status="warn"] {
+      border-color: var(--warn);
+    }
+    .prod-shot-media {
+      aspect-ratio: 9 / 16;
+      background: #090b10;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: clip;
+    }
+    .prod-shot-media video {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .prod-shot-meta {
+      padding: 0.55rem 0.65rem;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .prod-kf-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+    .prod-kf-slot {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 0.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      align-items: center;
+    }
+    .prod-kf-slot img {
+      inline-size: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      background: #090b10;
+    }
+    .prod-kf-placeholder {
+      inline-size: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 5px;
+      background: var(--subtle);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 0.25rem;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .prod-kf-label {
+      font-size: 10px;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .prod-refs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-block-start: 0.85rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .prod-ref-thumb {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      align-items: center;
+      max-inline-size: 86px;
+    }
+    .prod-ref-thumb img {
+      inline-size: 72px;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #000;
+    }
+    .prod-prompt-box {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.5rem;
+      max-block-size: 110px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .prod-eval-box {
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--border));
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .prod-shot-meta details summary {
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+    @media (max-width: 820px) {
+      .prod-approval-grid { grid-template-columns: 1fr; }
+      .prod-shot-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     #seasons-landing {
       display: flex;
@@ -1218,11 +1408,27 @@
   <header>
     <div class="view-switch">
       <button id="view-seasons-btn" type="button" class="tab" aria-pressed="true">Seasons</button>
+      <button id="view-production-btn" type="button" class="tab" aria-pressed="false">Production</button>
       <button id="view-eval-btn" type="button" class="tab" aria-pressed="false">Video Evaluator</button>
-      <button id="view-ideation-btn" type="button" class="tab" aria-pressed="false">Writers' Room</button>
+      <button id="view-ideation-btn" type="button" class="tab admin-only" aria-pressed="false">Writers' Room</button>
       <button id="view-arch-btn" type="button" class="tab" aria-pressed="false">Architecture</button>
+      <span id="auth-controls" class="auth-controls" hidden>
+        <button id="owner-signin-btn" type="button" class="tab" title="Owner sign-in to unlock agent triggers">Owner Sign In</button>
+        <span id="owner-badge" class="badge locked" hidden></span>
+        <button id="owner-signout-btn" type="button" class="tab" hidden>Sign Out</button>
+      </span>
     </div>
   </header>
+
+  <dialog id="owner-auth-modal" closedby="any">
+    <h1>Owner Sign In</h1>
+    <div class="meta">Sign in with your authorized Google account to unlock agent triggers, Writers' Room ideation, Video Evaluator runs, and FINAL_GATE approvals.</div>
+    <div id="google-signin-slot" style="display:flex;justify-content:center;padding:0.5rem 0;"></div>
+    <div id="owner-auth-msg" class="meta" hidden></div>
+    <div class="dialog-actions">
+      <button id="owner-auth-close-btn" type="button" class="btn">Close</button>
+    </div>
+  </dialog>
 
   <section id="seasons-view" aria-label="Seasons Showcase">
     <div id="seasons-landing">
@@ -1236,7 +1442,7 @@
           <span class="hero-stat">Loading seasons…</span>
         </div>
         <div class="hero-actions">
-          <button id="hero-ideate-btn" type="button" class="btn primary">Ideate New Season</button>
+          <button id="hero-ideate-btn" type="button" class="btn primary admin-only">Ideate New Season</button>
           <button id="hero-eval-btn" type="button" class="btn ghost">Video Evaluator</button>
         </div>
       </div>
@@ -1247,6 +1453,165 @@
     </div>
 
     <div id="season-detail-view" hidden></div>
+  </section>
+
+  <section id="production-view" hidden aria-label="Autonomous Production Factory & Final Gate">
+    <div class="panel">
+      <div class="ep-row" style="margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h2 style="margin:0;">Autonomous Production Loop — Shots 1–4 + Music → Final Approval</h2>
+          <div class="meta">Agents render, evaluate with 4-stage <code>video_eval</code>, rewrite prompts on retry (Gemini 4 Neon), pick the best Lyria score, stitch all 4 shots with captions &amp; hook, and present the finished Short below for your approval.</div>
+        </div>
+        <span class="badge gate">Single Gate: FINAL_GATE</span>
+      </div>
+
+      <div id="prod-public-bar" class="status-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span id="prod-live-pill" class="badge">Showcase Replay</span>
+          <span id="prod-public-summary" class="meta">Watch the autonomous 4-shot + music Agent Factory loop in action.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <select id="prod-replay-picker" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" hidden></select>
+          <button id="prod-watch-live-btn" type="button" class="btn primary" hidden>Watch Live Run</button>
+          <button id="prod-replay-btn" type="button" class="btn" hidden>Replay Latest Run</button>
+        </div>
+      </div>
+
+      <form id="prod-run-form" class="admin-only" style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="form-grid">
+          <div class="field" style="grid-column:span 2;">
+            <label for="prod-spec-picker">Episode Spec (<code>pipeline/episodes/*.json</code>)</label>
+            <select id="prod-spec-picker" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
+              <option value="">Loading episode specs…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-mode">Execution Backend</label>
+            <select id="prod-mode" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
+              <option value="local">Local Pipeline (this Mac)</option>
+              <option value="cloud">Cloud Run Jobs (GCP)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-parallel">Shot Generation Mode</label>
+            <select id="prod-parallel" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
+              <option value="parallel">Parallel Keyframes (k0–k4 → 4 Shots)</option>
+              <option value="sequential">Sequential Chaining (Shot 1 → 4)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prod-takes">Takes / Attempt</label>
+            <input id="prod-takes" type="number" min="1" max="5" value="3" />
+          </div>
+          <div class="field">
+            <label for="prod-retries">Max Retries / Shot</label>
+            <input id="prod-retries" type="number" min="1" max="8" value="5" />
+          </div>
+          <div class="field">
+            <label for="prod-policy">On Retry Cap</label>
+            <select id="prod-policy" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
+              <option value="best_take">Best-take fallback → FINAL_GATE</option>
+              <option value="hard_stop">Hard-stop at ESCALATED</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <button id="prod-start-btn" type="submit" class="btn primary">Start Autonomous Production Loop</button>
+          <span id="prod-status" class="meta" style="align-self:center;"></span>
+        </div>
+      </form>
+
+      <div id="prod-progress-wrap" class="prod-progress-wrap" hidden>
+        <div class="ep-row" style="font-size:12px;">
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <span id="prod-active-agent" class="badge gate">Idle</span>
+            <span id="prod-progress-label" class="meta">Waiting to start…</span>
+          </div>
+          <span id="prod-timer" class="badge">0.0s · 0%</span>
+        </div>
+        <div class="prod-progress-track"><div id="prod-progress-fill" class="prod-progress-fill"></div></div>
+      </div>
+
+      <div id="prod-pipeline" class="agent-pipeline" style="margin-top:0.85rem;">
+        <div class="agent-node" data-prod-stage="keyframes" data-status="idle">
+          <div class="agent-node-head"><span>Keyframes</span><span class="pulse-dot"></span></div>
+          <div class="meta">k0–k4 · Nano Banana</div>
+        </div>
+        <div class="agent-node" data-prod-stage="shot_1" data-status="idle">
+          <div class="agent-node-head"><span>Shot 1</span><span class="pulse-dot"></span></div>
+          <div class="meta">Render · Eval · Retry</div>
+        </div>
+        <div class="agent-node" data-prod-stage="shot_2" data-status="idle">
+          <div class="agent-node-head"><span>Shot 2</span><span class="pulse-dot"></span></div>
+          <div class="meta">Chain · Eval · Retry</div>
+        </div>
+        <div class="agent-node" data-prod-stage="shot_3" data-status="idle">
+          <div class="agent-node-head"><span>Shot 3</span><span class="pulse-dot"></span></div>
+          <div class="meta">Chain · Eval · Retry</div>
+        </div>
+        <div class="agent-node" data-prod-stage="shot_4" data-status="idle">
+          <div class="agent-node-head"><span>Shot 4</span><span class="pulse-dot"></span></div>
+          <div class="meta">Chain · Eval · Retry</div>
+        </div>
+        <div class="agent-node" data-prod-stage="music" data-status="idle">
+          <div class="agent-node-head"><span>Music Critic</span><span class="pulse-dot"></span></div>
+          <div class="meta">Lyria · Gemini 4 Neon</div>
+        </div>
+        <div class="agent-node" data-prod-stage="assemble_and_hook" data-status="idle">
+          <div class="agent-node-head"><span>Final Stitch</span><span class="pulse-dot"></span></div>
+          <div class="meta">Mix · Captions · Hook</div>
+        </div>
+        <div class="agent-node" data-prod-stage="final_gate" data-status="idle">
+          <div class="agent-node-head"><span>FINAL_GATE</span><span class="pulse-dot"></span></div>
+          <div class="meta">Ready for approval</div>
+        </div>
+      </div>
+
+      <div id="prod-refs-bar" class="prod-refs-bar" hidden></div>
+
+      <div id="prod-shot-strip" class="prod-shot-strip" hidden>
+        <div class="prod-shot-tile" data-shot-tile="1" data-status="idle">
+          <div class="prod-shot-media"><span class="meta">Shot 1 · Pending</span></div>
+          <div class="prod-shot-meta"><strong>Shot 1</strong><span class="meta">Waiting…</span></div>
+        </div>
+        <div class="prod-shot-tile" data-shot-tile="2" data-status="idle">
+          <div class="prod-shot-media"><span class="meta">Shot 2 · Pending</span></div>
+          <div class="prod-shot-meta"><strong>Shot 2</strong><span class="meta">Waiting…</span></div>
+        </div>
+        <div class="prod-shot-tile" data-shot-tile="3" data-status="idle">
+          <div class="prod-shot-media"><span class="meta">Shot 3 · Pending</span></div>
+          <div class="prod-shot-meta"><strong>Shot 3</strong><span class="meta">Waiting…</span></div>
+        </div>
+        <div class="prod-shot-tile" data-shot-tile="4" data-status="idle">
+          <div class="prod-shot-media"><span class="meta">Shot 4 · Pending</span></div>
+          <div class="prod-shot-meta"><strong>Shot 4</strong><span class="meta">Waiting…</span></div>
+        </div>
+      </div>
+
+      <div id="prod-console-grid" class="console-grid" style="margin-top:0.9rem;" hidden>
+        <div>
+          <div class="meta" style="font-weight:600;margin-bottom:4px;">Agent Decisions &amp; QA Loop Feed</div>
+          <div id="prod-log" class="activity-log" role="log" aria-live="polite"></div>
+        </div>
+        <div>
+          <div class="meta" style="font-weight:600;margin-bottom:4px;">Live Pipeline &amp; Model Output Stream</div>
+          <pre id="prod-stream" class="stream-preview">// Real-time drama.py, video_eval, and Lyria output will stream here…</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ep-row" style="margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h2 style="margin:0;">FINAL_GATE — Ready for Your Approval</h2>
+          <div class="meta">Watch the finished 4-shot stitched Short with music &amp; hook, then Approve &amp; Lock or request a targeted autonomous redo.</div>
+        </div>
+        <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
+      </div>
+      <div id="prod-approval-desk">
+        <div class="empty">No episodes waiting at FINAL_GATE yet. Run the autonomous loop above or select an episode spec.</div>
+      </div>
+    </div>
   </section>
 
   <nav id="gate-filters" class="filters" hidden aria-label="Filter episodes by creative gate">
@@ -1269,7 +1634,7 @@
   <section id="eval-view" hidden aria-label="Video Evaluator" style="padding:1.25rem;max-width:1400px;margin:0 auto;">
     <div style="display:grid;grid-template-columns:360px 1fr;gap:1.25rem;align-items:start;">
       <div>
-        <div class="panel" style="margin-bottom:1rem;">
+        <div id="eval-submit-panel" class="panel admin-only" style="margin-bottom:1rem;">
           <h2 style="margin:0 0 0.6rem;font-size:1rem;">Evaluate &amp; Score Video</h2>
           <form id="eval-submit-form" style="display:grid;gap:0.6rem;">
             <label style="font-size:12px;">Pick an Existing Episode Video
@@ -1834,6 +2199,7 @@
 
     // View switcher & interactive Architecture diagram
     const seasonsView = document.getElementById("seasons-view");
+    const productionView = document.getElementById("production-view");
     const seasonsLanding = document.getElementById("seasons-landing");
     const seasonsGrid = document.getElementById("seasons-grid");
     const seasonDetailView = document.getElementById("season-detail-view");
@@ -1844,6 +2210,7 @@
     const ideationView = document.getElementById("ideation-view");
     const archView = document.getElementById("arch-view");
     const viewSeasonsBtn = document.getElementById("view-seasons-btn");
+    const viewProductionBtn = document.getElementById("view-production-btn");
     const viewEpisodesBtn = document.getElementById("view-episodes-btn");
     const viewEvalBtn = document.getElementById("view-eval-btn");
     const viewIdeationBtn = document.getElementById("view-ideation-btn");
@@ -2030,23 +2397,31 @@
 
     function setView(mode) {
       seasonsView.hidden = mode !== "seasons";
+      if (productionView) productionView.hidden = mode !== "production";
       episodesView.hidden = mode !== "episodes";
       gateFilters.hidden = mode !== "episodes";
       evalView.hidden = mode !== "eval";
       ideationView.hidden = mode !== "ideation";
       archView.hidden = mode !== "arch";
       viewSeasonsBtn.setAttribute("aria-pressed", mode === "seasons" ? "true" : "false");
+      if (viewProductionBtn) viewProductionBtn.setAttribute("aria-pressed", mode === "production" ? "true" : "false");
       if (viewEpisodesBtn) viewEpisodesBtn.setAttribute("aria-pressed", mode === "episodes" ? "true" : "false");
       viewEvalBtn.setAttribute("aria-pressed", mode === "eval" ? "true" : "false");
       viewIdeationBtn.setAttribute("aria-pressed", mode === "ideation" ? "true" : "false");
       viewArchBtn.setAttribute("aria-pressed", mode === "arch" ? "true" : "false");
       if (mode === "eval") loadEvalRuns();
+      if (mode === "production") {
+        loadProductionSpecs();
+        loadFinalGateQueue();
+        loadPublicProductionRuns();
+      }
     }
 
     viewSeasonsBtn.addEventListener("click", () => {
       setView("seasons");
       showSeasonsLanding();
     });
+    if (viewProductionBtn) viewProductionBtn.addEventListener("click", () => setView("production"));
     if (viewEpisodesBtn) viewEpisodesBtn.addEventListener("click", () => setView("episodes"));
     viewEvalBtn.addEventListener("click", () => setView("eval"));
     viewIdeationBtn.addEventListener("click", () => setView("ideation"));
@@ -2379,7 +2754,7 @@
         infoWrap.appendChild(body);
 
         // Action footer
-        const foot = el("footer", { class: "video-ep-footer" });
+        const foot = el("footer", { class: "video-ep-footer admin-only" });
         if (ep.final_gcs_uri) {
           const evalBtn = el("button", { type: "button", class: "btn" }, "Evaluate & Score");
           evalBtn.addEventListener("click", () => openEvalModal({
@@ -3106,6 +3481,739 @@
       }
     });
 
+    // -------------------------------------------------------------------------
+    // Autonomous Production Loop & FINAL_GATE Approval Desk
+    // -------------------------------------------------------------------------
+    const prodSpecPicker = document.getElementById("prod-spec-picker");
+    const prodMode = document.getElementById("prod-mode");
+    const prodTakes = document.getElementById("prod-takes");
+    const prodRetries = document.getElementById("prod-retries");
+    const prodPolicy = document.getElementById("prod-policy");
+    const prodParallel = document.getElementById("prod-parallel");
+    const prodRunForm = document.getElementById("prod-run-form");
+    const prodStartBtn = document.getElementById("prod-start-btn");
+    const prodStatus = document.getElementById("prod-status");
+    const prodProgressWrap = document.getElementById("prod-progress-wrap");
+    const prodActiveAgent = document.getElementById("prod-active-agent");
+    const prodProgressLabel = document.getElementById("prod-progress-label");
+    const prodTimer = document.getElementById("prod-timer");
+    const prodProgressFill = document.getElementById("prod-progress-fill");
+    const prodRefsBar = document.getElementById("prod-refs-bar");
+    const prodShotStrip = document.getElementById("prod-shot-strip");
+    const prodConsoleGrid = document.getElementById("prod-console-grid");
+    const prodLog = document.getElementById("prod-log");
+    const prodStream = document.getElementById("prod-stream");
+    const prodApprovalDesk = document.getElementById("prod-approval-desk");
+    const prodRefreshQueueBtn = document.getElementById("prod-refresh-queue-btn");
+    let prodSpecsCache = [];
+    let prodTimerHandle = null;
+    let prodStartTs = 0;
+    let prodCurrentPct = 0;
+    let prodStreamBuf = "";
+    const prodShotState = {};
+
+    function mediaUrlForUri(uri) {
+      if (!uri) return "";
+      if (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("/api/")) return uri;
+      if (uri.startsWith("gs://")) return `/api/media?uri=${encodeURIComponent(uri)}`;
+      return `/api/local-media?path=${encodeURIComponent(uri)}`;
+    }
+
+    function resetProdPipeline() {
+      for (const node of document.querySelectorAll("#prod-pipeline .agent-node")) {
+        node.setAttribute("data-status", "idle");
+      }
+      for (let i = 1; i <= 4; i++) {
+        prodShotState[i] = { firstFrameUri: "", lastFrameUri: "", prompt: "", line: "", caption: "", audio: "", score: null, status: "idle", attempt: 0, rationale: "", ranking: [], issues: [], rules: [], rewriteSummary: "" };
+        const tile = document.querySelector(`[data-shot-tile="${i}"]`);
+        if (tile) {
+          tile.setAttribute("data-status", "idle");
+          tile.querySelector(".prod-shot-media").replaceChildren(el("span", { class: "meta" }, `Shot ${i} · Pending`));
+          tile.querySelector(".prod-shot-meta").replaceChildren(
+            el("strong", {}, `Shot ${i}`),
+            el("span", { class: "meta" }, "Waiting…")
+          );
+        }
+      }
+      prodRefsBar.replaceChildren();
+      prodRefsBar.hidden = true;
+      prodProgressWrap.hidden = false;
+      prodShotStrip.hidden = false;
+      prodConsoleGrid.hidden = false;
+      prodCurrentPct = 2;
+      prodProgressFill.style.inlineSize = "2%";
+      prodActiveAgent.textContent = "Orchestrator";
+      prodProgressLabel.textContent = "Initializing autonomous loop…";
+      prodLog.replaceChildren();
+      prodStreamBuf = "";
+      prodStream.textContent = "";
+      prodStartTs = Date.now();
+      if (prodTimerHandle) clearInterval(prodTimerHandle);
+      prodTimerHandle = setInterval(() => {
+        const secs = ((Date.now() - prodStartTs) / 1000).toFixed(1);
+        prodTimer.textContent = `${secs}s · ${prodCurrentPct}%`;
+      }, 500);
+    }
+
+    function stopProdTimer() {
+      if (prodTimerHandle) {
+        clearInterval(prodTimerHandle);
+        prodTimerHandle = null;
+      }
+    }
+
+    function renderProdRefs(ev) {
+      const refs = ev.ref_images || [];
+      prodRefsBar.replaceChildren();
+      prodRefsBar.hidden = false;
+      const label = el("div", { style: "min-inline-size:150px;display:flex;flex-direction:column;gap:0.2rem;" });
+      label.appendChild(el("strong", { style: "font-size:12px;" }, `Reference Images (${refs.length})`));
+      if (ev.hook_text) label.appendChild(el("div", { class: "meta", style: "color:var(--brand);font-style:italic;" }, `“${ev.hook_text}”`));
+      if (!refs.length) {
+        label.appendChild(el("div", { class: "meta" }, ev.refs_dir ? `No local images in ${ev.refs_dir}/ — using text descriptions.` : "Text-only mode (no reference folder configured)."));
+      }
+      prodRefsBar.appendChild(label);
+      for (const r of refs) {
+        const box = el("div", { class: "prod-ref-thumb" });
+        box.appendChild(el("img", { src: mediaUrlForUri(r.uri), alt: r.name, loading: "lazy" }));
+        box.appendChild(el("span", { class: "meta", style: "font-size:10.5px;text-align:center;word-break:break-all;" }, r.name));
+        prodRefsBar.appendChild(box);
+      }
+    }
+
+    function hydrateShotsPreview(shotsPreview) {
+      if (!Array.isArray(shotsPreview) || !shotsPreview.length) return;
+      prodShotStrip.hidden = false;
+      for (const sp of shotsPreview) {
+        updateShotTile({
+          shot_number: sp.shot_number,
+          first_frame_uri: sp.first_frame_uri || "",
+          last_frame_uri: sp.last_frame_uri || "",
+          shot_prompt: sp.shot_prompt || "",
+          shot_line: sp.shot_line || "",
+          shot_caption: sp.shot_caption || "",
+          shot_audio: sp.shot_audio || "",
+        });
+      }
+    }
+
+    function updateShotTile(ev) {
+      if (!ev.shot_number) return;
+      const st = prodShotState[ev.shot_number] || (prodShotState[ev.shot_number] = { ranking: [], issues: [], rules: [] });
+      if (ev.status) st.status = ev.status;
+      if (ev.attempt) st.attempt = ev.attempt;
+      if (ev.first_frame_uri) st.firstFrameUri = ev.first_frame_uri;
+      if (ev.last_frame_uri) st.lastFrameUri = ev.last_frame_uri;
+      if (ev.shot_prompt) st.prompt = ev.shot_prompt;
+      if (ev.shot_line !== undefined) st.line = ev.shot_line;
+      if (ev.shot_caption !== undefined) st.caption = ev.shot_caption;
+      if (ev.shot_audio !== undefined) st.audio = ev.shot_audio;
+      if (ev.score != null) st.score = ev.score;
+      if (ev.rationale) st.rationale = ev.rationale;
+      if (ev.ranking && ev.ranking.length) st.ranking = ev.ranking;
+      if (ev.top_issues && ev.top_issues.length) st.issues = ev.top_issues;
+      if (ev.rules_applied && ev.rules_applied.length) st.rules = ev.rules_applied;
+      if (ev.rewrite_summary) st.rewriteSummary = ev.rewrite_summary;
+
+      const tile = document.querySelector(`[data-shot-tile="${ev.shot_number}"]`);
+      if (!tile) return;
+      tile.setAttribute("data-status", st.status || "idle");
+      const media = tile.querySelector(".prod-shot-media");
+      const meta = tile.querySelector(".prod-shot-meta");
+      const previewUri = ev.promoted_uri || (ev.take_uris && ev.take_uris[0]) || "";
+      if (previewUri) {
+        const src = mediaUrlForUri(previewUri);
+        const existing = media.querySelector("video");
+        if (!existing || existing.getAttribute("src") !== src) {
+          media.replaceChildren(el("video", { controls: "", muted: "", playsinline: "", preload: "metadata", src }));
+        }
+      }
+
+      meta.replaceChildren();
+      const head = el("div", { class: "ep-row", style: "gap:0.3rem;" });
+      head.appendChild(el("strong", {}, `Shot ${ev.shot_number}${st.attempt ? ` · Try ${st.attempt}` : ""}`));
+      if (st.score != null) {
+        const cls = st.status === "done" ? "badge locked" : st.status === "warn" ? "badge gate" : "badge";
+        head.appendChild(el("span", { class: cls }, `${Number(st.score).toFixed(1)}/10`));
+      }
+      meta.appendChild(head);
+
+      // First Frame -> Last Frame visual strip for this shot
+      const kfPair = el("div", { class: "prod-kf-pair" });
+      const mkKfSlot = (label, uri, placeholder) => {
+        const slot = el("div", { class: "prod-kf-slot" });
+        if (uri) {
+          slot.appendChild(el("img", { src: mediaUrlForUri(uri), alt: `Shot ${ev.shot_number} ${label}`, loading: "lazy" }));
+        } else {
+          slot.appendChild(el("div", { class: "prod-kf-placeholder" }, placeholder));
+        }
+        slot.appendChild(el("span", { class: "prod-kf-label" }, label));
+        return slot;
+      };
+      kfPair.append(
+        mkKfSlot("First Frame", st.firstFrameUri, `k${ev.shot_number - 1} pending`),
+        mkKfSlot("Last Frame", st.lastFrameUri, `k${ev.shot_number} pending`)
+      );
+      meta.appendChild(kfPair);
+
+      if (st.rules && st.rules.length) {
+        const pills = el("div", { style: "display:flex;flex-wrap:wrap;gap:0.25rem;" });
+        for (const r of st.rules) pills.appendChild(el("span", { class: "badge gate", style: "font-size:10px;padding:1px 6px;" }, r));
+        meta.appendChild(pills);
+      }
+
+      if (st.prompt) {
+        const det = el("details", { open: "" });
+        det.appendChild(el("summary", {}, st.rewriteSummary ? "Rewritten Prompt" : "Prompt"));
+        const pText = [
+          st.prompt,
+          st.line ? `Line: ${st.line}` : "",
+          st.caption ? `Caption: ${st.caption}` : "",
+          st.audio ? `Audio: ${st.audio}` : "",
+        ].filter(Boolean).join("\n");
+        det.appendChild(el("div", { class: "prod-prompt-box", style: "margin-top:0.25rem;" }, pText));
+        meta.appendChild(det);
+      }
+
+      if ((st.ranking && st.ranking.length) || st.rationale || (st.issues && st.issues.length)) {
+        const evalBox = el("div", { class: "prod-eval-box" });
+        if (st.ranking && st.ranking.length) {
+          const scoreLine = st.ranking.map((r, i) => `T${i + 1}: ${Number(r.overall_score_0_10 || 0).toFixed(1)}`).join(" · ");
+          evalBox.appendChild(el("div", { style: "font-weight:600;color:var(--text);" }, `Eval Takes: ${scoreLine}`));
+        }
+        if (st.rationale) {
+          evalBox.appendChild(el("div", { class: "meta" }, st.rationale));
+        }
+        if (st.issues && st.issues.length) {
+          const topIss = st.issues.slice(0, 2).map((iss) => `• [${String(iss.severity || "").toUpperCase()}] ${iss.title || iss.description || ""}`).join("\n");
+          evalBox.appendChild(el("div", { style: "white-space:pre-wrap;color:var(--warn);" }, topIss));
+        }
+        meta.appendChild(evalBox);
+      }
+    }
+
+    function setProdStageStatus(stage, status) {
+      const node = document.querySelector(`#prod-pipeline .agent-node[data-prod-stage="${stage}"]`);
+      if (node) node.setAttribute("data-status", status);
+    }
+
+    function appendProdLog(ev) {
+      prodConsoleGrid.hidden = false;
+      const entry = el("div", { class: "log-entry" });
+      const head = el("div", { class: "log-entry-head" });
+      const cls = ev.status === "done" ? "badge locked" : ev.status === "warn" ? "badge gate" : ev.status === "error" ? "badge escalated" : "badge";
+      head.appendChild(el("span", { class: cls }, ev.agent ? `${ev.agent} · ${ev.stage}` : (ev.stage || "loop")));
+      head.appendChild(el("span", { class: "meta", style: "margin-inline-start:auto;" }, `${ev.elapsed_s ?? 0}s`));
+      entry.appendChild(head);
+      entry.appendChild(el("div", {}, ev.detail || ""));
+      if (ev.ranking && ev.ranking.length) {
+        const scores = ev.ranking.map((r, idx) => `Take ${idx + 1}: ${Number(r.overall_score_0_10 || 0).toFixed(1)}/10`).join(" · ");
+        entry.appendChild(el("div", { class: "meta", style: "color:var(--brand);" }, scores));
+      }
+      if (ev.rationale) {
+        entry.appendChild(el("div", { class: "meta" }, `QA Critic: ${ev.rationale}`));
+      }
+      if (ev.top_issues && ev.top_issues.length) {
+        for (const iss of ev.top_issues.slice(0, 3)) {
+          entry.appendChild(el("div", { class: "meta", style: "color:var(--warn);" }, `• [${String(iss.severity || "").toUpperCase()}] ${iss.title || iss.description || ""}`));
+        }
+      }
+      if (ev.top_rewrite_instructions && ev.top_rewrite_instructions.length) {
+        entry.appendChild(el("div", { class: "meta" }, `Rewrite plan: ${ev.top_rewrite_instructions.slice(0, 2).join(" | ")}`));
+      }
+      if (ev.music && ev.music.ranking && ev.music.ranking.length) {
+        const mScores = ev.music.ranking.map((r) => `${r.option_key}: ${Number(r.overall_score_0_10 || 0).toFixed(1)}/10`).join(" · ");
+        entry.appendChild(el("div", { class: "meta", style: "color:var(--brand);" }, `Music Ranking: ${mScores}`));
+        if (ev.music.rationale) entry.appendChild(el("div", { class: "meta" }, ev.music.rationale));
+      }
+      prodLog.appendChild(entry);
+      prodLog.scrollTop = prodLog.scrollHeight;
+    }
+
+    function appendProdStreamLine(line) {
+      prodConsoleGrid.hidden = false;
+      prodStreamBuf += (prodStreamBuf ? "\n" : "") + line;
+      if (prodStreamBuf.length > 12000) prodStreamBuf = prodStreamBuf.slice(-12000);
+      prodStream.textContent = prodStreamBuf;
+      prodStream.scrollTop = prodStream.scrollHeight;
+    }
+
+    async function loadProductionSpecPreview(episodeJson) {
+      if (!episodeJson) return;
+      try {
+        const res = await fetch(`/api/production/spec-preview?episode_json=${encodeURIComponent(episodeJson)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        renderProdRefs(data);
+        for (let i = 1; i <= 4; i++) {
+          prodShotState[i] = { firstFrameUri: "", lastFrameUri: "", prompt: "", line: "", caption: "", audio: "", score: null, status: "idle", attempt: 0, rationale: "", ranking: [], issues: [], rules: [], rewriteSummary: "" };
+          const tile = document.querySelector(`[data-shot-tile="${i}"]`);
+          if (tile) {
+            tile.setAttribute("data-status", "idle");
+            tile.querySelector(".prod-shot-media").replaceChildren(el("span", { class: "meta" }, `Shot ${i} · Ready`));
+          }
+        }
+        hydrateShotsPreview(data.shots_preview || []);
+      } catch {}
+    }
+
+    async function loadProductionSpecs() {
+      try {
+        const res = await fetch("/api/production/specs");
+        const data = await res.json();
+        prodSpecsCache = data.specs || [];
+        prodSpecPicker.replaceChildren();
+        if (!prodSpecsCache.length) {
+          prodSpecPicker.appendChild(el("option", { value: "" }, "No episode specs found in pipeline/episodes/"));
+          return;
+        }
+        for (const s of prodSpecsCache) {
+          prodSpecPicker.appendChild(
+            el("option", { value: s.episode_json }, `${s.episode_id} — ${s.title} (${s.shot_count} shots)`)
+          );
+        }
+        if (prodSpecPicker.value) loadProductionSpecPreview(prodSpecPicker.value);
+      } catch (err) {
+        prodSpecPicker.replaceChildren(el("option", { value: "" }, `Error loading specs: ${err.message}`));
+      }
+    }
+
+    prodSpecPicker.addEventListener("change", () => {
+      if (prodSpecPicker.value) loadProductionSpecPreview(prodSpecPicker.value);
+    });
+
+    function renderApprovalCard(item) {
+      const card = el("div", { class: "panel", style: "background:var(--bg);margin-block-end:1rem;" });
+      const grid = el("div", { class: "prod-approval-grid" });
+
+      // Left: 9:16 vertical video player
+      const stage = el("div", { class: "eval-video-stage" });
+      const videoSrc = item.video_url || mediaUrlForUri(item.final_uri || "");
+      if (videoSrc) {
+        stage.appendChild(el("video", { controls: "", playsinline: "", src: videoSrc }));
+      } else {
+        stage.appendChild(el("div", { class: "empty" }, "Preview video will appear here once stitched."));
+      }
+      grid.appendChild(stage);
+
+      // Right: Summary + Shot Iterations + Music + Human Actions
+      const info = el("div", { style: "display:flex;flex-direction:column;gap:0.75rem;min-inline-size:0;" });
+      const head = el("div", { class: "ep-row" });
+      head.appendChild(el("h3", { style: "margin:0;font-family:var(--font-display);font-size:1.15rem;" }, item.title || item.episode_id));
+      head.appendChild(el("span", { class: "badge gate" }, item.status || "FINAL_GATE"));
+      info.appendChild(head);
+
+      if (item.flagged_shots && item.flagged_shots.length) {
+        info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review carefully or click Redo Shot below.`));
+      }
+
+      if (item.shots && item.shots.length) {
+        const sWrap = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;" });
+        for (const sh of item.shots) {
+          const box = el("div", { style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);` });
+          box.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Shot ${sh.shot_number} · ${sh.verdict}`));
+          box.appendChild(el("div", { class: "meta" }, `${Number(sh.score_0_10 || 0).toFixed(1)}/10 · ${sh.attempts} attempt(s)`));
+          sWrap.appendChild(box);
+        }
+        info.appendChild(sWrap);
+      }
+
+      if (item.music && item.music.winner_option_key) {
+        const mBox = el("div", { style: "padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);" });
+        mBox.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Music Selected: ${item.music.winner_option_key} (${Number(item.music.score_0_10 || 0).toFixed(1)}/10 · vol ${Number(item.music.recommended_volume || 0.28).toFixed(2)})`));
+        if (item.music.rationale) mBox.appendChild(el("div", { class: "meta", style: "margin-top:3px;" }, item.music.rationale));
+        info.appendChild(mBox);
+      }
+
+      // Targeted redo note + action buttons (owner-only)
+      const noteInput = el("input", {
+        type: "text",
+        class: "admin-only",
+        placeholder: "Optional Director note for Redo Shot or Redo Music (e.g. 'warmer piano score' or 'keep lips closed in shot 3')…",
+        style: "inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;",
+      });
+      info.appendChild(noteInput);
+
+      const actRow = el("div", { class: "actions admin-only", style: "margin-top:0;align-items:center;" });
+      const approveBtn = el("button", { type: "button", class: "btn primary" }, "Approve & Lock Episode");
+      approveBtn.addEventListener("click", async () => {
+        approveBtn.disabled = true;
+        approveBtn.textContent = "Approving…";
+        try {
+          const res = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/decision`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "approve", note: noteInput.value.trim() }),
+          });
+          if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+          prodStatus.textContent = `Approved & locked ${item.episode_id}!`;
+          loadFinalGateQueue();
+          loadSeasons();
+        } catch (err) {
+          prodStatus.textContent = `Approval failed: ${err.message}`;
+          approveBtn.disabled = false;
+          approveBtn.textContent = "Approve & Lock Episode";
+        }
+      });
+
+      const shotSel = el("select", { style: "padding:0.45rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;" });
+      for (let i = 1; i <= 4; i++) shotSel.appendChild(el("option", { value: String(i) }, `Shot ${i}`));
+      const redoShotBtn = el("button", { type: "button", class: "btn" }, "Redo Shot");
+      redoShotBtn.addEventListener("click", () => {
+        const spec = item.episode_json || prodSpecPicker.value;
+        if (!spec) return;
+        triggerProductionStream({
+          episode_json: spec,
+          episode_id: item.episode_id,
+          action: "redo_shot",
+          shot_number: Number(shotSel.value),
+          human_note: noteInput.value.trim(),
+        });
+      });
+
+      const redoMusicBtn = el("button", { type: "button", class: "btn" }, "Redo Music");
+      redoMusicBtn.addEventListener("click", () => {
+        const spec = item.episode_json || prodSpecPicker.value;
+        if (!spec) return;
+        triggerProductionStream({
+          episode_json: spec,
+          episode_id: item.episode_id,
+          action: "redo_music",
+          human_note: noteInput.value.trim(),
+        });
+      });
+
+      actRow.append(approveBtn, shotSel, redoShotBtn, redoMusicBtn);
+      info.appendChild(actRow);
+
+      grid.appendChild(info);
+      card.appendChild(grid);
+      return card;
+    }
+
+    async function loadFinalGateQueue() {
+      try {
+        const res = await fetch("/api/episodes?state=FINAL_GATE");
+        const data = await res.json();
+        const eps = data.episodes || [];
+        prodApprovalDesk.replaceChildren();
+        if (!eps.length) {
+          prodApprovalDesk.appendChild(el("div", { class: "empty" }, "No episodes waiting at FINAL_GATE right now. Start an autonomous loop above to generate, iterate, score, and stitch a full episode."));
+          return;
+        }
+        for (const ep of eps) {
+          prodApprovalDesk.appendChild(
+            renderApprovalCard({
+              episode_id: ep.episode_id,
+              title: ep.title,
+              status: ep.state,
+              final_uri: ep.final_gcs_uri || "",
+              episode_json: `episodes/${ep.episode_id}.json`,
+            })
+          );
+        }
+      } catch (err) {
+        prodApprovalDesk.replaceChildren(el("div", { class: "empty" }, `Could not load FINAL_GATE queue: ${err.message}`));
+      }
+    }
+
+    async function triggerProductionStream(overrides = {}) {
+      const episode_json = overrides.episode_json || prodSpecPicker.value;
+      if (!episode_json) {
+        prodStatus.textContent = "Select an episode spec first.";
+        return;
+      }
+      const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
+      prodStartBtn.disabled = true;
+      resetProdPipeline();
+      prodStatus.textContent = "Running autonomous production loop…";
+      try {
+        const res = await streamPost(
+          "/api/production/run/stream",
+          {
+            episode_json,
+            episode_id: overrides.episode_id || specMeta.episode_id || "",
+            title: specMeta.title || "",
+            mode: prodMode.value,
+            action: overrides.action || "full",
+            shot_number: overrides.shot_number || null,
+            human_note: overrides.human_note || "",
+            takes_per_attempt: Number(prodTakes.value) || 3,
+            max_retries_per_shot: Number(prodRetries.value) || 5,
+            escalation_policy: prodPolicy.value,
+            parallel_shots: prodParallel ? prodParallel.value === "parallel" : false,
+          },
+          (ev) => {
+            if (ev.type === "production_event") {
+              if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
+              if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
+              setProdStageStatus(ev.stage, ev.status);
+              updateShotTile(ev);
+              appendProdLog(ev);
+              if (ev.agent) prodActiveAgent.textContent = ev.agent;
+              if (ev.progress_pct != null) {
+                prodCurrentPct = Math.max(prodCurrentPct, Number(ev.progress_pct));
+                prodProgressFill.style.inlineSize = `${prodCurrentPct}%`;
+              }
+              prodProgressLabel.textContent = ev.detail || "";
+              prodStatus.textContent = ev.detail || "";
+            } else if (ev.type === "production_log") {
+              appendProdStreamLine(`[${ev.elapsed_s ?? 0}s · ${ev.stage}] ${ev.line}`);
+            } else if (ev.type === "heartbeat") {
+              prodTimer.textContent = `${ev.elapsed_s ?? 0}s · ${prodCurrentPct}%`;
+            }
+          }
+        );
+        if (res && res.status === "FINAL_GATE") {
+          prodCurrentPct = 100;
+          prodProgressFill.style.inlineSize = "100%";
+          prodActiveAgent.textContent = "FINAL_GATE";
+          prodProgressLabel.textContent = `Completed in ${res.elapsed_s ?? ""}s — ready for your approval`;
+          prodStatus.textContent = `Finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
+          prodApprovalDesk.replaceChildren(renderApprovalCard({ ...res, episode_json }));
+          loadSeasons();
+        } else if (res && res.status === "ESCALATED") {
+          prodActiveAgent.textContent = "ESCALATED";
+          prodStatus.textContent = `Escalated on Shot ${res.escalated_shot} after reaching retry cap.`;
+        }
+      } catch (err) {
+        prodActiveAgent.textContent = "Error";
+        prodStatus.textContent = `Production loop failed: ${err.message}`;
+      } finally {
+        stopProdTimer();
+        prodStartBtn.disabled = false;
+      }
+    }
+
+    prodRunForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      triggerProductionStream({ action: "full" });
+    });
+    prodRefreshQueueBtn.addEventListener("click", () => loadFinalGateQueue());
+
+    // -------------------------------------------------------------------------
+    // Public Read-Only Live / Replay Production Monitor
+    // -------------------------------------------------------------------------
+    const prodLivePill = document.getElementById("prod-live-pill");
+    const prodPublicSummary = document.getElementById("prod-public-summary");
+    const prodReplayPicker = document.getElementById("prod-replay-picker");
+    const prodWatchLiveBtn = document.getElementById("prod-watch-live-btn");
+    const prodReplayBtn = document.getElementById("prod-replay-btn");
+    let latestSavedRun = null;
+    let liveEventSource = null;
+    let replayCancelToken = 0;
+
+    function applyProductionStreamEvent(ev) {
+      if (ev.type === "production_event") {
+        if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
+        if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
+        setProdStageStatus(ev.stage, ev.status);
+        updateShotTile(ev);
+        appendProdLog(ev);
+        if (ev.agent) prodActiveAgent.textContent = ev.agent;
+        if (ev.progress_pct != null) {
+          prodCurrentPct = Math.max(prodCurrentPct, Number(ev.progress_pct));
+          prodProgressFill.style.inlineSize = `${prodCurrentPct}%`;
+        }
+        prodProgressLabel.textContent = ev.detail || "";
+        prodStatus.textContent = ev.detail || "";
+      } else if (ev.type === "production_log") {
+        appendProdStreamLine(`[${ev.elapsed_s ?? 0}s · ${ev.stage}] ${ev.line}`);
+      } else if (ev.type === "heartbeat") {
+        prodTimer.textContent = `${ev.elapsed_s ?? 0}s · ${prodCurrentPct}%`;
+      } else if (ev.type === "result" && ev.status === "FINAL_GATE") {
+        prodCurrentPct = 100;
+        prodProgressFill.style.inlineSize = "100%";
+        prodActiveAgent.textContent = "FINAL_GATE";
+        prodProgressLabel.textContent = `Completed in ${ev.elapsed_s ?? ""}s — ready at FINAL_GATE`;
+        prodApprovalDesk.replaceChildren(renderApprovalCard(ev));
+      }
+    }
+
+    async function loadPublicProductionRuns() {
+      try {
+        const res = await fetch("/api/production/runs");
+        const data = await res.json();
+        latestSavedRun = data.latest_run || null;
+        const recent = data.recent_runs || [];
+
+        if (data.active) {
+          prodLivePill.className = "badge locked";
+          prodLivePill.textContent = "LIVE NOW";
+          prodPublicSummary.textContent = `Autonomous Agent Factory is running ${latestSavedRun?.title || "an episode"} live!`;
+          prodWatchLiveBtn.hidden = false;
+        } else {
+          prodLivePill.className = "badge";
+          prodLivePill.textContent = latestSavedRun ? "Latest Run Replay" : "Showcase Monitor";
+          prodPublicSummary.textContent = latestSavedRun
+            ? `Latest recorded run: ${latestSavedRun.title || latestSavedRun.episode_id} (${latestSavedRun.status || "DONE"}) — click Replay to watch the agents iterate.`
+            : "No recorded autonomous runs archived yet. When the owner triggers a run, it broadcasts live and archives here for replay.";
+          prodWatchLiveBtn.hidden = true;
+        }
+
+        if (recent.length) {
+          prodReplayPicker.replaceChildren();
+          for (const r of recent) {
+            prodReplayPicker.appendChild(
+              el("option", { value: r.run_id }, `${r.title || r.episode_id} · ${r.status || "DONE"} (${r.event_count} events)`)
+            );
+          }
+          prodReplayPicker.hidden = false;
+          prodReplayBtn.hidden = false;
+        } else if (latestSavedRun) {
+          prodReplayPicker.hidden = true;
+          prodReplayBtn.hidden = false;
+        } else {
+          prodReplayPicker.hidden = true;
+          prodReplayBtn.hidden = true;
+        }
+      } catch {}
+    }
+
+    function watchLiveProduction() {
+      if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+      replayCancelToken++;
+      resetProdPipeline();
+      prodActiveAgent.textContent = "LIVE";
+      prodProgressLabel.textContent = "Connected to live Agent Factory broadcast…";
+      liveEventSource = new EventSource("/api/production/live");
+      liveEventSource.onmessage = (msg) => {
+        try {
+          const ev = JSON.parse(msg.data);
+          applyProductionStreamEvent(ev);
+          if (ev.type === "result") {
+            stopProdTimer();
+            liveEventSource.close();
+            liveEventSource = null;
+          }
+        } catch {}
+      };
+      liveEventSource.onerror = () => {
+        stopProdTimer();
+        if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+      };
+    }
+
+    async function replayProductionRun() {
+      if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+      const token = ++replayCancelToken;
+      let runData = latestSavedRun;
+      if (!prodReplayPicker.hidden && prodReplayPicker.value) {
+        try {
+          const res = await fetch(`/api/production/runs/${encodeURIComponent(prodReplayPicker.value)}`);
+          if (res.ok) runData = (await res.json()).run;
+        } catch {}
+      }
+      if (!runData || !(runData.events || []).length) return;
+      resetProdPipeline();
+      stopProdTimer();
+      prodActiveAgent.textContent = "Replay";
+      prodProgressLabel.textContent = `Replaying ${runData.title || runData.episode_id}…`;
+      for (const ev of runData.events) {
+        if (token !== replayCancelToken) return;
+        applyProductionStreamEvent(ev);
+        if (ev.elapsed_s != null) prodTimer.textContent = `${ev.elapsed_s}s · ${prodCurrentPct}%`;
+        const delay = ev.type === "production_log" ? 55 : 420;
+        await new Promise((r) => setTimeout(r, delay));
+      }
+    }
+
+    prodWatchLiveBtn.addEventListener("click", () => watchLiveProduction());
+    prodReplayBtn.addEventListener("click", () => replayProductionRun());
+
+    // -------------------------------------------------------------------------
+    // Owner Google Sign-In & Read-Only Public Mode
+    // -------------------------------------------------------------------------
+    const authControls = document.getElementById("auth-controls");
+    const ownerSignInBtn = document.getElementById("owner-signin-btn");
+    const ownerBadge = document.getElementById("owner-badge");
+    const ownerSignOutBtn = document.getElementById("owner-signout-btn");
+    const ownerAuthModal = document.getElementById("owner-auth-modal");
+    const googleSignInSlot = document.getElementById("google-signin-slot");
+    const ownerAuthMsg = document.getElementById("owner-auth-msg");
+    let authState = { is_admin: true, email: null, public_mode: false, google_client_id: "" };
+
+    function applyAuthUI() {
+      document.body.dataset.readonly = authState.is_admin ? "false" : "true";
+      if (!authState.public_mode) {
+        authControls.hidden = true;
+        return;
+      }
+      authControls.hidden = false;
+      ownerSignInBtn.hidden = authState.is_admin;
+      ownerBadge.hidden = !authState.is_admin;
+      ownerSignOutBtn.hidden = !authState.is_admin;
+      if (authState.is_admin) {
+        ownerBadge.textContent = authState.email || "Owner";
+      }
+      if (!authState.is_admin && !ideationView.hidden) {
+        setView("seasons");
+      }
+    }
+
+    async function handleGoogleCredentialResponse(resp) {
+      ownerAuthMsg.hidden = false;
+      ownerAuthMsg.textContent = "Verifying Google account…";
+      try {
+        const r = await fetch("/api/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: resp.credential }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || r.statusText);
+        authState.is_admin = true;
+        authState.email = data.email;
+        applyAuthUI();
+        ownerAuthModal.close();
+      } catch (err) {
+        ownerAuthMsg.textContent = `Sign-in rejected: ${err.message}`;
+      }
+    }
+
+    function renderGoogleSignInButton() {
+      googleSignInSlot.replaceChildren();
+      if (!authState.google_client_id) {
+        googleSignInSlot.appendChild(el("div", { class: "meta" }, "GOOGLE_OAUTH_CLIENT_ID is not configured on this server."));
+        return;
+      }
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: authState.google_client_id,
+          callback: handleGoogleCredentialResponse,
+        });
+        window.google.accounts.id.renderButton(googleSignInSlot, {
+          theme: "filled_black",
+          size: "large",
+          shape: "pill",
+          text: "signin_with",
+        });
+      } else {
+        googleSignInSlot.appendChild(el("div", { class: "meta" }, "Loading Google Sign-In…"));
+        setTimeout(renderGoogleSignInButton, 400);
+      }
+    }
+
+    ownerSignInBtn.addEventListener("click", () => {
+      ownerAuthMsg.hidden = true;
+      ownerAuthModal.showModal();
+      renderGoogleSignInButton();
+    });
+    document.getElementById("owner-auth-close-btn").addEventListener("click", () => ownerAuthModal.close());
+    ownerSignOutBtn.addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST" });
+      await initAuth();
+    });
+
+    async function initAuth() {
+      try {
+        const res = await fetch("/api/auth/status");
+        if (res.ok) authState = await res.json();
+      } catch {}
+      applyAuthUI();
+    }
+
+    initAuth();
     renderArchitecture();
     loadSeasons();
     loadEpisodes();

@@ -7,9 +7,11 @@ from google.adk.agents import LlmAgent, LoopAgent
 from google.adk.tools import ToolContext
 
 from .config import DIRECTOR_MODEL, MAX_RETRY_CAP, QA_MODEL
+from .production_loop import run_episode_production
 from .tools import (
     assemble_and_hook,
     evaluate_episode_video,
+    evaluate_music_options,
     evaluate_shot_takes,
     evaluate_signals,
     extract_frame_strip,
@@ -21,8 +23,12 @@ from .tools import (
     lock_episode,
     log_qa_run,
     make_refs,
+    patch_music_options,
+    patch_shot_prompt,
     render_takes,
+    select_music,
     select_take,
+    stitch_nomusic,
     upsert_episode_state,
 )
 
@@ -65,17 +71,18 @@ director_agent = LlmAgent(
     instruction=(
         "You are the Director & Casting Lead for 終電 Last Train Stories.\n"
         "1. Read season/character continuity from BigQuery (`get_season_context`).\n"
-        "2. Generate reference frames with `make_refs` and pause at `REF_GATE` for human approval.\n"
-        "3. Render shots using `render_takes(episode_json, shot_number, takes=3)`.\n"
+        "2. Generate reference frames with `make_refs` if not already present.\n"
+        "3. Render shots sequentially (1..4) using `render_takes(episode_json, shot_number, takes=3)`.\n"
         "4. If QA rejected the previous attempt, incorporate the exact house rules "
-        "(LIPS_SILENT, NOBODY_ELSE, DOORS_SHUT) and delegate script/prompt edits via "
-        "`invoke_showrunner_agent` before re-rendering.\n"
+        "(LIPS_SILENT, NOBODY_ELSE, DOORS_SHUT) and apply a fast in-loop prompt fix via "
+        "`patch_shot_prompt` before re-rendering.\n"
         "5. Never modify files inside pipeline/ directly."
     ),
     tools=[
         get_season_context,
         make_refs,
         render_takes,
+        patch_shot_prompt,
         invoke_showrunner_agent,
         upsert_episode_state,
     ],
@@ -129,28 +136,34 @@ root_agent = LlmAgent(
     name="shuden_factory_orchestrator",
     model=DIRECTOR_MODEL,
     description=(
-        "Top-level orchestrator for the Shuden Stories Agent Factory. Coordinates "
-        "the antigravity-preview-09-2026 Showrunner, BigQuery storyline bible, "
-        "the bounded Director <-> QA loop, music/hook assembly, and human creative gates."
+        "Top-level orchestrator for the Shuden Stories Agent Factory. Autonomously "
+        "produces shots 1..4 with bounded QA retries, evaluates and selects the best "
+        "Lyria score, stitches the final Short with captions & hook, and pauses at "
+        "FINAL_GATE for human approval."
     ),
     instruction=(
         "You are the Shuden Stories Agent Factory Orchestrator (GCP project: shuden-stories).\n"
-        "Manage episodes through: DRAFT -> SCRIPT_GATE -> REFS -> REF_GATE -> SHOTS -> "
-        "QA_LOOP (max 5 retries, else ESCALATED) -> MUSIC -> MUSIC_GATE -> FINALIZE -> FINAL_GATE -> LOCKED.\n"
-        "- Query `get_season_context` and `get_top_hooks` before briefing the Showrunner.\n"
-        "- Delegate writing seasons/s5_*.py and opening PRs to `invoke_showrunner_agent` "
-        "(antigravity-preview-09-2026).\n"
-        "- Delegate shot rendering and QA iteration to `shot_production_loop`.\n"
-        "- Always pause and update BigQuery state via `upsert_episode_state` at creative gates "
-        "(SCRIPT_GATE, REF_GATE, MUSIC_GATE, FINAL_GATE) for approval in the Cloud Run Web UI.\n"
-        "- Once music is picked, run `assemble_and_hook`; once final cut is approved, run `lock_episode`."
+        "Run episodes autonomously end-to-end until FINAL_GATE:\n"
+        "- Prefer `run_episode_production(episode_json, ...)` to execute the full autonomous "
+        "loop: sequential shots 1..4 (render -> 4-stage video_eval -> Director prompt rewrite "
+        "retries up to 5x -> promote) -> stitch_nomusic -> Lyria music_options -> Gemini 4 Neon "
+        "Music Critic selection -> assemble_and_hook -> full-episode video_eval -> FINAL_GATE.\n"
+        "- Do NOT pause for manual per-shot approval or manual MUSIC_GATE selection.\n"
+        "- Pause at FINAL_GATE so the human reviews the finished stitched 30s Short with music "
+        "in the Web UI.\n"
+        "- Once the human approves at FINAL_GATE, run `lock_episode`."
     ),
     tools=[
+        run_episode_production,
         get_season_context,
         get_top_hooks,
         upsert_episode_state,
         invoke_showrunner_agent,
+        stitch_nomusic,
         generate_music_options,
+        patch_music_options,
+        evaluate_music_options,
+        select_music,
         assemble_and_hook,
         lock_episode,
     ],

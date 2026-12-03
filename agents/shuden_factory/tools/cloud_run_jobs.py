@@ -1,11 +1,120 @@
 """Tools that dispatch the containerized shuden-render-worker Cloud Run Job."""
 from __future__ import annotations
 
+import json
+import pathlib
 from typing import Any
 
-from google.cloud import run_v2
+from google.cloud import run_v2, storage
 
 from ..config import GCP_REGION, GCS_BUCKET, PROJECT_ID, RENDER_JOB_NAME
+
+PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[3] / "pipeline"
+
+
+def _ep_stem(episode_json: str) -> str:
+    return pathlib.Path(episode_json).stem
+
+
+def _gcs_list_uris(prefix: str, suffix: str = "") -> list[str]:
+    client = storage.Client(project=PROJECT_ID)
+    bucket = client.bucket(GCS_BUCKET)
+    uris: list[str] = []
+    for blob in bucket.list_blobs(prefix=prefix):
+        if blob.name.endswith("/"):
+            continue
+        if suffix and not blob.name.endswith(suffix):
+            continue
+        uris.append(f"gs://{GCS_BUCKET}/{blob.name}")
+    return sorted(uris)
+
+
+def list_shot_takes(episode_json: str, shot_number: int) -> list[str]:
+    """List rendered GCS take URIs for a given episode shot."""
+    stem = _ep_stem(episode_json)
+    prefix = f"output/{stem}/takes/shot{shot_number:02d}_take"
+    return _gcs_list_uris(prefix, suffix=".mp4")
+
+
+def list_music_previews(episode_json: str) -> list[str]:
+    """List rendered GCS music preview MP4 URIs for an episode."""
+    stem = _ep_stem(episode_json)
+    prefix = f"output/{stem}/music_options/preview_"
+    return _gcs_list_uris(prefix, suffix=".mp4")
+
+
+def patch_shot_prompt(
+    episode_json: str,
+    shot_number: int,
+    revised_prompt: str = "",
+    revised_audio: str = "",
+    mute: bool | None = None,
+    rules_applied: list[str] | None = None,
+) -> dict[str, Any]:
+    """Patch a single shot's prompt/audio in GCS output/<ep>/episode_working.json for in-loop retries."""
+    stem = _ep_stem(episode_json)
+    client = storage.Client(project=PROJECT_ID)
+    bucket = client.bucket(GCS_BUCKET)
+    blob = bucket.blob(f"output/{stem}/episode_working.json")
+
+    if blob.exists():
+        ep = json.loads(blob.download_as_text(encoding="utf-8"))
+    else:
+        local_path = PIPELINE_DIR / episode_json
+        if not local_path.exists():
+            raise FileNotFoundError(f"Episode JSON not found: {local_path}")
+        ep = json.loads(local_path.read_text(encoding="utf-8"))
+
+    shots = ep.get("shots", [])
+    idx = shot_number - 1
+    if idx < 0 or idx >= len(shots):
+        raise ValueError(f"shot_number={shot_number} out of range (1..{len(shots)})")
+
+    shot = shots[idx]
+    if revised_prompt:
+        shot["prompt"] = revised_prompt
+    if revised_audio:
+        shot["audio"] = revised_audio
+    if mute is not None:
+        shot["mute"] = mute
+    if rules_applied:
+        shot["rules_applied"] = list(rules_applied)
+
+    blob.upload_from_string(
+        json.dumps(ep, indent=2, ensure_ascii=False),
+        content_type="application/json",
+    )
+    return {
+        "status": "PATCHED",
+        "episode_working_uri": f"gs://{GCS_BUCKET}/output/{stem}/episode_working.json",
+        "shot_number": shot_number,
+        "rules_applied": rules_applied or [],
+    }
+
+
+def patch_music_options(episode_json: str, music_options: dict[str, str]) -> dict[str, Any]:
+    """Update music_options in GCS output/<ep>/episode_working.json for an autonomous music retry round."""
+    stem = _ep_stem(episode_json)
+    client = storage.Client(project=PROJECT_ID)
+    bucket = client.bucket(GCS_BUCKET)
+    blob = bucket.blob(f"output/{stem}/episode_working.json")
+
+    if blob.exists():
+        ep = json.loads(blob.download_as_text(encoding="utf-8"))
+    else:
+        local_path = PIPELINE_DIR / episode_json
+        ep = json.loads(local_path.read_text(encoding="utf-8"))
+
+    ep["music_options"] = dict(music_options)
+    blob.upload_from_string(
+        json.dumps(ep, indent=2, ensure_ascii=False),
+        content_type="application/json",
+    )
+    return {
+        "status": "PATCHED",
+        "episode_working_uri": f"gs://{GCS_BUCKET}/output/{stem}/episode_working.json",
+        "option_keys": list(music_options.keys()),
+    }
 
 
 def _run_worker_job(env_overrides: dict[str, str], wait: bool = True) -> dict[str, Any]:
@@ -52,8 +161,8 @@ def make_refs(season_code: str, episode_numbers: list[int]) -> dict[str, Any]:
 
 
 def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[str, Any]:
-    """Render N takes of a specific shot for an episode JSON (e.g. 'episodes/lasttrain_s5e01_slug.json')."""
-    return _run_worker_job(
+    """Render N takes of a specific shot for an episode JSON and return the rendered GCS take URIs."""
+    res = _run_worker_job(
         {
             "JOB_ACTION": "render_takes",
             "EPISODE_JSON": episode_json,
@@ -61,6 +170,12 @@ def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[st
             "TAKES": str(takes),
         }
     )
+    if res.get("status") == "SUCCEEDED":
+        try:
+            res["take_gcs_uris"] = list_shot_takes(episode_json, shot_number)
+        except Exception:  # noqa: BLE001
+            res["take_gcs_uris"] = []
+    return res
 
 
 def inspect_take(episode_json: str, take_rel_path: str) -> dict[str, Any]:
@@ -86,14 +201,54 @@ def select_take(episode_json: str, shot_number: int, take_rel_path: str) -> dict
     )
 
 
+def stitch_nomusic(episode_json: str) -> dict[str, Any]:
+    """Stitch the 4 selected shots into output/<ep>/<ep>_nomusic.mp4 in GCS before music generation."""
+    res = _run_worker_job(
+        {
+            "JOB_ACTION": "stitch_nomusic",
+            "EPISODE_JSON": episode_json,
+        }
+    )
+    if res.get("status") == "SUCCEEDED":
+        stem = _ep_stem(episode_json)
+        res["nomusic_gcs_uri"] = f"gs://{GCS_BUCKET}/output/{stem}/{stem}_nomusic.mp4"
+    return res
+
+
 def generate_music_options(episode_json: str) -> dict[str, Any]:
-    """Generate Lyria music option previews for human selection in the Web UI."""
-    return _run_worker_job(
+    """Generate Lyria music option previews and return their GCS preview URIs."""
+    res = _run_worker_job(
         {
             "JOB_ACTION": "music_options",
             "EPISODE_JSON": episode_json,
         }
     )
+    if res.get("status") == "SUCCEEDED":
+        try:
+            res["preview_gcs_uris"] = list_music_previews(episode_json)
+        except Exception:  # noqa: BLE001
+            res["preview_gcs_uris"] = []
+    return res
+
+
+def select_music(
+    episode_json: str,
+    option_key: str,
+    music_volume: float | None = None,
+) -> dict[str, Any]:
+    """Promote the winning Lyria music option (opt_<key>.mp3) to output/<ep>/<ep>_music.mp3 in GCS."""
+    env = {
+        "JOB_ACTION": "select_music",
+        "EPISODE_JSON": episode_json,
+        "OPTION_KEY": option_key,
+    }
+    if music_volume is not None:
+        env["MUSIC_VOLUME"] = f"{float(music_volume):.2f}"
+    res = _run_worker_job(env)
+    if res.get("status") == "SUCCEEDED":
+        stem = _ep_stem(episode_json)
+        res["music_gcs_uri"] = f"gs://{GCS_BUCKET}/output/{stem}/{stem}_music.mp3"
+    return res
 
 
 def assemble_and_hook(episode_json: str, viewer_runs: int = 3) -> dict[str, Any]:

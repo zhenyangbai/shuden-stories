@@ -98,10 +98,25 @@ if __name__ == "__main__":
             raw_char = re.sub(r"Voice:[^.]*\.", "", raw_char)
         engine.CHARACTER = (raw_char + " " + (JP_VOICE_RULE if has_line else SILENT_VOICE_RULE)).strip()
         engine.AUDIO_RULE = engine_cast.VOICE_AUDIO_RULE if has_line else SILENT_AUDIO_RULE
-        if i == 0 and ep_.get("first_frame") and len(a) >= 3 and a[2] is None:
-            # shot 1 starts on a given image (normally the scene reference), so its framing matches the later shots
-            a = (a[0], a[1], engine.ROOT / ep_["first_frame"]) + tuple(a[3:])
-            print(f"  shot 1 starts on {ep_['first_frame']}")
+        sh_spec = ep_["shots"][i]
+        if len(a) >= 3:
+            prev_f = a[2]
+            next_f = a[3] if len(a) >= 4 else None
+            if prev_f is None and sh_spec.get("first_frame"):
+                p = engine.ROOT / sh_spec["first_frame"]
+                if p.exists():
+                    prev_f = p
+                    print(f"  shot {i + 1} starts on {sh_spec['first_frame']}")
+            elif i == 0 and ep_.get("first_frame") and prev_f is None:
+                # shot 1 starts on a given image (normally the scene reference), so its framing matches the later shots
+                prev_f = engine.ROOT / ep_["first_frame"]
+                print(f"  shot 1 starts on {ep_['first_frame']}")
+            if next_f is None and sh_spec.get("last_frame"):
+                p = engine.ROOT / sh_spec["last_frame"]
+                if p.exists():
+                    next_f = p
+                    print(f"  shot {i + 1} ends on {sh_spec['last_frame']}")
+            a = (a[0], a[1], prev_f, next_f) + tuple(a[4:])
         model_before = engine.VIDEO_MODEL
         if ep_["shots"][i].get("video_model"):   # per-shot override, e.g. 1.1 holds a locked start frame more exactly
             engine.VIDEO_MODEL = ep_["shots"][i]["video_model"]
@@ -124,13 +139,20 @@ if __name__ == "__main__":
         import shutil
         out_dir = engine.ROOT / "output" / name
         tdir = out_dir / "takes"; tdir.mkdir(parents=True, exist_ok=True)
-        sn = f"shot{len(ep['shots']):02d}"   # takes of the LAST shot in the (possibly --shots-truncated) episode
+        only_shot = None
+        if "--only" in sys.argv:
+            only_shot = int(sys.argv[sys.argv.index("--only") + 1])
+        sn = f"shot{(only_shot or len(ep['shots'])):02d}"   # takes of --only K or the LAST shot in the episode
         start = len(list(tdir.glob(f"{sn}_take*.mp4")))
         for t in range(1, takes + 1):
             shot = out_dir / f"{sn}.mp4"
             if shot.exists():
                 shot.replace(out_dir / f"{sn}_before_takes.mp4")
-            engine.main()
+            try:
+                engine.main()
+            except SystemExit:
+                if not shot.exists():
+                    raise
             shutil.copy(shot, tdir / f"{sn}_take{start + t}.mp4")
             print(f"TAKE_SAVED {sn}_take{start + t}.mp4")
         import tts   # make the voice-over files too, so previews can include them

@@ -27,21 +27,21 @@ def get_season_context(season_code: str) -> dict[str, Any]:
     season_rows = [
         dict(r)
         for r in client.query(
-            f"SELECT * FROM {_table('seasons')} WHERE season_code = @season_code",
+            f"SELECT * FROM {_table('seasons')} WHERE season_id = @season_code",
             job_config=cfg,
         ).result()
     ]
     char_rows = [
         dict(r)
         for r in client.query(
-            f"SELECT * FROM {_table('characters')} WHERE @season_code IN UNNEST(season_codes)",
+            f"SELECT * FROM {_table('characters')} WHERE season_id = @season_code",
             job_config=cfg,
         ).result()
     ]
     ep_rows = [
         dict(r)
         for r in client.query(
-            f"SELECT * FROM {_table('episodes')} WHERE season_code = @season_code ORDER BY ep_number",
+            f"SELECT * FROM {_table('episodes')} WHERE season_id = @season_code ORDER BY episode_number",
             job_config=cfg,
         ).result()
     ]
@@ -62,8 +62,11 @@ def upsert_episode_state(
     synopsis: str = "",
     hook_text: str = "",
     pr_url: str = "",
+    final_gcs_uri: str = "",
+    music_pick: str = "",
+    music_volume: float | None = None,
 ) -> dict[str, Any]:
-    """Insert or update an episode's production state in BigQuery."""
+    """Insert or update an episode's production state in BigQuery (aligned with live episodes schema)."""
     client = _client()
     sql = f"""
     MERGE {_table('episodes')} T
@@ -71,15 +74,17 @@ def upsert_episode_state(
     ON T.episode_id = S.episode_id
     WHEN MATCHED THEN
       UPDATE SET
-        title = @title,
-        state = @state,
-        synopsis = IF(@synopsis != '', @synopsis, T.synopsis),
+        title = IF(@title != '', @title, T.title),
+        status = @state,
+        style_text = IF(@synopsis != '', @synopsis, T.style_text),
         hook_text = IF(@hook_text != '', @hook_text, T.hook_text),
-        pr_url = IF(@pr_url != '', @pr_url, T.pr_url),
+        final_gcs_uri = IF(@final_gcs_uri != '', @final_gcs_uri, T.final_gcs_uri),
+        music_prompt = IF(@music_pick != '', @music_pick, T.music_prompt),
+        music_volume = IF(@music_volume IS NOT NULL, @music_volume, T.music_volume),
         updated_at = CURRENT_TIMESTAMP()
     WHEN NOT MATCHED THEN
-      INSERT (episode_id, season_code, ep_number, slug, title, synopsis, hook_text, state, pr_url)
-      VALUES (@episode_id, @season_code, @ep_number, @slug, @title, @synopsis, @hook_text, @state, @pr_url)
+      INSERT (episode_id, season_id, episode_number, slug, title, style_text, hook_text, status, final_gcs_uri, music_prompt, music_volume)
+      VALUES (@episode_id, @season_code, @ep_number, @slug, @title, @synopsis, @hook_text, @state, @final_gcs_uri, @music_pick, @music_volume)
     """
     cfg = bigquery.QueryJobConfig(
         query_parameters=[
@@ -91,11 +96,13 @@ def upsert_episode_state(
             bigquery.ScalarQueryParameter("synopsis", "STRING", synopsis),
             bigquery.ScalarQueryParameter("hook_text", "STRING", hook_text),
             bigquery.ScalarQueryParameter("state", "STRING", state),
-            bigquery.ScalarQueryParameter("pr_url", "STRING", pr_url),
+            bigquery.ScalarQueryParameter("final_gcs_uri", "STRING", final_gcs_uri),
+            bigquery.ScalarQueryParameter("music_pick", "STRING", music_pick),
+            bigquery.ScalarQueryParameter("music_volume", "FLOAT64", music_volume),
         ]
     )
     client.query(sql, job_config=cfg).result()
-    return {"episode_id": episode_id, "state": state}
+    return {"episode_id": episode_id, "state": state, "final_gcs_uri": final_gcs_uri}
 
 
 def log_qa_run(

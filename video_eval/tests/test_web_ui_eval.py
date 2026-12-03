@@ -73,3 +73,48 @@ def test_submit_eval_run_endpoint() -> None:
         assert res.status_code == 200
         assert res.json()["report"]["run_id"] == "run-999"
         mock_sub.assert_called_once()
+
+
+def test_public_readonly_blocks_posts_and_allows_owner_cookie(monkeypatch) -> None:
+    import auth as web_auth
+
+    monkeypatch.setenv("PUBLIC_READ_ONLY", "true")
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "test-client.apps.googleusercontent.com")
+
+    # 1. Public visitor: GET /api/auth/status shows read-only, POSTs return 401
+    st = client.get("/api/auth/status")
+    assert st.status_code == 200
+    assert st.json()["is_admin"] is False
+    assert st.json()["public_mode"] is True
+
+    for path, body in (
+        ("/api/eval/run", {"video_gcs_uri": "gs://shuden-stories-media/a.mp4", "mode": "take"}),
+        ("/api/production/run/stream", {"episode_json": "episodes/ep1.json"}),
+        ("/api/ideation/season-pitch", {"concept": "A quiet train romance in Kyoto"}),
+    ):
+        r = client.post(path, json=body)
+        assert r.status_code == 401, f"Expected 401 for public POST {path}, got {r.status_code}"
+
+    # 2. Non-owner Google account -> 403 Forbidden
+    with patch.object(
+        web_auth.id_token,
+        "verify_oauth2_token",
+        return_value={"email": "stranger@gmail.com", "email_verified": True, "name": "Stranger"},
+    ):
+        r_bad = client.post("/api/auth/google", json={"credential": "x" * 30})
+        assert r_bad.status_code == 403
+
+    # 3. Allowlisted owner email -> sets HttpOnly session cookie & unlocks admin status
+    for owner_email in ("zhenyang.bai@gmail.com", "admin@zhenyangbai.altostrat.com"):
+        with patch.object(
+            web_auth.id_token,
+            "verify_oauth2_token",
+            return_value={"email": owner_email, "email_verified": True, "name": "Owner"},
+        ):
+            r_ok = client.post("/api/auth/google", json={"credential": "y" * 30})
+            assert r_ok.status_code == 200
+            assert r_ok.json()["is_admin"] is True
+            assert r_ok.json()["email"] == owner_email
+            st_admin = client.get("/api/auth/status")
+            assert st_admin.json()["is_admin"] is True
+            client.post("/api/auth/logout")

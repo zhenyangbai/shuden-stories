@@ -179,7 +179,9 @@ def _fallback_calibrate(
             else:
                 hits = [i for i in all_issues if i.severity == "critical"]
 
-            prob_defect = min(0.95, 0.12 + 0.38 * len(hits))
+            crit_hits = sum(1 for i in hits if i.severity == "critical")
+            high_hits = sum(1 for i in hits if i.severity == "high")
+            prob_defect = min(0.95, 0.10 + 0.48 * crit_hits + 0.25 * high_hits)
             prob = prob_defect if fail_on_true else (1.0 - prob_defect)
             passed = (prob < cfg.hard_gate_fail_prob) if fail_on_true else (prob >= cfg.hard_gate_fail_prob)
             confidence = round(min(0.92, max(0.55, abs(prob - 0.5) * 1.8)), 3)
