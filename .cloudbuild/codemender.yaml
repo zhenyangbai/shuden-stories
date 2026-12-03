@@ -72,19 +72,30 @@ steps:
 
         REPORT_FILE="/tmp/codemender.sarif"
         echo "==> Running CodeMender scan: cm find . $${DIFF_ARGS[*]:-} --fail-on=${_FAIL_ON} --format=sarif --output=$$REPORT_FILE"
-        set +e
-        "$$CM_DIR/cm" find . \
-          $${DIFF_ARGS[@]+"$${DIFF_ARGS[@]}"} \
-          --yes \
-          --plain \
-          --sandbox=false \
-          --bypass-warning \
-          --duration="${_DURATION}" \
-          --fail-on="${_FAIL_ON}" \
-          --format=sarif \
-          --output="$$REPORT_FILE"
-        CM_EXIT=$$?
-        set -e
+        CM_EXIT=0
+        for ATTEMPT in 1 2; do
+          set +e
+          "$$CM_DIR/cm" find . \
+            $${DIFF_ARGS[@]+"$${DIFF_ARGS[@]}"} \
+            --yes \
+            --plain \
+            --sandbox=false \
+            --bypass-warning \
+            --duration="${_DURATION}" \
+            --fail-on="${_FAIL_ON}" \
+            --format=sarif \
+            --output="$$REPORT_FILE"
+          CM_EXIT=$$?
+          set -e
+          # Exit 0 = clean pass, Exit 1 = blocking vulnerabilities found (do not retry)
+          if [ "$$CM_EXIT" -eq 0 ] || [ "$$CM_EXIT" -eq 1 ]; then
+            break
+          fi
+          if [ "$$ATTEMPT" -lt 2 ]; then
+            echo "==> Transient CodeMender error (exit $$CM_EXIT); retrying in 5s..."
+            sleep 5
+          fi
+        done
 
         if [ -f "$$REPORT_FILE" ]; then
           DEST="gs://${_REPORT_BUCKET}/${_REPORT_PREFIX}/$$SHA-${BUILD_ID}.sarif"
