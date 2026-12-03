@@ -24,8 +24,6 @@ triggers:
     eventType: push
     includedGitRefs: ^(refs/heads/)?main$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
-    substitutions:
-      _SCAN_MODE: push
     disabled: false
 
   - name: codemender-scan-on-pr
@@ -34,6 +32,4 @@ triggers:
     eventType: pull_request
     includedGitRefs: ^(refs/heads/)?main$
     serviceAccount: projects/shuden-stories/serviceAccounts/875244194976-compute@developer.gserviceaccount.com
-    substitutions:
-      _SCAN_MODE: pr
     disabled: false
