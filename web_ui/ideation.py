@@ -1,0 +1,350 @@
+"""Writers' Room / Ideation Studio backend for Shuden Stories.
+
+Uses Vertex AI (global) gemini-3.8-flash for structured season/character/background/storyline
+generation and gemini-nano-banana-2.1 for visual concept stills stored in GCS, with
+one-click persistence into BigQuery shuden_stories (seasons, characters, episodes).
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from typing import Any
+
+from google import genai
+from google.cloud import bigquery, storage
+from google.genai import types
+
+from services import BQ_DATASET, GCS_BUCKET, PROJECT_ID, _bq, _sign_blob_url, _table
+
+TEXT_MODEL = "gemini-3.8-flash"
+IMAGE_MODEL = "gemini-nano-banana-2.1"
+
+HOUSE_LOOK = (
+    "Photorealistic live-action Japanese TV drama, shot on a digital cinema camera with a vintage 35mm prime lens, "
+    "Kodak Portra 400 film aesthetic, warm natural skin tones, soft organic grain, shallow depth of field, "
+    "understated independent Japanese cinema mood, no readable text, no signage, no watermarks."
+)
+
+
+def _genai_client() -> genai.Client:
+    return genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    return slug[:32] or "item"
+
+
+def _existing_seasons_summary() -> str:
+    try:
+        rows = list(
+            _bq().query(
+                f"SELECT season_id, title, title_ja, leads FROM {_table('seasons')} ORDER BY season_number ASC"
+            ).result()
+        )
+        if not rows:
+            return "(none yet)"
+        return "\n".join(
+            f"- {r.season_id}: {r.title} ({r.title_ja or ''}) — leads: {', '.join(r.leads or [])}"
+            for r in rows
+        )
+    except Exception:
+        return "(unavailable)"
+
+
+def generate_season_pitch(
+    concept: str,
+    season_number: int = 6,
+    mood: str = "",
+    episode_count: int = 10,
+) -> dict[str, Any]:
+    """Generate a full structured season pitch: characters, backgrounds, and 10-episode storyline."""
+    existing = _existing_seasons_summary()
+    season_id = f"s{season_number}"
+    prompt = f"""You are the Head Showrunner for 終電 Last Train Stories — quiet, photorealistic Japanese live-action vertical (9:16) micro-dramas for YouTube Shorts / TikTok / Instagram. Each episode is ~32 seconds (4 shots x 8s), Japanese dialogue with English captions, intimate and understated.
+
+EXISTING SEASONS (do NOT repeat these titles, character names, or core settings):
+{existing}
+
+USER BRAINSTORM BRIEF:
+- Target Season: Season {season_number} ({season_id})
+- Concept / Idea: {concept}
+- Desired Mood / Lighting: {mood or "Warm, nostalgic, cinematic Japanese indie drama"}
+- Episode Count: {episode_count}
+
+Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching this exact schema:
+{{
+  "season_id": "{season_id}",
+  "season_number": {season_number},
+  "title": "English season title (e.g. The Night Ferry)",
+  "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
+  "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
+  "theme": "One-sentence thematic premise",
+  "arc_summary": "2-3 sentence emotional arc across the {episode_count} episodes",
+  "season_mood": "Time of year, weather, lighting, and colour palette",
+  "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
+  "characters": [
+    {{
+      "character_id": "lowercase_slug",
+      "name": "First name (Romanized Japanese)",
+      "age": 26,
+      "role": "Lead / Supporting role",
+      "visual_description": "Detailed photorealistic face, hair, expression, build",
+      "wardrobe": "Consistent iconic outfit carried across the season",
+      "voice_profile": "Soft/low/warm voice timbre for Gemini Omni",
+      "portrait_prompt": "Head-and-shoulders studio casting portrait prompt on light-grey seamless background, plain white tee, 85mm cinema lens, natural skin texture, no text"
+    }}
+  ],
+  "backgrounds": [
+    {{
+      "location_id": "lowercase_slug",
+      "name": "Location name",
+      "setting_description": "Locked-off 9:16 vertical framing description, props, atmosphere, empty of extras",
+      "lighting_mood": "Specific time of day, practical lights, weather",
+      "background_prompt": "Photorealistic vertical 9:16 empty set still prompt for Nano Banana (no people, no readable text or signs)"
+    }}
+  ],
+  "episodes": [
+    {{
+      "ep_number": 1,
+      "slug": "short_slug",
+      "title": "Ep 1: Short evocative title",
+      "location_id": "matching location_id from backgrounds",
+      "hook_text": "Scroll-stopping first-3-second English hook caption (max 8 words)",
+      "synopsis": "2-sentence beat summary across the 4 shots",
+      "japanese_sample_line": "One memorable spoken Japanese line from this episode",
+      "english_caption": "Matching natural English subtitle"
+    }}
+  ]
+}}"""
+
+    client = _genai_client()
+    resp = client.models.generate_content(
+        model=TEXT_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.85,
+        ),
+    )
+    return json.loads(resp.text)
+
+
+def refine_season_pitch(draft: dict[str, Any], instruction: str) -> dict[str, Any]:
+    """Refine an existing season pitch JSON based on showrunner feedback."""
+    prompt = f"""You are the Head Showrunner for 終電 Last Train Stories.
+Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them.
+
+CREATOR FEEDBACK:
+{instruction}
+
+CURRENT DRAFT JSON:
+{json.dumps(draft, ensure_ascii=False, indent=2)}
+
+Reply ONLY with the updated JSON."""
+
+    client = _genai_client()
+    resp = client.models.generate_content(
+        model=TEXT_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.6,
+        ),
+    )
+    return json.loads(resp.text)
+
+
+def generate_concept_image(
+    kind: str,
+    season_id: str,
+    item_id: str,
+    prompt: str,
+) -> dict[str, str]:
+    """Generate a character portrait (3:4) or background still (9:16) with Nano Banana 2.1 and store in GCS."""
+    ratio = "3:4" if kind == "character" else "9:16"
+    full_prompt = f"{HOUSE_LOOK}\n\n{prompt.strip()}"
+
+    client = _genai_client()
+    resp = client.models.generate_content(
+        model=IMAGE_MODEL,
+        contents=[full_prompt],
+        config=types.GenerateContentConfig(
+            response_modalities=["IMAGE"],
+            image_config=types.ImageConfig(aspect_ratio=ratio),
+        ),
+    )
+    img_bytes = next(
+        p.inline_data.data
+        for p in resp.candidates[0].content.parts
+        if getattr(p, "inline_data", None) and p.inline_data.data
+    )
+
+    safe_season = _slugify(season_id)
+    safe_item = _slugify(item_id)
+    ts = int(time.time())
+    blob_path = f"ideation/{safe_season}/{kind}_{safe_item}_{ts}.png"
+
+    gcs = storage.Client(project=PROJECT_ID)
+    bucket = gcs.bucket(GCS_BUCKET)
+    blob = bucket.blob(blob_path)
+    blob.upload_from_string(img_bytes, content_type="image/png")
+
+    return {
+        "gcs_uri": f"gs://{GCS_BUCKET}/{blob_path}",
+        "signed_url": _sign_blob_url(blob),
+        "aspect_ratio": ratio,
+    }
+
+
+def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
+    """Persist a brainstormed season, its characters, and draft episodes into BigQuery."""
+    bq = _bq()
+    season_id = str(pitch["season_id"]).strip().lower()
+    season_number = int(pitch.get("season_number") or re.sub(r"\D", "", season_id) or 6)
+    characters = pitch.get("characters") or []
+    backgrounds = pitch.get("backgrounds") or []
+    episodes = pitch.get("episodes") or []
+    leads = [str(c.get("name", "")).strip() for c in characters if c.get("name")]
+
+    bg_by_id = {b.get("location_id"): b for b in backgrounds}
+    cover_uri = next((b.get("image_gcs_uri") for b in backgrounds if b.get("image_gcs_uri")), None)
+
+    # 1. Upsert season
+    season_sql = f"""
+    MERGE {_table('seasons')} T
+    USING (SELECT @season_id AS season_id) S
+    ON T.season_id = S.season_id
+    WHEN MATCHED THEN
+      UPDATE SET
+        season_number = @season_number,
+        pipeline_code = @season_id,
+        title = @title,
+        title_ja = @title_ja,
+        tag_label = @tag_label,
+        leads = @leads,
+        episode_count = @episode_count,
+        status = 'IDEATION',
+        cover_gcs_uri = COALESCE(@cover_gcs_uri, T.cover_gcs_uri),
+        updated_at = CURRENT_TIMESTAMP()
+    WHEN NOT MATCHED THEN
+      INSERT (season_id, season_number, pipeline_code, title, title_ja, tag_label, leads, episode_count, final_count, status, cover_gcs_uri, updated_at)
+      VALUES (@season_id, @season_number, @season_id, @title, @title_ja, @tag_label, @leads, @episode_count, 0, 'IDEATION', @cover_gcs_uri, CURRENT_TIMESTAMP())
+    """
+    bq.query(
+        season_sql,
+        job_config=bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter("season_id", "STRING", season_id),
+                bigquery.ScalarQueryParameter("season_number", "INT64", season_number),
+                bigquery.ScalarQueryParameter("title", "STRING", pitch.get("title", season_id)),
+                bigquery.ScalarQueryParameter("title_ja", "STRING", pitch.get("title_ja", "")),
+                bigquery.ScalarQueryParameter("tag_label", "STRING", pitch.get("tag_label", "")),
+                bigquery.ArrayQueryParameter("leads", "STRING", leads),
+                bigquery.ScalarQueryParameter("episode_count", "INT64", len(episodes)),
+                bigquery.ScalarQueryParameter("cover_gcs_uri", "STRING", cover_uri),
+            ]
+        ),
+    ).result()
+
+    # 2. Upsert characters
+    for ch in characters:
+        cid = _slugify(ch.get("character_id") or ch.get("name") or "char")
+        full_desc = f"{ch.get('visual_description', '')} Wardrobe: {ch.get('wardrobe', '')}".strip()
+        ch_sql = f"""
+        MERGE {_table('characters')} T
+        USING (SELECT @character_id AS character_id) S
+        ON T.character_id = S.character_id
+        WHEN MATCHED THEN
+          UPDATE SET
+            name = @name,
+            season_codes = @season_codes,
+            age = @age,
+            visual_description = @visual_description,
+            voice_profile = @voice_profile,
+            portrait_gcs_uri = COALESCE(@portrait_gcs_uri, T.portrait_gcs_uri),
+            updated_at = CURRENT_TIMESTAMP()
+        WHEN NOT MATCHED THEN
+          INSERT (character_id, name, season_codes, age, visual_description, voice_profile, portrait_gcs_uri, relationships_json)
+          VALUES (@character_id, @name, @season_codes, @age, @visual_description, @voice_profile, @portrait_gcs_uri, JSON '{{}}')
+        """
+        bq.query(
+            ch_sql,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("character_id", "STRING", f"{season_id}_{cid}"),
+                    bigquery.ScalarQueryParameter("name", "STRING", ch.get("name", cid)),
+                    bigquery.ArrayQueryParameter("season_codes", "STRING", [season_id]),
+                    bigquery.ScalarQueryParameter("age", "INT64", int(ch.get("age") or 26)),
+                    bigquery.ScalarQueryParameter("visual_description", "STRING", full_desc),
+                    bigquery.ScalarQueryParameter("voice_profile", "STRING", ch.get("voice_profile", "")),
+                    bigquery.ScalarQueryParameter("portrait_gcs_uri", "STRING", ch.get("image_gcs_uri")),
+                ]
+            ),
+        ).result()
+
+    # 3. Upsert draft episodes at SCRIPT_GATE
+    char_blob = " ".join(
+        f"{c.get('name', '').upper()}: {c.get('visual_description', '')} Wardrobe: {c.get('wardrobe', '')}"
+        for c in characters
+    )
+    saved_ep_ids: list[str] = []
+    for ep in episodes:
+        ep_num = int(ep.get("ep_number") or 1)
+        slug = _slugify(ep.get("slug") or ep.get("title") or f"ep{ep_num}")
+        ep_id = f"lasttrain_{season_id}e{ep_num:02d}_{slug}"
+        bg = bg_by_id.get(ep.get("location_id"), {})
+        style_text = (
+            f"SYNOPSIS: {ep.get('synopsis', '')} "
+            f"LOCATION: {bg.get('name', '')} — {bg.get('setting_description', '')} "
+            f"MOOD: {pitch.get('season_mood', '')} "
+            f"SAMPLE LINE: {ep.get('japanese_sample_line', '')} ({ep.get('english_caption', '')})"
+        ).strip()
+        ep_sql = f"""
+        MERGE {_table('episodes')} T
+        USING (SELECT @episode_id AS episode_id) S
+        ON T.episode_id = S.episode_id
+        WHEN MATCHED THEN
+          UPDATE SET
+            title = @title,
+            full_title = @full_title,
+            hook_text = @hook_text,
+            corner_tag = @corner_tag,
+            music_prompt = @music_prompt,
+            character_text = @character_text,
+            style_text = @style_text,
+            first_frame_gcs_uri = COALESCE(@first_frame_gcs_uri, T.first_frame_gcs_uri),
+            updated_at = CURRENT_TIMESTAMP()
+        WHEN NOT MATCHED THEN
+          INSERT (episode_id, season_id, season_number, episode_number, slug, title, full_title, hook_text, corner_tag, resolution, music_prompt, music_volume, character_text, style_text, shot_count, status, first_frame_gcs_uri, updated_at)
+          VALUES (@episode_id, @season_id, @season_number, @episode_number, @slug, @title, @full_title, @hook_text, @corner_tag, '1080p', @music_prompt, 0.24, @character_text, @style_text, 4, 'SCRIPT_GATE', @first_frame_gcs_uri, CURRENT_TIMESTAMP())
+        """
+        bq.query(
+            ep_sql,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("episode_id", "STRING", ep_id),
+                    bigquery.ScalarQueryParameter("season_id", "STRING", season_id),
+                    bigquery.ScalarQueryParameter("season_number", "INT64", season_number),
+                    bigquery.ScalarQueryParameter("episode_number", "INT64", ep_num),
+                    bigquery.ScalarQueryParameter("slug", "STRING", slug),
+                    bigquery.ScalarQueryParameter("title", "STRING", ep.get("title", ep_id)),
+                    bigquery.ScalarQueryParameter("full_title", "STRING", f"{pitch.get('title', season_id)} — {ep.get('title', '')}"),
+                    bigquery.ScalarQueryParameter("hook_text", "STRING", ep.get("hook_text", "")),
+                    bigquery.ScalarQueryParameter("corner_tag", "STRING", pitch.get("tag_label", "")),
+                    bigquery.ScalarQueryParameter("music_prompt", "STRING", pitch.get("default_music", "")),
+                    bigquery.ScalarQueryParameter("character_text", "STRING", char_blob),
+                    bigquery.ScalarQueryParameter("style_text", "STRING", style_text),
+                    bigquery.ScalarQueryParameter("first_frame_gcs_uri", "STRING", bg.get("image_gcs_uri")),
+                ]
+            ),
+        ).result()
+        saved_ep_ids.append(ep_id)
+
+    return {
+        "season_id": season_id,
+        "characters_saved": len(characters),
+        "episodes_saved": len(saved_ep_ids),
+        "episode_ids": saved_ep_ids,
+    }

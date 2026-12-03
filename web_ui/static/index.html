@@ -271,8 +271,8 @@
       margin-top: 0.5rem;
     }
 
-    /* Architecture view */
-    #arch-view {
+    /* Architecture & Writers' Room views */
+    #arch-view, #ideation-view {
       max-width: 1120px;
       margin: 0 auto;
       padding: 1.25rem;
@@ -280,8 +280,58 @@
       flex-direction: column;
       gap: 1rem;
     }
-    #arch-view[hidden], #episodes-view[hidden], .filters[hidden] {
+    #arch-view[hidden], #ideation-view[hidden], #episodes-view[hidden], .filters[hidden] {
       display: none;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+    .concept-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .concept-card img {
+      width: 100%;
+      border-radius: 6px;
+      display: block;
+      background: #000;
+      margin-top: 0.25rem;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+    .status-banner {
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 13px;
     }
     .view-switch {
       display: flex;
@@ -352,6 +402,7 @@
     </div>
     <div class="view-switch">
       <button id="view-episodes-btn" type="button" class="tab" aria-pressed="true">Episodes</button>
+      <button id="view-ideation-btn" type="button" class="tab" aria-pressed="false">Writers' Room</button>
       <button id="view-arch-btn" type="button" class="tab" aria-pressed="false">Architecture</button>
       <button id="refresh-btn" type="button" class="btn">Refresh</button>
     </div>
@@ -373,6 +424,50 @@
       <div class="panel empty">Select an episode to inspect creative gate previews, shots, and QA telemetry.</div>
     </section>
   </main>
+
+  <section id="ideation-view" hidden aria-label="Writers' Room Ideation Studio">
+    <div class="panel">
+      <div class="ep-row" style="margin-bottom:0.65rem;">
+        <div>
+          <h2 style="margin:0;font-size:16px;">Writers' Room — Season Ideation &amp; Concept Studio</h2>
+          <div class="meta">Brainstorm new characters, backgrounds, and 10-episode arcs with Vertex AI (<code>gemini-3.8-flash</code> + <code>gemini-nano-banana-2.1</code>), then save straight to BigQuery.</div>
+        </div>
+        <span class="badge gate">Vertex AI Live</span>
+      </div>
+
+      <form id="ideation-form" style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="form-grid">
+          <div class="field">
+            <label for="idea-season-num">Season Number</label>
+            <input id="idea-season-num" type="number" min="1" max="99" value="6" />
+          </div>
+          <div class="field">
+            <label for="idea-ep-count">Episodes</label>
+            <input id="idea-ep-count" type="number" min="1" max="15" value="10" />
+          </div>
+          <div class="field">
+            <label for="idea-mood">Season / Lighting Mood</label>
+            <input id="idea-mood" type="text" placeholder="e.g. Rainy Kyoto autumn dusk, warm tungsten streetlights" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="idea-concept">Season Concept / Premise</label>
+          <textarea id="idea-concept" rows="3" placeholder="Describe the setting, two strangers or leads, and the quiet emotional tension…"></textarea>
+          <div class="chips">
+            <button type="button" class="tab idea-starter" data-mood="Late-autumn Kyoto rain, amber streetlights, misty glass" data-concept="Two strangers on the last Kyoto night bus keep meeting during an autumn rainy week — a quiet watchmaker and a night-shift florist.">Starter: Kyoto Night Bus</button>
+            <button type="button" class="tab idea-starter" data-mood="Seto Inland Sea twilight, indigo sky, warm cabin deck lamps" data-concept="An overnight ferry between Hiroshima and Matsuyama where a returning ceramicist and a lighthouse technician share instant ramen on the upper deck.">Starter: Overnight Ferry</button>
+            <button type="button" class="tab idea-starter" data-mood="Crisp mountain autumn fog, golden cedar leaves, soft morning sun" data-concept="A small mountain cable car line in Hakone during its final autumn before renovation — the young conductor and a sound-hunting violinist.">Starter: Mountain Cable Car</button>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <button id="idea-generate-btn" type="submit" class="btn primary">Generate Season Pitch</button>
+        </div>
+      </form>
+      <div id="idea-status" class="status-banner" hidden style="margin-top:0.75rem;"></div>
+    </div>
+
+    <div id="idea-workspace" hidden style="display:flex;flex-direction:column;gap:1rem;"></div>
+  </section>
 
   <section id="arch-view" hidden aria-label="System Architecture">
     <div class="panel">
@@ -711,8 +806,10 @@
     // View switcher & interactive Architecture diagram
     const episodesView = document.getElementById("episodes-view");
     const gateFilters = document.getElementById("gate-filters");
+    const ideationView = document.getElementById("ideation-view");
     const archView = document.getElementById("arch-view");
     const viewEpisodesBtn = document.getElementById("view-episodes-btn");
+    const viewIdeationBtn = document.getElementById("view-ideation-btn");
     const viewArchBtn = document.getElementById("view-arch-btn");
 
     const ARCH_SERVICES = [
@@ -842,16 +939,248 @@
     }
 
     function setView(mode) {
-      const isArch = mode === "arch";
-      episodesView.hidden = isArch;
-      gateFilters.hidden = isArch;
-      archView.hidden = !isArch;
-      viewEpisodesBtn.setAttribute("aria-pressed", isArch ? "false" : "true");
-      viewArchBtn.setAttribute("aria-pressed", isArch ? "true" : "false");
+      episodesView.hidden = mode !== "episodes";
+      gateFilters.hidden = mode !== "episodes";
+      ideationView.hidden = mode !== "ideation";
+      archView.hidden = mode !== "arch";
+      viewEpisodesBtn.setAttribute("aria-pressed", mode === "episodes" ? "true" : "false");
+      viewIdeationBtn.setAttribute("aria-pressed", mode === "ideation" ? "true" : "false");
+      viewArchBtn.setAttribute("aria-pressed", mode === "arch" ? "true" : "false");
     }
 
     viewEpisodesBtn.addEventListener("click", () => setView("episodes"));
+    viewIdeationBtn.addEventListener("click", () => setView("ideation"));
     viewArchBtn.addEventListener("click", () => setView("arch"));
+
+    // Writers' Room / Ideation Studio logic
+    const ideaForm = document.getElementById("ideation-form");
+    const ideaSeasonNum = document.getElementById("idea-season-num");
+    const ideaEpCount = document.getElementById("idea-ep-count");
+    const ideaMood = document.getElementById("idea-mood");
+    const ideaConcept = document.getElementById("idea-concept");
+    const ideaGenerateBtn = document.getElementById("idea-generate-btn");
+    const ideaStatus = document.getElementById("idea-status");
+    const ideaWorkspace = document.getElementById("idea-workspace");
+    let currentPitch = null;
+
+    function setIdeaStatus(msg) {
+      ideaStatus.hidden = !msg;
+      ideaStatus.textContent = msg || "";
+    }
+
+    for (const chip of document.querySelectorAll(".idea-starter")) {
+      chip.addEventListener("click", () => {
+        ideaConcept.value = chip.dataset.concept || "";
+        ideaMood.value = chip.dataset.mood || "";
+      });
+    }
+
+    async function generateConceptVisual(kind, item, btn, imgHost) {
+      if (!currentPitch) return;
+      const prompt = kind === "character" ? item.portrait_prompt : item.background_prompt;
+      const itemId = kind === "character" ? (item.character_id || item.name) : (item.location_id || item.name);
+      btn.disabled = true;
+      btn.textContent = "Generating with Nano Banana…";
+      try {
+        const res = await fetch("/api/ideation/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind,
+            season_id: currentPitch.season_id || `s${ideaSeasonNum.value}`,
+            item_id: itemId,
+            prompt,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        item.image_gcs_uri = data.gcs_uri;
+        item.image_signed_url = data.signed_url;
+        imgHost.replaceChildren(el("img", { src: data.signed_url, alt: item.name }));
+        btn.textContent = "Regenerate Visual";
+      } catch (err) {
+        setIdeaStatus(`Image generation failed: ${err.message}`);
+        btn.textContent = "Retry Visual";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderPitchWorkspace() {
+      ideaWorkspace.replaceChildren();
+      if (!currentPitch) {
+        ideaWorkspace.hidden = true;
+        return;
+      }
+      ideaWorkspace.hidden = false;
+
+      // 1. Season Overview + Refine + Save to BigQuery
+      const overview = el("div", { class: "panel" });
+      const top = el("div", { class: "ep-row" });
+      top.appendChild(el("h2", { style: "margin:0;font-size:17px;" }, `${currentPitch.title} (${currentPitch.title_ja || currentPitch.season_id})`));
+      top.appendChild(el("span", { class: "badge gate" }, currentPitch.tag_label || currentPitch.season_id));
+      overview.appendChild(top);
+      overview.appendChild(el("p", { style: "margin:0.5rem 0 0;" }, currentPitch.arc_summary || currentPitch.theme || ""));
+      overview.appendChild(el("div", { class: "meta", style: "margin-top:0.35rem;" }, `Mood: ${currentPitch.season_mood || "—"}`));
+      overview.appendChild(el("div", { class: "meta", style: "margin-top:0.2rem;" }, `Lyria Score: ${currentPitch.default_music || "—"}`));
+
+      const refineRow = el("div", { style: "display:flex;gap:0.5rem;margin-top:0.85rem;flex-wrap:wrap;" });
+      const refineInput = el("input", {
+        type: "text",
+        placeholder: "Iterate on this pitch (e.g. 'Make Ep 7 a confession in heavy rain, age the male lead to 32')…",
+        style: "flex:1;min-width:260px;padding:0.45rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;",
+      });
+      const refineBtn = el("button", { type: "button", class: "btn" }, "Refine Pitch");
+      const saveBtn = el("button", { type: "button", class: "btn primary" }, "Save Season to BigQuery");
+
+      refineBtn.addEventListener("click", async () => {
+        const inst = refineInput.value.trim();
+        if (!inst) return;
+        refineBtn.disabled = true;
+        setIdeaStatus("Refining season pitch with Gemini 3.8…");
+        try {
+          const res = await fetch("/api/ideation/refine", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ draft: currentPitch, instruction: inst }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          currentPitch = data.pitch;
+          renderPitchWorkspace();
+          setIdeaStatus("Pitch updated!");
+        } catch (err) {
+          setIdeaStatus(`Refine failed: ${err.message}`);
+        } finally {
+          refineBtn.disabled = false;
+        }
+      });
+
+      saveBtn.addEventListener("click", async () => {
+        saveBtn.disabled = true;
+        setIdeaStatus("Saving season, characters, and draft episodes to BigQuery…");
+        try {
+          const res = await fetch("/api/ideation/save-to-bigquery", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pitch: currentPitch }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          setIdeaStatus(`Saved ${data.season_id} (${data.characters_saved} characters, ${data.episodes_saved} episodes at SCRIPT_GATE) to BigQuery! Switch to Episodes → Script Gate to review.`);
+          loadEpisodes();
+        } catch (err) {
+          setIdeaStatus(`Save failed: ${err.message}`);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      refineRow.append(refineInput, refineBtn, saveBtn);
+      overview.appendChild(refineRow);
+      ideaWorkspace.appendChild(overview);
+
+      // 2. Characters Grid
+      const charsPanel = el("div", { class: "panel" });
+      charsPanel.appendChild(el("h2", {}, `Characters (${(currentPitch.characters || []).length})`));
+      const charsGrid = el("div", { class: "card-grid" });
+      for (const ch of (currentPitch.characters || [])) {
+        const card = el("div", { class: "concept-card" });
+        const head = el("div", { class: "ep-row" });
+        head.appendChild(el("strong", {}, `${ch.name} (${ch.age})`));
+        head.appendChild(el("span", { class: "badge" }, ch.role || "Lead"));
+        card.appendChild(head);
+        card.appendChild(el("div", {}, ch.visual_description || ""));
+        card.appendChild(el("div", { class: "meta" }, `Wardrobe: ${ch.wardrobe || "—"}`));
+        card.appendChild(el("div", { class: "meta" }, `Voice: ${ch.voice_profile || "—"}`));
+        const imgHost = el("div");
+        if (ch.image_signed_url) imgHost.appendChild(el("img", { src: ch.image_signed_url, alt: ch.name }));
+        const genBtn = el("button", { type: "button", class: "btn" }, ch.image_signed_url ? "Regenerate Portrait" : "Generate Portrait (3:4)");
+        genBtn.addEventListener("click", () => generateConceptVisual("character", ch, genBtn, imgHost));
+        card.append(genBtn, imgHost);
+        charsGrid.appendChild(card);
+      }
+      charsPanel.appendChild(charsGrid);
+      ideaWorkspace.appendChild(charsPanel);
+
+      // 3. Backgrounds / Locations Grid
+      const bgPanel = el("div", { class: "panel" });
+      bgPanel.appendChild(el("h2", {}, `Locations & Backgrounds (${(currentPitch.backgrounds || []).length})`));
+      const bgGrid = el("div", { class: "card-grid" });
+      for (const bg of (currentPitch.backgrounds || [])) {
+        const card = el("div", { class: "concept-card" });
+        card.appendChild(el("strong", {}, bg.name || bg.location_id));
+        card.appendChild(el("div", {}, bg.setting_description || ""));
+        card.appendChild(el("div", { class: "meta" }, `Lighting: ${bg.lighting_mood || "—"}`));
+        const imgHost = el("div");
+        if (bg.image_signed_url) imgHost.appendChild(el("img", { src: bg.image_signed_url, alt: bg.name }));
+        const genBtn = el("button", { type: "button", class: "btn" }, bg.image_signed_url ? "Regenerate Set Still" : "Generate Set Still (9:16)");
+        genBtn.addEventListener("click", () => generateConceptVisual("background", bg, genBtn, imgHost));
+        card.append(genBtn, imgHost);
+        bgGrid.appendChild(card);
+      }
+      bgPanel.appendChild(bgGrid);
+      ideaWorkspace.appendChild(bgPanel);
+
+      // 4. Storyline Arc Table
+      const epsPanel = el("div", { class: "panel" });
+      epsPanel.appendChild(el("h2", {}, `Storyline Arc (${(currentPitch.episodes || []).length} Episodes)`));
+      const tbl = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const h of ["Ep", "Title & Hook", "Synopsis", "Sample Line"]) hr.appendChild(el("th", {}, h));
+      thead.appendChild(hr);
+      const tbody = el("tbody");
+      for (const ep of (currentPitch.episodes || [])) {
+        const tr = el("tr");
+        tr.appendChild(el("td", {}, String(ep.ep_number)));
+        const titleTd = el("td");
+        titleTd.appendChild(el("div", { style: "font-weight:600;" }, ep.title || ep.slug));
+        titleTd.appendChild(el("div", { class: "meta" }, `Hook: "${ep.hook_text || ""}"`));
+        tr.appendChild(titleTd);
+        tr.appendChild(el("td", {}, ep.synopsis || ""));
+        const lineTd = el("td");
+        lineTd.appendChild(el("div", {}, ep.japanese_sample_line || ""));
+        lineTd.appendChild(el("div", { class: "meta" }, ep.english_caption || ""));
+        tr.appendChild(lineTd);
+        tbody.appendChild(tr);
+      }
+      tbl.append(thead, tbody);
+      epsPanel.appendChild(tbl);
+      ideaWorkspace.appendChild(epsPanel);
+    }
+
+    ideaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const concept = ideaConcept.value.trim();
+      if (!concept) {
+        setIdeaStatus("Enter a season concept or click one of the starter chips first.");
+        return;
+      }
+      ideaGenerateBtn.disabled = true;
+      setIdeaStatus("Brainstorming characters, backgrounds, and episode arc with Gemini 3.8…");
+      try {
+        const res = await fetch("/api/ideation/season-pitch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            concept,
+            season_number: Number(ideaSeasonNum.value) || 6,
+            episode_count: Number(ideaEpCount.value) || 10,
+            mood: ideaMood.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        currentPitch = data.pitch;
+        renderPitchWorkspace();
+        setIdeaStatus(`Generated Season ${currentPitch.season_number}: ${currentPitch.title}. Generate character portraits / set stills or refine below!`);
+      } catch (err) {
+        setIdeaStatus(`Generation failed: ${err.message}`);
+      } finally {
+        ideaGenerateBtn.disabled = false;
+      }
+    });
 
     renderArchitecture();
     loadEpisodes();
