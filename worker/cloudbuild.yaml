@@ -43,6 +43,9 @@ steps:
           --max-retries=0 \
           --set-env-vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GCS_BUCKET=${_GCS_BUCKET}"
 
+options:
+  logging: CLOUD_LOGGING_ONLY
+
 images:
   - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:${SHORT_SHA}
   - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_IMAGE_NAME}:latest
