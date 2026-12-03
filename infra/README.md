@@ -22,7 +22,10 @@ GCP foundation provisioned for the Shuden Stories Agent Factory (leaving `pipeli
 
 - **Web UI:** https://shuden-ssm-875244194976.us-central1.sourcemanager.dev/shuden-stories/shuden-stories
 - **Git HTTPS:** `https://shuden-ssm-875244194976-git.us-central1.sourcemanager.dev/shuden-stories/shuden-stories.git`
-- **Cloud Build GitOps trigger:** `.cloudbuild/triggers.yaml` (runs `worker/cloudbuild.yaml` on pushes to `main` touching `pipeline/**` or `worker/**`).
+- **Cloud Build GitOps triggers:** `.cloudbuild/triggers.yaml`
+  - `deploy-render-worker`: runs `worker/cloudbuild.yaml` on pushes to `main` touching `pipeline/**`, `worker/**`, or `video_eval/**`.
+  - `deploy-web-ui`: runs `web_ui/cloudbuild.yaml` on pushes to `main` touching `web_ui/**` or `video_eval/**`.
+  - `codemender-scan-on-push` / `codemender-scan-on-pr`: runs `.cloudbuild/codemender.yaml` (Google CodeMender CLI `cm find --diff`) on pushes and pull requests to `main`, failing on `CRITICAL,HIGH` findings and uploading SARIF reports to `gs://shuden-stories-media/security/codemender/`.
 - **GitHub → SSM auto-mirror:** `.github/workflows/mirror-to-ssm.yml` (configure `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SSM_MIRROR_SA` in GitHub repo secrets to enable automatic mirroring on every push).
 
 ### Manual Mirror Push (from local machine)

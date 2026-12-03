@@ -1,0 +1,91 @@
+# Cloud Build pipeline to run Google CodeMender (`cm`) security scans
+# when Secure Source Manager (shuden-ssm / shuden-stories) is updated.
+# Triggered automatically by `.cloudbuild/triggers.yaml` on pushes and PRs to `main`.
+
+substitutions:
+  _CM_DOWNLOAD_URL: "https://artifactregistry.googleapis.com/download/v1/projects/cmoc-prod/locations/us/repositories/codemender-cli-production/files/cm%3Astable%3Acm-linux-amd64.zip:download?alt=media"
+  _SCAN_MODE: "push"
+  _FAIL_ON: "CRITICAL,HIGH"
+  _DURATION: "15m"
+  _REPORT_BUCKET: "shuden-stories-media"
+  _REPORT_PREFIX: "security/codemender"
+
+timeout: 1200s
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: codemender-scan
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    env:
+      - "DEBIAN_FRONTEND=noninteractive"
+      - "GOOGLE_CLOUD_PROJECT=${PROJECT_ID}"
+      - "CM_PLAIN=true"
+    args:
+      - -c
+      - |
+        set -uo pipefail
+
+        echo "==> Installing unzip and git..."
+        apt-get update -qq && apt-get install -y -qq unzip git >/dev/null
+
+        echo "==> Downloading CodeMender CLI..."
+        CM_DIR="/tmp/codemender"
+        mkdir -p "$CM_DIR"
+        curl -fsSL -o "$CM_DIR/cm-linux-amd64.zip" "${_CM_DOWNLOAD_URL}"
+        unzip -q -o "$CM_DIR/cm-linux-amd64.zip" -d "$CM_DIR"
+        chmod +x "$CM_DIR/cm"
+        "$CM_DIR/cm" --version
+
+        echo "==> Initializing CodeMender workspace..."
+        "$CM_DIR/cm" init --yes --plain
+
+        DIFF_ARGS=()
+        if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+          if [ "${_SCAN_MODE}" = "pr" ]; then
+            echo "==> Preparing diff against origin/main for pull request scan..."
+            git fetch origin main --depth=50 2>/dev/null || git fetch origin main || true
+            if git rev-parse --verify origin/main >/dev/null 2>&1; then
+              DIFF_ARGS=(--diff=origin/main)
+            fi
+          else
+            echo "==> Preparing diff against HEAD~1 for push scan..."
+            if ! git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+              git fetch --depth=2 origin "${BRANCH_NAME:-main}" 2>/dev/null || git fetch --unshallow 2>/dev/null || true
+            fi
+            if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+              DIFF_ARGS=(--diff=HEAD~1)
+            else
+              echo "==> No parent commit found; running repository scan."
+            fi
+          fi
+        else
+          echo "==> No .git directory present; running workspace scan."
+        fi
+
+        REPORT_FILE="/tmp/codemender.sarif"
+        echo "==> Running CodeMender scan: cm find . ${DIFF_ARGS[*]:-} --fail-on=${_FAIL_ON} --format=sarif --output=${REPORT_FILE}"
+        set +e
+        "$CM_DIR/cm" find . \
+          ${DIFF_ARGS[@]+"${DIFF_ARGS[@]}"} \
+          --yes \
+          --plain \
+          --sandbox=false \
+          --bypass-warning \
+          --duration="${_DURATION}" \
+          --fail-on="${_FAIL_ON}" \
+          --format=sarif \
+          --output="${REPORT_FILE}"
+        CM_EXIT=$?
+        set -e
+
+        if [ -f "${REPORT_FILE}" ]; then
+          DEST="gs://${_REPORT_BUCKET}/${_REPORT_PREFIX}/${SHORT_SHA:-manual}-${BUILD_ID}.sarif"
+          echo "==> Uploading SARIF report to ${DEST}"
+          gcloud storage cp "${REPORT_FILE}" "${DEST}" || echo "Warning: failed to upload SARIF report"
+        fi
+
+        echo "==> CodeMender exited with code ${CM_EXIT}"
+        exit "${CM_EXIT}"
