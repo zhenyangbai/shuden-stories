@@ -33,14 +33,19 @@ steps:
 
         echo "==> Downloading CodeMender CLI..."
         CM_DIR="/tmp/codemender"
-        mkdir -p "$CM_DIR"
-        curl -fsSL -o "$CM_DIR/cm-linux-amd64.zip" "${_CM_DOWNLOAD_URL}"
-        unzip -q -o "$CM_DIR/cm-linux-amd64.zip" -d "$CM_DIR"
-        chmod +x "$CM_DIR/cm"
-        "$CM_DIR/cm" --version
+        mkdir -p "$$CM_DIR"
+        curl -fsSL -o "$$CM_DIR/cm-linux-amd64.zip" "${_CM_DOWNLOAD_URL}"
+        unzip -q -o "$$CM_DIR/cm-linux-amd64.zip" -d "$$CM_DIR"
+        chmod +x "$$CM_DIR/cm"
+        "$$CM_DIR/cm" --version
 
         echo "==> Initializing CodeMender workspace..."
-        "$CM_DIR/cm" init --yes --plain
+        "$$CM_DIR/cm" init --yes --plain
+
+        BRANCH="${BRANCH_NAME}"
+        BRANCH="$${BRANCH:-main}"
+        SHA="${SHORT_SHA}"
+        SHA="$${SHA:-manual}"
 
         DIFF_ARGS=()
         if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -53,7 +58,7 @@ steps:
           else
             echo "==> Preparing diff against HEAD~1 for push scan..."
             if ! git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-              git fetch --depth=2 origin "${BRANCH_NAME:-main}" 2>/dev/null || git fetch --unshallow 2>/dev/null || true
+              git fetch --depth=2 origin "$$BRANCH" 2>/dev/null || git fetch --unshallow 2>/dev/null || true
             fi
             if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
               DIFF_ARGS=(--diff=HEAD~1)
@@ -66,10 +71,10 @@ steps:
         fi
 
         REPORT_FILE="/tmp/codemender.sarif"
-        echo "==> Running CodeMender scan: cm find . ${DIFF_ARGS[*]:-} --fail-on=${_FAIL_ON} --format=sarif --output=${REPORT_FILE}"
+        echo "==> Running CodeMender scan: cm find . $${DIFF_ARGS[*]:-} --fail-on=${_FAIL_ON} --format=sarif --output=$$REPORT_FILE"
         set +e
-        "$CM_DIR/cm" find . \
-          ${DIFF_ARGS[@]+"${DIFF_ARGS[@]}"} \
+        "$$CM_DIR/cm" find . \
+          $${DIFF_ARGS[@]+"$${DIFF_ARGS[@]}"} \
           --yes \
           --plain \
           --sandbox=false \
@@ -77,15 +82,15 @@ steps:
           --duration="${_DURATION}" \
           --fail-on="${_FAIL_ON}" \
           --format=sarif \
-          --output="${REPORT_FILE}"
-        CM_EXIT=$?
+          --output="$$REPORT_FILE"
+        CM_EXIT=$$?
         set -e
 
-        if [ -f "${REPORT_FILE}" ]; then
-          DEST="gs://${_REPORT_BUCKET}/${_REPORT_PREFIX}/${SHORT_SHA:-manual}-${BUILD_ID}.sarif"
-          echo "==> Uploading SARIF report to ${DEST}"
-          gcloud storage cp "${REPORT_FILE}" "${DEST}" || echo "Warning: failed to upload SARIF report"
+        if [ -f "$$REPORT_FILE" ]; then
+          DEST="gs://${_REPORT_BUCKET}/${_REPORT_PREFIX}/$$SHA-${BUILD_ID}.sarif"
+          echo "==> Uploading SARIF report to $$DEST"
+          gcloud storage cp "$$REPORT_FILE" "$$DEST" || echo "Warning: failed to upload SARIF report"
         fi
 
-        echo "==> CodeMender exited with code ${CM_EXIT}"
-        exit "${CM_EXIT}"
+        echo "==> CodeMender exited with code $$CM_EXIT"
+        exit "$$CM_EXIT"
