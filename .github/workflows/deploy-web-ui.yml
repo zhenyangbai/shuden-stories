@@ -40,6 +40,7 @@ jobs:
           gcloud builds submit \
             --project=shuden-stories \
             --region=asia-southeast1 \
+            --gcs-source-staging-dir="gs://shuden-stories-media/_cloudbuild_staging" \
             --config=web_ui/cloudbuild.yaml \
             --substitutions="_IMAGE_TAG=${SHORT_SHA}" \
             .
