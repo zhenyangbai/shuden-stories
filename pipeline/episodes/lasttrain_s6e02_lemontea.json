@@ -1,0 +1,78 @@
+{
+  "title": "The Tram — Ep 2: Iced Lemon Tea",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e02",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a crisp white short-sleeve cotton button-down shirt (rolled sleeves) and her thick black-rimmed rectangular glasses, hair clipped half-up with her matte claw clip. Kohei wears a slightly rumpled white oxford shirt with sleeves rolled to the elbows over a grey undershirt. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): Inside a classic retro Hong Kong cha chaan teng (冰室 / 茶餐廳) corner booth at night: pale mint-green square wall tiles, dark-green vinyl booth benches facing each other across a narrow cream Formica table in the foreground. On the table stand TWO tall clear glasses of Hong Kong iced lemon tea packed with thick yellow lemon slices and long metal spoons, plus a small plain paper napkin holder. On the tiled wall behind the table hang vintage Traditional Chinese plaques (冰室, 凍檸茶, 奶茶); outside the large front window, glowing Hong Kong neon signs reflect warmly. KOHEI sits on the LEFT vinyl bench and AOI sits on the RIGHT vinyl bench across the table from each other, angled slightly toward the camera. FIXED CAMERA: a locked-off, eye-level, symmetrical frontal medium two-shot from the open end of the booth; both seen from the waist up, faces large and clear. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late June, humid Hong Kong night, warm overhead fluorescent glow inside the retro café. MOOD: wry, playful, comfortable.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "Kohei sits on the left green vinyl bench looking skeptically at his tall glass of iced lemon tea on the Formica table, hand near the glass, mouth closed; Aoi sits across from him on the right green vinyl bench, leaning slightly forward with an amused glint behind her thick black glasses, mouth closed; two tall glasses of iced lemon tea with thick lemon slices and long spoons on the table between them; mint-green wall tiles with vintage Traditional Chinese plaques (冰室, 凍檸茶, 奶茶) and warm glowing neon outside the window.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] Kohei takes a tentative sip of his iced lemon tea and sets it down with a mild grimace. [2-5.5s] Looking across at Aoi, Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying one deadpan bewildered line; Aoi is SILENT, suppressing a grin. [5.5-8s] Aoi shakes her head with amused exasperation, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…なんか、ただの薄い紅茶なんですけど。",
+      "caption": "THE TRAM\nEp 2 · Iced Lemon Tea\n\"…It just tastes like weak tea.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.5,
+          "THE TRAM\nEp 2 · Iced Lemon Tea"
+        ],
+        [
+          2.1,
+          5.5,
+          "\"…It just tastes like weak tea.\""
+        ]
+      ],
+      "audio": "Soft clink of ice in glass, gentle ceiling fan hum, distant café clatter, his deadpan line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Aoi reaches across, picks up the long metal spoon in Kohei's glass, and demonstrates firmly jabbing and crushing the lemon slices at the bottom. [1.5-4.5s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, instructing him briskly with a grin; Kohei is SILENT, watching intently. [4.5-8s] Aoi lets go of the spoon and sits back, lips closed; Kohei blinks at the glass. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "潰すの。思いっきり。",
+      "caption": "\"You crush it. Really go for it.\"",
+      "caption_parts": [
+        [
+          1.5,
+          4.5,
+          "\"You crush it.\nReally go for it.\""
+        ]
+      ],
+      "audio": "Clinking metal spoon against glass and ice, her bright teasing line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-3s] Kohei grips the long spoon and stabs the lemon slice a bit too enthusiastically; a tiny splash flicks onto Aoi's black glasses. [3-5s] Kohei freezes, horrified and apologetic, lips closed. [5-8s] Aoi bursts out laughing silently, takes a paper napkin and dabs her glasses with a grin, waving off his panic.",
+      "mute": true,
+      "audio": "Clink of spoon and ice, tiny splash, soft hum of the cha chaan teng. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] Kohei tentatively takes a second sip from his crushed iced lemon tea. [2-4.5s] His small eyes widen in genuine surprise and he SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying one short delighted line; Aoi is SILENT. [4.5-8s] Aoi smirks proudly behind her black glasses and takes a sip of her own tea; Kohei nods happily, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…あ、うまい。",
+      "caption": "\"…Oh, that's actually good.\"",
+      "caption_parts": [
+        [
+          2.0,
+          4.5,
+          "\"…Oh, that's actually good.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 2"
+        ]
+      ],
+      "audio": "Ice clinking, ceiling fan hum, his surprised happy line. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 6月",
+  "hook": {
+    "text": "He still doesn't know\nhow to order here.",
+    "start": 0,
+    "end": 3.6
+  }
+}

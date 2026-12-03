@@ -116,3 +116,46 @@ def lock_episode(episode_json: str, season_code: str) -> dict[str, Any]:
             "SEASON_CODE": season_code,
         }
     )
+
+
+def evaluate_signals(
+    video_gcs_uri: str,
+    run_id: str,
+    mode: str = "general",
+    expected_cuts: list[float] | None = None,
+    domain_plugins: list[str] | None = None,
+) -> dict[str, Any]:
+    """Run deterministic ffmpeg/ffprobe signal & evidence-sheet extraction in the Cloud Run worker."""
+    env = {
+        "JOB_ACTION": "evaluate_signals",
+        "VIDEO_GCS_URI": video_gcs_uri,
+        "EVAL_RUN_ID": run_id,
+        "EVAL_MODE": mode,
+    }
+    if expected_cuts:
+        env["EXPECTED_CUTS"] = ",".join(str(t) for t in expected_cuts)
+    if domain_plugins:
+        env["DOMAIN_PLUGINS"] = ",".join(domain_plugins)
+    return _run_worker_job(env)
+
+
+def extract_frame_strip(
+    video_gcs_uri: str,
+    run_id: str,
+    start_s: float,
+    end_s: float,
+    fps: float = 8.0,
+    crop_box: list[int] | None = None,
+) -> dict[str, Any]:
+    """Extract an on-demand high-FPS zoomed frame strip in the Cloud Run worker."""
+    env = {
+        "JOB_ACTION": "extract_frame_strip",
+        "VIDEO_GCS_URI": video_gcs_uri,
+        "EVAL_RUN_ID": run_id,
+        "START_S": str(start_s),
+        "END_S": str(end_s),
+        "FPS": str(fps),
+    }
+    if crop_box and len(crop_box) == 4:
+        env["CROP_BOX"] = ",".join(str(int(v)) for v in crop_box)
+    return _run_worker_job(env)

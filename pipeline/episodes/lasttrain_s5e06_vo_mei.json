@@ -1,0 +1,24 @@
+{
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a white short-sleeved linen shirt-dress, barefoot, holding her sandals in one hand; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie, NO hat. Yuuto wears an unbuttoned off-white linen short-sleeved shirt over a plain white T-shirt and dark trousers rolled at the ankle, barefoot, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet sandy beach in a small seaside town at dusk: the low sun just above a calm sea, the sky orange fading to violet, soft small waves, a low weathered concrete breakwater behind. MEDIUM two-shot from about the knees up: Mei on the LEFT and Yuuto on the RIGHT, standing face to face a step apart on the sand at the water's edge, both in profile; the low sun glows between them and rim-lights their hair. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off shot, exactly as in the reference image; this exact angle and framing never change. The beach is otherwise completely EMPTY: no other people, ever. SEASON: Mid August, dusk, soft waves. MOOD: wistful, tense, the first crack.",
+ "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+ "corner_tag": "8月 · August",
+ "refs": "refs_s5e06r2",
+ "first_frame": "refs_s5e06r2/opening.png",
+ "ref_prompt": "Close two-shot at the water's edge at dusk: Mei (left) and Yuuto (right) face to face, the low sun glowing between them; Mei looks down at her sandals; mouths closed.",
+ "title": "The Crossing — Ep 6: The Beach (VO take: Mei inner voice)",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-4.5s] Mei looks down and murmurs very softly to herself, almost a whisper, SPEAKING ALOUD, a hurt, pleading private thought, holding back tears; Yuuto is SILENT. [4.5-8s] Both are quiet.",
+   "speaker": "Mei only (murmuring very softly to herself, almost a whisper, in her own voice; saying EXACTLY these words and nothing else — no word before or after them)",
+   "line": "…引き止めてよ。",
+   "caption": "(vo take)",
+   "audio": "A completely QUIET moment: no music, no waves, no wind, no other sounds at all. Only Mei's soft, close, trembling murmur. No other voices."
+  }
+ ]
+}

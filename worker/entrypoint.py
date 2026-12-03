@@ -175,6 +175,69 @@ def handle_lock_episode(bucket: storage.Bucket) -> list[str]:
     return uploaded
 
 
+def handle_evaluate_signals(bucket: storage.Bucket) -> list[str]:
+    """Run deterministic video_eval signal & evidence-sheet extraction for any gs:// video."""
+    import tempfile
+    from video_eval.schemas import EvalRequest, MouthROI
+    from video_eval.signals import extract_all_signals
+    from video_eval.storage import resolve_local_video
+
+    video_uri = _require_env("VIDEO_GCS_URI")
+    run_id = _require_env("EVAL_RUN_ID")
+    mode = _env("EVAL_MODE", "general")
+    expected_cuts = [float(x) for x in _env("EXPECTED_CUTS", "").split(",") if x.strip()]
+    plugins = [p.strip() for p in _env("DOMAIN_PLUGINS", "").split(",") if p.strip()]
+    raw_rois = _env("MOUTH_ROIS_JSON", "")
+    mouth_rois = [MouthROI(**r) for r in json.loads(raw_rois)] if raw_rois else []
+
+    req = EvalRequest(
+        video_uri=video_uri,
+        mode=mode if mode in {"take", "episode", "general"} else "general",  # type: ignore[arg-type]
+        expected_cut_timestamps=expected_cuts,
+        mouth_rois=mouth_rois,
+        domain_plugins=plugins,
+    )
+    with tempfile.TemporaryDirectory(prefix=f"sig_{run_id[:8]}_") as tmp:
+        tmp_path = pathlib.Path(tmp)
+        local_video = resolve_local_video(video_uri, tmp_path / "media")
+        out_dir = tmp_path / "evidence"
+        signals = extract_all_signals(local_video, req, out_dir)
+        (out_dir / "signals.json").write_text(signals.model_dump_json(indent=2), encoding="utf-8")
+        return _upload_dir(bucket, out_dir, f"evals/{run_id}")
+
+
+def handle_extract_frame_strip(bucket: storage.Bucket) -> list[str]:
+    """On-demand high-FPS zoom strip extraction for a specific [START_S, END_S] window."""
+    import tempfile
+    from video_eval.signals import extract_frame_strip
+    from video_eval.storage import resolve_local_video
+
+    video_uri = _require_env("VIDEO_GCS_URI")
+    run_id = _require_env("EVAL_RUN_ID")
+    start_s = float(_require_env("START_S"))
+    end_s = float(_require_env("END_S"))
+    fps = float(_env("FPS", "8.0"))
+    crop_raw = _env("CROP_BOX", "")
+    crop_box = tuple(int(v) for v in crop_raw.split(",")) if crop_raw else None
+
+    with tempfile.TemporaryDirectory(prefix=f"zoom_{run_id[:8]}_") as tmp:
+        tmp_path = pathlib.Path(tmp)
+        local_video = resolve_local_video(video_uri, tmp_path / "media")
+        out_dir = tmp_path / "zoom"
+        out_name = f"zoom_{start_s:.2f}_{end_s:.2f}.jpg"
+        strip = extract_frame_strip(
+            local_video,
+            start_s,
+            end_s,
+            out_dir / out_name,
+            fps=fps,
+            crop_box=crop_box if crop_box and len(crop_box) == 4 else None,
+        )
+        if not strip:
+            return []
+        return _upload_dir(bucket, out_dir, f"evals/{run_id}")
+
+
 HANDLERS = {
     "make_refs": handle_make_refs,
     "render_takes": handle_render_takes,
@@ -183,6 +246,8 @@ HANDLERS = {
     "music_options": handle_music_options,
     "assemble_and_hook": handle_assemble_and_hook,
     "lock_episode": handle_lock_episode,
+    "evaluate_signals": handle_evaluate_signals,
+    "extract_frame_strip": handle_extract_frame_strip,
 }
 
 

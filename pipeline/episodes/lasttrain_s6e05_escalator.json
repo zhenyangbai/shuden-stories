@@ -1,0 +1,93 @@
+{
+  "title": "The Tram — Ep 5: The Escalator",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e05",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a navy sleeveless top under an open beige linen cardigan and her thick black-rimmed rectangular glasses. Kohei wears an untucked muted sage-green linen overshirt over a plain white T-shirt and dark chinos. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): Riding upward on the Central–Mid-Levels Escalator in Hong Kong at night under its curved overhead canopy and warm fluorescent tube lights: stainless-steel sides and black rubber handrails frame the narrow escalator; outside the open glass side panels, a steep atmospheric SoHo street glows in the humid night with authentic readable Traditional Chinese Hong Kong neon signs (酒吧, 茶餐廳, 大押) in amber, emerald, and red drifting slowly downward/backward as the escalator ascends. KOHEI stands on the LEFT one escalator step HIGHER than AOI on the RIGHT, making him noticeably a full head taller than her at the start. FIXED CAMERA: a locked-off, eye-level, frontal medium two-shot travelling smoothly upward with them; both seen from the thighs up, faces large and clear. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early August, humid Friday night in SoHo / Mid-Levels, warm tube glow and glowing neon drifting past. MOOD: playful, wry, quietly flirty.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "On the ascending Central–Mid-Levels Escalator at night under warm overhead tube lights: Kohei stands on the left ONE escalator step higher than Aoi on the right, resting one hand on the black rubber handrail and looking down at the top of Aoi's head with quiet amusement, mouth closed; Aoi stands one step lower on the right in her thick black glasses and beige linen cardigan, glancing up at him, mouth closed; glowing Hong Kong SoHo neon signs (酒吧, 茶餐廳, 大押) visible outside the glass side panels.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The escalator hums steadily upward as SoHo neon drifts slowly down past the glass. [0-2s] Standing one step higher, Kohei notices he's looking down at the top of Aoi's head and his small eyes crinkle with quiet mischief. [2-5.5s] Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, delivering one deadpan amused line; Aoi is SILENT. [5.5-8s] Aoi blinks up at him through her black glasses, immediately catching on, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…あ、景色がいいですね。",
+      "caption": "THE TRAM\nEp 5 · The Escalator\n\"…Oh, the view's pretty nice from up here.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.3,
+          "THE TRAM\nEp 5 · The Escalator"
+        ],
+        [
+          2.1,
+          5.5,
+          "\"…Oh, the view's pretty nice\nfrom up here.\""
+        ]
+      ],
+      "audio": "Steady mechanical hum of the Mid-Levels escalator, distant SoHo street ambience, his deadpan line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1s] Aoi gives Kohei a wry, unimpressed half-smile from the lower step. [1-4.5s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, teasing him briskly; Kohei is SILENT. [4.5-8s] Kohei chuckles silently, looking sheepishly pleased with himself, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "一段上なだけで、調子に乗らないで。",
+      "caption": "\"Don't let one step go to your head.\"",
+      "caption_parts": [
+        [
+          1.1,
+          4.6,
+          "\"Don't let one step\ngo to your head.\""
+        ]
+      ],
+      "audio": "Escalator hum, faint night breeze, her crisp teasing line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-3.5s] With a casual shrug, Aoi steps smoothly UP onto Kohei's exact escalator step right beside him so they are shoulder-to-shoulder at their usual close height (Kohei just slightly taller again). [3.5-8s] Surprised by how close she suddenly is on the narrow step, Kohei stiffens slightly while Aoi looks straight ahead with a calm little smile. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…でも、これくらいの高さのほうが落ち着く。",
+        "at": 4.0,
+        "voice": "Aoede",
+        "style": "[softly, a young woman's private inner thought, warm and wry, almost a whisper]",
+        "gain": 1.6
+      },
+      "caption": "(Aoi) \"…Still, I like this height better.\"",
+      "caption_parts": [
+        [
+          4.0,
+          7.6,
+          "(Aoi, thinking) \"…Still, I like this height better.\""
+        ]
+      ],
+      "audio": "Soft footstep on metal escalator tread, steady escalator hum, SoHo ambience. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Standing shoulder-to-shoulder on the same step, Kohei glances sideways at Aoi. [1.5-5s] Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, admitting it softly with a shy smile; Aoi is SILENT. [5-8s] Aoi grins, looking ahead as the glowing neon drifts past them upward into the Mid-Levels night, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…やっぱり、こっちのほうがいいです。",
+      "caption": "\"…Actually, this is better.\"",
+      "caption_parts": [
+        [
+          1.6,
+          5.0,
+          "\"…Actually, this is better.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 5"
+        ]
+      ],
+      "audio": "Escalator hum, distant city night, his quiet warm line. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 8月",
+  "hook": {
+    "text": "One step higher.\nSuddenly he's tall.",
+    "start": 0,
+    "end": 3.6
+  }
+}

@@ -1,0 +1,92 @@
+{
+ "resolution": "1080p",
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "voice": true,
+ "captions": true,
+ "corner_tag": "8月 · August",
+ "music_volume": 0.36,
+ "title": "The Crossing — Ep 8: Sparklers",
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a simple white cotton T-shirt and a long soft mustard-yellow skirt; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie. Yuuto wears a plain navy crew-neck T-shirt and dark work trousers, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — cool moonlit blues with a warm amber lantern glow, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Late night at the end of August on the low concrete front step of Yuuto's small old bicycle repair shop in a seaside town: the metal shutter pulled half down behind them showing the dim workshop inside, one bare warm bulb glowing above, a quiet dark street, a small metal bucket of water at their feet. Frontal full-figure two-shot: Mei sits on the LEFT and Yuuto on the RIGHT on the step, side by side, seen from head to feet, both facing the camera at a slight angle, the half-closed shutter and the bulb above them, the bucket at their feet. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off shot, exactly as in the reference image; this exact angle and framing never change. The street is otherwise completely EMPTY: no other people, ever. SEASON: End of August, late night, crickets, the tiny crackle of sparklers. MOOD: intimate, honest, bittersweet.",
+ "refs": "refs_s5e08r2",
+ "first_frame": "refs_s5e08r2/opening.png",
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e08r2_faces"
+  }
+ ],
+ "ref_prompt": "Close frontal two-shot on the shop step at night: Mei (left) and Yuuto (right) each hold one lit senko-hanabi sparkler low over the step, smiling down at them; bucket at their feet; mouths closed.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] They watch their sparklers crackle. Each of them holds exactly ONE thin senko-hanabi sparkler hanging straight down from their fingertips, a tiny glowing orange bead at its tip throwing delicate crackling sparks; nobody holds anything else. [2-5s] Yuuto looks up at Mei with a small challenging smile and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line; Mei is SILENT. [5-8s] Mei grins and nods, accepting the game, lips closed; both look back down at their sparklers. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "先に落ちたら、本当のこと言う。",
+   "caption": "THE CROSSING\nEp 8 · Sparklers\n\"Whoever's drops first tells the truth.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 8 · Sparklers"
+    ],
+    [
+     2.0,
+     5.2,
+     "\"Whoever's drops first\ntells the truth.\""
+    ]
+   ],
+   "audio": "Crickets, the tiny crackle of two sparklers, his one quiet line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. Each of them holds exactly ONE thin senko-hanabi sparkler hanging straight down from their fingertips, a tiny glowing orange bead at its tip throwing delicate crackling sparks; nobody holds anything else. [0-5s] They hold their sparklers very still, watching the glowing beads, holding their breath. [5-8s] Mei's glowing bead trembles and drops to the ground first; her sparkler goes dark; she gasps silently, lips closed; Yuuto's sparkler keeps crackling and he looks at her.",
+   "mute": true,
+   "audio": "Crickets, crackling sparks, a tiny hiss as a glowing bead drops. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Mei's sparkler is already DEAD: a thin dark paper string with no glow and no sparks. ONLY Yuuto's sparkler (on the RIGHT) still crackles. [0-1.5s] Mei leans forward and drops her dead sparkler into the metal bucket of water at her feet; it disappears into the water; then Mei pulls her knees up and wraps BOTH arms around her knees, hugging them, her fingers interlocked around her shins; she stays hugging her knees like this, both hands empty and locked together, for the rest of the shot. There is NO sparkler, string or anything else in her hands ever again; the dropped sparkler stays in the bucket. [1.5-2.5s] Mei turns to Yuuto. [2.5-5.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet honest line; Yuuto is SILENT, his sparkler still crackling in his hand. [5.5-8s] Yuuto looks at her, stunned, lips closed; Mei rests her chin on her knees, still hugging them. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "…帰りたくない。",
+   "caption": "\"…I don't want to go back.\"",
+   "caption_parts": [
+    [
+     2.5,
+     5.3,
+     "\"…I don't want to go back.\""
+    ]
+   ],
+   "audio": "Crickets, one sparkler still crackling, her one quiet line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. Mei sits hugging her knees with both arms, hands empty and interlocked (her sparkler is in the bucket); only Yuuto holds a sparkler. [0-5s] Yuuto's sparkler slowly burns out and its glowing bead falls too; in the dim warm light of the bulb they sit in silence, shoulders touching. [5-8s] Mei leans her head against his shoulder; Yuuto rests his cheek gently on top of her head, lips closed. The bulb never goes out. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "caption": "(Yuuto, thinking) \"…Me neither.\"",
+   "caption_parts": [
+    [
+     2.4,
+     4.4,
+     "(Yuuto, thinking) \"…Me neither.\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…俺も。",
+    "at": 2.4,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "audio": "Crickets, the last crackle fading, a distant wave. No voices."
+  }
+ ],
+ "hook": {
+  "text": "Whoever's sparkler drops first\nhas to tell the truth.",
+  "start": 0,
+  "end": 3.6
+ },
+ "music_options": {
+  "S1_midnightdrive": "Classic 1980s Japanese city-pop instrumental by a live studio band, played softly at night: groovy melodic bass guitar, Rhodes electric piano, clean chorus guitar arpeggios, warm string-synth pad, a gentle horn swell, live drums with a laid-back pocket, around 88 BPM, romantic, glossy and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "S2_seasidenight": "Breezy 1980s Japanese AOR city-pop: shimmering DX7 electric piano, fingerpicked chorus guitar, a gentle synth-flute melody, sparkling glockenspiel, round fretless bass, brushed live drums, around 84 BPM, a starry seaside summer night, sweet and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "S3_citylights": "Slow-dance 1980s Japanese city-pop ballad: warm Rhodes, lush analog strings, a tender muted-trumpet melody, slap-free round bass, soft gated drums with a long reverb, around 76 BPM, heart-fluttering and romantic, like a late-night radio slow jam. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "S4_lastsummer": "Gentle late-summer 1980s Japanese city-pop ballad: soft Rhodes, a nostalgic clean guitar melody, warm string-synth, slow fretless bass, brushed drums, a hint of wind chimes, around 70 BPM, bittersweet end-of-summer feeling. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "S5_pianosparks": "Delicate solo felt piano with soft celesta sparkles and a faint warm string pad, around 66 BPM, intimate, honest and bittersweet like a Japanese indie film. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ },
+ "music": "Classic 1980s Japanese city-pop instrumental by a live studio band, played softly at night: groovy melodic bass guitar, Rhodes electric piano, clean chorus guitar arpeggios, warm string-synth pad, a gentle horn swell, live drums with a laid-back pocket, around 88 BPM, romantic, glossy and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: late night on a shop step, two young people each holding a crackling senko-hanabi sparkler; he proposes a game — the music starts audibly from the very first second, soft, playful and intimate. 8-16 s: they hold their breath watching the glowing beads; hers drops first — the music holds still, suspenseful, a gentle pause. 16-24 s: she admits quietly \"I don't want to go back\" — tender and bittersweet, staying low under her voice. 24-32 s: his sparkler goes out; his whispered thought \"me neither\"; she leans her head on his shoulder — warm and aching, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+}

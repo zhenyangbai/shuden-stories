@@ -19,7 +19,8 @@ MODEL = "gemini-nano-banana-2.1"
 FACES = {"Saki": ROOT / "portraits/final/saki_front.png", "Ren": ROOT / "portraits/final/ren_front.png",
          "Mio": ROOT / "portraits/final/mio_front.png",
          "Hana": ROOT / "portraits/final/hana_front.png", "Sota": ROOT / "portraits/final/sota_front.png",
-         "Natsuki": ROOT / "portraits/final/natsuki_front.png", "Haru": ROOT / "portraits/final/haru_front.png"}
+         "Natsuki": ROOT / "portraits/final/natsuki_front.png", "Haru": ROOT / "portraits/final/haru_front.png",
+         "Aoi": ROOT / "portraits/final/aoi_front.png", "Kohei": ROOT / "portraits/final/kohei_front.png"}
 MIO = ("A photorealistic head-and-shoulders portrait of MIO, a fictional Japanese woman of about 30: long wavy "
        "chestnut-brown hair, bold red lipstick, a thin gold necklace, confident and elegant, neutral calm "
        "expression looking straight at the camera. She wears a plain white crew-neck T-shirt. Shot on a cinema "
@@ -37,7 +38,7 @@ def gen(client, parts, ratio, dest):
             r = client.models.generate_content(
                 model=MODEL, contents=parts,
                 config=types.GenerateContentConfig(response_modalities=["IMAGE"],
-                                                   image_config=types.ImageConfig(aspect_ratio=ratio)))
+                                                   image_config=types.ImageConfig(aspect_ratio=ratio, **({'image_size': '2K'} if '_2k' in dest.name else {}))))
             data = next(p.inline_data.data for p in r.candidates[0].content.parts if p.inline_data)
             dest.parent.mkdir(exist_ok=True)
             dest.write_bytes(data)
@@ -58,12 +59,13 @@ def frame(client, ep, scene, dest, extra_imgs=()):
     loc = (f" Images {len(people) + 1}–{len(parts)} are earlier stills from this same location: match the location, "
            "camera position and lighting exactly, but NOT the people's positions or poses — place the people exactly as "
            "described in THIS FRAME below." if extra_imgs else "")
+    no_text = "No subtitles or watermarks anywhere." if "Traditional Chinese" in ep["style"] else "No text, subtitles or watermarks anywhere."
     prompt = (f"Create one single film still (not a collage) from a Japanese live-action TV drama, vertical 9:16. "
               f"The attached portraits show the actors' faces ({labels}): every person in the still must look exactly "
               f"like their portrait — same face, hair and age — but IGNORE the white T-shirts and dress them as "
               f"described below. If a character wears glasses in their portrait, they wear the same glasses here.{loc}\n\nLOOK AND LOCATION: {ep['style']}\n\nCHARACTERS AND OUTFITS: {ep['character']}\n\n"
               f"THIS FRAME: {scene} Only these people are in the frame. Full figures where described, naturally "
-              f"lit, no motion blur. No text, subtitles or watermarks anywhere.")
+              f"lit, no motion blur. {no_text}")
     gen(client, parts + [prompt], "9:16", dest)
 
 

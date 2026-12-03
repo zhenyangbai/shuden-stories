@@ -1,0 +1,78 @@
+{
+  "title": "The Tram — Ep 9: After the Rain",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e09",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a warm oatmeal light cardigan over a white top and her thick black-rimmed rectangular glasses. Kohei wears his sage-green linen overshirt over a white T-shirt and dark chinos. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): At a quiet back-alley Hong Kong dai pai dong (open-air street stall) folding table after a light October rain at night: wet flagstones glistening with warm amber and emerald reflections of overhead Traditional Chinese Hong Kong neon signs (大排檔, 海鮮, 酒家) glowing down the narrow alley behind them; on the round folding table in the foreground sits a steaming ceramic claypot, two plain white bowls, and chopsticks. KOHEI sits on the LEFT and AOI sits on the RIGHT on plastic stools beside the steaming table. FIXED CAMERA: a locked-off, eye-level, frontal medium two-shot across the edge of the table; both seen from the waist up, faces large and clear. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Mid October, cool crisp night after a brief rain, warm steam rising from the claypot, glowing alley neon. MOOD: warm, laughing, heartfelt turning point.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "At a quiet rain-slicked Hong Kong back-alley dai pai dong table at night: Kohei sits on the left and Aoi sits on the right with a gently steaming ceramic claypot and two plain bowls on the table between them; Kohei looks sheepish and amused, mouth closed; Aoi wears her thick black glasses and oatmeal cardigan, smiling warmly as wisps of steam rise near the table, mouth closed; wet alley flagstones and glowing Traditional Chinese neon signs (大排檔, 海鮮, 酒家) behind them.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Warm steam drifts up from the claypot. [0-1.5s] Kohei glances off-camera toward the stall, then winces in comic defeat. [1.5-5s] Turning back to Aoi with a sheepish grin, Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Aoi is SILENT, trying not to laugh. [5-8s] Kohei scratches the back of his neck, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…あ、また広東語、通じなかった。",
+      "caption": "THE TRAM\nEp 9 · After the Rain\n\"…Ah, my Cantonese failed again.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.2,
+          "THE TRAM\nEp 9 · After the Rain"
+        ],
+        [
+          1.6,
+          5.0,
+          "\"…Ah, my Cantonese failed again.\""
+        ]
+      ],
+      "audio": "Distant wok sizzle, dripping rain from eaves, quiet night alley, his sheepish line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-4s] Aoi laughs genuinely and scoops a steaming portion from the claypot into Kohei's bowl. [4-8s] A wisp of warm steam rises and lightly fogs her black glasses; she blinks and laughs silently while Kohei smiles fondly at her.",
+      "mute": true,
+      "audio": "Soft clink of ceramic spoon and bowl, gentle hiss of steam, quiet night alley. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Waiting for her laugh to settle, Kohei sets his chopsticks down and looks straight at Aoi with quiet sincerity. [1.5-5s] Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, clear and steady; Aoi is SILENT, freezing in surprise. [5-8s] Aoi stares at him through her faintly misty glasses, her eyes lighting up, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "香港、延長願い出しました。",
+      "caption": "\"I asked to extend my stay in Hong Kong.\"",
+      "caption_parts": [
+        [
+          1.6,
+          5.1,
+          "\"I asked to extend my stay\nin Hong Kong.\""
+        ]
+      ],
+      "audio": "Quiet alley night, faint distant wok clatter, his clear heartfelt line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Aoi blinks, completely unguarded, a huge warm smile breaking across her face. [1.5-4s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, soft and deeply fond; Kohei is SILENT. [4-8s] Kohei's small eyes crinkle into his biggest, happiest closed-mouth smile of the season as steam curls softly between them. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "…ばかだね。",
+      "caption": "\"…You're an idiot.\"",
+      "caption_parts": [
+        [
+          1.6,
+          4.1,
+          "\"…You're an idiot.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 9"
+        ]
+      ],
+      "audio": "Warm alley night, faint rain drip, her affectionate soft line. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 10月",
+  "hook": {
+    "text": "He practiced one phrase\nall week.",
+    "start": 0,
+    "end": 3.6
+  }
+}

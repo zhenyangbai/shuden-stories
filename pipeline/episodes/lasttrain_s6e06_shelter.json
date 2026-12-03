@@ -1,0 +1,69 @@
+{
+  "title": "The Tram — Ep 6: Typhoon Shelter",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e06",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a breathable cream linen sleeveless top and dark-green linen trousers, holding her thick black-rimmed rectangular glasses in her hands to wipe the humid mist off them in shots 1–3 (putting them back on in shot 3). Kohei wears a light-grey short-sleeve cotton camp-collar shirt and dark chinos. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): Along the low concrete seawall of a Hong Kong typhoon shelter (Causeway Bay / Aberdeen) at eerie golden-violet twilight just before a summer typhoon: calm glassy dark water behind them dotted with softly blurred moored wooden sampans and warm glowing shoreline apartment blocks with distant Hong Kong neon reflections, heavy amber-and-violet clouds overhead. KOHEI stands on the LEFT and AOI stands on the RIGHT beside the low seawall. FIXED CAMERA: a locked-off, eye-level, frontal medium two-shot; both seen from the waist up, faces large and clear. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late August, eerie humid twilight stillness before a Signal 8 typhoon, warm amber-violet sky. MOOD: quiet, unguarded, heart-skipping.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "At a Hong Kong typhoon shelter seawall at golden-violet twilight: Kohei stands on the left in his grey camp-collar shirt, looking quietly toward Aoi, mouth closed; Aoi stands on the right (slightly shorter than him), having just taken off her thick black-rimmed glasses and holding them in her hands to wipe the humid mist from the lenses with the hem of her linen top, squinting softly without her glasses, mouth closed; calm dark water, moored wooden sampans, and glowing twilight skyline behind them.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-4s] In the thick pre-storm humidity, Aoi carefully wipes the mist off her black glasses with the hem of her shirt, squinting gently at the twilight water. [4-8s] Kohei turns to look at her without her glasses for the first time and freezes quietly.",
+      "mute": true,
+      "audio": "Eerie pre-typhoon stillness, soft slap of water against wooden sampan hulls, distant creak of ropes. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Still looking at Aoi without her glasses, Kohei blinks, caught off guard. [1.5-5s] Before he can stop himself, Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, blurting it out softly and honestly; Aoi is SILENT, blinking in surprise. [5-8s] Kohei immediately realizes what he said, looks stiffly ahead, ears flushing, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…眼鏡なくても、きれいですね。",
+      "caption": "THE TRAM\nEp 6 · Typhoon Shelter\n\"…You look pretty without your glasses too.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.2,
+          "THE TRAM\nEp 6 · Typhoon Shelter"
+        ],
+        [
+          1.6,
+          5.1,
+          "\"…You look pretty\nwithout your glasses too.\""
+        ]
+      ],
+      "audio": "Quiet harbour water, distant wind, his quiet flustered confession. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-3.5s] Kohei stares rigidly straight ahead, mortified and fidgeting slightly. [3.5-8s] Aoi looks at him for a beat, her surprise melting into a warm, shy smile as she slips her thick black glasses back onto her face.",
+      "mute": true,
+      "audio": "Gentle water lapping against the seawall, rising pre-storm breeze. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Pushing her black glasses neatly up her nose, Aoi turns toward Kohei with a soft teasing smile. [1.5-5s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Kohei is SILENT. [5-8s] Kohei quickly shakes his head no, giving a tiny embarrassed smile as his small eyes crinkle, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "…今、聞こえなかったことにする？",
+      "caption": "\"…Should I pretend I didn't hear that?\"",
+      "caption_parts": [
+        [
+          1.6,
+          5.0,
+          "\"…Should I pretend\nI didn't hear that?\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 6"
+        ]
+      ],
+      "audio": "Water against sampans, warm pre-storm breeze, her soft teasing line. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 8月",
+  "hook": {
+    "text": "The city only slows down\nbefore a storm.",
+    "start": 0,
+    "end": 3.6
+  }
+}

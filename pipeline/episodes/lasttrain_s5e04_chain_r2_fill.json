@@ -1,0 +1,97 @@
+{
+ "title": "The Crossing — Ep 4: The Chain",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e04r2",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a mustard-yellow short-sleeved T-shirt and light denim shorts, NO hat; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie. Yuuto wears a plain white T-shirt under a dark-navy canvas work apron with a front pocket, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Inside Yuuto's small old bicycle repair shop, its wide front open to the street, warm late-afternoon light streaming in from behind them; bicycle wheels and tyres hanging on the walls, a cluttered workbench, green hills and the sea softly blurred through the open front. CLOSE chest-up two-shot: Mei on the LEFT and Yuuto on the RIGHT, crouched close together behind her old delivery bicycle, whose rear wheel and luggage rack fill the bottom of the frame; both in three-quarter view facing each other, both faces large. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early August, warm late-afternoon light, the tick of a freewheel, cicadas outside. MOOD: cosy, curious, close.",
+ "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+ "ref_prompt": "Close two-shot in the bicycle shop: Mei (left) with a small faint grease smear on her right cheek smiles at Yuuto (right), who tries not to laugh; her bicycle's rear wheel at the bottom.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Mei has a small faint smear of black grease on her right cheek and does not know it. [0-1.5s] Mei smiles at Yuuto, pleased the chain is nearly fixed. [1.5-4.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one curious line; Yuuto is SILENT, glancing at her cheek, biting back a smile. [4.5-8s] Yuuto blinks, surprised by the question, lips closed; Mei waits, lips closed. Both stay crouched exactly where they are; their hands stay low, out of the way. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "名前、まだ聞いてなかった。",
+   "caption": "THE CROSSING\nEp 4 · The Chain\n\"I still don't know your name.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 4 · The Chain"
+    ],
+    [
+     2.2,
+     5.2,
+     "\"I still don't know your name.\""
+    ]
+   ],
+   "audio": "The tick of a bicycle freewheel, the clink of the chain, cicadas outside, her one line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The small grease smear is still on Mei's right cheek. [0-1.5s] Yuuto looks at her. [1.5-3.5s] Yuuto turns his face a little towards the camera and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying ONE word, his name; Mei is SILENT. [3.5-8s] Mei smiles; Yuuto, a little shy, taps his own right cheek with one finger to tell her about the smudge, lips closed; Mei looks puzzled, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "悠人。",
+   "caption": "\"Yuuto.\"",
+   "caption_parts": [
+    [
+     1.5,
+     3.5,
+     "\"Yuuto.\""
+    ]
+   ],
+   "audio": "The workshop hum, cicadas, his one word. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. At the start there is a small grey grease smear on Mei's cheek on the side of her face nearest the camera, just in front of her ear. [0-2.5s] Mei, confused, rubs her FOREHEAD with her fingertips, the wrong place; the smear stays; Yuuto laughs silently, lips closed. [2.5-5s] Yuuto takes a small folded white cloth from the front pocket of his apron, leans in, reaches across in front of her shoulder and presses the cloth gently on HER CHEEK JUST IN FRONT OF HER EAR, on the side nearest the camera, right over the smear, wiping it slowly; the cloth never touches her nose, mouth or chin. [5-8s] He keeps the cloth resting on her cheek; they freeze, suddenly very close, looking into each other's eyes; Mei holds her breath, cheeks pink, lips closed, ending exactly in the end frame. Nothing else appears in anyone's hands.",
+   "mute": true,
+   "voiceover": {
+    "text": "…近い。",
+    "at": 5.0,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "caption_parts": [
+    [
+     5.0,
+     6.8,
+     "(Yuuto, thinking) \"…Too close.\""
+    ]
+   ],
+   "audio": "Quiet workshop, cicadas outside, a soft breeze. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom, the camera never pulls back: both people stay exactly as large in frame as in the start frame. It STARTS EXACTLY ON THE START FRAME: Yuuto's hand holds the small white cloth on Mei's cheek. [0-1.5s] Yuuto lowers the cloth and sits back, embarrassed; Mei's cheek is now completely clean (no grease anywhere); she sits back a little, flustered, cheeks pink. [1.5-4s] Mei turns her face a little towards the camera and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying her name brightly; Yuuto is SILENT. [4-8s] Yuuto tucks the cloth back into his apron pocket and gives the bicycle's rear wheel a spin with one hand; it turns smoothly with a soft ticking whirr; they smile at each other, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "私、芽衣。",
+   "caption": "\"I'm Mei.\"",
+   "caption_parts": [
+    [
+     1.0,
+     3.4,
+     "\"I'm Mei.\""
+    ]
+   ],
+   "audio": "Her one bright line, then the smooth whirr of a bicycle wheel spinning, cicadas. No other voices."
+  },
+  {
+   "prompt": "The scene ends: they keep smiling at each other in the bicycle shop.",
+   "mute": true
+  }
+ ],
+ "corner_tag": "8月 · August",
+ "first_frame": "refs_s5e04r2/opening.png",
+ "hook": {
+  "text": "Four days of small talk.\nShe still didn't know his name.",
+  "start": 0,
+  "end": 3.6
+ },
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e04r2_faces"
+  }
+ ]
+}

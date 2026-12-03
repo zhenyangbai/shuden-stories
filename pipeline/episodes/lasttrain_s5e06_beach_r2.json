@@ -1,0 +1,92 @@
+{
+ "title": "The Crossing — Ep 6: The Beach",
+ "resolution": "1080p",
+ "music_volume": 0.36,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e06r2",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a white short-sleeved linen shirt-dress, barefoot, holding her sandals in one hand; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie, NO hat. Yuuto wears an unbuttoned off-white linen short-sleeved shirt over a plain white T-shirt and dark trousers rolled at the ankle, barefoot, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A quiet sandy beach in a small seaside town at dusk: the low sun just above a calm sea, the sky orange fading to violet, soft small waves, a low weathered concrete breakwater behind. MEDIUM two-shot from about the knees up: Mei on the LEFT and Yuuto on the RIGHT, standing face to face a step apart on the sand at the water's edge, both in profile; the low sun glows between them and rim-lights their hair. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off shot, exactly as in the reference image; this exact angle and framing never change. The beach is otherwise completely EMPTY: no other people, ever. SEASON: Mid August, dusk, soft waves. MOOD: wistful, tense, the first crack.",
+ "music": "Melancholy dusk city-pop ballad instrumental: soft Rhodes electric piano, warm analog synth pads, slow fretless bass, gentle brushed drums, a lonely clean chorus-guitar melody, around 70 BPM, wistful and bittersweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+ "ref_prompt": "Close two-shot at the water's edge at dusk: Mei (left) and Yuuto (right) face to face, the low sun glowing between them; Mei looks down at her sandals; mouths closed.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom; it stays the CLOSE chest-up two-shot of the start frame, both faces large, the camera never pulls back. Soft waves. [0-2s] Mei looks down at the sandals in her hand, gathering courage; Yuuto watches her. [2-5.5s] Mei lifts her eyes to Yuuto and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line said as a STATEMENT with a falling intonation, not a question; Yuuto is SILENT. [5.5-8s] Yuuto's face falls slightly; he turns his head a little towards the sea, lips closed; Mei watches him, lips closed. Both stay standing exactly where they are. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "九月には、東京に戻るの。",
+   "caption": "THE CROSSING\nEp 6 · The Beach\n\"I go back to Tokyo in September.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 6 · The Beach"
+    ],
+    [
+     2.2,
+     5.6,
+     "\"I go back to Tokyo\nin September.\""
+    ]
+   ],
+   "audio": "Soft waves, a distant gull, her one quiet line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Soft waves. [0-2s] Yuuto looks out towards the sea, turning his face a little towards the camera so his mouth is clearly visible. [2-4s] Without looking at her, Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, two flat quiet syllables (so-k-ka), then his lips close; Mei is SILENT. [4-8s] Mei stares at him, hurt, waiting for more; he says nothing more, lips closed. Both stay standing exactly where they are. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "…そっか。",
+   "caption": "\"…I see.\"",
+   "caption_parts": [
+    [
+     2.0,
+     4.0,
+     "\"…I see.\""
+    ]
+   ],
+   "audio": "Waves, his one flat word. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. Soft waves. [0-4s] Mei waits, her eyes glistening; Yuuto doesn't turn to her. [4-8s] Mei turns away and walks off along the water's edge behind Yuuto into the distance, sandals in hand. Yuuto stays standing where he is. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "voiceover": {
+    "text": "…引き止めてよ。",
+    "at": 1.2,
+    "voice": "MeiOmni",
+    "gain": 1.15
+   },
+   "caption_parts": [
+    [
+     1.2,
+     3.6,
+     "(Mei, thinking) \"…Ask me to stay.\""
+    ]
+   ],
+   "audio": "Waves, her bare footsteps on the sand. No voices.",
+   "caption": "(Mei, thinking) \"…Ask me to stay.\""
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. Mei is gone: she has walked away down the beach behind Yuuto and does NOT come back; there is only ONE Mei and she never reappears. [0-3s] Yuuto, alone, stands still, then finally turns his head and looks back over his shoulder down the beach where she went, lips closed. [3-6.5s] He turns away and walks slowly along the sand towards the LEFT, past the camera side, and out of the frame at the LEFT edge, never looking back. [6.5-8s] The beach is left empty: the low sun, the waves, the breakwater, and footprints in the sand going in opposite directions. The camera never moves.",
+   "mute": true,
+   "audio": "Waves, slow footsteps on sand fading, the wind. No voices."
+  }
+ ],
+ "corner_tag": "8月 · August",
+ "first_frame": "refs_s5e06r2/opening.png",
+ "hook": {
+  "text": "Summer has an end date.\nShe just told him.",
+  "start": 0,
+  "end": 3.6
+ },
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e06r2_faces"
+  }
+ ],
+ "music_options": {
+  "B1_duskcitypop": "Melancholy dusk city-pop ballad instrumental: soft Rhodes electric piano, warm analog synth pads, slow fretless bass, gentle brushed drums, a lonely clean chorus-guitar melody, around 70 BPM, wistful and bittersweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "B2_pianowaves": "Sparse solo felt piano with long reverb over faint ocean-like ambient pads and a soft cello line, around 62 BPM, tender, sad and intimate like a Japanese indie film. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "B3_strings": "Gentle cinematic chamber strings with a solo violin melody and soft piano, slow and aching, around 64 BPM, a quietly heartbreaking Japanese drama score. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "B4_aorsunset": "Slow 1980s Japanese AOR city-pop at sunset: shimmering Fender Rhodes, a mournful alto-sax melody, warm string-synth, laid-back live drums, round bass, around 76 BPM, nostalgic and melancholic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "B5_lofidusk": "Warm, sad lo-fi chillhop: muted Rhodes chords, soft vinyl crackle, a slow lazy beat, mellow bass and a fragile music-box melody, around 70 BPM, lonely summer evening. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: dusk on a quiet beach, the sun low over the sea; a young woman, holding her sandals, tells the young man facing her \"I go back to Tokyo in September\" — the music starts audibly from the very first second, soft, wistful and fragile. 8-16 s: he only says \"…I see\" and goes quiet — the music thins out, hesitant, a little colder, staying low under the voices. 16-24 s: her whispered thought \"ask me to stay\"; she turns and walks away down the shoreline — the music aches, a sad rising phrase. 24-32 s: he is left alone, then walks away the other way; the beach is empty at sunset — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ }
+}

@@ -17,6 +17,9 @@ COPY worker/requirements.txt /app/worker/requirements.txt
 RUN pip install --no-cache-dir -r /app/pipeline/requirements.txt -r /app/worker/requirements.txt
 
 COPY pipeline/ /app/pipeline/
+COPY video_eval/ /app/video_eval/
 COPY worker/ /app/worker/
+
+ENV PYTHONPATH=/app
 
 ENTRYPOINT ["python", "/app/worker/entrypoint.py"]

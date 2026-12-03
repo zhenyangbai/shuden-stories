@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-eval"
+version = "0.1.0"
+description = "Evidence-grounded multi-specialist Video Evaluation Agent on Google Cloud (Vertex AI Agent Engine ADK, Gemini 4, Decisions API, Cloud Run, BigQuery)."
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.5.0",
+    "google-adk>=1.0.0",
+    "pydantic>=2.7.0",
+    "google-cloud-storage>=2.18.0",
+    "google-cloud-bigquery>=3.25.0",
+    "pillow>=10.0.0",
+    "numpy>=1.26.0",
+    "pyyaml>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+    "fastapi>=0.115.0",
+]
+
+[project.scripts]
+video-eval = "video_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["video_eval*"]

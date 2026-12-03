@@ -4,8 +4,14 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import pathlib
+import sys
+import tempfile
+import time
+import urllib.parse
 import uuid
-from typing import Any
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Iterator
 
 import google.auth
 from google.auth.transport.requests import Request
@@ -53,24 +59,48 @@ def _serialize_row(row: Any) -> dict[str, Any]:
     return out
 
 
+_SIGNING_CACHE: dict[str, Any] = {"expires_at": 0.0, "sa_email": None, "token": None}
+
+
+def _get_signing_identity() -> tuple[str | None, str | None]:
+    """Cache IAM service account email + access token for v4 IAM signBlob."""
+    now = time.monotonic()
+    if now < _SIGNING_CACHE["expires_at"] and _SIGNING_CACHE["token"]:
+        return _SIGNING_CACHE["sa_email"], _SIGNING_CACHE["token"]
+    creds, _ = google.auth.default()
+    creds.refresh(Request())
+    sa_email = getattr(creds, "service_account_email", None)
+    token = getattr(creds, "token", None)
+    _SIGNING_CACHE["sa_email"] = sa_email
+    _SIGNING_CACHE["token"] = token
+    _SIGNING_CACHE["expires_at"] = now + 2400.0  # 40 min
+    return sa_email, token
+
+
+def _proxy_media_url(bucket_name: str, blob_name: str) -> str:
+    uri = f"gs://{bucket_name}/{blob_name}"
+    return f"/api/media?uri={urllib.parse.quote(uri, safe='')}"
+
+
 def _sign_blob_url(blob: storage.Blob) -> str:
-    """Generate a v4 signed URL (works on Cloud Run via IAM signBlob without JSON keys)."""
+    """Generate a v4 signed URL, falling back to the authenticated /api/media proxy."""
     expiration = datetime.timedelta(minutes=SIGN_TTL_MINUTES)
     try:
         return blob.generate_signed_url(version="v4", expiration=expiration, method="GET")
     except Exception:
-        creds, _ = google.auth.default()
-        creds.refresh(Request())
-        sa_email = getattr(creds, "service_account_email", None)
-        if sa_email and creds.token:
-            return blob.generate_signed_url(
-                version="v4",
-                expiration=expiration,
-                method="GET",
-                service_account_email=sa_email,
-                access_token=creds.token,
-            )
-        return f"https://storage.googleapis.com/{blob.bucket.name}/{blob.name}"
+        try:
+            sa_email, token = _get_signing_identity()
+            if sa_email and token:
+                return blob.generate_signed_url(
+                    version="v4",
+                    expiration=expiration,
+                    method="GET",
+                    service_account_email=sa_email,
+                    access_token=token,
+                )
+        except Exception:
+            pass
+        return _proxy_media_url(blob.bucket.name, blob.name)
 
 
 def _parse_gs_uri(uri: str) -> tuple[str, str] | None:
@@ -335,3 +365,706 @@ def apply_gate_decision(
     }
     client.insert_rows_json(f"{PROJECT_ID}.{BQ_DATASET}.qa_runs", [row])
     return {"episode_id": episode_id, "previous_state": current_state, "state": next_state, "run_id": run_id}
+
+
+def _sign_gs_uri(uri: str | None, gcs_client: storage.Client | None = None) -> str | None:
+    if not uri:
+        return None
+    parsed = _parse_gs_uri(uri)
+    if not parsed:
+        return uri
+    bucket_name, blob_path = parsed
+    client = gcs_client or storage.Client(project=PROJECT_ID)
+    blob = client.bucket(bucket_name).blob(blob_path)
+    return _sign_blob_url(blob)
+
+
+# Rich editorial metadata for shipped seasons (merged with live BigQuery seasons/characters/episodes)
+SEASON_CATALOG_META: dict[str, dict[str, Any]] = {
+    "s1": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s1/season_banner_16x9.jpg",
+        "theme": "Two strangers who keep missing the last train — and the quiet reason one of them misses it on purpose.",
+        "introduction": (
+            "Set across Tokyo's sleeping suburban platforms, late-night ramen counters, and glowing konbini aisles, "
+            "The Last Train follows office worker Saki and quiet barista Ren through four seasons of missed departures, "
+            "unspoken feelings, and the ghost of someone who used to wait at the station."
+        ),
+        "mood": "Warm amber sodium lamps · Kodak Portra 400 grain · Midnight Tokyo stillness",
+        "music_vibe": "Sparse, tender solo piano at 70 BPM with soft room reverb",
+        "accent": "linear-gradient(135deg, #1e293b 0%, #78350f 55%, #b45309 100%)",
+        "characters": [
+            {
+                "character_id": "saki",
+                "name": "Saki",
+                "age": 28,
+                "role": "Lead · Office Worker",
+                "bio": "Chin-length dark-brown bob, mustard knitted scarf, warm and a little shy after long Tokyo workdays.",
+                "voice_profile": "Soft, quiet, slightly hesitant",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/saki_front.png",
+            },
+            {
+                "character_id": "ren",
+                "name": "Ren",
+                "age": 30,
+                "role": "Lead · Barista",
+                "bio": "Thin round gold-wire glasses, dark wool overcoat, calm eyes carrying a quiet memory of the platform.",
+                "voice_profile": "Low, calm, warm, few words",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/ren_front.png",
+            },
+            {
+                "character_id": "mio",
+                "name": "Mio",
+                "age": 30,
+                "role": "Supporting · Ren's Ex",
+                "bio": "Wavy chestnut hair, bold red lipstick, camel wool coat — poised, elegant, and impossible to ignore.",
+                "voice_profile": "Cool, poised, slightly teasing",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/mio_front.png",
+            },
+        ],
+    },
+    "s2": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s2/season_banner_16x9.jpg",
+        "theme": "Where one night ends and another morning begins — two people meeting in the pale peach hour before sunrise.",
+        "introduction": (
+            "On an old open-air seaside line in Onomichi overlooking the Seto Inland Sea, bakery apprentice Hana heads to "
+            "work on the 5:12 a.m. first train while late-night radio DJ Sota rides home with headphones around his neck. "
+            "Across ten dawns, two opposite schedules slowly align."
+        ),
+        "mood": "Pre-dawn indigo fading to pale peach · Seto Inland Sea · Quiet optimism",
+        "music_vibe": "Soft fingerpicked nylon-string guitar & felt piano at 66 BPM",
+        "accent": "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #fb923c 100%)",
+        "characters": [
+            {
+                "character_id": "hana",
+                "name": "Hana",
+                "age": 26,
+                "role": "Lead · Bakery Apprentice",
+                "bio": "Sky-blue scarf, messy half-up ponytail, sleepy freckles that light up the moment she laughs.",
+                "voice_profile": "Clear, light, slightly dry",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/hana_front.png",
+            },
+            {
+                "character_id": "sota",
+                "name": "Sota",
+                "age": 31,
+                "role": "Lead · Late-Night Radio DJ",
+                "bio": "Shaggy dark hair, black over-ear headphones resting around his neck, tired eyes and a lopsided smile.",
+                "voice_profile": "Low, warm, sleepy, shy",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/sota_front.png",
+            },
+        ],
+    },
+    "s3": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s3/season_banner_16x9.jpg",
+        "theme": "Ten days before a snowy Hokkaido terminus closes forever — a rookie attendant and a Tokyo photographer.",
+        "introduction": (
+            "At the very end of a single snowbound track in rural Hokkaido, rookie station attendant Takumi keeps a "
+            "wooden platform alive for its final winter. When Tokyo photography student Rin arrives with her vintage film "
+            "camera and cream earmuffs to document the closing line, every shutter click counts down to goodbye."
+        ),
+        "mood": "Deep Hokkaido snow · Warm railcar windows · Dreamy winter city-pop",
+        "music_vibe": "80s FM electric piano, synth-bell melody & fretless bass at 78 BPM",
+        "accent": "linear-gradient(135deg, #0f172a 0%, #334155 50%, #991b1b 100%)",
+        "characters": [
+            {
+                "character_id": "takumi",
+                "name": "Takumi",
+                "age": 24,
+                "role": "Lead · Rookie Station Attendant",
+                "bio": "Navy greatcoat and chunky mustard-yellow scarf; the quiet last keeper of a disappearing station.",
+                "voice_profile": "Low, calm, a little shy",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/takumi_front.png",
+            },
+            {
+                "character_id": "rin",
+                "name": "Rin",
+                "age": 22,
+                "role": "Lead · Photography Student",
+                "bio": "Fluffy cream earmuffs, cherry-red scarf, and a vintage film camera capturing the station's final days.",
+                "voice_profile": "Soft, bright, gently teasing",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/rin_front.png",
+            },
+        ],
+    },
+    "s4": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s4/season_banner_16x9.jpg",
+        "theme": "A florist's assistant and a field sound recordist collecting the disappearing sounds of a coastal local line.",
+        "introduction": (
+            "Riding a vintage wood-trimmed coastal train during golden hour, Natsuki carries kraft-wrapped wildflowers "
+            "while Haru records the quiet music of piers, vending machines, and unmanned stations. Before a Tokyo "
+            "deadline pulls them apart, one shared earphone changes what they are listening for."
+        ),
+        "mood": "Golden-hour coastline · Vintage green velvet seats · Autumn wildflowers",
+        "music_vibe": "Warm fingerpicked acoustic guitar & solo cello at 68 BPM",
+        "accent": "linear-gradient(135deg, #134e4a 0%, #0f766e 50%, #d97706 100%)",
+        "characters": [
+            {
+                "character_id": "natsuki",
+                "name": "Natsuki",
+                "age": 25,
+                "role": "Lead · Florist's Assistant",
+                "bio": "Cozy oatmeal knit cardigan and a small bouquet of autumn wildflowers; observant and quietly warm.",
+                "voice_profile": "Soft, clear, slightly shy",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/natsuki_front.png",
+            },
+            {
+                "character_id": "haru",
+                "name": "Haru",
+                "age": 28,
+                "role": "Lead · Field Sound Recordist",
+                "bio": "Charcoal overshirt, handheld field recorder and wired monitor earphone, listening for small truths.",
+                "voice_profile": "Low, gentle, unhurried",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/haru_front.png",
+            },
+        ],
+    },
+    "s5": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s5/season_banner_16x9.jpg",
+        "theme": "Two strangers trapped side-by-side behind the same summer railway crossing barrier every afternoon.",
+        "introduction": (
+            "In a sun-drenched seaside town lined with blue hydrangeas, lively delivery runner Mei and dry-humored "
+            "bicycle mechanic Yuuto keep getting caught by the same ringing level crossing. Between passing cream-and-green "
+            "local trains, heat haze, and melon soda, thirty seconds at the barrier turns into a whole summer."
+        ),
+        "mood": "Sunlit summer afternoons · Blue hydrangeas · Playful seaside city-pop",
+        "music_vibe": "Bright 80s electric piano & breezy chorus-guitar city-pop at 92 BPM",
+        "accent": "linear-gradient(135deg, #0369a1 0%, #0d9488 55%, #eab308 100%)",
+        "characters": [
+            {
+                "character_id": "mei",
+                "name": "Mei",
+                "age": 23,
+                "role": "Lead · Delivery Runner",
+                "bio": "Straw sun hat, yellow gingham summer dress, sun freckles and bright, impatient energy.",
+                "voice_profile": "Bright, quick, playful and teasing",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/mei_front.png",
+            },
+            {
+                "character_id": "yuuto",
+                "name": "Yuuto",
+                "age": 26,
+                "role": "Lead · Bicycle Mechanic",
+                "bio": "Faded teal work shirt, white towel around his neck, tousled black hair and calm amused eyes.",
+                "voice_profile": "Low, calm, dry, few words",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/yuuto_front.png",
+            },
+        ],
+    },
+}
+
+
+def _clean_episode_description(style_text: str | None, hook_text: str | None) -> str:
+    """Extract a clean, human-readable episode description from style_text/synopsis."""
+    raw = (style_text or "").strip()
+    if not raw:
+        return hook_text or "A quiet 32-second micro-drama episode in the Shuden Stories universe."
+    # Writers' Room episodes store "SYNOPSIS: ... LOCATION: ... MOOD: ..."
+    if "SYNOPSIS:" in raw:
+        part = raw.split("SYNOPSIS:", 1)[1]
+        for stop in ("LOCATION:", "MOOD:", "SAMPLE LINE:"):
+            if stop in part:
+                part = part.split(stop, 1)[0]
+        if part.strip():
+            return part.strip()
+    # Shipped episodes often contain "MOOD: ..." or "LOCATION (everything happens here): ..."
+    if "MOOD:" in raw:
+        mood_part = raw.split("MOOD:", 1)[1].strip()
+        if mood_part:
+            return mood_part[:280]
+    if "LOCATION" in raw and ":" in raw.split("LOCATION", 1)[1]:
+        loc_part = raw.split("LOCATION", 1)[1].split(":", 1)[1].strip()
+        if loc_part:
+            return loc_part[:280]
+    return raw[:280]
+
+
+def list_seasons_showcase() -> list[dict[str, Any]]:
+    """Return all seasons enriched with editorial intro, cast portraits, and playable episode videos."""
+    bq = _bq()
+    gcs = storage.Client(project=PROJECT_ID)
+
+    season_rows = [
+        _serialize_row(r)
+        for r in bq.query(
+            f"SELECT * FROM {_table('seasons')} ORDER BY season_number ASC"
+        ).result()
+    ]
+
+    char_rows = [
+        _serialize_row(r)
+        for r in bq.query(
+            f"""
+            SELECT character_id, name, season_codes, age, visual_description, voice_profile, portrait_gcs_uri
+            FROM {_table('characters')}
+            ORDER BY name ASC
+            """
+        ).result()
+    ]
+
+    ep_sql = f"""
+    WITH latest_eval AS (
+      SELECT
+        video_gcs_uri,
+        run_id,
+        verdict,
+        overall_score_0_10,
+        ROW_NUMBER() OVER (PARTITION BY video_gcs_uri ORDER BY created_at DESC) AS rn
+      FROM {_table('video_eval_runs')}
+    ),
+    latest_viewer AS (
+      SELECT
+        episode_id,
+        hook_avg,
+        overall_avg,
+        ROW_NUMBER() OVER (PARTITION BY episode_id ORDER BY created_at DESC) AS rn
+      FROM {_table('qa_runs')}
+      WHERE review_type = 'viewer_review'
+    )
+    SELECT
+      e.episode_id,
+      e.season_id,
+      e.season_number,
+      e.episode_number AS ep_number,
+      e.slug,
+      COALESCE(e.full_title, e.title, e.episode_id) AS title,
+      e.hook_text,
+      e.corner_tag,
+      e.style_text,
+      e.character_text,
+      e.status AS state,
+      e.duration_s,
+      e.first_frame_gcs_uri,
+      e.final_gcs_uri,
+      e.music_prompt,
+      v.hook_avg,
+      v.overall_avg,
+      ev.run_id AS latest_eval_run_id,
+      ev.verdict AS latest_eval_verdict,
+      ev.overall_score_0_10 AS latest_eval_score
+    FROM {_table('episodes')} e
+    LEFT JOIN latest_viewer v ON e.episode_id = v.episode_id AND v.rn = 1
+    LEFT JOIN latest_eval ev ON e.final_gcs_uri = ev.video_gcs_uri AND ev.rn = 1
+    ORDER BY e.season_number ASC, e.episode_number ASC
+    """
+    ep_rows = [_serialize_row(r) for r in bq.query(ep_sql).result()]
+
+    eps_by_season: dict[str, list[dict[str, Any]]] = {}
+    for ep in ep_rows:
+        sid = str(ep.get("season_id") or "")
+        ep_item = {
+            "episode_id": ep["episode_id"],
+            "season_id": sid,
+            "ep_number": ep.get("ep_number"),
+            "slug": ep.get("slug"),
+            "title": ep.get("title") or ep["episode_id"],
+            "hook_text": ep.get("hook_text") or "",
+            "description": _clean_episode_description(ep.get("style_text"), ep.get("hook_text")),
+            "state": ep.get("state") or "DRAFT",
+            "duration_s": ep.get("duration_s"),
+            "final_gcs_uri": ep.get("final_gcs_uri"),
+            "video_url": _sign_gs_uri(ep.get("final_gcs_uri"), gcs_client=gcs),
+            "thumbnail_url": _sign_gs_uri(ep.get("first_frame_gcs_uri"), gcs_client=gcs),
+            "hook_avg": ep.get("hook_avg"),
+            "overall_avg": ep.get("overall_avg"),
+            "latest_eval_run_id": ep.get("latest_eval_run_id"),
+            "latest_eval_verdict": ep.get("latest_eval_verdict"),
+            "latest_eval_score": ep.get("latest_eval_score"),
+        }
+        eps_by_season.setdefault(sid, []).append(ep_item)
+
+    chars_by_season: dict[str, list[dict[str, Any]]] = {}
+    for ch in char_rows:
+        for sc in (ch.get("season_codes") or []):
+            chars_by_season.setdefault(str(sc), []).append(ch)
+
+    seasons_out: list[dict[str, Any]] = []
+    for s in season_rows:
+        sid = str(s.get("season_id") or "")
+        meta = SEASON_CATALOG_META.get(sid, {})
+        season_eps = eps_by_season.get(sid, [])
+
+        # Merge curated characters with BigQuery characters (preferring BigQuery portraits/fields when present)
+        bq_chars = chars_by_season.get(sid, [])
+        bq_by_name = {str(c.get("name", "")).lower(): c for c in bq_chars}
+        merged_chars: list[dict[str, Any]] = []
+        seen_names: set[str] = set()
+
+        for mc in meta.get("characters", []):
+            key = mc["name"].lower()
+            seen_names.add(key)
+            bqc = bq_by_name.get(key)
+            portrait_uri = (bqc.get("portrait_gcs_uri") if bqc else None) or mc.get("portrait_gcs_uri")
+            merged_chars.append(
+                {
+                    "character_id": (bqc.get("character_id") if bqc else None) or mc["character_id"],
+                    "name": mc["name"],
+                    "age": (bqc.get("age") if bqc and bqc.get("age") else None) or mc.get("age"),
+                    "role": mc.get("role", "Lead"),
+                    "bio": mc.get("bio") or (bqc.get("visual_description") if bqc else ""),
+                    "voice_profile": (bqc.get("voice_profile") if bqc and bqc.get("voice_profile") else None)
+                    or mc.get("voice_profile", ""),
+                    "portrait_url": _sign_gs_uri(portrait_uri, gcs_client=gcs),
+                }
+            )
+
+        for bqc in bq_chars:
+            key = str(bqc.get("name", "")).lower()
+            if key in seen_names:
+                continue
+            seen_names.add(key)
+            merged_chars.append(
+                {
+                    "character_id": bqc.get("character_id"),
+                    "name": bqc.get("name"),
+                    "age": bqc.get("age"),
+                    "role": "Lead",
+                    "bio": bqc.get("visual_description") or "",
+                    "voice_profile": bqc.get("voice_profile") or "",
+                    "portrait_url": _sign_gs_uri(bqc.get("portrait_gcs_uri"), gcs_client=gcs),
+                }
+            )
+
+        # Cover priority: dedicated 16:9 widescreen banner -> BigQuery cover_gcs_uri -> first episode thumbnail
+        cover_uri = meta.get("banner_gcs_uri") or s.get("cover_gcs_uri")
+        cover_url = _sign_gs_uri(cover_uri, gcs_client=gcs) if cover_uri else None
+        if not cover_url:
+            cover_url = next((e["thumbnail_url"] for e in season_eps if e.get("thumbnail_url")), None)
+
+        # Fallback theme/intro for newly ideated seasons saved via Writers' Room
+        fallback_intro = (
+            season_eps[0]["description"]
+            if season_eps
+            else f"An original vertical micro-drama season featuring {', '.join(s.get('leads') or [])}."
+        )
+        seasons_out.append(
+            {
+                "season_id": sid,
+                "season_number": s.get("season_number"),
+                "title": s.get("title") or sid,
+                "title_ja": s.get("title_ja") or "",
+                "tag_label": s.get("tag_label") or sid.upper(),
+                "status": s.get("status") or "complete",
+                "leads": s.get("leads") or [c["name"] for c in merged_chars],
+                "episode_count": s.get("episode_count") or len(season_eps),
+                "final_count": sum(1 for e in season_eps if e.get("final_gcs_uri")),
+                "theme": meta.get("theme") or fallback_intro,
+                "introduction": meta.get("introduction") or fallback_intro,
+                "mood": meta.get("mood") or "Photorealistic 9:16 Japanese live-action micro-drama",
+                "music_vibe": meta.get("music_vibe") or (season_eps[0].get("music_prompt") if season_eps else ""),
+                "accent": meta.get("accent") or "linear-gradient(135deg, #1e293b 0%, #3b0764 55%, #2563eb 100%)",
+                "cover_url": cover_url,
+                "characters": merged_chars,
+                "episodes": season_eps,
+            }
+        )
+
+    return seasons_out
+
+
+def _safe_json_load(val: Any, default: Any) -> Any:
+    if val is None:
+        return default
+    if isinstance(val, (dict, list)):
+        return val
+    try:
+        return json.loads(val)
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def list_eval_runs(
+    limit: int = 50,
+    source_app: str | None = None,
+    verdict: str | None = None,
+) -> list[dict[str, Any]]:
+    """List recent standalone & Shuden video_eval runs from BigQuery."""
+    client = _bq()
+    clauses: list[str] = []
+    params: list[bigquery.ScalarQueryParameter] = [
+        bigquery.ScalarQueryParameter("limit", "INT64", limit)
+    ]
+    if source_app:
+        clauses.append("source_app = @source_app")
+        params.append(bigquery.ScalarQueryParameter("source_app", "STRING", source_app))
+    if verdict:
+        clauses.append("UPPER(verdict) = UPPER(@verdict)")
+        params.append(bigquery.ScalarQueryParameter("verdict", "STRING", verdict))
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    sql = f"""
+    SELECT
+      run_id,
+      source_app,
+      entity_id,
+      shot_number,
+      video_gcs_uri,
+      mode,
+      verdict,
+      verdict_reason,
+      overall_score_0_10,
+      confidence,
+      dimension_scores_json,
+      calibration_backend,
+      created_at
+    FROM {_table('video_eval_runs')}
+    {where}
+    ORDER BY created_at DESC
+    LIMIT @limit
+    """
+    cfg = bigquery.QueryJobConfig(query_parameters=params)
+    rows = []
+    for r in client.query(sql, job_config=cfg).result():
+        item = _serialize_row(r)
+        item["dimension_scores"] = _safe_json_load(item.pop("dimension_scores_json", None), {})
+        rows.append(item)
+    return rows
+
+
+def get_eval_run_detail(run_id: str) -> dict[str, Any] | None:
+    """Fetch a single video_eval run, its timestamped issues, and signed GCS media/evidence URLs."""
+    client = _bq()
+    cfg = bigquery.QueryJobConfig(
+        query_parameters=[bigquery.ScalarQueryParameter("run_id", "STRING", run_id)]
+    )
+    run_rows = [
+        _serialize_row(r)
+        for r in client.query(
+            f"SELECT * FROM {_table('video_eval_runs')} WHERE run_id = @run_id LIMIT 1",
+            job_config=cfg,
+        ).result()
+    ]
+    if not run_rows:
+        return None
+
+    run = run_rows[0]
+    run["dimension_scores"] = _safe_json_load(run.pop("dimension_scores_json", None), {})
+    run["calibrated_gates"] = _safe_json_load(run.pop("calibrated_gates_json", None), [])
+    run["calibrated_scores"] = _safe_json_load(run.pop("calibrated_scores_json", None), [])
+    run["signals"] = _safe_json_load(run.pop("signals_json", None), {})
+    run["transcript"] = _safe_json_load(run.pop("transcript_json", None), None)
+    run["rewrite_instructions"] = _safe_json_load(run.pop("rewrite_instructions_json", None), [])
+
+    raw_evidence = _safe_json_load(run.pop("evidence_uris_json", None), {})
+    signed_evidence = {k: _sign_gs_uri(v) for k, v in raw_evidence.items() if v}
+
+    issue_rows = [
+        _serialize_row(r)
+        for r in client.query(
+            f"""
+            SELECT * FROM {_table('video_eval_issues')}
+            WHERE run_id = @run_id
+            ORDER BY start_s ASC
+            """,
+            job_config=cfg,
+        ).result()
+    ]
+    for iss in issue_rows:
+        if iss.get("evidence_uri"):
+            iss["evidence_signed_url"] = _sign_gs_uri(iss["evidence_uri"])
+
+    return {
+        "run": run,
+        "video_signed_url": _sign_gs_uri(run.get("video_gcs_uri")),
+        "evidence_signed_urls": signed_evidence,
+        "issues": issue_rows,
+    }
+
+
+def submit_video_eval(
+    video_gcs_uri: str,
+    mode: str = "general",
+    title: str = "",
+    style_notes: str = "",
+    rubric_yaml: str = "",
+    viewer_runs: int = 3,
+    reference_image_uris: list[str] | None = None,
+    persist_gcp: bool = True,
+) -> dict[str, Any]:
+    """Run the 4-stage video_eval pipeline on a submitted GCS video and persist to BigQuery."""
+    import sys
+    import pathlib
+    import yaml
+
+    repo_root = str(pathlib.Path(__file__).resolve().parent.parent)
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+
+    from video_eval.runner import evaluate_video
+    from video_eval.schemas import EvalRequest, RubricItem
+
+    rubric_items: list[RubricItem] = []
+    if rubric_yaml.strip():
+        parsed = yaml.safe_load(rubric_yaml) or {}
+        raw_items = parsed.get("rubric", parsed) if isinstance(parsed, dict) else parsed
+        rubric_items = [RubricItem(**item) for item in (raw_items or [])]
+
+    req = EvalRequest(
+        video_uri=video_gcs_uri,
+        mode=mode if mode in {"take", "episode", "general"} else "general",  # type: ignore[arg-type]
+        title=title,
+        style_notes=style_notes,
+        rubric=rubric_items,
+        reference_image_uris=reference_image_uris or [],
+        viewer_runs=viewer_runs,
+        source_app="web_ui",
+    )
+    report = evaluate_video(req, persist_gcp=persist_gcp)
+    return report.model_dump()
+
+
+def submit_video_eval_stream(
+    video_gcs_uri: str,
+    mode: str = "general",
+    title: str = "",
+    style_notes: str = "",
+    rubric_yaml: str = "",
+    viewer_runs: int = 3,
+    reference_image_uris: list[str] | None = None,
+    persist_gcp: bool = True,
+) -> Iterator[dict[str, Any]]:
+    """Run the 4-stage video_eval pipeline while yielding live stage-by-stage progress events."""
+    import yaml
+
+    repo_root = str(pathlib.Path(__file__).resolve().parent.parent)
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+
+    from video_eval.calibrate import calibrate_evaluation
+    from video_eval.config import load_config
+    from video_eval.schemas import EvalRequest, RubricItem
+    from video_eval.signals import extract_all_signals
+    from video_eval.specialists import run_all_specialists
+    from video_eval.storage import persist_report_to_bigquery, resolve_local_video, upload_eval_artifacts
+    from video_eval.synthesizer import synthesize_report
+    from video_eval.transcribe import transcribe_video
+
+    t0 = time.monotonic()
+
+    def ev(stage: str, status: str, label: str, detail: str = "") -> dict[str, Any]:
+        return {
+            "type": "eval_stage",
+            "stage": stage,
+            "status": status,
+            "label": label,
+            "detail": detail,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    rubric_items: list[RubricItem] = []
+    if rubric_yaml.strip():
+        parsed = yaml.safe_load(rubric_yaml) or {}
+        raw_items = parsed.get("rubric", parsed) if isinstance(parsed, dict) else parsed
+        rubric_items = [RubricItem(**item) for item in (raw_items or [])]
+
+    req = EvalRequest(
+        video_uri=video_gcs_uri,
+        mode=mode if mode in {"take", "episode", "general"} else "general",  # type: ignore[arg-type]
+        title=title,
+        style_notes=style_notes,
+        rubric=rubric_items,
+        reference_image_uris=reference_image_uris or [],
+        viewer_runs=viewer_runs,
+        source_app="web_ui",
+    )
+
+    cfg = load_config()
+    run_id = str(uuid.uuid4())
+
+    with tempfile.TemporaryDirectory(prefix=f"veval_{run_id[:8]}_") as tmp:
+        tmp_path = pathlib.Path(tmp)
+        ev_dir = tmp_path / "evidence"
+        ev_dir.mkdir(parents=True, exist_ok=True)
+
+        yield ev("ingest", "running", "Fetching Video from GCS", f"Downloading {video_gcs_uri}")
+        local_video = resolve_local_video(req.video_uri, tmp_path / "media", cfg=cfg)
+        yield ev("ingest", "done", "Video Ready", f"Downloaded {local_video.name}")
+
+        yield ev(
+            "stage1",
+            "running",
+            "Stage 1 · Deterministic Signals & ASR",
+            "Running ffmpeg/ffprobe scene & loudness analysis + gemini-3.5-transcribe in parallel",
+        )
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_sig = pool.submit(extract_all_signals, local_video, req, ev_dir)
+            f_asr = pool.submit(transcribe_video, local_video, req, cfg)
+            signals = f_sig.result()
+            transcript = f_asr.result()
+        dur_s = getattr(signals, "duration_s", None)
+        yield ev(
+            "stage1",
+            "done",
+            "Stage 1 · Signals & Transcript Complete",
+            f"Duration {dur_s:.1f}s · Evidence strips extracted" if dur_s else "Signals & transcript extracted",
+        )
+
+        yield ev(
+            "stage2",
+            "running",
+            "Stage 2 · Parallel Specialist Critics",
+            f"Running visual_physics, audio_lipsync, rubric_script, and {viewer_runs} blind viewer persona(s)",
+        )
+        specialist_reports = run_all_specialists(
+            req,
+            signals,
+            transcript,
+            local_video_path=local_video,
+            evidence_dir=ev_dir,
+            cfg=cfg,
+        )
+        total_issues = sum(len(getattr(sr, "issues", []) or []) for sr in specialist_reports)
+        yield ev(
+            "stage2",
+            "done",
+            "Stage 2 · Specialist Critics Complete",
+            f"{len(specialist_reports)} specialists finished · {total_issues} candidate finding(s)",
+        )
+
+        yield ev(
+            "stage3",
+            "running",
+            "Stage 3 · Calibrated Gating & Scoring",
+            "Computing calibrated probabilities & rubric scores (gemini-decision-1)",
+        )
+        gates, scores, cal_backend = calibrate_evaluation(
+            req,
+            signals,
+            specialist_reports,
+            local_video_path=local_video,
+            cfg=cfg,
+        )
+        yield ev(
+            "stage3",
+            "done",
+            "Stage 3 · Calibration Complete",
+            f"Backend: {cal_backend} · {len(gates)} hard gate(s), {len(scores)} scored dimension(s)",
+        )
+
+        yield ev(
+            "stage4",
+            "running",
+            "Stage 4 · Synthesis & BigQuery Persistence",
+            "Merging findings into verdict, uploading evidence strips to GCS & logging to BigQuery",
+        )
+        report = synthesize_report(
+            req,
+            signals,
+            transcript,
+            specialist_reports,
+            gates,
+            scores,
+            calibration_backend=cal_backend,
+            run_id=run_id,
+            cfg=cfg,
+        )
+        if persist_gcp:
+            report = upload_eval_artifacts(report, ev_dir, cfg=cfg)
+            persist_report_to_bigquery(report, cfg=cfg)
+
+        yield ev(
+            "stage4",
+            "done",
+            f"Verdict: {report.verdict} ({report.overall_score_0_10:.1f}/10)",
+            report.verdict_reason or "Evaluation persisted to BigQuery",
+        )
+        yield {"type": "result", "report": report.model_dump()}

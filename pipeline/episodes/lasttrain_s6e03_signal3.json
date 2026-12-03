@@ -1,0 +1,78 @@
+{
+  "title": "The Tram — Ep 3: Signal 3",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e03",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a navy sleeveless knit top under a lightweight beige linen cardigan and her thick black-rimmed rectangular glasses, hair clipped half-up. Kohei wears a pale-blue short-sleeve oxford shirt (slightly damp on the left shoulder) and dark chinos, holding ONE comically small dark-navy foldable umbrella open above both of them. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): At the wet edge of a covered old Hong Kong tong lau street arcade overhang in Sheung Wan at night during a warm summer monsoon downpour: heavy rain streaking down just beyond the concrete overhang, glistening wet pavement reflecting glowing red, emerald, and amber Traditional Chinese Hong Kong neon signs (押, 茶餐廳, 酒家) along the narrow street behind them. KOHEI stands on the LEFT and AOI stands close beside him on the RIGHT under his tiny open foldable umbrella, shoulders nearly touching. FIXED CAMERA: a locked-off, eye-level, straight-on frontal medium-full two-shot; both seen from the knees up so their slight height difference (Kohei slightly taller than Aoi, not very tall) is clearly visible. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early July, warm monsoon downpour at night, wet neon reflections on concrete. MOOD: wry, close, quietly sweet.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "Kohei on the left and Aoi on the right stand close together under Kohei's comically small open dark foldable umbrella at the wet edge of a Sheung Wan tong lau arcade overhang at night; Kohei is slightly taller than Aoi (top of her head near his eyebrows, modest build), holding the umbrella handle; Aoi glances up at the tiny umbrella canopy with an amused look behind her black glasses, both mouths closed; heavy rain falling behind them with glowing Hong Kong neon signs (押, 茶餐廳) reflected on the wet street.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Heavy rain streams just past the overhang. [0-1.5s] Aoi glances up at the tiny umbrella canopy barely covering them. [1.5-4.5s] Turning to Kohei with a dry teasing smirk, Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Kohei is SILENT, holding the umbrella steady. [4.5-8s] Kohei glances up at his own tiny umbrella as if considering it seriously, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "その傘、子ども用？",
+      "caption": "THE TRAM\nEp 3 · Signal 3\n\"Is this umbrella for kids?\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.3,
+          "THE TRAM\nEp 3 · Signal 3"
+        ],
+        [
+          1.6,
+          4.6,
+          "\"Is this umbrella for kids?\""
+        ]
+      ],
+      "audio": "Heavy tropical rain drumming on the umbrella and street, distant city hum, her dry teasing line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1s] Kohei glances slightly down at Aoi, completely deadpan. [1-5s] Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, delivering his modest matter-of-fact reply; Aoi is SILENT. [5-8s] Aoi blinks, then hides a genuine laugh behind a wry smile, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "僕、背が低いんで。普段は足りるんです。",
+      "caption": "\"I'm not tall. Usually it's enough.\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.1,
+          "\"I'm not tall.\nUsually it's enough.\""
+        ]
+      ],
+      "audio": "Heavy rain on the umbrella, his calm deadpan line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-2s] A sudden gust of warm wind blows rain mist towards them. [2-5.5s] Because he's only slightly taller, Aoi easily reaches up and puts her hand on the umbrella handle right below his to tilt it into the wind, her shoulder bumping his. [5.5-8s] Kohei glances down at their hands together on the handle, quietly flustered, lips closed.",
+      "mute": true,
+      "audio": "Gust of warm wind and rain pattering louder against the canopy, distant traffic hiss. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Both stay close under the small umbrella, watching the neon-lit rain. [1.5-4.5s] Looking out at the wet street with a soft smile, Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Kohei is SILENT. [4.5-8s] Kohei looks at her profile, his small eyes crinkling into a shy, happy smile, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "…まあ、ちょうどいいか。",
+      "caption": "\"…Well, I guess it's just right.\"",
+      "caption_parts": [
+        [
+          1.6,
+          4.6,
+          "\"…Well, I guess it's just right.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 3"
+        ]
+      ],
+      "audio": "Steady rain on the umbrella, her soft warm line. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 7月",
+  "hook": {
+    "text": "Her umbrella broke.\nHis is way too small.",
+    "start": 0,
+    "end": 3.6
+  }
+}

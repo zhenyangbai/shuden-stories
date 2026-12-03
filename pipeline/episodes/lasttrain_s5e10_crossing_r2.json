@@ -1,0 +1,92 @@
+{
+  "title": "The Crossing — Ep 10: The Crossing",
+  "resolution": "1080p",
+  "music_volume": 0.45,
+  "film": "youthful, romantic Japanese live-action TV drama",
+  "refs": "refs_s5e10r2",
+  "voice": true,
+  "captions": true,
+  "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears her natural straw sun hat and a sleeveless white summer dress; her hands are empty; her long wavy brown hair is worn low with a lemon-yellow scrunchie. Yuuto wears his faded teal work shirt with rolled sleeves, teal work trousers and a white towel round his neck, and holds his old bicycle by the handlebars. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A small railway level crossing in a Japanese seaside town on a summer late afternoon, golden light. Mei and Yuuto stand side by side, shoulder to shoulder, close behind the lowered black-and-yellow striped barrier arm, which runs across the frame at their waist height; IN FRONT of the barrier, between them and the camera, a single railway track (two steel rails set in the road) runs horizontally across the bottom of the frame from the left edge to the right edge; behind them a low old stone wall with blue hydrangeas, old houses and green hills softly blurred, summer sky. There is NO signal post, NO signal lights, NO crossing sign and NO barrier machinery anywhere in the frame — only the barrier arm. MEI is on the LEFT and YUUTO on the RIGHT. No signs, no lettering, no readable text anywhere, including on any train. FIXED CAMERA: a locked-off, eye-level, frontal two-shot from across the track, both seen from head to feet, exactly as in the reference image; this exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: July, ONE YEAR LATER, golden late-afternoon light, cicadas, the crossing bell. MOOD: homecoming, quiet joy.",
+  "music": "Breezy summer city-pop instrumental: bright 80s electric piano, a chorus-drenched clean guitar melody, warm synth pads, round fretless bass, light drum machine with shaker, around 92 BPM, sunny, nostalgic and sweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "ref_prompt": "Mei has just stepped up beside Yuuto behind the lowered barrier, looking at him with a soft knowing smile; Yuuto turns to her, surprised; the empty track across the foreground.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The crossing bell rings (off-screen). [0-2s] Yuuto stares at Mei, unable to believe she is there. [2-5s] Mei turns her face a little towards the camera and towards him and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one soft line with a smile; Yuuto is SILENT. [5-8s] Yuuto's surprise slowly melts into a smile, lips closed. The barrier stays down; nothing else moves. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still. NO subtitles, NO captions, NO on-screen text of any kind.",
+      "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+      "line": "…この時間だと思った。",
+      "caption": "THE CROSSING\nEp 10 · The Crossing\n\"…I thought you'd be here at this time.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.8,
+          "THE CROSSING\nEp 10 · The Crossing"
+        ],
+        [
+          2.2,
+          5.2,
+          "\"…I thought you'd be here\nat this time.\""
+        ]
+      ],
+      "audio": "The ding-ding-ding of the crossing bell, cicadas, her one soft line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. The crossing bell keeps ringing (off-screen). [0-1.5s] Yuuto looks at her. [1.5-5s] Yuuto turns his face clearly towards the camera and towards her so his mouth is fully visible, and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one quiet line, said ONCE, slowly and clearly, every syllable distinct (ki-ko-e-te-ta-yo. kyo-nen-no.), with no repetition and no stutter, then his lips close; Mei is SILENT. [5-8s] Mei's eyes fill with tears; she laughs softly, lips closed. The barrier stays down. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still. NO subtitles, NO captions, NO on-screen text of any kind.",
+      "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these two short phrases ONCE each — 「聞こえてたよ。」 then a short pause, then 「去年の。」 — and nothing else: no stutter, no repetition, no word or sound before, between or after them). Mei never speaks in this shot.",
+      "line": "聞こえてたよ。去年の。",
+      "caption": "\"…I heard you. Last year.\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.0,
+          "\"…I heard you.\nLast year.\""
+        ]
+      ],
+      "audio": "The crossing bell, his one quiet line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-1.5s] They stand side by side behind the lowered barrier. [1.5-6s] a short cream-and-green local train (completely plain: NO text, NO JR logo, NO numbers) runs along the track in the FOREGROUND from left to right, between the camera and them; for a few seconds its moving side hides them, then its last car clears the frame and they are revealed again, now holding hands, Yuuto's other hand on his bicycle. [6-8s] Mei smiles up at Yuuto. The houses behind them stay still; only ONE train passes, once. NO subtitles, NO captions, NO on-screen text of any kind.",
+      "mute": true,
+      "audio": "The bell, then the rumble and whoosh of a local train passing right in front, cicadas. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-2s] The bell stops; the barrier arm slowly lifts up and out of the frame. [2-8s] Holding hands, Yuuto wheeling his bicycle with his other hand, they stand together looking at each other with quiet happy smiles in the golden light, then slowly start to walk forward together, lips closed. During the inner thought nobody speaks: both mouths stay CLOSED and still. NO subtitles, NO captions, NO on-screen text of any kind.",
+      "mute": true,
+      "voiceover": {
+        "text": "…ただいま。",
+        "at": 3.2,
+        "voice": "MeiOmni",
+        "gain": 1.15
+      },
+      "caption_parts": [
+        [
+          3.2,
+          5.4,
+          "(Mei, thinking) \"…I'm home.\""
+        ]
+      ],
+      "audio": "The bell stopping, cicadas, distant waves. No voices.",
+      "caption": "(Mei, thinking) \"…I'm home.\""
+    }
+  ],
+  "corner_tag": "一年後 · One year later",
+  "first_frame": "refs_s5e10r2/opening.png",
+  "hook": {
+    "text": "One year later.\nSame crossing.\nSame time.",
+    "start": 0,
+    "end": 3.6
+  },
+  "refs_switch": [
+    {
+      "shot": 2,
+      "refs": "refs_s5e10r2_faces"
+    }
+  ],
+  "music_options": {
+    "F1_seabreeze": "Breezy summer city-pop instrumental: bright 80s electric piano, a chorus-drenched clean guitar melody, warm synth pads, round fretless bass, light drum machine with shaker, around 92 BPM, sunny, nostalgic and sweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "F2_lastsummer": "Gentle late-summer 1980s Japanese city-pop ballad: soft Rhodes, a nostalgic clean guitar melody, warm string-synth, slow fretless bass, brushed drums, a hint of wind chimes, around 70 BPM, bittersweet end-of-summer feeling. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "F3_midnightdrive": "Classic 1980s Japanese city-pop instrumental by a live studio band, played softly at night: groovy melodic bass guitar, Rhodes electric piano, clean chorus guitar arpeggios, warm string-synth pad, a gentle horn swell, live drums with a laid-back pocket, around 88 BPM, romantic, glossy and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "F4_homecoming": "Uplifting 1980s Japanese city-pop finale: shimmering Rhodes, lush strings, a soaring alto-sax melody, groovy bass, live drums, around 96 BPM, a joyful homecoming that feels like the end credits of a summer drama. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "F5_pianohome": "Warm piano with gentle strings and a soft glockenspiel, around 72 BPM, tender, hopeful and resolved like the last scene of a Japanese drama. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: one year later, golden summer light at a small seaside railway crossing; the bell rings and a young woman steps up beside the young man who has waited there — the music starts audibly from the very first second, warm, tender and hopeful. 8-16 s: he tells her he heard her confession last year; her eyes fill — heart-fluttering, swelling gently, staying low under the voices. 16-24 s: a train rushes past in front of them and when it clears they are holding hands — the music lifts, joyful. 24-32 s: the barrier rises and they walk on together; her whispered thought \"I'm home\" — warm and complete, ending on a resolved, glowing major chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  }
+}

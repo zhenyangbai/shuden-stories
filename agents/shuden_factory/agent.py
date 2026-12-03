@@ -9,6 +9,10 @@ from google.adk.tools import ToolContext
 from .config import DIRECTOR_MODEL, MAX_RETRY_CAP, QA_MODEL
 from .tools import (
     assemble_and_hook,
+    evaluate_episode_video,
+    evaluate_shot_takes,
+    evaluate_signals,
+    extract_frame_strip,
     generate_music_options,
     get_season_context,
     get_top_hooks,
@@ -81,21 +85,29 @@ qa_critic_agent = LlmAgent(
     name="qa_critic_agent",
     model=QA_MODEL,
     description=(
-        "Evaluates rendered takes (lipcheck, scenery direction, continuity, frame count) "
-        "and either approves the winning take or requests a targeted retry."
+        "Evidence-grounded QA & Continuity Critic powered by the 4-stage video_eval engine "
+        "(deterministic ffmpeg signals, verbatim ASR, parallel Gemini 4 specialists, calibrated gating)."
     ),
     instruction=(
         "You are the strict QA & Continuity Critic for 終電 Last Train Stories.\n"
-        "1. Run `inspect_take` on candidate takes to generate lipcheck mouth sheets and dirs.py pole output.\n"
-        "2. Reject any take with reframing, ad-libbed words, extras at the frame edge, "
-        "moving trains with open doors, lip movement on silent/INNER VOICE shots, or wrong frame counts.\n"
-        "3. If a take passes all checks, call `approve_shot_take` to promote it, log the run to BigQuery, "
-        "and exit the retry loop.\n"
-        "4. Otherwise call `log_qa_run(decision='RETRY', ...)` with concrete issues and a rewrite hint "
-        "for the Director. If the retry cap (5) is hit, set episode state to `ESCALATED` via "
-        "`upsert_episode_state` for human review in the Web UI."
+        "1. Prefer `evaluate_shot_takes` on candidate take GCS URIs to run the full 4-stage "
+        "video_eval pipeline (ffmpeg/ffprobe signals, 4 FPS mouth strip, gemini-3.5-transcribe ASR, "
+        "parallel visual/audio/rubric specialists, and calibrated gemini-decision-1 gating).\n"
+        "2. For assembled episodes at FINAL_GATE, call `evaluate_episode_video` to include blind "
+        "multi-persona viewer engagement scoring alongside technical/script QA.\n"
+        "3. Use `extract_frame_strip` or legacy `inspect_take` if you need targeted visual confirmation.\n"
+        "4. If `winner_verdict == 'PASS'` and `winner_video_uri` is returned, call `approve_shot_take` "
+        "to promote it, log the run to BigQuery, and exit the retry loop.\n"
+        "5. If `winner_verdict == 'ESCALATE'` or the retry cap (5) is hit, set episode state to `ESCALATED` "
+        "via `upsert_episode_state` for human review in the Web UI.\n"
+        "6. Otherwise call `log_qa_run(decision='RETRY', ...)` passing the concrete `top_rewrite_instructions` "
+        "back to the Director."
     ),
     tools=[
+        evaluate_shot_takes,
+        evaluate_episode_video,
+        evaluate_signals,
+        extract_frame_strip,
         inspect_take,
         approve_shot_take,
         log_qa_run,

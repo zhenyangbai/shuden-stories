@@ -38,6 +38,14 @@ VIEWS = {
  "yuuto": ("Yuuto, a handsome young Japanese man with tousled curly black hair and a thin silver ear cuff, wearing his faded "
            "teal work shirt untucked with a white towel around his neck",
            "beside a small railway crossing in a Japanese seaside town in summer, a single track and green hills softly blurred behind him"),
+ "aoi": ("Aoi, a Japanese woman of about 28 with warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up "
+         "with a matte claw clip and loose wispy strands, wearing her distinctive thick black-rimmed rectangular acetate glasses, "
+         "a cream sleeveless linen blouse and an unbuttoned olive cotton overshirt",
+         "inside the upper deck of an old wooden Hong Kong tram at night, rain-streaked glass and warm amber and emerald Hong Kong neon softly blurred behind her"),
+ "kohei": ("Kohei, a Japanese man of about 30 with modest shorter build (not very tall), distinctive small narrow warm dark eyes, "
+           "neat slightly tousled short black hair and faint stubble, wearing his slightly rumpled pale-blue short-sleeve oxford "
+           "button-down shirt (top button undone) and dark chinos with a dark shoulder bag",
+           "inside the upper deck of an old wooden Hong Kong tram at night, rain-streaked glass and warm amber and emerald Hong Kong neon softly blurred behind him"),
 }
 SHOTS = {
  "front": ("Head-and-shoulders portrait, facing the camera directly, looking into the lens with a soft, natural, slightly "

@@ -22,8 +22,8 @@ MAX_RETRY_CAP = int(os.environ.get("MAX_RETRY_CAP", "5"))
 os.environ["GOOGLE_CLOUD_LOCATION"] = os.environ.get("VERTEX_MODEL_LOCATION", "global")
 
 # Models / managed agents
-DIRECTOR_MODEL = os.environ.get("DIRECTOR_MODEL", "gemini-3.8-flash")
-QA_MODEL = os.environ.get("QA_MODEL", "gemini-3.8-flash")
+DIRECTOR_MODEL = os.environ.get("DIRECTOR_MODEL", "gemini-4-hydrogen")
+QA_MODEL = os.environ.get("QA_MODEL", "gemini-4-neon")
 SHOWRUNNER_AGENT = os.environ.get("SHOWRUNNER_AGENT", "antigravity-preview-09-2026")
 GITHUB_REPO_URL = os.environ.get(
     "GITHUB_REPO_URL", "https://github.com/zhenyangbai/shuden-stories"

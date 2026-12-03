@@ -21,3 +21,8 @@ pipeline/branding/
 pipeline/portraits/
 pipeline/refs_*/
 pipeline/episodes/.build/
+pipeline/webui_backfill/
+*.mp4
+*.mov
+*.wav
+*.mp3

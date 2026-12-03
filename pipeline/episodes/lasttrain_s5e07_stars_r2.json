@@ -1,0 +1,107 @@
+{
+ "resolution": "1080p",
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "voice": true,
+ "captions": true,
+ "corner_tag": "8月 · August",
+ "title": "The Crossing — Ep 7: Shooting Stars",
+ "music_volume": 0.36,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a soft lavender cotton sundress with a thin cream cardigan; her long wavy brown hair is worn half-up with a lemon-yellow scrunchie. Yuuto wears a plain charcoal-grey crew-neck T-shirt under an open, unbuttoned dark-olive short-sleeved overshirt, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — cool moonlit blues with a warm amber lantern glow, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A clear midsummer NIGHT on the flat concrete rooftop of an old two-storey bicycle shop in a small seaside town: a deep-blue sky full of stars and a bright Milky Way, a few warm house lights and the dark calm sea in the distance, potted plants and an old washing-line pole at the edge, a small glowing camping lantern beside them. LOW SIDE shot at their head level: Mei and Yuuto lie on their backs side by side on an old checked picnic blanket, Mei nearer the camera, Yuuto just beyond her, both faces in profile looking up; the vast starry sky fills the upper two thirds of the frame. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off shot, exactly as in the reference image; this exact angle and framing never change. The rooftop is otherwise completely EMPTY: no other people, ever. SEASON: Mid August, a warm still night, distant waves and crickets. MOOD: quiet, tender, making up without words.",
+ "refs": "refs_s5e07r2",
+ "first_frame": "refs_s5e07r2/opening.png",
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e07r2_faces"
+  }
+ ],
+ "ref_prompt": "Low side shot on a night rooftop: Mei (nearer) and Yuuto lie on a checked blanket gazing up at the Milky Way, lantern glowing beside them; mouths closed.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. They both lie still, a little apart, after yesterday's quarrel, hands NOT touching. [0-3s] They gaze up in silence, a little awkward. [3-4s] A bright shooting star streaks across the sky above them. [4-6.5s] Mei lifts one hand and points up at it, turning her face slightly towards the camera, and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one short excited line; Yuuto is SILENT, eyes following the meteor. [6.5-8s] Both watch the sky, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "あ、流れ星！",
+   "caption": "THE CROSSING\nEp 7 · Shooting Stars\n\"Oh — a shooting star!\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 7 · Shooting Stars"
+    ],
+    [
+     4.0,
+     6.4,
+     "\"Oh — a shooting star!\""
+    ]
+   ],
+   "audio": "A quiet night: distant waves, crickets, her one bright line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-3.5s] Mei closes her eyes and makes a silent wish, hands together on her chest, lips closed. [3.5-4.5s] She opens her eyes. [4.5-7s] Mei turns her head a little towards Yuuto and the camera and SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one soft curious line; Yuuto is SILENT. [7-8s] Yuuto keeps looking up, lips closed, a faint smile. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "…何をお願いしたの？",
+   "caption": "\"…What did you wish for?\"",
+   "caption_parts": [
+    [
+     0.6,
+     3.4,
+     "(Mei, thinking) \"…Please don't let summer end.\""
+    ],
+    [
+     4.5,
+     7.0,
+     "\"…What did you wish for?\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…夏が、終わりませんように。",
+    "at": 0.6,
+    "voice": "MeiOmni",
+    "gain": 1.15
+   },
+   "audio": "A quiet night: distant waves, crickets, her one soft line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-3s] Yuuto keeps gazing up at the stars and does not answer; Mei waits, watching him. [3-8s] Yuuto slowly turns his head on the blanket and looks at Mei, a small warm smile, lips closed; Mei looks back at him, lips closed. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "caption": "(Yuuto, thinking) \"…My wish is already next to me.\"",
+   "caption_parts": [
+    [
+     3.6,
+     6.8,
+     "(Yuuto, thinking) \"…My wish is already next to me.\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…俺の願いは、もう隣にいる。",
+    "at": 3.6,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "audio": "Distant waves, crickets. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-3s] On the blanket between them, Yuuto's hand slowly moves across and finds Mei's hand; their fingers lace together. [3-5.5s] Mei looks down at their hands, then smiles, lips closed. [5.5-8s] Both turn their faces back up to the stars, holding hands, as another small shooting star crosses the sky. Exactly two hands meet; nothing else changes.",
+   "mute": true,
+   "audio": "Distant waves, crickets, a soft night breeze. No voices."
+  }
+ ],
+ "hook": {
+  "text": "They didn't make up with words.\nThey made a wish.",
+  "start": 0,
+  "end": 3.6
+ },
+ "music_options": {
+  "N1_starcitypop": "Dreamy night city-pop ballad instrumental: soft Rhodes electric piano, shimmering synth pads, a gentle glockenspiel sparkle, slow fretless bass, brushed drums, around 72 BPM, romantic and starry. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "N2_musicbox": "Delicate celesta and music-box melody over soft piano and warm strings, around 68 BPM, magical, tender, like a Japanese drama under the stars. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "N3_pianostars": "Gentle solo felt piano with soft harp twinkles and a faint string pad, around 66 BPM, intimate and hopeful. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "N4_aornight": "Slow 1980s Japanese AOR city-pop at night: Fender Rhodes, a soft flute melody, warm string-synth, laid-back live drums, round bass, around 78 BPM, nostalgic and sweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "N5_lofistars": "Warm lo-fi chillhop: mellow Rhodes chords, soft vinyl crackle, a slow lazy beat, round bass and a twinkling music-box melody, around 72 BPM, cosy summer night. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "C1_midnightdrive": "Classic 1980s Japanese city-pop instrumental by a live studio band, played softly at night: groovy melodic bass guitar, Rhodes electric piano, clean chorus guitar arpeggios, warm string-synth pad, a gentle horn swell, live drums with a laid-back pocket, around 88 BPM, romantic, glossy and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "C2_plasticlove": "Mid-tempo 1980s Japanese city-pop groove at night: soft four-on-the-floor drums, a deep melodic disco-funk bass line, lush Rhodes and string-synth chords, a smooth alto-sax lead, wah-touched clean guitar, around 96 BPM, bittersweet, stylish and warm. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "C3_seasidenight": "Breezy 1980s Japanese AOR city-pop: shimmering DX7 electric piano, fingerpicked chorus guitar, a gentle synth-flute melody, sparkling glockenspiel, round fretless bass, brushed live drums, around 84 BPM, a starry seaside summer night, sweet and dreamy. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "C4_citylights": "Slow-dance 1980s Japanese city-pop ballad: warm Rhodes, lush analog strings, a tender muted-trumpet melody, slap-free round bass, soft gated drums with a long reverb, around 76 BPM, heart-fluttering and romantic, like a late-night radio slow jam. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ },
+ "music": "Dreamy night city-pop ballad instrumental: soft Rhodes electric piano, shimmering synth pads, a gentle glockenspiel sparkle, slow fretless bass, brushed drums, around 72 BPM, romantic and starry. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a starry summer night on a rooftop; two young people lie apart in awkward silence after a fight, until she spots a shooting star — the music starts audibly from the very first second, hushed and twinkling, lifting at the meteor. 8-16 s: she makes a wish and asks what he wished for — tender, sweet, staying low under her voice and whispered thought. 16-24 s: he doesn't answer but turns and smiles at her; his whispered thought — warm and heart-fluttering. 24-32 s: his hand finds hers; they hold hands under the stars as another meteor falls — the music swells gently and ends on a warm open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+}

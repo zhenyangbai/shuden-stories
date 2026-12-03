@@ -1,0 +1,102 @@
+{
+ "title": "The Crossing — Ep 3: The Melon Order",
+ "resolution": "1080p",
+ "music_volume": 0.3,
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "refs": "refs_s5e03r2",
+ "voice": true,
+ "captions": true,
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a white short-sleeved T-shirt with thin red stripes under a pale-blue apron, NO hat; HAIR (never changes): ALL her long wavy brown hair is pulled back into ONE low ponytail at the nape of her neck, tied with a lemon-yellow scrunchie, with a few soft side-swept strands at the front — NO loose hair over her shoulders, exactly as in the hair reference photo. Yuuto wears a faded sand-coloured short-sleeved work shirt, open over a plain white T-shirt, and NO towel in this episode; he sits astride his old bicycle at the counter with one foot on the ground. SIZE AND SCALE: Mei is shorter than Yuuto — the top of her head is level with about his chin. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Grandma's tiny old wooden shaved-ice stand by the sea road on a bright midsummer afternoon: a plain sky-blue cloth awning with no writing across the top, a worn wooden counter running along the lower LEFT of the frame, the sea and the sea road softly blurred behind. CLOSE chest-up two-shot from just outside the stand: Mei behind the counter on the LEFT, Yuuto on the RIGHT just outside it, astride his old bicycle with his hands on the handlebars, both in three-quarter view facing each other, both faces large. The ice machine is just beyond the LEFT edge of the frame, OUT OF FRAME; it is never seen. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off, eye-level shot, exactly as in the reference image; this exact angle and framing never change, both people stay large in frame. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late July, bright hot afternoon, cicadas and distant waves. MOOD: playful, flustered, a happy surprise.",
+ "music": "Summer city-pop instrumental: bright 80s electric piano, a breezy chorus-guitar melody, warm synth pads, round bass and a laid-back beat, around 92 BPM, sunny, playful and nostalgic.",
+ "ref_prompt": "Close two-shot at the stand: Mei on the left leaning on the counter and Yuuto on the right astride his bicycle look at each other, mouths closed; the blue awning and the blurred sea behind.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Mei, leaning on the counter on her folded forearms, looks at Yuuto, surprised and delighted to see him; Yuuto, astride his bicycle, has just rolled up. [1.5-4.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one short line with a small teasing smile; Yuuto is SILENT. [4.5-8s] Yuuto gives a small, shy shrug, lips closed; Mei keeps smiling at him, lips closed. Yuuto's hands stay on his handlebars; Mei's hands are empty. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "…ほんとに来たんだ。",
+   "caption": "THE CROSSING\nEp 3 · The Melon Order\n\"…You actually came.\"",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 3 · The Melon Order"
+    ],
+    [
+     1.6,
+     4.5,
+     "\"…You actually came.\""
+    ]
+   ],
+   "audio": "Cicadas, distant waves, her one teasing line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1s] Yuuto looks at Mei. [1-3s] Yuuto SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, ordering in one short quiet line; Mei is SILENT. [3-5s] Mei bites back a big smile, lips closed. [5-8s] Mei straightens up from the counter, turns to her right, towards the LEFT edge of the frame, and steps sideways OUT OF FRAME at the LEFT edge, where the ice machine is (out of frame); she never turns her back to the camera. Yuuto's hands stay on his handlebars; Mei's hands are empty. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later). Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Yuuto only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Mei never speaks in this shot.",
+   "line": "…メロン、ひとつ。",
+   "caption": "\"…One melon, please.\"",
+   "caption_parts": [
+    [
+     1.0,
+     3.2,
+     "\"…One melon, please.\""
+    ],
+    [
+     5.2,
+     7.6,
+     "(Mei, thinking) \"…He remembered.\""
+    ]
+   ],
+   "voiceover": {
+    "text": "…覚えてたんだ。",
+    "at": 5.2,
+    "voice": "MeiOmni",
+    "gain": 1.15
+   },
+   "audio": "Cicadas, his one quiet line. No other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, continuing EXACTLY from the previous moment, the frame never moves: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-1s] Mei, at the LEFT edge of the frame, finishes stepping sideways OUT OF FRAME to the LEFT; she does NOT reappear anywhere else, and there is NO other person: nobody stands behind Yuuto, the space behind and to the right of Yuuto stays EMPTY. [1-5s] Only Yuuto is in frame on the right, astride his bicycle beside the empty counter, watching towards the LEFT edge with a small smile, lips closed; the counter top stays EMPTY — no machine, no objects appear on it. [5-8s] Mei steps back into the frame from the LEFT edge to her place behind the counter, facing Yuuto, holding in both hands ONE white paper cup carrying a GIGANTIC, comically oversized tower of shaved ice — a fluffy white-and-green mountain THREE TIMES as tall as the cup itself, as tall as her whole head and wider than the cup, drenched in bright green melon syrup that runs down its sides and drips over the rim; she has to hold it steady with both hands, trying to look casual. The ice machine is never seen.",
+   "mute": true,
+   "audio": "The rhythmic scrape of a hand-crank ice shaver off-screen, the glug of syrup, cicadas. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Mei sets ONE white paper cup carrying a GIGANTIC, comically oversized tower of shaved ice — a fluffy white-and-green mountain THREE TIMES as tall as the cup itself, as tall as her whole head and wider than the cup, drenched in bright green melon syrup that runs down its sides and drips over the rim; she has to hold it steady with both hands on the counter in front of Yuuto; Yuuto stares up at the enormous tower of ice, which rises above the level of his chin, eyebrows raised. The tower of ice stays the SAME gigantic size for the whole shot; it never shrinks. [1.5-4s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, one short line, said slowly and clearly, every syllable distinct (o-o-mo-ri, sa-a-bi-su yo), looking away with a little pout; Yuuto is SILENT. [4-8s] Yuuto laughs silently, lips closed, and picks up the spoon beside the cup; Mei peeks at him and smiles, lips closed. There is only ONE cup.Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuuto never speaks in this shot.",
+   "line": "おおもり、サービスよ。",
+   "caption": "\"Extra large. On the house.\"",
+   "caption_parts": [
+    [
+     1.4,
+     4.2,
+     "\"Extra large.\nOn the house.\""
+    ]
+   ],
+   "audio": "Cicadas, distant waves, her one short line. No other voices."
+  }
+ ],
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e03v3_faces"
+  },
+  {
+   "shot": 3,
+   "refs": "refs_s5e03v3_hair"
+  }
+ ],
+ "corner_tag": "7月 · July",
+ "first_frame": "refs_s5e03r2/opening.png",
+ "hook": {
+  "text": "He said melon.\nShe made it twice as big.",
+  "start": 0,
+  "end": 3.6
+ },
+ "music_options": {
+  "SP1_seabreeze": "Breezy summer city-pop instrumental: bright 80s electric piano, a chorus-drenched clean guitar melody, warm synth pads, round fretless bass, light drum machine with shaker, around 92 BPM, sunny, nostalgic and sweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright midsummer afternoon at a tiny shaved-ice stand by the sea; a young man rolls up on his bicycle and the girl behind the counter, delighted, teases him: \"you actually came\" — the music starts audibly from the very first second, light, sunny and playful. 8-16 s: he quietly orders one melon; she hides a smile and slips away to make it — the music softens, shy and sweet, staying under his voice and her whispered thought. 16-24 s: he waits on his bicycle; she comes back carrying a comically huge mound of green shaved ice — the music lifts, bright, bouncy and funny. 24-32 s: she sets it down, \"extra large, on the house\", and he laughs — warm, cosy, heart-fluttering, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP2_sunsetfm": "Sunset FM city-pop instrumental: glassy DX7 electric piano chords, a soft synth-brass hook, slap-free round bass, crisp gated drums and a sparkling glockenspiel, around 96 BPM, golden-hour, stylish and romantic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright midsummer afternoon at a tiny shaved-ice stand by the sea; a young man rolls up on his bicycle and the girl behind the counter, delighted, teases him: \"you actually came\" — the music starts audibly from the very first second, light, sunny and playful. 8-16 s: he quietly orders one melon; she hides a smile and slips away to make it — the music softens, shy and sweet, staying under his voice and her whispered thought. 16-24 s: he waits on his bicycle; she comes back carrying a comically huge mound of green shaved ice — the music lifts, bright, bouncy and funny. 24-32 s: she sets it down, \"extra large, on the house\", and he laughs — warm, cosy, heart-fluttering, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP4_ramune": "Cute, fizzy summer city-pop instrumental: bouncy electric piano, a plucky synth melody doubled by marimba, light funky guitar, finger snaps and soft drums, around 100 BPM, playful, shy and full of first-crush excitement. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright midsummer afternoon at a tiny shaved-ice stand by the sea; a young man rolls up on his bicycle and the girl behind the counter, delighted, teases him: \"you actually came\" — the music starts audibly from the very first second, light, sunny and playful. 8-16 s: he quietly orders one melon; she hides a smile and slips away to make it — the music softens, shy and sweet, staying under his voice and her whispered thought. 16-24 s: he waits on his bicycle; she comes back carrying a comically huge mound of green shaved ice — the music lifts, bright, bouncy and funny. 24-32 s: she sets it down, \"extra large, on the house\", and he laughs — warm, cosy, heart-fluttering, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP6_kakigori": "Sparkly summer city-pop instrumental: twinkling vibraphone and celesta melody over warm Rhodes, a light muted funk guitar, soft bass and a breezy shuffle beat, around 94 BPM, sweet, icy-cool and charming. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright midsummer afternoon at a tiny shaved-ice stand by the sea; a young man rolls up on his bicycle and the girl behind the counter, delighted, teases him: \"you actually came\" — the music starts audibly from the very first second, light, sunny and playful. 8-16 s: he quietly orders one melon; she hides a smile and slips away to make it — the music softens, shy and sweet, staying under his voice and her whispered thought. 16-24 s: he waits on his bicycle; she comes back carrying a comically huge mound of green shaved ice — the music lifts, bright, bouncy and funny. 24-32 s: she sets it down, \"extra large, on the house\", and he laughs — warm, cosy, heart-fluttering, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "SP7_heathaze": "Lazy, sun-drenched city-pop instrumental: woozy detuned electric piano, a slow chorus-guitar melody, warm tape saturation, soft round bass and a relaxed laid-back groove, around 82 BPM, hazy, warm and tender. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright midsummer afternoon at a tiny shaved-ice stand by the sea; a young man rolls up on his bicycle and the girl behind the counter, delighted, teases him: \"you actually came\" — the music starts audibly from the very first second, light, sunny and playful. 8-16 s: he quietly orders one melon; she hides a smile and slips away to make it — the music softens, shy and sweet, staying under his voice and her whispered thought. 16-24 s: he waits on his bicycle; she comes back carrying a comically huge mound of green shaved ice — the music lifts, bright, bouncy and funny. 24-32 s: she sets it down, \"extra large, on the house\", and he laughs — warm, cosy, heart-fluttering, ending on a gentle open chord that rings out. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ }
+}

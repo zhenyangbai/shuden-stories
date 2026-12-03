@@ -1,0 +1,116 @@
+{
+ "resolution": "1080p",
+ "film": "youthful, romantic Japanese live-action TV drama",
+ "voice": true,
+ "captions": true,
+ "music_volume": 0.36,
+ "title": "The Crossing — Ep 9: The Last Train of Summer",
+ "corner_tag": "8月31日 · Aug 31",
+ "character": "MEI (matches the reference photos of the young woman in the straw sun hat): a pretty young Japanese woman; long wavy brown hair worn half-up with a lemon-yellow scrunchie, a few sun freckles, bright lively eyes. Voice: bright, quick, a little impatient and teasing. YUUTO (matches the reference photos of the young man with the white towel): a handsome young Japanese man who runs a bicycle repair shop; tousled curly black hair, a thin silver ear cuff, calm amused eyes. Voice: low, calm, dry, few words. WARDROBE (identical in every shot): Mei wears a natural straw sun hat and a soft pale-blue linen shirt-dress; her long wavy brown hair is worn low with a lemon-yellow scrunchie; she has ONE medium cream hard-shell suitcase. Yuuto wears a plain charcoal-grey crew-neck T-shirt, NO towel. SIZE AND SCALE: Mei is shorter than Yuuto. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+ "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — cool moonlit blues with a warm amber lantern glow, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): A tiny old seaside railway station platform on a bright, slightly hazy late-summer morning, the blue sea beyond a low fence, potted morning glories. A short cream-and-green local train stands at the platform on the LEFT side of the frame with one door OPEN right beside Mei. The train is completely plain: NO text, logos, letters, numbers or route signs anywhere on it. Two-shot at eye level, both from the waist up, in profile: Mei on the LEFT standing just in front of the open train door, Yuuto on the RIGHT on the platform, both in three-quarter profile facing each other; the side of the train fills the left background. No signs, no lettering, no readable text anywhere. FIXED CAMERA: a locked-off shot, exactly as in the reference image; this exact angle and framing never change. The platform is otherwise completely EMPTY: no other passengers, no staff, ever. SEASON: The last day of August, morning, late cicadas, the train idling. MOOD: bittersweet goodbye, words unsaid.",
+ "refs": "refs_s5e09r2",
+ "first_frame": "refs_s5e09r2/opening.png",
+ "refs_switch": [
+  {
+   "shot": 2,
+   "refs": "refs_s5e09r2_faces"
+  }
+ ],
+ "ref_prompt": "Close two-shot on a seaside platform: Mei (left, straw hat, glistening eyes) stands in front of the open door of a cream-and-green train, Yuuto (right) faces her; mouths closed.",
+ "shots": [
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. The train idles with its door open. [0-8s] They stand facing each other; neither knows what to say; Mei grips her suitcase handle and looks down; Yuuto looks down, clenches his jaw, then looks up at her. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "voiceover": {
+    "text": "…言え。今、言え。",
+    "at": 3.0,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "caption": "THE CROSSING\nEp 9 · The Last Train of Summer",
+   "caption_parts": [
+    [
+     0.3,
+     2.8,
+     "THE CROSSING\nEp 9 · The Last Train of Summer"
+    ],
+    [
+     3.0,
+     5.4,
+     "(Yuuto, thinking) \"…Say it. Say it now.\""
+    ]
+   ],
+   "audio": "A train idling, a few late cicadas, gulls. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Mei lifts her eyes to Yuuto and takes a breath. [1.5-3.5s] Mei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying ONLY the two syllables \"su-ki\" and then STOPPING, her mouth closing and staying CLOSED; at that same moment a loud station departure bell (OFF-SCREEN, never seen) starts ringing over it; Yuuto is SILENT, leaning in, straining to hear. [3.5-8s] The bell keeps ringing; Mei gives up with a sad little smile and lifts her suitcase, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still. NO subtitles, NO on-screen text or captions of any kind; nothing new appears in the frame.",
+   "speaker": "Mei only (speaking aloud with clearly visible lip movement; she says ONLY the two syllables す-き and then stops; NOTHING after it, no other word at all for the rest of the shot). Yuuto never speaks in this shot.",
+   "line": "好き──",
+   "caption": "\"I lo—\"",
+   "caption_parts": [
+    [
+     1.5,
+     3.5,
+     "\"I lo—\""
+    ]
+   ],
+   "audio": "Mei says only 'suki' and falls silent; immediately a loud ringing station departure bell fills the rest of the shot, the train idling. No other words, no other voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. The departure bell fades. [0-3s] Mei turns, lifts her ONE suitcase and steps up through the OPEN train door beside her, AWAY from the camera, into the train, then turns round and stands just inside the open doorway, facing Yuuto. [3-8s] She stands in the open doorway holding her suitcase, looking at Yuuto with glistening eyes and a small brave smile; Yuuto stays on the platform, takes half a step towards her and stops, looking at her. The train door stays OPEN for the whole shot and never closes. There is only ONE Mei and ONE Yuuto; nothing new appears in the frame.",
+   "mute": true,
+   "audio": "The departure bell stopping, the hiss and thud of a train door closing. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-6s] The train slowly starts moving and pulls away to the LEFT, Mei's face in the door window sliding out of frame; the train never stops. [6-8s] Yuuto is left alone on the platform, watching where it went, his hand half raised, lips closed. There is only ONE Yuuto. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "voiceover": {
+    "text": "…言えなかった。",
+    "at": 4.6,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "caption": "(Yuuto, thinking) \"…I couldn't say it.\"",
+   "caption_parts": [
+    [
+     4.6,
+     6.8,
+     "(Yuuto, thinking) \"…I couldn't say it.\""
+    ]
+   ],
+   "audio": "The train's motor rising as it pulls away and fades, cicadas, the sea. No voices."
+  },
+  {
+   "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-6s] The train slowly starts moving and pulls away to the LEFT, Mei's face in the door window sliding out of frame; the train never stops. [6-8s] Yuuto is left alone on the platform, watching where it went, his hand half raised, lips closed. There is only ONE Yuuto. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+   "mute": true,
+   "voiceover": {
+    "text": "…言えなかった。",
+    "at": 4.6,
+    "voice": "YuutoOmni",
+    "gain": 1.15
+   },
+   "caption": "(Yuuto, thinking) \"…I couldn't say it.\"",
+   "caption_parts": [
+    [
+     4.6,
+     6.8,
+     "(Yuuto, thinking) \"…I couldn't say it.\""
+    ]
+   ],
+   "audio": "The train's motor rising as it pulls away and fades, cicadas, the sea. No voices."
+  }
+ ],
+ "hook": {
+  "text": "She said it.\nThe bell was louder.",
+  "start": 0,
+  "end": 3.6
+ },
+ "music_options": {
+  "T1_lastsummer": "Gentle late-summer 1980s Japanese city-pop ballad: soft Rhodes, a nostalgic clean guitar melody, warm string-synth, slow fretless bass, brushed drums, a hint of wind chimes, around 70 BPM, bittersweet end-of-summer feeling. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "T2_midnightdrive": "Classic 1980s Japanese city-pop instrumental by a live studio band, played softly at night: groovy melodic bass guitar, Rhodes electric piano, clean chorus guitar arpeggios, warm string-synth pad, a gentle horn swell, live drums with a laid-back pocket, around 88 BPM, romantic, glossy and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "T3_citylights": "Slow-dance 1980s Japanese city-pop ballad: warm Rhodes, lush analog strings, a tender muted-trumpet melody, slap-free round bass, soft gated drums with a long reverb, around 76 BPM, heart-fluttering and romantic, like a late-night radio slow jam. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "T4_platformballad": "Slow, aching 1980s Japanese city-pop ballad: soft Rhodes, a lonely clean guitar melody, lush string-synth swell, slow fretless bass, gentle brushed drums, around 68 BPM, a farewell on a summer platform. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+  "T5_pianofarewell": "Tender solo felt piano with a soft solo cello and faint strings, around 64 BPM, a heartbreaking Japanese drama farewell. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+ },
+ "music": "Gentle late-summer 1980s Japanese city-pop ballad: soft Rhodes, a nostalgic clean guitar melody, warm string-synth, slow fretless bass, brushed drums, a hint of wind chimes, around 70 BPM, bittersweet end-of-summer feeling. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: a bright, hazy last morning of summer on a tiny seaside platform; a young woman about to board a train faces the young man who came to see her off; neither can speak — the music starts audibly from the very first second, soft, aching and hesitant. 8-16 s: she starts to confess, but the departure bell drowns her out — the music holds back, very quiet under the bell. 16-24 s: she boards; the doors close between them; her palm on the glass — the music swells, heartbreaking. 24-32 s: the train pulls away; he is left alone, his thought \"I couldn't say it\" — bittersweet and lonely, ending on an unresolved open chord that rings out and fades. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+}

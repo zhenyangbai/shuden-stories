@@ -1,15 +1,16 @@
 """Writers' Room / Ideation Studio backend for Shuden Stories.
 
-Uses Vertex AI (global) gemini-3.8-flash for structured season/character/background/storyline
-generation and gemini-nano-banana-2.1 for visual concept stills stored in GCS, with
-one-click persistence into BigQuery shuden_stories (seasons, characters, episodes).
+Uses Vertex AI (global) gemini-4-neon (Showrunner) and gemini-4-hydrogen (fast refinement)
+for structured season/character/background/storyline generation, and gemini-nano-banana-2.1
+for visual concept stills stored in GCS, with one-click persistence into BigQuery shuden_stories.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
-from typing import Any
+from typing import Any, Iterator
 
 from google import genai
 from google.cloud import bigquery, storage
@@ -17,7 +18,8 @@ from google.genai import types
 
 from services import BQ_DATASET, GCS_BUCKET, PROJECT_ID, _bq, _sign_blob_url, _table
 
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
+REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-hydrogen")
 IMAGE_MODEL = "gemini-nano-banana-2.1"
 
 HOUSE_LOOK = (
@@ -146,7 +148,7 @@ Reply ONLY with the updated JSON."""
 
     client = _genai_client()
     resp = client.models.generate_content(
-        model=TEXT_MODEL,
+        model=REFINE_MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
@@ -348,3 +350,447 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
         "episodes_saved": len(saved_ep_ids),
         "episode_ids": saved_ep_ids,
     }
+
+
+def _existing_canon_snapshot() -> tuple[str, list[str], list[str]]:
+    """Query BigQuery for existing seasons and character names for live continuity grounding."""
+    seasons_text = "(none yet)"
+    existing_titles: list[str] = []
+    existing_names: list[str] = []
+    try:
+        bq = _bq()
+        s_rows = list(
+            bq.query(
+                f"SELECT season_id, title, title_ja, leads FROM {_table('seasons')} ORDER BY season_number ASC"
+            ).result()
+        )
+        if s_rows:
+            lines = []
+            for r in s_rows:
+                if r.title:
+                    existing_titles.append(str(r.title))
+                for lead in (r.leads or []):
+                    existing_names.append(str(lead))
+                lines.append(
+                    f"- {r.season_id}: {r.title} ({r.title_ja or ''}) — leads: {', '.join(r.leads or [])}"
+                )
+            seasons_text = "\n".join(lines)
+        c_rows = list(
+            bq.query(f"SELECT name FROM {_table('characters')} ORDER BY name ASC").result()
+        )
+        for r in c_rows:
+            if r.name and str(r.name) not in existing_names:
+                existing_names.append(str(r.name))
+    except Exception:
+        seasons_text = "(unavailable)"
+    return seasons_text, existing_titles, existing_names
+
+
+def _extract_stream_milestones(buf: str, seen: set[str]) -> list[dict[str, str]]:
+    """Detect structured JSON milestones as Gemini 3.8 streams the season pitch."""
+    out: list[dict[str, str]] = []
+
+    if "title" not in seen:
+        m = re.search(r'"title"\s*:\s*"([^"]+)"', buf)
+        if m:
+            seen.add("title")
+            out.append({"kind": "title", "text": f"Season title locked: {m.group(1)}"})
+
+    if "theme" not in seen:
+        m = re.search(r'"theme"\s*:\s*"([^"]+)"', buf)
+        if m:
+            seen.add("theme")
+            out.append({"kind": "theme", "text": f"Theme: {m.group(1)}"})
+
+    for m in re.finditer(r'"character_id"\s*:\s*"([^"]+)"[^{}]*?"name"\s*:\s*"([^"]+)"', buf, re.DOTALL):
+        key = f"char:{m.group(1)}"
+        if key not in seen:
+            seen.add(key)
+            out.append({"kind": "character", "text": f"Cast member designed: {m.group(2)}"})
+
+    for m in re.finditer(r'"location_id"\s*:\s*"([^"]+)"[^{}]*?"name"\s*:\s*"([^"]+)"', buf, re.DOTALL):
+        key = f"loc:{m.group(1)}"
+        if key not in seen:
+            seen.add(key)
+            out.append({"kind": "location", "text": f"Set location designed: {m.group(2)}"})
+
+    for m in re.finditer(r'"ep_number"\s*:\s*(\d+)[^{}]*?"title"\s*:\s*"([^"]+)"', buf, re.DOTALL):
+        key = f"ep:{m.group(1)}"
+        if key not in seen:
+            seen.add(key)
+            out.append({"kind": "episode", "text": f"Drafted {m.group(2)}"})
+
+    return out
+
+
+def stream_season_pitch(
+    concept: str,
+    season_number: int = 6,
+    mood: str = "",
+    episode_count: int = 10,
+) -> Iterator[dict[str, Any]]:
+    """Stream live multi-agent activity while generating a new season pitch."""
+    t0 = time.monotonic()
+
+    def step(agent: str, status: str, title: str, detail: str = "", tool: str = "") -> dict[str, Any]:
+        return {
+            "type": "agent_step",
+            "agent": agent,
+            "status": status,
+            "title": title,
+            "detail": detail,
+            "tool": tool,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    # 1. Continuity Archivist queries BigQuery
+    yield step(
+        "archivist",
+        "running",
+        "Querying BigQuery Storyline Bible",
+        f"Loading shipped seasons & character roster from {PROJECT_ID}.{BQ_DATASET}",
+        tool="bq.query(seasons, characters)",
+    )
+    existing, existing_titles, existing_names = _existing_canon_snapshot()
+    yield step(
+        "archivist",
+        "done",
+        f"Loaded {len(existing_titles)} seasons & {len(existing_names)} cast members",
+        f"Guarding against repeats of: {', '.join(existing_names[:10]) or 'none'}",
+        tool="bq.query(seasons, characters)",
+    )
+
+    # 2. Showrunner Agent streams Gemini 3.8 Flash
+    season_id = f"s{season_number}"
+    prompt = f"""You are the Head Showrunner for 終電 Last Train Stories — quiet, photorealistic Japanese live-action vertical (9:16) micro-dramas for YouTube Shorts / TikTok / Instagram. Each episode is ~32 seconds (4 shots x 8s), Japanese dialogue with English captions, intimate and understated.
+
+EXISTING SEASONS (do NOT repeat these titles, character names, or core settings):
+{existing}
+
+USER BRAINSTORM BRIEF:
+- Target Season: Season {season_number} ({season_id})
+- Concept / Idea: {concept}
+- Desired Mood / Lighting: {mood or "Warm, nostalgic, cinematic Japanese indie drama"}
+- Episode Count: {episode_count}
+
+Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching this exact schema:
+{{
+  "season_id": "{season_id}",
+  "season_number": {season_number},
+  "title": "English season title (e.g. The Night Ferry)",
+  "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
+  "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
+  "theme": "One-sentence thematic premise",
+  "arc_summary": "2-3 sentence emotional arc across the {episode_count} episodes",
+  "season_mood": "Time of year, weather, lighting, and colour palette",
+  "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
+  "characters": [
+    {{
+      "character_id": "lowercase_slug",
+      "name": "First name (Romanized Japanese)",
+      "age": 26,
+      "role": "Lead / Supporting role",
+      "visual_description": "Detailed photorealistic face, hair, expression, build",
+      "wardrobe": "Consistent iconic outfit carried across the season",
+      "voice_profile": "Soft/low/warm voice timbre for Gemini Omni",
+      "portrait_prompt": "Head-and-shoulders studio casting portrait prompt on light-grey seamless background, plain white tee, 85mm cinema lens, natural skin texture, no text"
+    }}
+  ],
+  "backgrounds": [
+    {{
+      "location_id": "lowercase_slug",
+      "name": "Location name",
+      "setting_description": "Locked-off 9:16 vertical framing description, props, atmosphere, empty of extras",
+      "lighting_mood": "Specific time of day, practical lights, weather",
+      "background_prompt": "Photorealistic vertical 9:16 empty set still prompt for Nano Banana (no people, no readable text or signs)"
+    }}
+  ],
+  "episodes": [
+    {{
+      "ep_number": 1,
+      "slug": "short_slug",
+      "title": "Ep 1: Short evocative title",
+      "location_id": "matching location_id from backgrounds",
+      "hook_text": "Scroll-stopping first-3-second English hook caption (max 8 words)",
+      "synopsis": "2-sentence beat summary across the 4 shots",
+      "japanese_sample_line": "One memorable spoken Japanese line from this episode",
+      "english_caption": "Matching natural English subtitle"
+    }}
+  ]
+}}"""
+
+    yield step(
+        "showrunner",
+        "running",
+        f"Drafting Season {season_number} bible ({episode_count} episodes)",
+        f"Streaming structured JSON from Vertex AI {TEXT_MODEL} (global)",
+        tool=f"vertex.generate_content_stream({TEXT_MODEL})",
+    )
+
+    client = _genai_client()
+    full_chunks: list[str] = []
+    seen_milestones: set[str] = set()
+    last_emit = time.monotonic()
+    pending_text = ""
+
+    stream = client.models.generate_content_stream(
+        model=TEXT_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.85,
+        ),
+    )
+
+    for chunk in stream:
+        piece = getattr(chunk, "text", None) or ""
+        if not piece:
+            continue
+        full_chunks.append(piece)
+        pending_text += piece
+        now = time.monotonic()
+        if len(pending_text) >= 90 or (now - last_emit) >= 0.25:
+            joined = "".join(full_chunks)
+            yield {
+                "type": "token",
+                "agent": "showrunner",
+                "chunk": pending_text,
+                "chars": len(joined),
+                "elapsed_s": round(now - t0, 1),
+            }
+            for ms in _extract_stream_milestones(joined, seen_milestones):
+                yield {
+                    "type": "milestone",
+                    "agent": "showrunner",
+                    "kind": ms["kind"],
+                    "text": ms["text"],
+                    "elapsed_s": round(now - t0, 1),
+                }
+            pending_text = ""
+            last_emit = now
+
+    joined = "".join(full_chunks)
+    if pending_text:
+        yield {
+            "type": "token",
+            "agent": "showrunner",
+            "chunk": pending_text,
+            "chars": len(joined),
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+        for ms in _extract_stream_milestones(joined, seen_milestones):
+            yield {
+                "type": "milestone",
+                "agent": "showrunner",
+                "kind": ms["kind"],
+                "text": ms["text"],
+                "elapsed_s": round(time.monotonic() - t0, 1),
+            }
+
+    pitch = json.loads(joined)
+    yield step(
+        "showrunner",
+        "done",
+        f"Drafted \"{pitch.get('title', season_id)}\"",
+        f"{len(pitch.get('characters') or [])} characters · {len(pitch.get('backgrounds') or [])} sets · {len(pitch.get('episodes') or [])} episodes",
+        tool=f"vertex.generate_content_stream({TEXT_MODEL})",
+    )
+
+    # 3. Continuity & Canon Checker validates the output
+    yield step(
+        "checker",
+        "running",
+        "Validating canon continuity & vertical hook rules",
+        "Checking character name collisions, season title uniqueness, and hook word limits",
+        tool="canon_checker.validate(pitch)",
+    )
+    existing_name_set = {n.lower() for n in existing_names}
+    new_names = [str(c.get("name", "")) for c in (pitch.get("characters") or [])]
+    collisions = [n for n in new_names if n.lower() in existing_name_set]
+    long_hooks = [
+        ep.get("ep_number")
+        for ep in (pitch.get("episodes") or [])
+        if len(str(ep.get("hook_text") or "").split()) > 10
+    ]
+    if collisions or long_hooks:
+        notes = []
+        if collisions:
+            notes.append(f"Name overlap with prior cast: {', '.join(collisions)}")
+        if long_hooks:
+            notes.append(f"Long hooks (>10w) on Ep {long_hooks}")
+        yield step(
+            "checker",
+            "warn",
+            "Continuity check finished with notes",
+            " · ".join(notes),
+            tool="canon_checker.validate(pitch)",
+        )
+    else:
+        yield step(
+            "checker",
+            "done",
+            "Canon continuity passed (0 collisions)",
+            f"All {len(new_names)} cast names unique · {len(pitch.get('episodes') or [])} hooks punchy & ready for SCRIPT_GATE",
+            tool="canon_checker.validate(pitch)",
+        )
+
+    yield {"type": "result", "pitch": pitch, "elapsed_s": round(time.monotonic() - t0, 1)}
+
+
+def stream_refine_pitch(draft: dict[str, Any], instruction: str) -> Iterator[dict[str, Any]]:
+    """Stream Showrunner Agent refinement of an existing season pitch."""
+    t0 = time.monotonic()
+
+    def step(agent: str, status: str, title: str, detail: str = "", tool: str = "") -> dict[str, Any]:
+        return {
+            "type": "agent_step",
+            "agent": agent,
+            "status": status,
+            "title": title,
+            "detail": detail,
+            "tool": tool,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    yield step(
+        "showrunner",
+        "running",
+        "Applying showrunner revision notes",
+        f"Streaming fast revision via {REFINE_MODEL}: \"{instruction[:120]}\"",
+        tool=f"vertex.generate_content_stream({REFINE_MODEL})",
+    )
+
+    prompt = f"""You are the Head Showrunner for 終電 Last Train Stories.
+Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them.
+
+CREATOR FEEDBACK:
+{instruction}
+
+CURRENT DRAFT JSON:
+{json.dumps(draft, ensure_ascii=False, indent=2)}
+
+Reply ONLY with the updated JSON."""
+
+    client = _genai_client()
+    full_chunks: list[str] = []
+    pending_text = ""
+    last_emit = time.monotonic()
+
+    stream = client.models.generate_content_stream(
+        model=REFINE_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.6,
+        ),
+    )
+    for chunk in stream:
+        piece = getattr(chunk, "text", None) or ""
+        if not piece:
+            continue
+        full_chunks.append(piece)
+        pending_text += piece
+        now = time.monotonic()
+        if len(pending_text) >= 120 or (now - last_emit) >= 0.25:
+            joined = "".join(full_chunks)
+            yield {
+                "type": "token",
+                "agent": "showrunner",
+                "chunk": pending_text,
+                "chars": len(joined),
+                "elapsed_s": round(now - t0, 1),
+            }
+            pending_text = ""
+            last_emit = now
+
+    joined = "".join(full_chunks)
+    if pending_text:
+        yield {
+            "type": "token",
+            "agent": "showrunner",
+            "chunk": pending_text,
+            "chars": len(joined),
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    pitch = json.loads(joined)
+    yield step(
+        "showrunner",
+        "done",
+        "Revision applied cleanly",
+        f"Updated \"{pitch.get('title', draft.get('season_id', ''))}\" ({len(pitch.get('episodes') or [])} episodes)",
+        tool=f"vertex.generate_content_stream({REFINE_MODEL})",
+    )
+    yield {"type": "result", "pitch": pitch, "elapsed_s": round(time.monotonic() - t0, 1)}
+
+
+def stream_concept_image(
+    kind: str,
+    season_id: str,
+    item_id: str,
+    prompt: str,
+) -> Iterator[dict[str, Any]]:
+    """Stream Art Director (Nano Banana 2.1) concept image generation and GCS upload."""
+    t0 = time.monotonic()
+    ratio = "3:4" if kind == "character" else "9:16"
+
+    def step(status: str, title: str, detail: str = "", tool: str = "") -> dict[str, Any]:
+        return {
+            "type": "agent_step",
+            "agent": "art_director",
+            "status": status,
+            "title": title,
+            "detail": detail,
+            "tool": tool,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    yield step(
+        "running",
+        f"Rendering {kind} concept still ({ratio})",
+        f"Applying Kodak Portra 400 house look & invoking {IMAGE_MODEL} for '{item_id}'",
+        tool=f"vertex.generate_content({IMAGE_MODEL})",
+    )
+    result = generate_concept_image(kind=kind, season_id=season_id, item_id=item_id, prompt=prompt)
+    yield step(
+        "done",
+        f"Uploaded {kind} visual to GCS & signed URL",
+        result["gcs_uri"],
+        tool="gcs.upload + sign_v4",
+    )
+    yield {"type": "result", **result, "elapsed_s": round(time.monotonic() - t0, 1)}
+
+
+def stream_save_pitch(pitch: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """Stream BigQuery Publisher persistence steps for a new season pitch."""
+    t0 = time.monotonic()
+
+    def step(status: str, title: str, detail: str = "", tool: str = "") -> dict[str, Any]:
+        return {
+            "type": "agent_step",
+            "agent": "publisher",
+            "status": status,
+            "title": title,
+            "detail": detail,
+            "tool": tool,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+    sid = str(pitch.get("season_id") or "s6")
+    n_chars = len(pitch.get("characters") or [])
+    n_eps = len(pitch.get("episodes") or [])
+
+    yield step(
+        "running",
+        f"Publishing {sid} to BigQuery storyline store",
+        f"MERGE seasons (1) · characters ({n_chars}) · episodes ({n_eps} at SCRIPT_GATE)",
+        tool=f"bq.merge({BQ_DATASET}.seasons/characters/episodes)",
+    )
+    res = save_pitch_to_bigquery(pitch=pitch)
+    yield step(
+        "done",
+        f"Published {res['season_id']} to BigQuery",
+        f"{res['characters_saved']} characters & {res['episodes_saved']} episodes queued at SCRIPT_GATE",
+        tool=f"bq.merge({BQ_DATASET})",
+    )
+    yield {"type": "result", **res, "elapsed_s": round(time.monotonic() - t0, 1)}

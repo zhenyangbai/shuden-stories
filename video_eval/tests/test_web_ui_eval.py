@@ -1,0 +1,75 @@
+"""FastAPI TestClient tests for the Web UI Video Evaluator endpoints."""
+from __future__ import annotations
+
+import pathlib
+import sys
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+WEB_UI_DIR = REPO_ROOT / "web_ui"
+if str(WEB_UI_DIR) not in sys.path:
+    sys.path.insert(0, str(WEB_UI_DIR))
+
+import app as web_app  # noqa: E402
+
+client = TestClient(web_app.app)
+
+
+def test_list_eval_runs_endpoint() -> None:
+    fake_runs = [
+        {
+            "run_id": "run-123",
+            "source_app": "shuden_stories",
+            "video_gcs_uri": "gs://shuden-stories-media/output/ep1/shot01.mp4",
+            "mode": "take",
+            "verdict": "PASS",
+            "overall_score_0_10": 8.9,
+            "confidence": 0.91,
+        }
+    ]
+    with patch.object(web_app, "list_eval_runs", return_value=fake_runs):
+        res = client.get("/api/eval/runs?limit=10")
+        assert res.status_code == 200
+        body = res.json()
+        assert len(body["runs"]) == 1
+        assert body["runs"][0]["run_id"] == "run-123"
+
+
+def test_get_eval_run_detail_404_and_200() -> None:
+    with patch.object(web_app, "get_eval_run_detail", return_value=None):
+        res = client.get("/api/eval/runs/missing-id")
+        assert res.status_code == 404
+
+    fake_detail = {
+        "run": {"run_id": "run-123", "verdict": "RETRY", "overall_score_0_10": 6.4},
+        "video_signed_url": "https://storage.googleapis.com/signed-video",
+        "evidence_signed_urls": {"contact_sheet": "https://storage.googleapis.com/signed-sheet"},
+        "issues": [{"issue_id": "i1", "start_s": 2.0, "end_s": 3.0, "severity": "high", "title": "Lip drift"}],
+    }
+    with patch.object(web_app, "get_eval_run_detail", return_value=fake_detail):
+        res = client.get("/api/eval/runs/run-123")
+        assert res.status_code == 200
+        assert res.json()["issues"][0]["title"] == "Lip drift"
+
+
+def test_submit_eval_run_endpoint() -> None:
+    fake_report = {
+        "run_id": "run-999",
+        "verdict": "PASS",
+        "overall_score_0_10": 8.6,
+        "confidence": 0.87,
+    }
+    with patch.object(web_app, "submit_video_eval", return_value=fake_report) as mock_sub:
+        res = client.post(
+            "/api/eval/run",
+            json={
+                "video_gcs_uri": "gs://shuden-stories-media/output/ep1/shot01.mp4",
+                "mode": "take",
+                "viewer_runs": 0,
+            },
+        )
+        assert res.status_code == 200
+        assert res.json()["report"]["run_id"] == "run-999"
+        mock_sub.assert_called_once()

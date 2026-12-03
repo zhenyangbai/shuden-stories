@@ -7,6 +7,8 @@ from .bigquery_tools import (
 )
 from .cloud_run_jobs import (
     assemble_and_hook,
+    evaluate_signals,
+    extract_frame_strip,
     generate_music_options,
     inspect_take,
     lock_episode,
@@ -15,9 +17,14 @@ from .cloud_run_jobs import (
     select_take,
 )
 from .showrunner_tool import invoke_showrunner_agent
+from .video_eval_tools import evaluate_episode_video, evaluate_shot_takes
 
 __all__ = [
     "assemble_and_hook",
+    "evaluate_episode_video",
+    "evaluate_shot_takes",
+    "evaluate_signals",
+    "extract_frame_strip",
     "generate_music_options",
     "get_season_context",
     "get_top_hooks",

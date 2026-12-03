@@ -1,0 +1,200 @@
+"""Shuden Stories adapter: translates episode JSON specs & house rules into video_eval requests."""
+from __future__ import annotations
+
+import json
+import pathlib
+import uuid
+from typing import Any
+
+from google.cloud import bigquery
+
+from ..config import EvalConfig, load_config
+from ..schemas import EvalReport, EvalRequest, MouthROI, RubricItem, ScriptBeat
+
+# Standard Shuden 1080x1920 vertical 2-character mouth ROIs (matching pipeline/scripts/lipcheck.sh)
+SHUDEN_DEFAULT_MOUTH_ROIS = [
+    MouthROI(label="left_char", x=250, y=1040, width=220, height=150),
+    MouthROI(label="right_char", x=610, y=1040, width=220, height=150),
+]
+
+SHUDEN_HOUSE_RUBRIC: list[RubricItem] = [
+    RubricItem(
+        id="shuden_nobody_else",
+        dimension="rubric_script",
+        description="Are there any unintended background extras or strangers visible at the edges of the frame (NOBODY_ELSE rule)?",
+        check_type="hard_gate",
+        fail_when_true=True,
+        true_description="An unscripted extra, bystander, or stray limb appears in the frame.",
+        false_description="Only the scripted characters appear; the platform/train is otherwise empty.",
+    ),
+    RubricItem(
+        id="shuden_doors_shut",
+        dimension="visual_physics",
+        description="If inside a moving train, are the train doors visibly open while moving (DOORS_SHUT rule)?",
+        check_type="hard_gate",
+        fail_when_true=True,
+        true_description="Train doors are open while the train is in motion.",
+        false_description="Doors are closed during motion, or scene is not inside a moving train.",
+    ),
+    RubricItem(
+        id="shuden_no_garbled_text",
+        dimension="visual_physics",
+        description="Are there distracting garbled/AI-mangled Japanese or English signs, logos, or unreadable clocks?",
+        check_type="score",
+        levels=[
+            "Severe garbled AI text dominates the frame.",
+            "Noticeable mangled signage.",
+            "Minor background text artifacts.",
+            "Clean signage or properly blurred background.",
+            "Completely natural, artifact-free visuals with crisp intended captions only.",
+        ],
+    ),
+]
+
+
+def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tuple[dict[str, Any], str]:
+    if isinstance(episode_spec, dict):
+        return episode_spec, str(episode_spec.get("episode_id") or episode_spec.get("title") or "episode")
+    p = pathlib.Path(episode_spec)
+    return json.loads(p.read_text(encoding="utf-8")), p.stem
+
+
+def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, duration_s: float = 8.0) -> ScriptBeat:
+    prompt_text = str(shot.get("prompt") or "")
+    has_voiceover = bool(shot.get("voiceover"))
+    line = shot.get("line")
+    silent_lips = has_voiceover or not bool(line) or ("NOBODY SPEAKS" in prompt_text.upper())
+
+    constraints = ["NOBODY_ELSE", "LOCKED_CAMERA"]
+    if silent_lips:
+        constraints.append("LIPS_SILENT")
+    if "train" in prompt_text.lower() or "car" in prompt_text.lower():
+        constraints.append("DOORS_SHUT")
+
+    vo_text = shot.get("voiceover", {}).get("text") if isinstance(shot.get("voiceover"), dict) else None
+    return ScriptBeat(
+        shot_number=shot_number,
+        start_s=start_s,
+        end_s=start_s + duration_s,
+        action=prompt_text,
+        speaker=shot.get("speaker"),
+        expected_dialogue=line or vo_text,
+        language="ja",
+        expected_caption=shot.get("caption"),
+        sound_cue=shot.get("audio"),
+        silent_lips=silent_lips,
+        constraints=constraints,
+    )
+
+
+def build_take_eval_request(
+    episode_spec: str | pathlib.Path | dict[str, Any],
+    *,
+    shot_number: int,
+    take_uri: str,
+    reference_image_uris: list[str] | None = None,
+    viewer_runs: int = 0,
+) -> EvalRequest:
+    """Translate a single Shuden Stories 8-second shot take into an EvalRequest."""
+    ep, ep_id = _load_episode_spec(episode_spec)
+    shots = ep.get("shots") or []
+    if not (1 <= shot_number <= len(shots)):
+        raise ValueError(f"shot_number={shot_number} out of range for episode with {len(shots)} shots.")
+
+    shot = shots[shot_number - 1]
+    beat = _shot_to_beat(shot, shot_number=shot_number, start_s=0.0, duration_s=8.0)
+
+    plugins = []
+    style_text = str(ep.get("style") or "")
+    if "train" in (style_text + beat.action).lower():
+        plugins.append("shuden_pole_direction")
+
+    return EvalRequest(
+        video_uri=take_uri,
+        reference_image_uris=reference_image_uris or [],
+        rubric=list(SHUDEN_HOUSE_RUBRIC),
+        script_beats=[beat],
+        mode="take",
+        expected_frame_count=192,
+        expected_fps=24.0,
+        expected_cut_timestamps=[],
+        mouth_rois=list(SHUDEN_DEFAULT_MOUTH_ROIS),
+        viewer_runs=viewer_runs,
+        domain_plugins=plugins,
+        source_app="shuden_stories",
+        entity_id=ep_id,
+        shot_number=shot_number,
+        title=f"{ep.get('title', ep_id)} — Shot {shot_number}",
+        style_notes=f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {style_text}",
+    )
+
+
+def build_episode_eval_request(
+    episode_spec: str | pathlib.Path | dict[str, Any],
+    *,
+    video_uri: str,
+    reference_image_uris: list[str] | None = None,
+    viewer_runs: int = 3,
+) -> EvalRequest:
+    """Translate a full assembled Shuden Stories episode (4 x 8s shots) into an EvalRequest."""
+    ep, ep_id = _load_episode_spec(episode_spec)
+    shots = ep.get("shots") or []
+    beats = [_shot_to_beat(s, shot_number=i + 1, start_s=i * 8.0, duration_s=8.0) for i, s in enumerate(shots)]
+    cuts = [float((i + 1) * 8.0) for i in range(max(0, len(shots) - 1))]
+
+    return EvalRequest(
+        video_uri=video_uri,
+        reference_image_uris=reference_image_uris or [],
+        rubric=list(SHUDEN_HOUSE_RUBRIC),
+        script_beats=beats,
+        mode="episode",
+        expected_frame_count=192 * len(shots) if shots else None,
+        expected_fps=24.0,
+        expected_cut_timestamps=cuts,
+        mouth_rois=list(SHUDEN_DEFAULT_MOUTH_ROIS),
+        viewer_runs=viewer_runs,
+        domain_plugins=[],
+        source_app="shuden_stories",
+        entity_id=ep_id,
+        shot_number=None,
+        title=str(ep.get("title") or ep_id),
+        style_notes=f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {ep.get('style', '')}",
+    )
+
+
+def mirror_to_shuden_qa_runs(
+    report: EvalReport,
+    *,
+    episode_id: str | None = None,
+    shot_number: int | None = None,
+    cfg: EvalConfig | None = None,
+) -> dict[str, Any]:
+    """Write a backward-compatible summary row to `shuden_stories.qa_runs`."""
+    cfg = cfg or load_config()
+    ep_id = episode_id or report.entity_id or "unknown"
+    shot_num = shot_number if shot_number is not None else report.shot_number
+
+    viewer_rep = next((r for r in report.specialist_reports if r.specialist == "viewer_engagement"), None)
+    v_metrics = viewer_rep.metrics if viewer_rep else {}
+
+    decision_map = {"PASS": "PICK", "RETRY": "RETRY", "ESCALATE": "ESCALATE"}
+    review_type = "take_qa" if report.mode == "take" else "viewer_review"
+
+    row = {
+        "run_id": report.run_id or str(uuid.uuid4()),
+        "episode_id": ep_id,
+        "shot_number": shot_num,
+        "take_gcs_uri": report.video_uri,
+        "review_type": review_type,
+        "score_out_of_10": report.overall_score_0_10,
+        "hook_avg": v_metrics.get("hook_avg"),
+        "overall_avg": v_metrics.get("overall_avg") or report.overall_score_0_10,
+        "median_swipe_s": v_metrics.get("median_swipe_s"),
+        "decision": decision_map.get(report.verdict, report.verdict),
+        "issues_json": json.dumps([i.model_dump() for i in report.issues], ensure_ascii=False),
+    }
+    client = bigquery.Client(project=cfg.project_id, location=cfg.gcp_region)
+    errors = client.insert_rows_json(f"{cfg.project_id}.{cfg.bq_dataset}.qa_runs", [row])
+    if errors:
+        raise RuntimeError(f"BigQuery qa_runs mirror insert failed: {errors}")
+    return {"run_id": row["run_id"], "episode_id": ep_id, "decision": row["decision"]}

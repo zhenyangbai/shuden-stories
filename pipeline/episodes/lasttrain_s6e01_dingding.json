@@ -1,0 +1,84 @@
+{
+  "title": "The Tram — Ep 1: The Ding Ding",
+  "resolution": "1080p",
+  "music_volume": 0.3,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Hong Kong",
+  "refs": "refs_s6e01",
+  "voice": true,
+  "captions": true,
+  "character": "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; NOT very tall, modest everyday build, distinctive small narrow warm single-lid dark eyes that crinkle into crescent lines when he smiles, neat slightly tousled short black hair, faint stubble, gentle understated face. Voice: soft, slightly hesitant, deadpan-polite, dry self-deprecating humour. AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens when sincere. WARDROBE (identical in every shot): Aoi wears a breathable cream sleeveless linen blouse with an unbuttoned olive cotton overshirt draped loosely over her shoulders and her thick black-rimmed rectangular glasses, a plain canvas tote resting on her lap. Kohei wears a slightly rumpled pale-blue short-sleeve oxford button-down shirt (top button undone), dark chinos, and a worn dark leather shoulder bag resting on his lap. SIZE AND SCALE: Kohei is not very tall (modest build), yet still slightly taller than Aoi — side by side at the same distance from the camera, the top of Aoi's head reaches roughly Kohei's eyebrows/temple (about 6–8 cm shorter than him). Never make Kohei tower over Aoi, and never make Aoi taller than Kohei. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. Authentic Hong Kong atmosphere: readable Traditional Chinese neon signs (e.g. 押, 酒家, 茶餐廳, 冰室, 酒吧, 香港) glowing naturally in the midground/background in warm red, emerald green and amber, softened naturally by shallow depth of field; keep foreground objects unbranded and avoid garbled English text. LOCATION (everything happens here): Inside the upper deck of an old green-and-cream wooden Hong Kong double-decker tram (Ding Ding) at night: a warm varnished wooden bench seat runs ACROSS the frame facing the camera, dark-green painted iron armrests and vertical grab poles, warm overhead vintage bulbs casting amber light. Behind the bench, rain-streaked tram windows look out onto a humid Hong Kong Island street at night where warm red, emerald green, and amber Traditional Chinese Hong Kong neon signs (押, 酒家, 茶餐廳, 香港) drift slowly past from left to right, softly reflected in the wet glass. KOHEI sits on the LEFT and AOI sits on the RIGHT on the same wooden bench with a small gap between them. FIXED CAMERA: a locked-off, eye-level, symmetrical STRAIGHT-ON frontal medium two-shot from across the upper deck; both are seen from about the thighs up, faces large and clear. This exact angle never changes. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early June in Hong Kong, warm humid rainy night outside, freezing air-conditioning inside the tram. MOOD: tired, wry, nostalgic — the instant relief of hearing Japanese 2,800 km from home.",
+  "music": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, a dreamy chorus-soaked clean electric guitar melody, soft muted bass, gentle brushed snare, subtle vinyl warmth, around 78 BPM, humid, wry, intimate and wistful.",
+  "ref_prompt": "Kohei sits on the left half of the wooden tram bench, tired after overtime, arms lightly crossed over his short-sleeve pale-blue shirt in the cold air-con, looking ahead with a weary expression, mouth closed; Aoi sits on the right half of the same bench with a small gap between them, wearing her thick black glasses and olive overshirt over her cream linen top, looking tiredly towards the rain-streaked window, mouth closed; warm vintage tram bulbs above and glowing Hong Kong Traditional Chinese neon signs (押, 茶餐廳, 酒家) outside the wet windows.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-2s] The wooden tram gently sways as glowing neon drifts slowly past the wet windows behind them; Kohei shivers slightly and rubs his forearms in his short-sleeve shirt, letting out a quiet tired sigh. [2-5.5s] Looking straight ahead, muttering to himself in Japanese, Kohei SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, saying one dry, exhausted line; Aoi is SILENT, lips pressed together. [5.5-8s] Hearing Japanese, Aoi blinks in surprise behind her black glasses and slowly turns her head towards Kohei, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Kohei only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Aoi never speaks in this shot.",
+      "line": "…なんで香港、こんなに寒いんだ。",
+      "caption": "THE TRAM\nEp 1 · The Ding Ding\n\"…Why is Hong Kong always this freezing?\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.5,
+          "THE TRAM\nEp 1 · The Ding Ding"
+        ],
+        [
+          2.1,
+          5.6,
+          "\"…Why is Hong Kong\nalways this freezing?\""
+        ]
+      ],
+      "audio": "The gentle rhythmic clatter and hum of an old Hong Kong wooden tram moving at night, faint rain on glass, air-con hum, his one quiet muttered Japanese line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] Aoi looks at Kohei with a wry, amused glint behind her black glasses; Kohei hasn't noticed her looking yet. [1.5-5s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, replying casually in Japanese with a dry half-smile; Kohei is SILENT. [5-8s] Kohei freezes in startled embarrassment at being overheard, slowly turning his head to stare at her, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "冷房は強めが礼儀らしいよ。",
+      "caption": "\"Apparently, freezing AC is good manners here.\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.1,
+          "\"Apparently, freezing AC\nis good manners here.\""
+        ]
+      ],
+      "audio": "Gentle tram rattle, faint rain outside, her one dry amused line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS: both mouths stay closed. [0-2s] Kohei blinks sheepishly at Aoi, caught off guard, then lets out a silent embarrassed laugh as his small eyes crinkle warmly. [2-5.5s] The tram slows slightly with a soft metallic ding-ding bell; warm amber and emerald Hong Kong neon washes softly across their faces through the rain-streaked glass. [5.5-8s] Aoi laughs quietly with lips closed and pushes her black glasses gently up her nose, looking genuinely amused.",
+      "mute": true,
+      "audio": "The gentle rumble of the slowing Hong Kong tram, a clear classic metallic 'ding-ding' tram bell, soft rain against the glass. No voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. [0-1.5s] The tram glides gently forward again; Aoi turns back towards Kohei with a warm, wry smile. [1.5-4s] Aoi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, asking one short, light question; Kohei is SILENT. [4-8s] Kohei's shoulders visibly relax; he gives a relieved, gentle nod and a warm closed-mouth smile, his small eyes crinkling, and Aoi smiles back as neon lights drift past the window. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Aoi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Kohei never speaks in this shot.",
+      "line": "…東京から？",
+      "caption": "\"…From Tokyo?\"",
+      "caption_parts": [
+        [
+          1.5,
+          3.8,
+          "\"…From Tokyo?\""
+        ],
+        [
+          6.0,
+          7.95,
+          "路面電車 THE TRAM · Ep 1"
+        ]
+      ],
+      "audio": "Gentle tram clatter, rain on glass, her one warm quiet question. No other voices."
+    }
+  ],
+  "corner_tag": "香港 · 6月",
+  "music_options": {
+    "HK1_midnight_tram": "Nostalgic 1990s Hong Kong late-night indie jazz-pop instrumental: warm detuned Rhodes electric piano, dreamy chorus-soaked clean electric guitar melody, soft muted bass, brushed snare, around 78 BPM, humid, wry and intimate. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: night inside the upper deck of a rattling wooden Hong Kong tram in the rain, neon drifting past; a tired Japanese expat shivers in the cold air-con and mutters to himself — the music starts audibly from the very first second, warm, slightly weary and wistful. 8-16 s: the Japanese woman sitting next to him hears him and replies with a dry joke about freezing AC — the music lightens with a wry, curious smile, staying gentle under her voice. 16-24 s: the tram bell rings 'ding-ding' and neon washes across their faces as they share a quiet laugh — warm, nostalgic, intimate Hong Kong night groove. 24-32 s: she asks softly 'From Tokyo?' and he nods, relieved — tender, cosy, ending on a warm lingering Rhodes chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "HK2_neon_rain": "Dreamy late-night Hong Kong cinema instrumental: lush warm electric piano, sparse melancholic muted tenor saxophone phrase, soft upright bass and gentle vinyl hiss, around 72 BPM, romantic and nostalgic. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: night inside the upper deck of a rattling wooden Hong Kong tram in the rain, neon drifting past; a tired Japanese expat shivers in the cold air-con and mutters to himself — the music starts audibly from the very first second, warm, slightly weary and wistful. 8-16 s: the Japanese woman sitting next to him hears him and replies with a dry joke about freezing AC — the music lightens with a wry, curious smile, staying gentle under her voice. 16-24 s: the tram bell rings 'ding-ding' and neon washes across their faces as they share a quiet laugh — warm, nostalgic, intimate Hong Kong night groove. 24-32 s: she asks softly 'From Tokyo?' and he nods, relieved — tender, cosy, ending on a warm lingering Rhodes chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "HK3_wanchai_lofi": "Warm late-night Hong Kong lo-fi city-pop instrumental: glassy electric piano chords, a mellow clean guitar riff, round warm bass, soft rimshot groove, around 84 BPM, cosy, wry and bittersweet. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: night inside the upper deck of a rattling wooden Hong Kong tram in the rain, neon drifting past; a tired Japanese expat shivers in the cold air-con and mutters to himself — the music starts audibly from the very first second, warm, slightly weary and wistful. 8-16 s: the Japanese woman sitting next to him hears him and replies with a dry joke about freezing AC — the music lightens with a wry, curious smile, staying gentle under her voice. 16-24 s: the tram bell rings 'ding-ding' and neon washes across their faces as they share a quiet laugh — warm, nostalgic, intimate Hong Kong night groove. 24-32 s: she asks softly 'From Tokyo?' and he nods, relieved — tender, cosy, ending on a warm lingering Rhodes chord. No vocals. Fill the WHOLE 32+ seconds with no early ending.",
+    "HK4_harbour_strings": "Intimate indie film score instrumental: close-mic felt piano, soft fingerpicked nylon guitar, subtle warm string pad, around 70 BPM, tender, homesick and comforting. Score written to picture for a 32-second scene, following its beats exactly: 0-8 s: night inside the upper deck of a rattling wooden Hong Kong tram in the rain, neon drifting past; a tired Japanese expat shivers in the cold air-con and mutters to himself — the music starts audibly from the very first second, warm, slightly weary and wistful. 8-16 s: the Japanese woman sitting next to him hears him and replies with a dry joke about freezing AC — the music lightens with a wry, curious smile, staying gentle under her voice. 16-24 s: the tram bell rings 'ding-ding' and neon washes across their faces as they share a quiet laugh — warm, nostalgic, intimate Hong Kong night groove. 24-32 s: she asks softly 'From Tokyo?' and he nods, relieved — tender, cosy, ending on a warm lingering Rhodes chord. No vocals. Fill the WHOLE 32+ seconds with no early ending."
+  },
+  "hook": {
+    "text": "2,800 km from Tokyo.\nSame tired sigh.",
+    "start": 0,
+    "end": 3.6
+  }
+}

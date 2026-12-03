@@ -72,3 +72,44 @@ CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.qa_runs` (
   issues_json JSON,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
 );
+
+-- Standalone evidence-grounded Video Evaluation Agent (`video_eval`) telemetry tables
+CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.video_eval_runs` (
+  run_id STRING NOT NULL,
+  source_app STRING NOT NULL,
+  entity_id STRING,
+  shot_number INT64,
+  video_gcs_uri STRING NOT NULL,
+  mode STRING NOT NULL,
+  verdict STRING NOT NULL,
+  verdict_reason STRING,
+  overall_score_0_10 FLOAT64,
+  confidence FLOAT64,
+  dimension_scores_json JSON,
+  calibrated_gates_json JSON,
+  calibrated_scores_json JSON,
+  signals_json JSON,
+  transcript_json JSON,
+  evidence_uris_json JSON,
+  rewrite_instructions_json JSON,
+  calibration_backend STRING,
+  report_gcs_uri STRING,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.video_eval_issues` (
+  issue_id STRING NOT NULL,
+  run_id STRING NOT NULL,
+  start_s FLOAT64,
+  end_s FLOAT64,
+  dimension STRING NOT NULL,
+  severity STRING NOT NULL,
+  title STRING,
+  description STRING,
+  evidence_uri STRING,
+  suggested_fix STRING,
+  confirmed_by_zoom BOOL DEFAULT FALSE,
+  corroborated_by_signal BOOL DEFAULT FALSE,
+  source_specialist STRING,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
+);
