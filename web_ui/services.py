@@ -1068,3 +1068,179 @@ def submit_video_eval_stream(
             report.verdict_reason or "Evaluation persisted to BigQuery",
         )
         yield {"type": "result", "report": report.model_dump()}
+
+
+def list_bq_episode_specs() -> list[dict[str, Any]]:
+    """List episode specs from BigQuery (`shuden_stories.episodes`) for Cloud Run production."""
+    client = _bq()
+    sql = f"""
+        SELECT
+            episode_id,
+            season_id,
+            season_number,
+            episode_number,
+            title,
+            full_title,
+            hook_text,
+            shot_count,
+            source_json,
+            status
+        FROM {_table('episodes')}
+        ORDER BY season_number DESC, episode_number ASC, episode_id ASC
+    """
+    specs: list[dict[str, Any]] = []
+    for row in client.query(sql).result():
+        ep_id = str(row["episode_id"])
+        src_json = str(row["source_json"] or f"episodes/{ep_id}.json")
+        title = str(row["full_title"] or row["title"] or ep_id)
+        specs.append(
+            {
+                "episode_json": src_json,
+                "episode_id": ep_id,
+                "season_id": str(row["season_id"] or ""),
+                "season_number": row["season_number"],
+                "episode_number": row["episode_number"],
+                "title": title,
+                "shot_count": int(row["shot_count"] or 4),
+                "hook_text": str(row["hook_text"] or ""),
+                "status": str(row["status"] or ""),
+                "source": "bigquery",
+            }
+        )
+    return specs
+
+
+def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
+    """Reconstruct an episode spec JSON and its GCS reference/frame visuals from BigQuery."""
+    client = _bq()
+    stem = pathlib.Path(episode_key).stem
+    ep_sql = f"""
+        SELECT *
+        FROM {_table('episodes')}
+        WHERE source_json = @key OR episode_id = @key OR episode_id = @stem
+        LIMIT 1
+    """
+    job_cfg = bigquery.QueryJobConfig(
+        query_parameters=[
+            bigquery.ScalarQueryParameter("key", "STRING", episode_key),
+            bigquery.ScalarQueryParameter("stem", "STRING", stem),
+        ]
+    )
+    rows = list(client.query(ep_sql, job_config=job_cfg).result())
+    if not rows:
+        return None
+    ep_row = _serialize_row(rows[0])
+    ep_id = str(ep_row["episode_id"])
+
+    shots_sql = f"""
+        SELECT *
+        FROM {_table('shots')}
+        WHERE episode_id = @ep_id
+        ORDER BY shot_number ASC
+    """
+    shot_rows = list(
+        client.query(
+            shots_sql,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[bigquery.ScalarQueryParameter("ep_id", "STRING", ep_id)]
+            ),
+        ).result()
+    )
+
+    shots: list[dict[str, Any]] = []
+    for sr in shot_rows:
+        sdict = _serialize_row(sr)
+        raw = sdict.get("raw_json")
+        if raw:
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    shots.append(parsed)
+                    continue
+            except Exception:
+                pass
+        sh: dict[str, Any] = {
+            "prompt": sdict.get("prompt") or "",
+            "speaker": sdict.get("speaker") or "",
+            "line": sdict.get("line") or "",
+            "caption": sdict.get("caption") or "",
+            "audio": sdict.get("audio") or "",
+            "mute": bool(sdict.get("mute")) if sdict.get("mute") is not None else False,
+        }
+        if sdict.get("voiceover_json"):
+            try:
+                sh["voiceover"] = json.loads(sdict["voiceover_json"])
+            except Exception:
+                pass
+        shots.append(sh)
+
+    ep_spec: dict[str, Any] = {
+        "episode_id": ep_id,
+        "season_id": ep_row.get("season_id") or "",
+        "title": ep_row.get("full_title") or ep_row.get("title") or ep_id,
+        "resolution": ep_row.get("resolution") or "1080p",
+        "music_volume": ep_row.get("music_volume") if ep_row.get("music_volume") is not None else 0.3,
+        "music": ep_row.get("music_prompt") or "",
+        "character": ep_row.get("character_text") or "",
+        "style": ep_row.get("style_text") or "",
+        "corner_tag": ep_row.get("corner_tag") or "",
+        "hook": {"text": ep_row.get("hook_text") or ""} if ep_row.get("hook_text") else "",
+        "refs_gcs_prefix": ep_row.get("refs_gcs_prefix") or "",
+        "first_frame_gcs_uri": ep_row.get("first_frame_gcs_uri") or "",
+        "source_json": ep_row.get("source_json") or f"episodes/{ep_id}.json",
+        "shots": shots,
+    }
+
+    # List reference images and k0..kN keyframes from GCS if refs_gcs_prefix is set
+    ref_images: list[dict[str, str]] = []
+    gcs_kfs: dict[str, str] = {}
+    refs_prefix = str(ep_row.get("refs_gcs_prefix") or "")
+    parsed_prefix = _parse_gs_uri(refs_prefix)
+    if parsed_prefix:
+        bkt_name, pfx = parsed_prefix
+        try:
+            sc = storage.Client(project=PROJECT_ID)
+            for blob in sc.list_blobs(bkt_name, prefix=pfx, delimiter="/"):
+                fname = pathlib.Path(blob.name).name
+                if not fname or not fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                    continue
+                gs_uri = f"gs://{bkt_name}/{blob.name}"
+                if fname.lower().startswith("k") and fname[1:2].isdigit():
+                    gcs_kfs[fname.lower()] = gs_uri
+                else:
+                    ref_images.append({"name": fname, "uri": gs_uri, "kind": "scene"})
+        except Exception:
+            pass
+
+    shots_preview: list[dict[str, Any]] = []
+    for idx, sh in enumerate(shots, start=1):
+        ff_uri = gcs_kfs.get(f"k{idx - 1}.png") or ""
+        if not ff_uri and idx == 1:
+            ff_uri = str(ep_row.get("first_frame_gcs_uri") or "")
+        lf_uri = gcs_kfs.get(f"k{idx}.png") or ""
+        vo = sh.get("voiceover") or sh.get("vo") or {}
+        shots_preview.append(
+            {
+                "shot_number": idx,
+                "first_frame_uri": ff_uri,
+                "last_frame_uri": lf_uri,
+                "shot_prompt": str(sh.get("prompt") or ""),
+                "shot_line": str(sh.get("line") or (vo.get("text") if isinstance(vo, dict) else "") or ""),
+                "shot_caption": str(sh.get("caption") or ""),
+                "shot_audio": str(sh.get("audio") or ""),
+            }
+        )
+
+    return {
+        "episode_id": ep_id,
+        "title": ep_spec["title"],
+        "spec_path": f"bigquery:{PROJECT_ID}.{BQ_DATASET}.episodes/{ep_id}",
+        "is_working_copy": False,
+        "spec_json": json.dumps(ep_spec, indent=2, ensure_ascii=False),
+        "spec": ep_spec,
+        "ref_images": ref_images,
+        "refs_dir": refs_prefix,
+        "hook_text": str(ep_row.get("hook_text") or "").replace("\n", " "),
+        "shots_preview": shots_preview,
+        "source": "bigquery",
+    }

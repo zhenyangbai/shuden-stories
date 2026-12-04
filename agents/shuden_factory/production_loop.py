@@ -79,7 +79,71 @@ class CloudRunBackend:
         p = pathlib.Path(episode_json)
         if not p.exists():
             p = PIPELINE_DIR / episode_json
-        return json.loads(p.read_text(encoding="utf-8"))
+        if p.exists():
+            return json.loads(p.read_text(encoding="utf-8"))
+        # On Cloud Run, load episode spec directly from BigQuery (episodes + shots)
+        from google.cloud import bigquery
+
+        client = bigquery.Client(project=PROJECT_ID)
+        stem = pathlib.Path(episode_json).stem
+        ds = os.environ.get("BQ_DATASET", "shuden_stories")
+        ep_rows = list(
+            client.query(
+                f"SELECT * FROM `{PROJECT_ID}.{ds}.episodes` WHERE source_json = @k OR episode_id = @k OR episode_id = @s LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[
+                        bigquery.ScalarQueryParameter("k", "STRING", episode_json),
+                        bigquery.ScalarQueryParameter("s", "STRING", stem),
+                    ]
+                ),
+            ).result()
+        )
+        if not ep_rows:
+            raise FileNotFoundError(f"Episode spec not found locally or in BigQuery: {episode_json}")
+        ep_row = dict(ep_rows[0])
+        ep_id = str(ep_row["episode_id"])
+        shot_rows = list(
+            client.query(
+                f"SELECT * FROM `{PROJECT_ID}.{ds}.shots` WHERE episode_id = @id ORDER BY shot_number ASC",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", ep_id)]
+                ),
+            ).result()
+        )
+        shots: list[dict[str, Any]] = []
+        for sr in shot_rows:
+            sdict = dict(sr)
+            raw = sdict.get("raw_json")
+            if raw:
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, dict):
+                        shots.append(parsed)
+                        continue
+                except Exception:
+                    pass
+            shots.append(
+                {
+                    "prompt": sdict.get("prompt") or "",
+                    "speaker": sdict.get("speaker") or "",
+                    "line": sdict.get("line") or "",
+                    "caption": sdict.get("caption") or "",
+                    "audio": sdict.get("audio") or "",
+                    "mute": bool(sdict.get("mute")) if sdict.get("mute") is not None else False,
+                }
+            )
+        return {
+            "episode_id": ep_id,
+            "title": ep_row.get("full_title") or ep_row.get("title") or ep_id,
+            "resolution": ep_row.get("resolution") or "1080p",
+            "music_volume": ep_row.get("music_volume") if ep_row.get("music_volume") is not None else 0.3,
+            "music": ep_row.get("music_prompt") or "",
+            "character": ep_row.get("character_text") or "",
+            "style": ep_row.get("style_text") or "",
+            "corner_tag": ep_row.get("corner_tag") or "",
+            "hook": {"text": ep_row.get("hook_text") or ""} if ep_row.get("hook_text") else "",
+            "shots": shots,
+        }
 
     def render_takes(self, episode_json: str, shot_number: int, takes: int) -> list[str]:
         res = render_takes(episode_json=episode_json, shot_number=shot_number, takes=takes)

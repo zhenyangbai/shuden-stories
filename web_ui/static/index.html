@@ -768,16 +768,140 @@
     .hero-banner {
       position: relative;
       border-radius: 18px;
-      padding: 2.35rem 2.25rem 2.1rem;
+      padding: 2.25rem 2.25rem 2.1rem;
       background:
-        radial-gradient(circle at 86% 24%, rgb(230 181 102 / 22%) 0%, transparent 48%),
+        radial-gradient(circle at 82% 30%, rgb(230 181 102 / 24%) 0%, transparent 52%),
         linear-gradient(135deg, #0b0e15 0%, #141722 52%, #29180c 100%);
       color: #f5efe6;
       border: 1px solid rgb(255 245 230 / 11%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+      align-items: center;
+      gap: 2rem;
+      overflow: clip;
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       gap: 0.9rem;
+      min-inline-size: 0;
+    }
+    .hero-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-block-size: 240px;
+      padding-block: 0.35rem;
+    }
+    .hero-kanji-bg {
+      position: absolute;
+      inset-inline-end: -0.35rem;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-size: 7.5rem;
+      line-height: 1;
+      writing-mode: vertical-rl;
+      color: rgb(230 181 102 / 8%);
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: 0.08em;
+    }
+    .hero-poster-fan {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 100%;
+    }
+    .hero-poster {
+      position: relative;
+      inline-size: 128px;
+      aspect-ratio: 9 / 16;
+      border-radius: 12px;
       overflow: clip;
+      border: 1px solid rgb(255 245 230 / 18%);
+      background: #0d1017;
+      box-shadow: 0 14px 36px rgb(0 0 0 / 55%);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      color: #f8f4ec;
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, filter 0.24s ease;
+    }
+    .hero-poster img {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 42%, rgb(8 10 15 / 88%) 100%);
+    }
+    .hero-poster-caption {
+      position: absolute;
+      inset-inline: 0.55rem;
+      inset-block-end: 0.5rem;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hero-poster-ja {
+      font-family: var(--font-display);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #e6b566;
+      font-weight: 600;
+    }
+    .hero-poster-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #fbf7f0;
+    }
+    .hero-poster:nth-child(1) {
+      transform: translateX(18px) translateY(10px) rotate(-7deg);
+      filter: brightness(0.82);
+      z-index: 1;
+    }
+    .hero-poster:nth-child(2) {
+      inline-size: 142px;
+      z-index: 3;
+      border-color: rgb(230 181 102 / 48%);
+      box-shadow: 0 18px 44px rgb(0 0 0 / 65%), 0 0 28px rgb(230 181 102 / 14%);
+    }
+    .hero-poster:nth-child(3) {
+      transform: translateX(-18px) translateY(10px) rotate(7deg);
+      filter: brightness(0.82);
+      z-index: 1;
+    }
+    .hero-poster:hover {
+      z-index: 4;
+      filter: brightness(1.02);
+      border-color: #e6b566;
+      transform: translateY(-6px) scale(1.04);
+      box-shadow: 0 22px 48px rgb(0 0 0 / 72%), 0 0 32px rgb(230 181 102 / 22%);
+    }
+    @media (max-width: 880px) {
+      .hero-banner {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .hero-stage {
+        min-block-size: 200px;
+      }
+      .hero-poster { inline-size: 106px; }
+      .hero-poster:nth-child(2) { inline-size: 118px; }
     }
     .hero-eyebrow {
       font-family: var(--font-display);
@@ -940,7 +1064,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 0.15rem;
+      margin-block-start: auto;
+      padding-block-start: 0.35rem;
     }
     .cast-pill {
       display: inline-flex;
@@ -1433,17 +1558,23 @@
   <section id="seasons-view" aria-label="Seasons Showcase">
     <div id="seasons-landing">
       <div class="hero-banner">
-        <div class="hero-eyebrow">終電 SHUDEN STORIES · ORIGINAL VERTICAL MICRO-DRAMAS</div>
-        <h2>Quiet Japanese romances told in 30 seconds.</h2>
-        <p>
-          An anthology of late-night platforms, first trains, and brief crossings — written, directed, and scored by our Agent Factory.
-        </p>
-        <div id="hero-stats" class="hero-stats">
-          <span class="hero-stat">Loading seasons…</span>
+        <div class="hero-copy">
+          <div class="hero-eyebrow">終電 SHUDEN STORIES · ORIGINAL VERTICAL MICRO-DRAMAS</div>
+          <h2>Quiet Japanese romances told in 30 seconds.</h2>
+          <p>
+            An anthology of late-night platforms, first trains, and brief crossings — written, directed, and scored by our Agent Factory.
+          </p>
+          <div id="hero-stats" class="hero-stats">
+            <span class="hero-stat">Loading seasons…</span>
+          </div>
+          <div class="hero-actions">
+            <button id="hero-ideate-btn" type="button" class="btn primary admin-only">Ideate New Season</button>
+            <button id="hero-eval-btn" type="button" class="btn ghost">Video Evaluator</button>
+          </div>
         </div>
-        <div class="hero-actions">
-          <button id="hero-ideate-btn" type="button" class="btn primary admin-only">Ideate New Season</button>
-          <button id="hero-eval-btn" type="button" class="btn ghost">Video Evaluator</button>
+        <div class="hero-stage" aria-label="Featured Seasons">
+          <div class="hero-kanji-bg" aria-hidden="true">終電</div>
+          <div id="hero-poster-fan" class="hero-poster-fan"></div>
         </div>
       </div>
 
@@ -1480,7 +1611,7 @@
       <form id="prod-run-form" class="admin-only" style="display:flex;flex-direction:column;gap:0.75rem;">
         <div class="form-grid">
           <div class="field" style="grid-column:span 2;">
-            <label for="prod-spec-picker">Episode Spec (<code>pipeline/episodes/*.json</code>)</label>
+            <label for="prod-spec-picker">Episode Spec (<code id="prod-spec-source-label">pipeline/episodes/*.json</code>)</label>
             <select id="prod-spec-picker" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
               <option value="">Loading episode specs…</option>
             </select>
@@ -2539,6 +2670,33 @@
         el("span", { class: "hero-stat" }, `${totalVideos === totalEps ? totalEps : `${totalVideos}/${totalEps}`} Episodes`),
         el("span", { class: "hero-stat" }, `${totalChars} Cast`)
       );
+
+      // Populate fanned 9:16 vertical poster showcase on the right of the hero
+      const heroPosterFan = document.getElementById("hero-poster-fan");
+      if (heroPosterFan) {
+        heroPosterFan.replaceChildren();
+        const featured = seasonsCache.slice(0, 3);
+        // Order so Season 1 sits center-stage when 3 seasons are shown: [S2, S1, S3]
+        const ordered = featured.length === 3 ? [featured[1], featured[0], featured[2]] : featured;
+        for (const s of ordered) {
+          const thumb = (s.episodes || []).find((ep) => ep.thumbnail_url)?.thumbnail_url || s.cover_url || "";
+          const btn = el("button", {
+            type: "button",
+            class: "hero-poster",
+            style: `background:${s.accent || "#0d1017"};`,
+            title: `Open Season ${s.season_number}: ${s.title}`,
+          });
+          if (thumb) {
+            btn.appendChild(el("img", { src: thumb, alt: s.title, loading: "eager" }));
+          }
+          const cap = el("div", { class: "hero-poster-caption" });
+          cap.appendChild(el("span", { class: "hero-poster-ja" }, `S${s.season_number || ""} · ${s.title_ja || ""}`));
+          cap.appendChild(el("span", { class: "hero-poster-title" }, s.title));
+          btn.appendChild(cap);
+          btn.addEventListener("click", () => openSeasonDetail(s.season_id));
+          heroPosterFan.appendChild(btn);
+        }
+      }
 
       seasonsGrid.replaceChildren();
       if (!seasonsCache.length) {
@@ -3769,7 +3927,10 @@
         if (!res.ok) return;
         const data = await res.json();
         if (prodSpecJsonWrap && data.spec_json) {
-          prodSpecJsonPath.textContent = `pipeline/${data.spec_path || episodeJson}${data.is_working_copy ? " (working copy)" : ""}`;
+          const rawPath = data.spec_path || episodeJson;
+          prodSpecJsonPath.textContent = rawPath.startsWith("bigquery:")
+            ? rawPath
+            : `pipeline/${rawPath}${data.is_working_copy ? " (working copy)" : ""}`;
           prodSpecJsonCode.textContent = data.spec_json;
           prodSpecJsonWrap.hidden = false;
         }
@@ -3790,10 +3951,14 @@
       try {
         const res = await fetch("/api/production/specs");
         const data = await res.json();
+        const srcLabel = document.getElementById("prod-spec-source-label");
+        if (srcLabel) {
+          srcLabel.textContent = data.source === "bigquery" ? "BigQuery · shuden_stories.episodes" : "pipeline/episodes/*.json";
+        }
         prodSpecsCache = data.specs || [];
         prodSpecPicker.replaceChildren();
         if (!prodSpecsCache.length) {
-          prodSpecPicker.appendChild(el("option", { value: "" }, "No episode specs found in pipeline/episodes/"));
+          prodSpecPicker.appendChild(el("option", { value: "" }, data.source === "bigquery" ? "No episode specs found in BigQuery" : "No episode specs found in pipeline/episodes/"));
           return;
         }
         for (const s of prodSpecsCache) {
