@@ -36,6 +36,7 @@ from .tools.cloud_run_jobs import (
     generate_music_options,
     patch_music_options,
     patch_shot_prompt,
+    prepare_keyframes as cloud_prepare_keyframes,
     render_takes,
     select_music,
     select_take,
@@ -75,7 +76,26 @@ class ProductionBackend(Protocol):
 class CloudRunBackend:
     """Dispatches heavy media work to shuden-render-worker Cloud Run Jobs & GCS."""
 
+    def __init__(self, log_callback: Callable[[str], None] | None = None) -> None:
+        self.log_callback = log_callback
+
+    def prepare_keyframes(self, episode_json: str, force: bool = False) -> dict[str, Any]:
+        res = cloud_prepare_keyframes(episode_json=episode_json, force=force, log_callback=self.log_callback)
+        if res.get("status") != "SUCCEEDED":
+            raise RuntimeError(f"prepare_keyframes failed: {res}")
+        return self.load_episode_spec(episode_json)
+
     def load_episode_spec(self, episode_json: str) -> dict[str, Any]:
+        # Prefer GCS working copy if keyframes or prompt rewrites have been patched there
+        try:
+            from google.cloud import storage
+
+            stem = pathlib.Path(episode_json).stem
+            blob = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(f"output/{stem}/episode_working.json")
+            if blob.exists():
+                return json.loads(blob.download_as_text(encoding="utf-8"))
+        except Exception:
+            pass
         p = pathlib.Path(episode_json)
         if not p.exists():
             p = PIPELINE_DIR / episode_json
@@ -145,8 +165,20 @@ class CloudRunBackend:
             "shots": shots,
         }
 
-    def render_takes(self, episode_json: str, shot_number: int, takes: int) -> list[str]:
-        res = render_takes(episode_json=episode_json, shot_number=shot_number, takes=takes)
+    def render_takes(
+        self,
+        episode_json: str,
+        shot_number: int,
+        takes: int,
+        isolated_shot: bool = False,
+    ) -> list[str]:
+        res = render_takes(
+            episode_json=episode_json,
+            shot_number=shot_number,
+            takes=takes,
+            isolated_shot=isolated_shot,
+            log_callback=self.log_callback,
+        )
         if res.get("status") != "SUCCEEDED":
             raise RuntimeError(f"render_takes failed for shot {shot_number}: {res}")
         return list(res.get("take_gcs_uris") or [])
@@ -465,7 +497,15 @@ def _resolve_local_asset(rel_or_abs: str | None) -> str:
     p = pathlib.Path(s)
     if not p.is_absolute():
         p = PIPELINE_DIR / p
-    return str(p) if p.exists() else ""
+    if p.exists():
+        return str(p)
+    if os.environ.get("K_SERVICE"):
+        clean = s.lstrip("/")
+        if clean.startswith("refs_"):
+            return f"gs://{GCS_BUCKET}/refs/{clean}"
+        if clean.startswith(("refs/", "portraits/", "output/")):
+            return f"gs://{GCS_BUCKET}/{clean}"
+    return ""
 
 
 def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
@@ -569,7 +609,7 @@ def stream_episode_production(
     be: ProductionBackend = backend or (
         LocalPipelineBackend(log_callback=log_q.put, cancel_event=cancel_event)
         if cfg.mode == "local"
-        else CloudRunBackend()
+        else CloudRunBackend(log_callback=log_q.put)
     )
     try:
         yield from _stream_episode_production_inner(
@@ -792,7 +832,7 @@ def _stream_episode_production_inner(
         return ff, lf
 
     def _call_render_takes(sn: int, isolated: bool) -> list[str]:
-        if isolated and isinstance(be, LocalPipelineBackend):
+        if isolated and isinstance(be, (LocalPipelineBackend, CloudRunBackend)):
             return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt, isolated_shot=True)
         return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt)
 

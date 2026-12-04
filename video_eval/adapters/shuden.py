@@ -51,6 +51,26 @@ SHUDEN_HOUSE_RUBRIC: list[RubricItem] = [
     ),
 ]
 
+SHUDEN_EPISODE_TRANSITION_RUBRIC: list[RubricItem] = [
+    RubricItem(
+        id="shuden_shot_transitions",
+        dimension="visual_physics",
+        description=(
+            "Rate the smoothness and continuity of transitions across every shot boundary "
+            "(e.g. 8s, 16s, 24s): pose/gaze continuity, locked camera framing, lighting/colour consistency, "
+            "character identity stability, and seamless exterior motion without jarring jump cuts or snap-backs."
+        ),
+        check_type="score",
+        levels=[
+            "Jarring jump cuts, teleporting poses/props, or abrupt camera/lighting snaps across shot joins.",
+            "Noticeable continuity jumps (posture, gaze, face/outfit drift, or abrupt background swap) at one or more shot boundaries.",
+            "Mostly continuous across shots with minor posture, timing, or background-motion hiccups at a join.",
+            "Smooth, natural shot-to-shot flow with only subtle micro-shifts at a boundary.",
+            "Seamless cinematic continuity across every shot join — pose, gaze, framing, lighting, and exterior motion flow cleanly.",
+        ],
+    ),
+]
+
 
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
 
@@ -154,7 +174,7 @@ def build_episode_eval_request(
     return EvalRequest(
         video_uri=video_uri,
         reference_image_uris=reference_image_uris or [],
-        rubric=list(SHUDEN_HOUSE_RUBRIC),
+        rubric=list(SHUDEN_HOUSE_RUBRIC) + list(SHUDEN_EPISODE_TRANSITION_RUBRIC),
         script_beats=beats,
         mode="episode",
         expected_frame_count=192 * len(shots) if shots else None,

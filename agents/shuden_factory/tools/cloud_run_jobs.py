@@ -117,7 +117,11 @@ def patch_music_options(episode_json: str, music_options: dict[str, str]) -> dic
     }
 
 
-def _run_worker_job(env_overrides: dict[str, str], wait: bool = True) -> dict[str, Any]:
+def _run_worker_job(
+    env_overrides: dict[str, str],
+    wait: bool = True,
+    log_callback: Any = None,
+) -> dict[str, Any]:
     """Trigger an execution of shuden-render-worker with per-task env vars."""
     client = run_v2.JobsClient()
     job_name = f"projects/{PROJECT_ID}/locations/{GCP_REGION}/jobs/{RENDER_JOB_NAME}"
@@ -126,6 +130,10 @@ def _run_worker_job(env_overrides: dict[str, str], wait: bool = True) -> dict[st
         "GCS_BUCKET": GCS_BUCKET,
         **env_overrides,
     }
+    action = env_overrides.get("JOB_ACTION", "unknown")
+    shot_info = f" shot={env_overrides['SHOT_NUM']}" if env_overrides.get("SHOT_NUM") else ""
+    if log_callback:
+        log_callback(f"[Cloud Run Job] Dispatching {RENDER_JOB_NAME} (action={action}{shot_info})…")
     request = run_v2.RunJobRequest(
         name=job_name,
         overrides=run_v2.RunJobRequest.Overrides(
@@ -137,16 +145,33 @@ def _run_worker_job(env_overrides: dict[str, str], wait: bool = True) -> dict[st
         ),
     )
     operation = client.run_job(request=request)
+    if log_callback:
+        log_callback(f"[Cloud Run Job] Execution started ({action}{shot_info}) — waiting for completion…")
     if not wait:
         return {"status": "DISPATCHED", "operation": operation.operation.name, "env": env_overrides}
     execution = operation.result()
+    status = "SUCCEEDED" if execution.succeeded_count else "FAILED"
+    if log_callback:
+        log_callback(f"[Cloud Run Job] {execution.name.split('/')[-1]} finished → {status}")
     return {
-        "status": "SUCCEEDED" if execution.succeeded_count else "FAILED",
+        "status": status,
         "execution": execution.name,
         "succeeded_count": execution.succeeded_count,
         "failed_count": execution.failed_count,
         "log_uri": execution.log_uri,
     }
+
+
+def prepare_keyframes(episode_json: str, force: bool = False, log_callback: Any = None) -> dict[str, Any]:
+    """Pre-generate k0..kN keyframes via shuden-render-worker and upload them to GCS."""
+    return _run_worker_job(
+        {
+            "JOB_ACTION": "prepare_keyframes",
+            "EPISODE_JSON": episode_json,
+            "FORCE": "1" if force else "0",
+        },
+        log_callback=log_callback,
+    )
 
 
 def make_refs(season_code: str, episode_numbers: list[int]) -> dict[str, Any]:
@@ -160,7 +185,13 @@ def make_refs(season_code: str, episode_numbers: list[int]) -> dict[str, Any]:
     )
 
 
-def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[str, Any]:
+def render_takes(
+    episode_json: str,
+    shot_number: int,
+    takes: int = 3,
+    isolated_shot: bool = False,
+    log_callback: Any = None,
+) -> dict[str, Any]:
     """Render N takes of a specific shot for an episode JSON and return the newly rendered GCS take URIs."""
     import re
 
@@ -175,7 +206,9 @@ def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[st
             "EPISODE_JSON": episode_json,
             "SHOT_NUM": str(shot_number),
             "TAKES": str(takes),
-        }
+            "ISOLATED_SHOT": "1" if isolated_shot else "0",
+        },
+        log_callback=log_callback,
     )
     if res.get("status") == "SUCCEEDED":
         try:

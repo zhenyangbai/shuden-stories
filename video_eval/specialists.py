@@ -171,6 +171,17 @@ def run_visual_physics_critic(
         "style_notes": request.style_notes,
     }
 
+    transition_clause = ""
+    if request.mode == "episode" and request.expected_cut_timestamps:
+        cuts_str = ", ".join(f"{t:.1f}s" for t in request.expected_cut_timestamps)
+        transition_clause = (
+            f"5. SHOT-TO-SHOT TRANSITIONS (inspect every shot boundary at {cuts_str} in both the video and the "
+            "shot-boundary strip): check for jarring jump cuts, teleporting hands/head/gaze, posture snap-backs, "
+            "camera framing or zoom shifts, sudden exposure/color-grade flicker, character face/wardrobe drift, "
+            "abrupt exterior background swaps, or boundary freeze-frames. Report any distracting transition flaw "
+            "with timestamps centered on the cut (e.g. 7.8s–8.3s) and a concrete suggested_fix.\n"
+        )
+
     prompt = (
         "You are a calibrated Visual & Physics QA Critic for AI-generated vertical micro-dramas.\n"
         "Inspect the video, any provided reference frames, the timestamped contact sheet, and the shot-boundary strip.\n"
@@ -181,7 +192,8 @@ def run_visual_physics_critic(
         "impossible gravity, duplicating/vanishing props. (Only mark HIGH/CRITICAL if clearly distracting on a phone screen.)\n"
         "2. CONTINUITY & IDENTITY: character face/outfit/hair/prop drift vs reference frames (if provided) or across shot joins.\n"
         "3. CAMERA & FRAMING: unwanted cuts, snap-backs, sudden reframing, or distracting extras entering the frame.\n"
-        "4. IMAGE QUALITY: distracting garbled text/signs, severe flicker, or major artifacts.\n\n"
+        "4. IMAGE QUALITY: distracting garbled text/signs, severe flicker, or major artifacts.\n"
+        f"{transition_clause}\n"
         "If any subtle visual defect needs closer high-FPS inspection, include up to 2 entries in `zoom_requests`.\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"issues": [{"start_s": 0.0, "end_s": 1.0, "severity": "critical|high|medium|low", '

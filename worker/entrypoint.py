@@ -101,15 +101,54 @@ def handle_make_refs(bucket: storage.Bucket) -> list[str]:
     return uploaded
 
 
+def handle_prepare_keyframes(bucket: storage.Bucket) -> list[str]:
+    """Pre-generate k0..kN keyframes with Nano Banana 2.1, upload to GCS refs/, and save patched working JSON."""
+    ep_rel = _require_env("EPISODE_JSON")
+    force = _env("FORCE", "0") == "1"
+    ep_path, ep = _load_episode(ep_rel)
+    refs_dir_name = str(ep.get("refs") or "").strip()
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=refs_dir_name or None)
+    _apply_working_override(ep_path)
+    cmd = [sys.executable, "make_refs.py", "keyframes", ep_rel]
+    if force:
+        cmd.append("--force")
+    _run(cmd)
+    uploaded: list[str] = []
+    if refs_dir_name:
+        uploaded += _upload_dir(bucket, PIPELINE_DIR / refs_dir_name, f"refs/{refs_dir_name}")
+    # Save patched episode JSON (with first_frame/last_frame on every shot) to output/<stem>/episode_working.json
+    working_blob = bucket.blob(f"output/{ep_path.stem}/episode_working.json")
+    working_blob.upload_from_filename(str(ep_path), content_type="application/json")
+    uploaded.append(f"gs://{bucket.name}/output/{ep_path.stem}/episode_working.json")
+    return uploaded
+
+
 def handle_render_takes(bucket: storage.Bucket) -> list[str]:
     ep_rel = _require_env("EPISODE_JSON")
     shot_num = _require_env("SHOT_NUM")
     takes = _env("TAKES", "3")
+    isolated = _env("ISOLATED_SHOT", "0") == "1"
     ep_path, ep = _load_episode(ep_rel)
     _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
     _apply_working_override(ep_path)
-    _run([sys.executable, "drama.py", ep_rel, "--shots", shot_num, "--takes", takes])
-    return _upload_dir(bucket, PIPELINE_DIR / "output" / ep_path.stem, f"output/{ep_path.stem}")
+    flag = "--only" if isolated else "--shots"
+    _run([sys.executable, "drama.py", ep_rel, flag, shot_num, "--takes", takes])
+    out_root = PIPELINE_DIR / "output" / ep_path.stem
+    if isolated:
+        # Upload only this shot's takes + voiceovers so parallel workers never clobber sibling shots
+        uploaded: list[str] = []
+        sn = f"shot{int(shot_num):02d}"
+        takes_dir = out_root / "takes"
+        if takes_dir.exists():
+            for p in sorted(takes_dir.glob(f"{sn}_take*.mp4")):
+                blob_name = f"output/{ep_path.stem}/takes/{p.name}"
+                bucket.blob(blob_name).upload_from_filename(str(p))
+                uploaded.append(f"gs://{bucket.name}/{blob_name}")
+        vo_dir = out_root / "voiceovers"
+        if vo_dir.exists():
+            uploaded += _upload_dir(bucket, vo_dir, f"output/{ep_path.stem}/voiceovers")
+        return uploaded
+    return _upload_dir(bucket, out_root, f"output/{ep_path.stem}")
 
 
 def handle_inspect_take(bucket: storage.Bucket) -> list[str]:
@@ -289,6 +328,7 @@ def handle_extract_frame_strip(bucket: storage.Bucket) -> list[str]:
 
 HANDLERS = {
     "make_refs": handle_make_refs,
+    "prepare_keyframes": handle_prepare_keyframes,
     "render_takes": handle_render_takes,
     "inspect_take": handle_inspect_take,
     "select_take": handle_select_take,
