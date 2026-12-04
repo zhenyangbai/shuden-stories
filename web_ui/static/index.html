@@ -2923,7 +2923,7 @@
       if (signal) fetchOpts.signal = signal;
       const res = await fetch(url, fetchOpts);
       if (!res.ok) {
-        let msg = res.statusText;
+        let msg = res.statusText || `HTTP ${res.status}`;
         try {
           const err = await res.json();
           msg = err.detail || msg;
