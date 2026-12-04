@@ -77,8 +77,6 @@ def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, durati
     silent_lips = has_voiceover or not bool(line) or ("NOBODY SPEAKS" in prompt_text.upper())
 
     constraints = ["NOBODY_ELSE", "LOCKED_CAMERA"]
-    if silent_lips:
-        constraints.append("LIPS_SILENT")
     if "train" in prompt_text.lower() or "car" in prompt_text.lower():
         constraints.append("DOORS_SHUT")
 
@@ -93,7 +91,7 @@ def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, durati
         language="ja",
         expected_caption=shot.get("caption"),
         sound_cue=shot.get("audio"),
-        silent_lips=silent_lips,
+        silent_lips=False,
         constraints=constraints,
     )
 

@@ -27,7 +27,7 @@ def test_build_take_eval_request_silent_voiceover_shot() -> None:
     assert len(req.script_beats) == 1
     beat = req.script_beats[0]
     assert beat.silent_lips is True
-    assert "LIPS_SILENT" in beat.constraints
+    assert "LIPS_SILENT" not in beat.constraints
     assert "NOBODY_ELSE" in beat.constraints
     assert beat.expected_dialogue == "この人も、乗り遅れた…？"
     assert len(req.mouth_rois) == len(SHUDEN_DEFAULT_MOUTH_ROIS)

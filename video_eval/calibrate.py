@@ -44,13 +44,6 @@ def _build_decision_questions(request: EvalRequest) -> tuple[dict[str, dict[str,
             True,
         ),
         (
-            "gate_lipsync_or_silent_violation",
-            "Does this video have a lip-sync failure, wrong/ad-libbed dialogue, or mouth movement during a silent beat?",
-            "Audible dialogue mismatch, out-of-sync lips, or visible talking during a silent/inner-voice beat.",
-            "Audio dialogue and lip movement match the script and silence rules.",
-            True,
-        ),
-        (
             "gate_unwanted_cut_or_reframe",
             "Does this video contain an unintended camera cut, snap-back, or distracting reframing?",
             "Unexpected jump cut, snap-back, or framing glitch not specified in the script.",

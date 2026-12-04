@@ -74,7 +74,7 @@ director_agent = LlmAgent(
         "2. Generate reference frames with `make_refs` if not already present.\n"
         "3. Render shots sequentially (1..4) using `render_takes(episode_json, shot_number, takes=3)`.\n"
         "4. If QA rejected the previous attempt, incorporate the exact house rules "
-        "(LIPS_SILENT, NOBODY_ELSE, DOORS_SHUT) and apply a fast in-loop prompt fix via "
+        "(FIXED_CAMERA, NOBODY_ELSE, DOORS_SHUT) and apply a fast in-loop prompt fix via "
         "`patch_shot_prompt` before re-rendering.\n"
         "5. Never modify files inside pipeline/ directly."
     ),

@@ -143,6 +143,10 @@ class CloudRunBackend:
         return f"gs://{GCS_BUCKET}/output/{stem}/{stem}_hook.mp4"
 
 
+class ProductionCancelled(Exception):
+    """Raised when an active production loop is stopped by the user."""
+
+
 class LocalPipelineBackend:
     """Runs the unmodified local pipeline/ scripts directly on this machine."""
 
@@ -150,12 +154,35 @@ class LocalPipelineBackend:
         self,
         pipeline_dir: pathlib.Path | None = None,
         log_callback: Callable[[str], None] | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> None:
         self.pipeline_dir = pipeline_dir or PIPELINE_DIR
         self.log_callback = log_callback
+        self.cancel_event = cancel_event
         self._lock = threading.Lock()
+        self._procs: set[subprocess.Popen[Any]] = set()
         venv_py = self.pipeline_dir / ".venv" / "bin" / "python"
         self.python = str(venv_py) if venv_py.exists() else sys.executable
+
+    def terminate_all(self) -> None:
+        """Terminate all active child subprocesses spawned by this backend."""
+        with self._lock:
+            procs = list(self._procs)
+        for p in procs:
+            try:
+                if p.poll() is None:
+                    p.terminate()
+            except Exception:
+                pass
+        for p in procs:
+            try:
+                if p.poll() is None:
+                    p.wait(timeout=2.0)
+            except Exception:
+                try:
+                    p.kill()
+                except Exception:
+                    pass
 
     def _working_path(self, episode_json: str) -> pathlib.Path:
         stem = pathlib.Path(episode_json).stem
@@ -171,6 +198,8 @@ class LocalPipelineBackend:
         return working
 
     def _run(self, cmd: list[str]) -> None:
+        if self.cancel_event and self.cancel_event.is_set():
+            raise ProductionCancelled("Production run stopped by user.")
         env = dict(os.environ)
         env.setdefault("GOOGLE_CLOUD_PROJECT", PROJECT_ID)
         env.setdefault("PYTHONUNBUFFERED", "1")
@@ -183,15 +212,26 @@ class LocalPipelineBackend:
             text=True,
             bufsize=1,
         )
+        with self._lock:
+            self._procs.add(proc)
         lines: list[str] = []
-        assert proc.stdout is not None
-        for raw_line in proc.stdout:
-            line = raw_line.rstrip("\n")
-            if line:
-                lines.append(line)
-                if self.log_callback:
-                    self.log_callback(line)
-        rc = proc.wait()
+        try:
+            assert proc.stdout is not None
+            for raw_line in proc.stdout:
+                if self.cancel_event and self.cancel_event.is_set():
+                    proc.terminate()
+                    raise ProductionCancelled("Production run stopped by user.")
+                line = raw_line.rstrip("\n")
+                if line:
+                    lines.append(line)
+                    if self.log_callback:
+                        self.log_callback(line)
+            rc = proc.wait()
+        finally:
+            with self._lock:
+                self._procs.discard(proc)
+        if self.cancel_event and self.cancel_event.is_set():
+            raise ProductionCancelled("Production run stopped by user.")
         if rc != 0:
             tail = lines[-12:]
             detail = "\n".join(tail) or f"exit code {rc}"
@@ -303,7 +343,12 @@ class LocalPipelineBackend:
         self._run([self.python, "drama.py", str(working)])
         self._run([self.python, "hook.py", str(working)])
         stem = pathlib.Path(episode_json).stem
-        return str(self.pipeline_dir / "output" / stem / f"{stem}_hook.mp4")
+        out_dir = self.pipeline_dir / "output" / stem
+        for suffix in ("_hook.mp4", "_captioned.mp4", "_final.mp4"):
+            cand = out_dir / f"{stem}{suffix}"
+            if cand.exists():
+                return str(cand)
+        return str(out_dir / f"{stem}_hook.mp4")
 
 
 @dataclass
@@ -438,6 +483,7 @@ def stream_episode_production(
     human_note: str = "",
     config: ProductionConfig | None = None,
     backend: ProductionBackend | None = None,
+    cancel_event: threading.Event | None = None,
     eval_takes_fn: Callable[..., dict[str, Any]] = evaluate_shot_takes,
     rewrite_shot_fn: Callable[..., Any] = rewrite_shot_prompt,
     eval_music_fn: Callable[..., dict[str, Any]] = evaluate_music_options,
@@ -446,12 +492,87 @@ def stream_episode_production(
     log_qa_fn: Callable[..., dict[str, Any]] = log_qa_run,
 ) -> Iterator[dict[str, Any]]:
     """Run the autonomous episode production loop, yielding live structured events."""
+    t0 = time.monotonic()
+    ep_id = episode_id or pathlib.Path(episode_json).stem
     cfg = config or ProductionConfig()
     log_q: queue.Queue[str] = queue.Queue()
     be: ProductionBackend = backend or (
-        LocalPipelineBackend(log_callback=log_q.put) if cfg.mode == "local" else CloudRunBackend()
+        LocalPipelineBackend(log_callback=log_q.put, cancel_event=cancel_event)
+        if cfg.mode == "local"
+        else CloudRunBackend()
     )
-    t0 = time.monotonic()
+    try:
+        yield from _stream_episode_production_inner(
+            episode_json,
+            episode_id=ep_id,
+            season_code=season_code,
+            ep_number=ep_number,
+            slug=slug,
+            title=title,
+            target_shots=target_shots,
+            skip_shots=skip_shots,
+            skip_music=skip_music,
+            human_note=human_note,
+            cfg=cfg,
+            be=be,
+            log_q=log_q,
+            t0=t0,
+            cancel_event=cancel_event,
+            eval_takes_fn=eval_takes_fn,
+            rewrite_shot_fn=rewrite_shot_fn,
+            eval_music_fn=eval_music_fn,
+            eval_episode_fn=eval_episode_fn,
+            upsert_state_fn=upsert_state_fn,
+            log_qa_fn=log_qa_fn,
+        )
+    except ProductionCancelled:
+        if hasattr(be, "terminate_all"):
+            be.terminate_all()  # type: ignore[attr-defined]
+        yield {
+            "type": "production_event",
+            "stage": "cancelled",
+            "status": "warn",
+            "detail": "Production run stopped by user.",
+            "agent": "Orchestrator",
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+        yield {
+            "type": "result",
+            "status": "CANCELLED",
+            "episode_id": ep_id,
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+
+
+def _stream_episode_production_inner(
+    episode_json: str,
+    *,
+    episode_id: str,
+    season_code: str,
+    ep_number: int,
+    slug: str,
+    title: str,
+    target_shots: list[int] | None,
+    skip_shots: bool,
+    skip_music: bool,
+    human_note: str,
+    cfg: ProductionConfig,
+    be: ProductionBackend,
+    log_q: queue.Queue[str],
+    t0: float,
+    cancel_event: threading.Event | None,
+    eval_takes_fn: Callable[..., dict[str, Any]],
+    rewrite_shot_fn: Callable[..., Any],
+    eval_music_fn: Callable[..., dict[str, Any]],
+    eval_episode_fn: Callable[..., dict[str, Any]],
+    upsert_state_fn: Callable[..., dict[str, Any]],
+    log_qa_fn: Callable[..., dict[str, Any]],
+) -> Iterator[dict[str, Any]]:
+    def _check_cancel() -> None:
+        if cancel_event and cancel_event.is_set():
+            if hasattr(be, "terminate_all"):
+                be.terminate_all()  # type: ignore[attr-defined]
+            raise ProductionCancelled("Production run stopped by user.")
 
     def ev(stage: str, status: str, detail: str, **extra: Any) -> dict[str, Any]:
         return {
@@ -476,7 +597,12 @@ def stream_episode_production(
         th = threading.Thread(target=_target, daemon=True)
         th.start()
         last_beat = time.monotonic()
+        terminated_on_cancel = False
         while th.is_alive() or not log_q.empty():
+            if cancel_event and cancel_event.is_set() and not terminated_on_cancel:
+                terminated_on_cancel = True
+                if hasattr(be, "terminate_all"):
+                    be.terminate_all()  # type: ignore[attr-defined]
             try:
                 line = log_q.get(timeout=0.5)
                 yield {
@@ -495,6 +621,7 @@ def stream_episode_production(
                     }
                     last_beat = time.monotonic()
         th.join()
+        _check_cancel()
         if "error" in holder:
             raise holder["error"]
         return holder.get("value")
@@ -627,6 +754,7 @@ def stream_episode_production(
                         rewrites.append(patch.change_summary)
 
                     for attempt in range(1, cfg.max_retries_per_shot + 1):
+                        _check_cancel()
                         attempts_used = attempt
                         current_spec = be.load_episode_spec(episode_json)
                         current_shot = current_spec["shots"][sn - 1]
@@ -733,6 +861,8 @@ def stream_episode_production(
                         not passed,
                         escalated,
                     )
+                except ProductionCancelled:
+                    return
                 except Exception as exc:  # noqa: BLE001
                     par_errors.append(exc)
                     par_q.put(ev(f"shot_{sn}", "error", f"Shot {sn} failed: {exc}", shot_number=sn))
@@ -740,7 +870,12 @@ def stream_episode_production(
             with ThreadPoolExecutor(max_workers=min(4, len(shots_to_run))) as pool:
                 futs = [pool.submit(_worker, sn) for sn in shots_to_run]
                 last_beat = time.monotonic()
+                terminated_on_cancel = False
                 while any(not f.done() for f in futs) or not par_q.empty() or not log_q.empty():
+                    if cancel_event and cancel_event.is_set() and not terminated_on_cancel:
+                        terminated_on_cancel = True
+                        if hasattr(be, "terminate_all"):
+                            be.terminate_all()  # type: ignore[attr-defined]
                     drained = False
                     while not par_q.empty():
                         yield par_q.get_nowait()
@@ -759,6 +894,7 @@ def stream_episode_production(
                             yield {"type": "heartbeat", "stage": "parallel_shots", "elapsed_s": round(time.monotonic() - t0, 1)}
                             last_beat = time.monotonic()
 
+            _check_cancel()
             if par_errors:
                 raise par_errors[0]
 
@@ -807,6 +943,7 @@ def stream_episode_production(
                 rewrites.append(patch.change_summary)
 
             for attempt in range(1, cfg.max_retries_per_shot + 1):
+                _check_cancel()
                 attempts_used = attempt
                 current_spec = be.load_episode_spec(episode_json)
                 current_shot = current_spec["shots"][shot_num - 1]

@@ -6,6 +6,7 @@ import mimetypes
 import os
 import pathlib
 import re
+import threading
 from typing import Any, Iterator, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -564,7 +565,41 @@ def api_production_spec_preview(episode_json: str = Query(..., min_length=3, max
     return {
         "episode_id": resolved.stem,
         "title": ep_spec.get("title") or resolved.stem,
+        "spec_path": str(spec_path.relative_to(pipeline_root)),
+        "is_working_copy": spec_path == working,
+        "spec_json": json.dumps(ep_spec, indent=2, ensure_ascii=False),
         **visuals,
+    }
+
+
+_active_production_lock = threading.Lock()
+_active_cancel_events: list[threading.Event] = []
+
+
+@app.post("/api/production/stop")
+def api_production_stop(_admin: str = Depends(require_admin)) -> dict[str, Any]:
+    """Stop any active autonomous production loop and terminate local render subprocesses."""
+    import subprocess
+
+    with _active_production_lock:
+        events = list(_active_cancel_events)
+    for ev in events:
+        ev.set()
+
+    # Also terminate any stray local drama.py / make_refs.py child processes (e.g. across reloads)
+    killed_orphans = 0
+    for pattern in ("drama.py ", "make_refs.py keyframes"):
+        try:
+            res = subprocess.run(["pkill", "-f", pattern], check=False)
+            if res.returncode == 0:
+                killed_orphans += 1
+        except Exception:
+            pass
+
+    return {
+        "stopped": True,
+        "cancelled_runs": len(events),
+        "killed_process_groups": killed_orphans,
     }
 
 
@@ -596,6 +631,9 @@ def api_production_run_stream(
     skip_music = payload.action == "redo_shot"
 
     def _broadcast_gen() -> Iterator[dict[str, Any]]:
+        cancel_event = threading.Event()
+        with _active_production_lock:
+            _active_cancel_events.append(cancel_event)
         production_hub.start_run(
             episode_id=payload.episode_id or pathlib.Path(payload.episode_json).stem,
             episode_json=payload.episode_json,
@@ -616,6 +654,7 @@ def api_production_run_stream(
                 skip_music=skip_music,
                 human_note=payload.human_note,
                 config=cfg,
+                cancel_event=cancel_event,
             ):
                 production_hub.publish(ev)
                 if ev.get("type") == "result":
@@ -625,6 +664,9 @@ def api_production_run_stream(
             final_status = "ERROR"
             raise
         finally:
+            with _active_production_lock:
+                if cancel_event in _active_cancel_events:
+                    _active_cancel_events.remove(cancel_event)
             production_hub.finish_run(status=final_status)
 
     return _sse_response(_broadcast_gen())

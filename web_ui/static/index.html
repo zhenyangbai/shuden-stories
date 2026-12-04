@@ -1517,6 +1517,7 @@
         </div>
         <div class="actions" style="margin-top:0;">
           <button id="prod-start-btn" type="submit" class="btn primary">Start Autonomous Production Loop</button>
+          <button id="prod-stop-btn" type="button" class="btn" style="background:#b91c1c;border-color:#b91c1c;color:#fff;">Stop Current Run</button>
           <span id="prod-status" class="meta" style="align-self:center;"></span>
         </div>
       </form>
@@ -1566,6 +1567,17 @@
           <div class="meta">Ready for approval</div>
         </div>
       </div>
+
+      <details id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.55rem 0.8rem;" hidden>
+        <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;font-size:12.5px;font-weight:600;list-style:none;">
+          <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span>▸ Episode Spec JSON</span>
+            <code id="prod-spec-json-path" style="font-size:11px;font-weight:500;padding:0.15rem 0.45rem;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);"></code>
+          </span>
+          <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.2rem 0.55rem;font-size:11px;">Copy JSON</button>
+        </summary>
+        <pre id="prod-spec-json-code" style="margin:0.65rem 0 0;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11.5px;line-height:1.45;max-block-size:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;"></pre>
+      </details>
 
       <div id="prod-refs-bar" class="prod-refs-bar" hidden></div>
 
@@ -2430,12 +2442,14 @@
     document.getElementById("hero-eval-btn").addEventListener("click", () => setView("eval"));
 
     // Reusable SSE POST stream helper
-    async function streamPost(url, payload, onEvent) {
-      const res = await fetch(url, {
+    async function streamPost(url, payload, onEvent, signal = null) {
+      const fetchOpts = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+      };
+      if (signal) fetchOpts.signal = signal;
+      const res = await fetch(url, fetchOpts);
       if (!res.ok) {
         let msg = res.statusText;
         try {
@@ -3492,6 +3506,8 @@
     const prodParallel = document.getElementById("prod-parallel");
     const prodRunForm = document.getElementById("prod-run-form");
     const prodStartBtn = document.getElementById("prod-start-btn");
+    const prodStopBtn = document.getElementById("prod-stop-btn");
+    let prodAbortController = null;
     const prodStatus = document.getElementById("prod-status");
     const prodProgressWrap = document.getElementById("prod-progress-wrap");
     const prodActiveAgent = document.getElementById("prod-active-agent");
@@ -3738,12 +3754,33 @@
       prodStream.scrollTop = prodStream.scrollHeight;
     }
 
+    const prodSpecJsonWrap = document.getElementById("prod-spec-json-wrap");
+    const prodSpecJsonPath = document.getElementById("prod-spec-json-path");
+    const prodSpecJsonCode = document.getElementById("prod-spec-json-code");
+    const prodSpecJsonCopy = document.getElementById("prod-spec-json-copy");
+    if (prodSpecJsonCopy) {
+      prodSpecJsonCopy.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(prodSpecJsonCode.textContent || "");
+          prodSpecJsonCopy.textContent = "Copied!";
+          setTimeout(() => { prodSpecJsonCopy.textContent = "Copy JSON"; }, 1400);
+        } catch {}
+      });
+    }
+
     async function loadProductionSpecPreview(episodeJson) {
       if (!episodeJson) return;
       try {
         const res = await fetch(`/api/production/spec-preview?episode_json=${encodeURIComponent(episodeJson)}`);
         if (!res.ok) return;
         const data = await res.json();
+        if (prodSpecJsonWrap && data.spec_json) {
+          prodSpecJsonPath.textContent = `pipeline/${data.spec_path || episodeJson}${data.is_working_copy ? " (working copy)" : ""}`;
+          prodSpecJsonCode.textContent = data.spec_json;
+          prodSpecJsonWrap.hidden = false;
+        }
         renderProdRefs(data);
         for (let i = 1; i <= 4; i++) {
           prodShotState[i] = { firstFrameUri: "", lastFrameUri: "", prompt: "", line: "", caption: "", audio: "", score: null, status: "idle", attempt: 0, rationale: "", ranking: [], issues: [], rules: [], rewriteSummary: "" };
@@ -3925,6 +3962,8 @@
       }
       const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
       prodStartBtn.disabled = true;
+      if (prodStopBtn) prodStopBtn.disabled = false;
+      prodAbortController = new AbortController();
       resetProdPipeline();
       prodStatus.textContent = "Running autonomous production loop…";
       try {
@@ -3962,7 +4001,8 @@
             } else if (ev.type === "heartbeat") {
               prodTimer.textContent = `${ev.elapsed_s ?? 0}s · ${prodCurrentPct}%`;
             }
-          }
+          },
+          prodAbortController.signal
         );
         if (res && res.status === "FINAL_GATE") {
           prodCurrentPct = 100;
@@ -3972,17 +4012,57 @@
           prodStatus.textContent = `Finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
           prodApprovalDesk.replaceChildren(renderApprovalCard({ ...res, episode_json }));
           loadSeasons();
+        } else if (res && res.status === "CANCELLED") {
+          prodActiveAgent.textContent = "Stopped";
+          prodProgressLabel.textContent = "Production run stopped by user.";
+          prodStatus.textContent = "Production run stopped.";
         } else if (res && res.status === "ESCALATED") {
           prodActiveAgent.textContent = "ESCALATED";
           prodStatus.textContent = `Escalated on Shot ${res.escalated_shot} after reaching retry cap.`;
         }
       } catch (err) {
-        prodActiveAgent.textContent = "Error";
-        prodStatus.textContent = `Production loop failed: ${err.message}`;
+        if (err && err.name === "AbortError") {
+          prodActiveAgent.textContent = "Stopped";
+          prodProgressLabel.textContent = "Production run stopped by user.";
+          prodStatus.textContent = "Production run stopped.";
+        } else {
+          prodActiveAgent.textContent = "Error";
+          prodStatus.textContent = `Production loop failed: ${err.message}`;
+        }
       } finally {
         stopProdTimer();
+        prodAbortController = null;
         prodStartBtn.disabled = false;
+        if (prodStopBtn) prodStopBtn.disabled = false;
       }
+    }
+
+    if (prodStopBtn) {
+      prodStopBtn.addEventListener("click", async () => {
+        prodStopBtn.disabled = true;
+        prodStatus.textContent = "Stopping current run and terminating active renders…";
+        try {
+          const r = await fetch("/api/production/stop", { method: "POST" });
+          const data = await r.json().catch(() => ({}));
+          if (prodAbortController) {
+            setTimeout(() => {
+              if (prodAbortController) prodAbortController.abort();
+            }, 1500);
+          } else {
+            prodActiveAgent.textContent = "Stopped";
+            prodProgressLabel.textContent = "Stopped active production processes.";
+            prodStatus.textContent = data.stopped
+              ? "Stopped active production run."
+              : "Stop signal sent.";
+          }
+        } catch (err) {
+          prodStatus.textContent = `Failed to stop run: ${err.message}`;
+        } finally {
+          setTimeout(() => {
+            prodStopBtn.disabled = false;
+          }, 1500);
+        }
+      });
     }
 
     prodRunForm.addEventListener("submit", (e) => {

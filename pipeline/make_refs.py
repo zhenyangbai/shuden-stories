@@ -107,11 +107,12 @@ def main():
         refs_dir.mkdir(parents=True, exist_ok=True)
         client = genai.Client(vertexai=True, project=gcp_project(), location="global")
 
-        # k0.png = opening frame (reuse existing opening.png if present)
+        # k0.png = opening frame (reuse existing opening.png if present unless --force-k0)
         k0 = refs_dir / "k0.png"
         opening = refs_dir / "opening.png"
-        if force or not k0.exists():
-            if opening.exists() and not force:
+        force_k0 = "--force-k0" in sys.argv
+        if force_k0 or not k0.exists():
+            if opening.exists() and not force_k0:
                 k0.write_bytes(opening.read_bytes())
                 print(f"  ✓ {k0.relative_to(ROOT)} (copied from opening.png)")
             else:
@@ -125,6 +126,7 @@ def main():
         face_items = [(n, p) for n, p in FACES.items() if n.upper() in cast_text.upper() and p.exists()]
         no_text = "No subtitles or watermarks anywhere." if "Traditional Chinese" in ep.get("style", "") else "No text, subtitles or watermarks anywhere."
 
+        style_lower = str(ep.get("style", "")).lower()
         shots = ep.get("shots") or []
         prev_kf = k0
         for idx, sh in enumerate(shots, start=1):
@@ -136,11 +138,28 @@ def main():
                     f" Reference portraits ({face_labels}) show the actors' exact faces — keep every person's face, hair, glasses, and age identical to their portrait."
                     if face_labels else ""
                 )
+                shot_lower = str(sh.get("prompt", "")).lower()
+                is_moving_vehicle = any(
+                    kw in (style_lower + " " + shot_lower)
+                    for kw in ("tram", "train car", "carriage", "bus", "ferry", "drifts", "glides", "moving")
+                )
+                if is_moving_vehicle:
+                    env_rule = (
+                        f"INTERIOR (LOCKED): Keep the EXACT same locked-off interior camera position, framing, vehicle seats, window frames, "
+                        f"ceiling lamps, colour grade, film grain, and outfits as Image 1. "
+                        f"EXTERIOR THROUGH WINDOWS (ADVANCING): The vehicle has moved ~8 seconds further along its route — "
+                        f"COMPLETELY REPLACE the exterior street/scenery visible outside the windows with a NEW, DIFFERENT stretch of passing scenery "
+                        f"(different softly blurred neon signs, shopfronts, street lights, and bokeh; do NOT repeat or keep the same exterior signs/buildings from Image 1). "
+                    )
+                else:
+                    env_rule = (
+                        "Keep the EXACT same locked-off camera position, framing, set, lighting, colour grade, film grain, and outfits as Image 1 — "
+                    )
                 prompt = (
                     f"Image 1 is the EXACT STARTING FRAME (0s) of Shot {idx} of a live-action vertical 9:16 TV drama.{face_note}\n\n"
                     f"Create the EXACT ENDING FRAME (8s) of Shot {idx}, immediately after all the actions described below finish. "
-                    f"Keep the EXACT same locked-off camera position, framing, set, lighting, colour grade, film grain, and outfits as Image 1 — "
-                    f"only update the characters' poses, positions, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
+                    f"{env_rule}"
+                    f"Update the characters' poses, positions, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
                     f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}\n\n"
                     f"All characters have natural, closed or relaxed mouths at the end of the shot. {no_text}"
                 )

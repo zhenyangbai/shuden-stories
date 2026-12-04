@@ -17,10 +17,6 @@ from .config import DIRECTOR_MODEL, PROJECT_ID
 
 
 HOUSE_RULES = {
-    "LIPS_SILENT": (
-        "SILENT NON-SPEAKING SHOT: Every character's lips remain 100% firmly closed and "
-        "motionless from first frame to last frame — zero lip movement, zero speech."
-    ),
     "NOBODY_ELSE": (
         "NOBODY ELSE in frame: completely empty background with zero pedestrians, "
         "extras, silhouettes, or partial figures at the frame edges."

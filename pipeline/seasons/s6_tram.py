@@ -50,8 +50,8 @@ AOI = (
     "AOI (matches the reference photos of the tan woman with black glasses): a Japanese woman of about 28 living in "
     "Hong Kong; warm sun-tanned skin, shoulder-length dark-brown hair loosely clipped half-up with a matte claw clip "
     "and wispy strands framing her face, distinctive THICK BLACK-RIMMED RECTANGULAR ACETATE GLASSES worn in EVERY "
-    "shot, bright observant dark eyes, a wry quick half-smile. Voice: warm, dry, slightly brisk when teasing, softens "
-    "when sincere."
+    "shot, bright observant dark eyes, a wry quick half-smile. Voice: young early-20s Tokyo woman's voice — bright, "
+    "light, higher-pitched, airy and modern with a relaxed, effortlessly cool casual cadence."
 )
 KOHEI = (
     "KOHEI (matches the reference photos of the man with small eyes): a Japanese man of about 30 living in Hong Kong; "

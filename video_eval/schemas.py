@@ -70,7 +70,7 @@ class ScriptBeat(BaseModel):
     )
     constraints: list[str] = Field(
         default_factory=list,
-        description="Hard constraints for this beat (e.g. 'LIPS_SILENT', 'NOBODY_ELSE', 'DOORS_SHUT').",
+        description="Hard constraints for this beat (e.g. 'NOBODY_ELSE', 'DOORS_SHUT', 'LOCKED_CAMERA').",
     )
 
 

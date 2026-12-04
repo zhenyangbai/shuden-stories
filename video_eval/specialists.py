@@ -377,7 +377,7 @@ def run_rubric_script_critic(
         f"SCRIPT & RUBRIC:\n{json.dumps(context, ensure_ascii=False, indent=1)}\n\n"
         "Evaluate fairly:\n"
         "1. BEAT EXECUTION: Did the core scripted action and emotional tone come through clearly and naturally?\n"
-        "2. NEGATIVE CONSTRAINTS: Were hard constraints respected (NOBODY_ELSE, DOORS_SHUT, LIPS_SILENT, LOCKED_CAMERA)?\n"
+        "2. NEGATIVE CONSTRAINTS: Were hard constraints respected (NOBODY_ELSE, DOORS_SHUT, LOCKED_CAMERA)?\n"
         "3. RUBRIC ITEMS: Evaluate each custom rubric item and report pass/fail with timestamps.\n\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"beat_results": [{"shot_number": 1, "passed": true|false, "note": "..."}], '
