@@ -455,8 +455,8 @@ class LocalPipelineBackend:
 
 @dataclass
 class ProductionConfig:
-    takes_per_attempt: int = 3
-    max_retries_per_shot: int = MAX_RETRY_CAP
+    takes_per_attempt: int = 2
+    max_retries_per_shot: int = 3
     max_music_rounds: int = 2
     escalation_policy: Literal["best_take", "hard_stop"] = "best_take"
     viewer_runs: int = 3

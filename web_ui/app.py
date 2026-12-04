@@ -112,8 +112,8 @@ class ProductionRunRequest(BaseModel):
     action: Literal["full", "redo_shot", "redo_music"] = "full"
     shot_number: int | None = Field(default=None, ge=1, le=12)
     human_note: str = Field(default="", max_length=2000)
-    takes_per_attempt: int = Field(default=3, ge=1, le=5)
-    max_retries_per_shot: int = Field(default=5, ge=1, le=8)
+    takes_per_attempt: int = Field(default=2, ge=1, le=5)
+    max_retries_per_shot: int = Field(default=3, ge=1, le=8)
     escalation_policy: Literal["best_take", "hard_stop"] = "best_take"
     parallel_shots: bool = Field(default=False)
 

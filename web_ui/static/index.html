@@ -1856,11 +1856,11 @@
           </div>
           <div class="field">
             <label for="prod-takes">Takes / Attempt</label>
-            <input id="prod-takes" type="number" min="1" max="5" value="3" />
+            <input id="prod-takes" type="number" min="1" max="5" value="2" />
           </div>
           <div class="field">
             <label for="prod-retries">Max Retries / Shot</label>
-            <input id="prod-retries" type="number" min="1" max="8" value="5" />
+            <input id="prod-retries" type="number" min="1" max="8" value="3" />
           </div>
           <div class="field">
             <label for="prod-policy">On Retry Cap</label>
@@ -4703,8 +4703,8 @@
             action: overrides.action || "full",
             shot_number: overrides.shot_number || null,
             human_note: overrides.human_note || "",
-            takes_per_attempt: Number(prodTakes.value) || 3,
-            max_retries_per_shot: Number(prodRetries.value) || 5,
+            takes_per_attempt: Number(prodTakes.value) || 2,
+            max_retries_per_shot: Number(prodRetries.value) || 3,
             escalation_policy: prodPolicy.value,
             parallel_shots: prodParallel ? prodParallel.value === "parallel" : false,
           },
