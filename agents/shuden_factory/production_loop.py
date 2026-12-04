@@ -486,13 +486,27 @@ def _best_candidate_from_eval(eval_res: dict[str, Any], fallback_uris: list[str]
     return str(eval_res.get("winner_video_uri") or (fallback_uris[0] if fallback_uris else "")), 0.0
 
 
+def _gcs_blob_exists(gs_uri: str) -> bool:
+    if not gs_uri.startswith("gs://") or "/" not in gs_uri[5:]:
+        return False
+    try:
+        from google.cloud import storage
+
+        bkt_name, blob_name = gs_uri[5:].split("/", 1)
+        return storage.Client(project=PROJECT_ID).bucket(bkt_name).blob(blob_name).exists()
+    except Exception:
+        return False
+
+
 def _resolve_local_asset(rel_or_abs: str | None) -> str:
     if not rel_or_abs:
         return ""
     s = str(rel_or_abs).strip()
     if not s:
         return ""
-    if s.startswith("gs://") or s.startswith("http://") or s.startswith("https://"):
+    if s.startswith("gs://"):
+        return s if _gcs_blob_exists(s) else ""
+    if s.startswith("http://") or s.startswith("https://"):
         return s
     p = pathlib.Path(s)
     if not p.is_absolute():
@@ -501,10 +515,13 @@ def _resolve_local_asset(rel_or_abs: str | None) -> str:
         return str(p)
     if os.environ.get("K_SERVICE"):
         clean = s.lstrip("/")
+        cand = ""
         if clean.startswith("refs_"):
-            return f"gs://{GCS_BUCKET}/refs/{clean}"
-        if clean.startswith(("refs/", "portraits/", "output/")):
-            return f"gs://{GCS_BUCKET}/{clean}"
+            cand = f"gs://{GCS_BUCKET}/refs/{clean}"
+        elif clean.startswith(("refs/", "portraits/", "output/")):
+            cand = f"gs://{GCS_BUCKET}/{clean}"
+        if cand and _gcs_blob_exists(cand):
+            return cand
     return ""
 
 

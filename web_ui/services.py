@@ -1884,6 +1884,60 @@ def delete_assets(
 
     # Clean up matching BQ `assets` rows & dangling URI columns when GCS blobs are deleted
     if clean_bq_refs and valid_uris:
+        # Scrub deleted refs/<refs_dir>/k*.png references from GCS episode_working.json files
+        deleted_rel_refs: dict[str, set[str]] = {}
+        for uri in valid_uris:
+            parsed = _parse_gs_uri(uri)
+            if not parsed:
+                continue
+            _, bp = parsed
+            parts = bp.split("/")
+            if len(parts) >= 3 and parts[0] == "refs":
+                refs_dir = parts[1]
+                rel_ref = "/".join(parts[1:])  # e.g. refs_s6e01/k0.png
+                deleted_rel_refs.setdefault(refs_dir, set()).add(rel_ref)
+                deleted_rel_refs[refs_dir].add(uri)
+
+        if deleted_rel_refs:
+            try:
+                prefixes = [f"gs://{GCS_BUCKET}/refs/{rd}/" for rd in deleted_rel_refs]
+                ep_rows = list(
+                    bq.query(
+                        f"SELECT episode_id, source_json, refs_gcs_prefix FROM {_table('episodes')} WHERE refs_gcs_prefix IN UNNEST(@pfxs)",
+                        job_config=bigquery.QueryJobConfig(
+                            query_parameters=[bigquery.ArrayQueryParameter("pfxs", "STRING", prefixes)]
+                        ),
+                    ).result()
+                )
+                for er in ep_rows:
+                    src = str(er["source_json"] or er["episode_id"])
+                    stem = pathlib.Path(src).stem
+                    pfx = str(er["refs_gcs_prefix"] or "")
+                    rd = pfx.rstrip("/").split("/")[-1]
+                    stale = deleted_rel_refs.get(rd, set())
+                    if not stale:
+                        continue
+                    wblob = gcs.bucket(GCS_BUCKET).blob(f"output/{stem}/episode_working.json")
+                    if wblob.exists():
+                        spec = json.loads(wblob.download_as_text(encoding="utf-8"))
+                        changed = False
+                        if spec.get("first_frame") in stale:
+                            spec.pop("first_frame", None)
+                            changed = True
+                        for sh in spec.get("shots") or []:
+                            for fk in ("first_frame", "last_frame"):
+                                if sh.get(fk) in stale:
+                                    sh.pop(fk, None)
+                                    changed = True
+                        if changed:
+                            wblob.upload_from_string(
+                                json.dumps(spec, indent=2, ensure_ascii=False),
+                                content_type="application/json",
+                            )
+                            deleted_bq.append({"table": f"gcs:output/{stem}/episode_working.json", "rows_affected": 1})
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"episode_working.json cleanup failed: {exc}")
+
         uri_cfg = bigquery.QueryJobConfig(
             query_parameters=[bigquery.ArrayQueryParameter("uris", "STRING", valid_uris)]
         )

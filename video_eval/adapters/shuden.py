@@ -91,13 +91,28 @@ SHUDEN_FRAME_ENDPOINT_GATE = RubricItem(
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
 
 
+def _gcs_blob_exists(gs_uri: str) -> bool:
+    if not gs_uri.startswith("gs://") or "/" not in gs_uri[5:]:
+        return False
+    try:
+        from google.cloud import storage
+
+        bkt_name, blob_name = gs_uri[5:].split("/", 1)
+        project = os.environ.get("GOOGLE_CLOUD_PROJECT", "shuden-stories")
+        return storage.Client(project=project).bucket(bkt_name).blob(blob_name).exists()
+    except Exception:
+        return False
+
+
 def _resolve_frame_uri(val: str | None) -> str | None:
     if not val:
         return None
     s = str(val).strip()
     if not s:
         return None
-    if s.startswith(("gs://", "http://", "https://")):
+    if s.startswith("gs://"):
+        return s if _gcs_blob_exists(s) else None
+    if s.startswith(("http://", "https://")):
         return s
     p = pathlib.Path(s)
     if not p.is_absolute():
@@ -107,10 +122,13 @@ def _resolve_frame_uri(val: str | None) -> str | None:
     if os.environ.get("K_SERVICE"):
         bucket = os.environ.get("GCS_BUCKET", "shuden-stories-media")
         clean = s.lstrip("/")
+        cand = None
         if clean.startswith("refs_"):
-            return f"gs://{bucket}/refs/{clean}"
-        if clean.startswith(("refs/", "portraits/", "output/")):
-            return f"gs://{bucket}/{clean}"
+            cand = f"gs://{bucket}/refs/{clean}"
+        elif clean.startswith(("refs/", "portraits/", "output/")):
+            cand = f"gs://{bucket}/{clean}"
+        if cand and _gcs_blob_exists(cand):
+            return cand
     return None
 
 
