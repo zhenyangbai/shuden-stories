@@ -39,8 +39,8 @@ steps:
           --service-account=${_FACTORY_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com \
           --allow-unauthenticated \
           --no-iap \
-          --cpu=2 \
-          --memory=2Gi \
+          --cpu=4 \
+          --memory=8Gi \
           --timeout=3600 \
           --min-instances=0 \
           --max-instances=3 \

@@ -14,6 +14,7 @@ execution (`mode="local"`), and streams structured events for CLI or Web UI SSE.
 """
 from __future__ import annotations
 
+import gc
 import json
 import os
 import pathlib
@@ -860,6 +861,7 @@ def _stream_episode_production_inner(
             par_q: queue.Queue[dict[str, Any]] = queue.Queue()
             par_results: dict[int, tuple[dict[str, Any], bool, bool]] = {}
             par_errors: list[Exception] = []
+            eval_sem = threading.Semaphore(2)
 
             def _worker(sn: int) -> None:
                 best_uri = ""
@@ -911,11 +913,14 @@ def _stream_episode_production_inner(
                             first_frame_uri=ff_uri, last_frame_uri=lf_uri,
                             shot_prompt=shot_prompt, take_uris=take_uris, progress_pct=46,
                         ))
-                        eval_res = eval_takes_fn(
-                            episode_json=episode_json, shot_number=sn, take_gcs_uris=take_uris,
-                            first_frame_uri=ff_uri or None, last_frame_uri=lf_uri or None,
-                            episode_id=ep_id, persist_gcp=cfg.persist_gcp,
-                        )
+                        with eval_sem:
+                            _check_cancel()
+                            eval_res = eval_takes_fn(
+                                episode_json=episode_json, shot_number=sn, take_gcs_uris=take_uris,
+                                first_frame_uri=ff_uri or None, last_frame_uri=lf_uri or None,
+                                episode_id=ep_id, persist_gcp=cfg.persist_gcp,
+                            )
+                        gc.collect()
                         verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
                         last_verdict = verdict
                         cand_uri, cand_score = _best_candidate_from_eval(eval_res, take_uris)
