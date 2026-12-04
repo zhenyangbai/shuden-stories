@@ -257,13 +257,19 @@ class LocalPipelineBackend:
         isolated_shot: bool = False,
     ) -> list[str]:
         working = self._working_path(episode_json)
+        stem = pathlib.Path(episode_json).stem
+        takes_dir = self.pipeline_dir / "output" / stem / "takes"
+        before = {p.resolve() for p in takes_dir.glob(f"shot{shot_number:02d}_take*.mp4")} if takes_dir.exists() else set()
         if isolated_shot:
             self._run([self.python, "drama.py", str(working), "--only", str(shot_number), "--takes", str(takes)])
         else:
             self._run([self.python, "drama.py", str(working), "--shots", str(shot_number), "--takes", str(takes)])
-        stem = pathlib.Path(episode_json).stem
-        takes_dir = self.pipeline_dir / "output" / stem / "takes"
-        return [str(p) for p in sorted(takes_dir.glob(f"shot{shot_number:02d}_take*.mp4"))]
+        def _take_num(p: pathlib.Path) -> int:
+            m = re.search(r"_take(\d+)\.mp4$", p.name)
+            return int(m.group(1)) if m else 0
+        after = sorted(takes_dir.glob(f"shot{shot_number:02d}_take*.mp4"), key=_take_num)
+        new_takes = [str(p) for p in after if p.resolve() not in before]
+        return new_takes or [str(p) for p in after[-takes:]]
 
     def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
         stem = pathlib.Path(episode_json).stem

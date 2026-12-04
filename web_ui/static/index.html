@@ -1486,13 +1486,6 @@
             </select>
           </div>
           <div class="field">
-            <label for="prod-mode">Execution Backend</label>
-            <select id="prod-mode" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
-              <option value="local">Local Pipeline (this Mac)</option>
-              <option value="cloud">Cloud Run Jobs (GCP)</option>
-            </select>
-          </div>
-          <div class="field">
             <label for="prod-parallel">Shot Generation Mode</label>
             <select id="prod-parallel" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
               <option value="parallel">Parallel Keyframes (k0–k4 → 4 Shots)</option>
@@ -3499,7 +3492,6 @@
     // Autonomous Production Loop & FINAL_GATE Approval Desk
     // -------------------------------------------------------------------------
     const prodSpecPicker = document.getElementById("prod-spec-picker");
-    const prodMode = document.getElementById("prod-mode");
     const prodTakes = document.getElementById("prod-takes");
     const prodRetries = document.getElementById("prod-retries");
     const prodPolicy = document.getElementById("prod-policy");
@@ -3973,7 +3965,6 @@
             episode_json,
             episode_id: overrides.episode_id || specMeta.episode_id || "",
             title: specMeta.title || "",
-            mode: prodMode.value,
             action: overrides.action || "full",
             shot_number: overrides.shot_number || null,
             human_note: overrides.human_note || "",

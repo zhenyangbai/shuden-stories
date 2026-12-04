@@ -101,7 +101,7 @@ class ProductionRunRequest(BaseModel):
     ep_number: int = Field(default=1, ge=1, le=99)
     slug: str = Field(default="", max_length=120)
     title: str = Field(default="", max_length=300)
-    mode: Literal["cloud", "local"] = "local"
+    mode: Literal["cloud", "local"] | None = None
     action: Literal["full", "redo_shot", "redo_music"] = "full"
     shot_number: int | None = Field(default=None, ge=1, le=12)
     human_note: str = Field(default="", max_length=2000)
@@ -619,11 +619,14 @@ def api_production_run_stream(
 
     from shuden_factory.production_loop import ProductionConfig, stream_episode_production
 
+    # Enforce execution backend by runtime environment: Cloud Run always uses Cloud Run Jobs; local Mac always uses local pipeline
+    effective_mode: Literal["cloud", "local"] = "cloud" if os.environ.get("K_SERVICE") else "local"
+
     cfg = ProductionConfig(
         takes_per_attempt=payload.takes_per_attempt,
         max_retries_per_shot=payload.max_retries_per_shot,
         escalation_policy=payload.escalation_policy,
-        mode=payload.mode,
+        mode=effective_mode,
         parallel_shots=payload.parallel_shots,
     )
     target_shots = [payload.shot_number] if payload.action == "redo_shot" and payload.shot_number else None
@@ -638,7 +641,7 @@ def api_production_run_stream(
             episode_id=payload.episode_id or pathlib.Path(payload.episode_json).stem,
             episode_json=payload.episode_json,
             title=payload.title or pathlib.Path(payload.episode_json).stem,
-            mode=payload.mode,
+            mode=effective_mode,
         )
         final_status = "DONE"
         try:

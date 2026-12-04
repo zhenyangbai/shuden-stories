@@ -161,7 +161,14 @@ def make_refs(season_code: str, episode_numbers: list[int]) -> dict[str, Any]:
 
 
 def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[str, Any]:
-    """Render N takes of a specific shot for an episode JSON and return the rendered GCS take URIs."""
+    """Render N takes of a specific shot for an episode JSON and return the newly rendered GCS take URIs."""
+    import re
+
+    try:
+        before = set(list_shot_takes(episode_json, shot_number))
+    except Exception:  # noqa: BLE001
+        before = set()
+
     res = _run_worker_job(
         {
             "JOB_ACTION": "render_takes",
@@ -172,7 +179,13 @@ def render_takes(episode_json: str, shot_number: int, takes: int = 3) -> dict[st
     )
     if res.get("status") == "SUCCEEDED":
         try:
-            res["take_gcs_uris"] = list_shot_takes(episode_json, shot_number)
+            def _take_num(uri: str) -> int:
+                m = re.search(r"_take(\d+)\.mp4$", uri)
+                return int(m.group(1)) if m else 0
+
+            after = sorted(list_shot_takes(episode_json, shot_number), key=_take_num)
+            new_takes = [u for u in after if u not in before]
+            res["take_gcs_uris"] = new_takes or after[-takes:]
         except Exception:  # noqa: BLE001
             res["take_gcs_uris"] = []
     return res
