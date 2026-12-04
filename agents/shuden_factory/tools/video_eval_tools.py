@@ -21,6 +21,8 @@ def evaluate_shot_takes(
     shot_number: int,
     take_gcs_uris: list[str],
     reference_image_uris: list[str] | None = None,
+    first_frame_uri: str | None = None,
+    last_frame_uri: str | None = None,
     episode_id: str | None = None,
     persist_gcp: bool = True,
 ) -> dict[str, Any]:
@@ -35,6 +37,8 @@ def evaluate_shot_takes(
             shot_number=shot_number,
             take_uri=uri,
             reference_image_uris=reference_image_uris or [],
+            first_frame_uri=first_frame_uri,
+            last_frame_uri=last_frame_uri,
             viewer_runs=0,
         )
         for uri in take_gcs_uris

@@ -147,6 +147,18 @@ def run_visual_physics_critic(
     if v_part is not None:
         parts.append(v_part)
 
+    if request.first_frame_uri:
+        ff_part = _to_part(request.first_frame_uri, default_mime="image/png", use_vertex_gs=cfg.use_vertexai)
+        if ff_part is not None:
+            parts.append("PROVIDED STARTING KEYFRAME (video MUST begin matching this exact framing, poses, and scene at 0.0s):")
+            parts.append(ff_part)
+
+    if request.last_frame_uri:
+        lf_part = _to_part(request.last_frame_uri, default_mime="image/png", use_vertex_gs=cfg.use_vertexai)
+        if lf_part is not None:
+            parts.append("PROVIDED ENDING KEYFRAME (video MUST finish matching this exact framing, poses, and scene at the final frame):")
+            parts.append(lf_part)
+
     for ref_uri in request.reference_image_uris[:4]:
         rp = _to_part(ref_uri, default_mime="image/png", use_vertex_gs=cfg.use_vertexai)
         if rp is not None:
@@ -171,6 +183,20 @@ def run_visual_physics_critic(
         "style_notes": request.style_notes,
     }
 
+    endpoint_clause = ""
+    if request.first_frame_uri or request.last_frame_uri:
+        targets = []
+        if request.first_frame_uri:
+            targets.append("the PROVIDED STARTING KEYFRAME at 0.0s")
+        if request.last_frame_uri:
+            targets.append("the PROVIDED ENDING KEYFRAME at the final second")
+        endpoint_clause = (
+            f"5. KEYFRAME ENDPOINT ADHERENCE: Compare the video's opening/closing frames against {' and '.join(targets)}. "
+            "Verify that the video genuinely starts on the provided starting frame (if given) and lands cleanly on the "
+            "provided ending frame (if given) in framing, character placement, poses, and setting. Flag a HIGH/CRITICAL "
+            "issue if the model ignored either locked endpoint or snapped abruptly to/from an unrelated frame.\n"
+        )
+
     transition_clause = ""
     if request.mode == "episode" and request.expected_cut_timestamps:
         cuts_str = ", ".join(f"{t:.1f}s" for t in request.expected_cut_timestamps)
@@ -193,7 +219,7 @@ def run_visual_physics_critic(
         "2. CONTINUITY & IDENTITY: character face/outfit/hair/prop drift vs reference frames (if provided) or across shot joins.\n"
         "3. CAMERA & FRAMING: unwanted cuts, snap-backs, sudden reframing, or distracting extras entering the frame.\n"
         "4. IMAGE QUALITY: distracting garbled text/signs, severe flicker, or major artifacts.\n"
-        f"{transition_clause}\n"
+        f"{endpoint_clause}{transition_clause}\n"
         "If any subtle visual defect needs closer high-FPS inspection, include up to 2 entries in `zoom_requests`.\n"
         'Reply ONLY with JSON: {"summary": "...", "raw_score_0_10": 0.0, '
         '"issues": [{"start_s": 0.0, "end_s": 1.0, "severity": "critical|high|medium|low", '

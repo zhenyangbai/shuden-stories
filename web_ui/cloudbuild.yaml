@@ -42,7 +42,7 @@ steps:
           --no-iap \
           --cpu=2 \
           --memory=2Gi \
-          --timeout=600 \
+          --timeout=3600 \
           --min-instances=0 \
           --max-instances=3 \
           --update-env-vars="^|^GOOGLE_CLOUD_PROJECT=${PROJECT_ID}|GCP_REGION=${_REGION}|GCS_BUCKET=${_GCS_BUCKET}|BQ_DATASET=shuden_stories|PUBLIC_READ_ONLY=true|ADMIN_EMAILS=zhenyang.bai@gmail.com,admin@zhenyangbai.altostrat.com" \

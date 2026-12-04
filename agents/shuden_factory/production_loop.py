@@ -895,6 +895,7 @@ def _stream_episode_production_inner(
                         ))
                         eval_res = eval_takes_fn(
                             episode_json=episode_json, shot_number=sn, take_gcs_uris=take_uris,
+                            first_frame_uri=ff_uri or None, last_frame_uri=lf_uri or None,
                             episode_id=ep_id, persist_gcp=cfg.persist_gcp,
                         )
                         verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
@@ -1100,10 +1101,12 @@ def _stream_episode_production_inner(
                 )
                 eval_res = yield from run_with_live_logs(
                     f"shot_{shot_num}",
-                    lambda sn=shot_num, uris=take_uris: eval_takes_fn(
+                    lambda sn=shot_num, uris=take_uris, ff=ff_uri, lf=lf_uri: eval_takes_fn(
                         episode_json=episode_json,
                         shot_number=sn,
                         take_gcs_uris=uris,
+                        first_frame_uri=ff or None,
+                        last_frame_uri=lf or None,
                         episode_id=ep_id,
                         persist_gcp=cfg.persist_gcp,
                     ),

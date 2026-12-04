@@ -82,6 +82,14 @@ class EvalRequest(BaseModel):
         default_factory=list,
         description="Optional reference frames or character portraits (local paths or gs:// URIs).",
     )
+    first_frame_uri: str | None = Field(
+        default=None,
+        description="Optional locked starting keyframe (local path or gs:// URI) that the video must begin on at 0.0s.",
+    )
+    last_frame_uri: str | None = Field(
+        default=None,
+        description="Optional locked ending keyframe (local path or gs:// URI) that the video must end on at the final frame.",
+    )
     rubric: list[RubricItem] = Field(default_factory=list)
     script_beats: list[ScriptBeat] = Field(default_factory=list)
     mode: Literal["take", "episode", "general"] = "general"

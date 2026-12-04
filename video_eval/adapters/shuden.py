@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import uuid
 from typing import Any
@@ -72,7 +73,45 @@ SHUDEN_EPISODE_TRANSITION_RUBRIC: list[RubricItem] = [
 ]
 
 
+SHUDEN_FRAME_ENDPOINT_GATE = RubricItem(
+    id="shuden_frame_endpoints",
+    dimension="visual_physics",
+    description=(
+        "Does the video fail to match the provided starting frame at 0.0s or fail to land on the provided "
+        "ending frame at the final second (wrong composition, camera angle, character poses, or scene)? "
+        "(Only applies to the starting/ending frames explicitly provided.)"
+    ),
+    check_type="hard_gate",
+    fail_when_true=True,
+    true_description="The video ignores or clearly diverges from a provided starting frame at 0.0s or ending frame at the final second.",
+    false_description="The video begins matching the provided starting frame and/or ends matching the provided ending frame cleanly.",
+)
+
+
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
+
+
+def _resolve_frame_uri(val: str | None) -> str | None:
+    if not val:
+        return None
+    s = str(val).strip()
+    if not s:
+        return None
+    if s.startswith(("gs://", "http://", "https://")):
+        return s
+    p = pathlib.Path(s)
+    if not p.is_absolute():
+        p = PIPELINE_DIR / p
+    if p.exists():
+        return str(p)
+    if os.environ.get("K_SERVICE"):
+        bucket = os.environ.get("GCS_BUCKET", "shuden-stories-media")
+        clean = s.lstrip("/")
+        if clean.startswith("refs_"):
+            return f"gs://{bucket}/refs/{clean}"
+        if clean.startswith(("refs/", "portraits/", "output/")):
+            return f"gs://{bucket}/{clean}"
+    return None
 
 
 def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -122,6 +161,8 @@ def build_take_eval_request(
     shot_number: int,
     take_uri: str,
     reference_image_uris: list[str] | None = None,
+    first_frame_uri: str | None = None,
+    last_frame_uri: str | None = None,
     viewer_runs: int = 0,
 ) -> EvalRequest:
     """Translate a single Shuden Stories 8-second shot take into an EvalRequest."""
@@ -133,6 +174,15 @@ def build_take_eval_request(
     shot = shots[shot_number - 1]
     beat = _shot_to_beat(shot, shot_number=shot_number, start_s=0.0, duration_s=8.0)
 
+    ff_uri = _resolve_frame_uri(first_frame_uri) or _resolve_frame_uri(shot.get("first_frame"))
+    if not ff_uri and shot_number == 1:
+        ff_uri = _resolve_frame_uri(ep.get("first_frame"))
+    lf_uri = _resolve_frame_uri(last_frame_uri) or _resolve_frame_uri(shot.get("last_frame"))
+
+    rubric = list(SHUDEN_HOUSE_RUBRIC)
+    if ff_uri or lf_uri:
+        rubric.append(SHUDEN_FRAME_ENDPOINT_GATE)
+
     plugins = []
     style_text = str(ep.get("style") or "")
     if "train" in (style_text + beat.action).lower():
@@ -141,7 +191,9 @@ def build_take_eval_request(
     return EvalRequest(
         video_uri=take_uri,
         reference_image_uris=reference_image_uris or [],
-        rubric=list(SHUDEN_HOUSE_RUBRIC),
+        first_frame_uri=ff_uri,
+        last_frame_uri=lf_uri,
+        rubric=rubric,
         script_beats=[beat],
         mode="take",
         expected_frame_count=192,

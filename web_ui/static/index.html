@@ -4751,6 +4751,12 @@
           prodActiveAgent.textContent = "Stopped";
           prodProgressLabel.textContent = "Production run stopped by user.";
           prodStatus.textContent = "Production run stopped.";
+        } else if (err && /network|failed to fetch|load failed|body stream/i.test(err.message || "")) {
+          prodActiveAgent.textContent = "Reconnecting…";
+          prodStatus.textContent = "Stream connection interrupted — reconnecting to live production run…";
+          setTimeout(() => {
+            if (typeof watchLiveProduction === "function") watchLiveProduction();
+          }, 1200);
         } else {
           prodActiveAgent.textContent = "Error";
           prodStatus.textContent = `Production loop failed: ${err.message}`;
