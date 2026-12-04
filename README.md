@@ -2,7 +2,11 @@
 
 **Quiet Japanese romances told in 30 seconds — written, directed, scored, and evaluated by an AI Agent Factory.**
 
-This repository showcases the end-to-end creative pipeline, multi-agent orchestration, evidence-grounded video evaluation engine, and cinema-styled Web UI behind **終電 Shuden Stories**, an anthology of original 9:16 vertical micro-dramas (5 seasons · 50 episodes).
+This repository showcases the end-to-end creative pipeline, multi-agent orchestration, evidence-grounded video evaluation engine, and cinema-styled Web UI behind **終電 Shuden Stories**, an anthology of original 9:16 vertical micro-dramas (6 seasons · 60 episodes).
+
+> **Live Demo — Agent Factory Web UI:** **[https://shuden-stories.cloud.run/](https://shuden-stories.cloud.run/)**
+>
+> Explore the published anthology, inspect cast portraits and 9:16 Shorts, replay autonomous production runs, evaluate videos with the 4-stage `video_eval` engine, brainstorm new seasons in the live Writers' Room, and browse the GCP architecture.
 
 ---
 
@@ -15,6 +19,7 @@ This repository showcases the end-to-end creative pipeline, multi-agent orchestr
 | **S3** | **終点 The Terminus** | Takumi & Rin | A snowbound rural Hokkaido terminus in its final winter before closing |
 | **S4** | **各駅停車 The Local Train** | Natsuki & Haru | Coastal autumn local train, a closing flower shop, and a ticking departure date |
 | **S5** | **踏切 The Crossing** | Mei & Yuuto | Summer railway crossing, cicadas, wind chimes, and brief golden-hour encounters |
+| **S6** | **路面電車 The Tram** | Aoi & Kohei | Neon-soaked Hong Kong June rain, wooden double-decker Ding Ding tram, 1990s indie jazz-pop |
 
 ---
 

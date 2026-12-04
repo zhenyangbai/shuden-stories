@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import datetime
 import json
+import mimetypes
 import os
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -550,6 +552,39 @@ SEASON_CATALOG_META: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "s6": {
+        "banner_gcs_uri": f"gs://{GCS_BUCKET}/branding/s6/season_banner_16x9.jpg",
+        "theme": "Two Japanese expats riding the same late-night Hong Kong double-decker tram through neon rain.",
+        "introduction": (
+            "On the wooden upper deck of an old green-and-cream Ding Ding rattling across Hong Kong Island, tired "
+            "office worker Kohei mutters about the freezing air-con and catches the dry amusement of Aoi, a sharp-eyed "
+            "fellow expat in thick black glasses. Over ten humid June nights, shared sighs turn into quiet comfort "
+            "2,800 km from Tokyo."
+        ),
+        "mood": "Neon-soaked Hong Kong rain · Wooden double-decker tram · 1990s indie jazz-pop",
+        "music_vibe": "Warm detuned Rhodes electric piano & dreamy chorus-soaked guitar at 78 BPM",
+        "accent": "linear-gradient(135deg, #14532d 0%, #9a3412 55%, #b45309 100%)",
+        "characters": [
+            {
+                "character_id": "aoi",
+                "name": "Aoi",
+                "age": 28,
+                "role": "Lead · Hong Kong Expat",
+                "bio": "Thick black rectangular acetate glasses, sun-tanned skin, olive overshirt over cream linen, and a wry quick half-smile.",
+                "voice_profile": "Young early-20s Tokyo woman's voice — bright, light, airy and effortlessly cool",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/aoi_front.png",
+            },
+            {
+                "character_id": "kohei",
+                "name": "Kohei",
+                "age": 30,
+                "role": "Lead · Relocated Office Worker",
+                "bio": "Slightly rumpled pale-blue short-sleeve oxford, worn dark leather shoulder bag, and small warm eyes that crinkle when he smiles.",
+                "voice_profile": "Soft, slightly hesitant, deadpan-polite, dry self-deprecating humour",
+                "portrait_gcs_uri": f"gs://{GCS_BUCKET}/portraits/final/kohei_front.png",
+            },
+        ],
+    },
 }
 
 
@@ -747,9 +782,9 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
                 "leads": s.get("leads") or [c["name"] for c in merged_chars],
                 "episode_count": s.get("episode_count") or len(season_eps),
                 "final_count": sum(1 for e in season_eps if e.get("final_gcs_uri")),
-                "theme": meta.get("theme") or fallback_intro,
-                "introduction": meta.get("introduction") or fallback_intro,
-                "mood": meta.get("mood") or "Photorealistic 9:16 Japanese live-action micro-drama",
+                "theme": meta.get("theme") or s.get("theme") or fallback_intro,
+                "introduction": meta.get("introduction") or s.get("introduction") or fallback_intro,
+                "mood": meta.get("mood") or s.get("mood") or "Photorealistic 9:16 Japanese live-action micro-drama",
                 "music_vibe": meta.get("music_vibe") or (season_eps[0].get("music_prompt") if season_eps else ""),
                 "accent": meta.get("accent") or "linear-gradient(135deg, #1e293b 0%, #3b0764 55%, #2563eb 100%)",
                 "cover_url": cover_url,
@@ -1243,4 +1278,808 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
         "hook_text": str(ep_row.get("hook_text") or "").replace("\n", " "),
         "shots_preview": shots_preview,
         "source": "bigquery",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Season & Episode Asset Manager (BigQuery + GCS inspection, delete & purge)
+# ---------------------------------------------------------------------------
+
+_BQ_DELETE_ALLOWLIST: dict[str, tuple[str, ...]] = {
+    "seasons": ("season_id",),
+    "characters": ("character_id",),
+    "episodes": ("episode_id",),
+    "shots": ("episode_id", "shot_number"),
+    "assets": ("asset_id",),
+    "qa_runs": ("run_id",),
+    "video_eval_runs": ("run_id",),
+}
+
+
+def _categorize_blob(blob_path: str) -> str:
+    low = blob_path.lower()
+    if low.startswith("ideation/"):
+        return "ideation"
+    if low.startswith("branding/"):
+        return "branding"
+    if low.startswith("portraits/"):
+        return "portraits"
+    if low.startswith("refs/"):
+        return "refs"
+    if low.startswith("episodes/"):
+        return "spec"
+    if low.startswith(("finals/", "final/")):
+        return "captions" if low.endswith(".srt") else "finals"
+    if low.startswith("output/"):
+        if "/takes/" in low:
+            return "takes"
+        if "/music_options/" in low or low.endswith(("_music.mp3", ".wav", ".mp3")):
+            return "music"
+        if "/qa/" in low:
+            return "qa"
+        if low.endswith(".srt"):
+            return "captions"
+        if low.endswith(("_hook.mp4", "_captioned.mp4", "_nomusic.mp4")):
+            return "finals"
+        if low.endswith(".json"):
+            return "spec"
+        return "output"
+    if low.startswith("evals/"):
+        return "eval"
+    return "other"
+
+
+def _classify_media_type(blob_path: str, content_type: str | None = None) -> str:
+    low = blob_path.lower()
+    ct = (content_type or "").lower()
+    if low.endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) or ct.startswith("image/"):
+        return "image"
+    if low.endswith((".mp4", ".mov", ".webm", ".mkv")) or ct.startswith("video/"):
+        return "video"
+    if low.endswith((".mp3", ".wav", ".ogg", ".m4a", ".aac")) or ct.startswith("audio/"):
+        return "audio"
+    if low.endswith(".json") or "json" in ct:
+        return "json"
+    if low.endswith((".srt", ".txt", ".yaml", ".yml", ".md", ".csv")) or ct.startswith("text/"):
+        return "text"
+    return "other"
+
+
+def _validate_bucket_uri(uri: str) -> tuple[str, str]:
+    """Validate that a gs:// URI belongs to GCS_BUCKET and has a safe non-empty blob path."""
+    prefix = f"gs://{GCS_BUCKET}/"
+    if not uri or not uri.startswith(prefix):
+        raise ValueError(f"Only URIs inside {prefix} are allowed (got {uri!r})")
+    blob_path = uri[len(prefix) :].lstrip("/")
+    if not blob_path or blob_path.endswith("/") or ".." in blob_path.split("/"):
+        raise ValueError(f"Invalid GCS blob path: {uri!r}")
+    return GCS_BUCKET, blob_path
+
+
+def list_asset_scopes() -> dict[str, Any]:
+    """Return available seasons and episodes from BigQuery (plus any GCS-only seasons)."""
+    bq = _bq()
+    gcs = storage.Client(project=PROJECT_ID)
+
+    seasons_by_id: dict[str, dict[str, Any]] = {}
+    try:
+        for r in bq.query(
+            f"""
+            SELECT season_id, season_number, title, title_ja, status, episode_count, cover_gcs_uri
+            FROM {_table('seasons')}
+            ORDER BY season_number DESC, season_id DESC
+            """
+        ).result():
+            row = _serialize_row(r)
+            sid = str(row["season_id"])
+            seasons_by_id[sid] = {
+                "season_id": sid,
+                "season_number": row.get("season_number"),
+                "title": row.get("title") or sid,
+                "title_ja": row.get("title_ja") or "",
+                "status": row.get("status") or "",
+                "episode_count": row.get("episode_count") or 0,
+                "in_bq": True,
+            }
+    except Exception:
+        pass
+
+    # Also discover any season folders in GCS (ideation/s7/, branding/s7/, finals/s7/) not yet in BQ
+    for top in ("ideation/", "branding/", "finals/", "final/"):
+        try:
+            it = gcs.list_blobs(GCS_BUCKET, prefix=top, delimiter="/")
+            list(it)
+            for pfx in it.prefixes:
+                seg = pfx[len(top) :].strip("/")
+                if re.fullmatch(r"s\d+[a-z]?", seg) and seg not in seasons_by_id:
+                    num_m = re.search(r"\d+", seg)
+                    seasons_by_id[seg] = {
+                        "season_id": seg,
+                        "season_number": int(num_m.group(0)) if num_m else 0,
+                        "title": f"Season {seg.upper()} (GCS only)",
+                        "title_ja": "",
+                        "status": "GCS_ONLY",
+                        "episode_count": 0,
+                        "in_bq": False,
+                    }
+        except Exception:
+            pass
+
+    episodes: list[dict[str, Any]] = []
+    try:
+        for r in bq.query(
+            f"""
+            SELECT
+              episode_id,
+              season_id,
+              season_number,
+              episode_number,
+              slug,
+              COALESCE(full_title, title, episode_id) AS title,
+              status,
+              source_json,
+              refs_gcs_prefix,
+              first_frame_gcs_uri,
+              final_gcs_uri,
+              srt_gcs_uri
+            FROM {_table('episodes')}
+            ORDER BY season_number DESC, episode_number ASC, episode_id ASC
+            """
+        ).result():
+            episodes.append(_serialize_row(r))
+    except Exception:
+        pass
+
+    seasons_sorted = sorted(
+        seasons_by_id.values(),
+        key=lambda s: (int(s.get("season_number") or 0), str(s.get("season_id") or "")),
+        reverse=True,
+    )
+    return {
+        "seasons": seasons_sorted,
+        "episodes": episodes,
+        "bucket": GCS_BUCKET,
+        "dataset": f"{PROJECT_ID}.{BQ_DATASET}",
+    }
+
+
+def _episode_match_tokens(ep: dict[str, Any]) -> tuple[set[str], str]:
+    """Return lowercase filename/path match tokens and canonical sXeYY code for an episode."""
+    ep_id = str(ep.get("episode_id") or "").strip()
+    season_id = str(ep.get("season_id") or "").strip()
+    ep_num = ep.get("episode_number")
+    src_json = str(ep.get("source_json") or "").strip()
+    stem = pathlib.Path(src_json).stem if src_json else ""
+
+    code = ""
+    if season_id and ep_num is not None:
+        code = f"{season_id}e{int(ep_num):02d}".lower()
+    elif ep_id:
+        m = re.search(r"(s\d+[a-z]?e\d{2})", ep_id.lower())
+        if m:
+            code = m.group(1)
+
+    tokens: set[str] = set()
+    if ep_id:
+        tokens.add(ep_id.lower())
+    if stem:
+        tokens.add(stem.lower())
+    if code:
+        tokens.add(code)
+    return tokens, code
+
+
+def list_scoped_assets(
+    season_id: str | None = None,
+    episode_id: str | None = None,
+) -> dict[str, Any]:
+    """List all BigQuery records and GCS bucket objects associated with a season or episode."""
+    if not season_id and not episode_id:
+        raise ValueError("Provide either season_id or episode_id.")
+
+    bq = _bq()
+    gcs = storage.Client(project=PROJECT_ID)
+    bucket = gcs.bucket(GCS_BUCKET)
+
+    # 1. Resolve scope & query BigQuery records
+    scope_type = "episode" if episode_id else "season"
+    ep_rows: list[dict[str, Any]] = []
+    season_rows: list[dict[str, Any]] = []
+    char_rows: list[dict[str, Any]] = []
+    shot_rows: list[dict[str, Any]] = []
+    bq_asset_rows: list[dict[str, Any]] = []
+    qa_rows: list[dict[str, Any]] = []
+    eval_rows: list[dict[str, Any]] = []
+
+    if episode_id:
+        cfg = bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ScalarQueryParameter("episode_id", "STRING", episode_id)]
+        )
+        ep_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('episodes')} WHERE episode_id = @episode_id",
+                job_config=cfg,
+            ).result()
+        ]
+        if ep_rows and not season_id:
+            season_id = str(ep_rows[0].get("season_id") or "")
+        elif not season_id:
+            m = re.search(r"(s\d+[a-z]?)e\d{2}", episode_id.lower())
+            if m:
+                season_id = m.group(1)
+    elif season_id:
+        cfg = bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ScalarQueryParameter("season_id", "STRING", season_id)]
+        )
+        season_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('seasons')} WHERE season_id = @season_id",
+                job_config=cfg,
+            ).result()
+        ]
+        char_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('characters')} WHERE @season_id IN UNNEST(season_codes) ORDER BY name ASC",
+                job_config=cfg,
+            ).result()
+        ]
+        ep_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('episodes')} WHERE season_id = @season_id ORDER BY episode_number ASC, episode_id ASC",
+                job_config=cfg,
+            ).result()
+        ]
+
+    ep_ids: list[str] = [str(e["episode_id"]) for e in ep_rows if e.get("episode_id")]
+    if episode_id and episode_id not in ep_ids:
+        ep_ids.append(episode_id)
+
+    # Also collect stem/source_json variants for matching qa_runs & video_eval_runs
+    ep_entity_ids: set[str] = set(ep_ids)
+    for e in ep_rows:
+        src = str(e.get("source_json") or "")
+        if src:
+            ep_entity_ids.add(pathlib.Path(src).stem)
+
+    if episode_id:
+        ep_cfg = bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ArrayQueryParameter("ep_ids", "STRING", list(ep_entity_ids)),
+                bigquery.ScalarQueryParameter("episode_id", "STRING", episode_id),
+            ]
+        )
+        shot_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('shots')} WHERE episode_id = @episode_id ORDER BY shot_number ASC",
+                job_config=ep_cfg,
+            ).result()
+        ]
+        bq_asset_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('assets')} WHERE episode_id = @episode_id ORDER BY kind, gcs_uri",
+                job_config=ep_cfg,
+            ).result()
+        ]
+        qa_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('qa_runs')} WHERE episode_id IN UNNEST(@ep_ids) ORDER BY created_at DESC LIMIT 200",
+                job_config=ep_cfg,
+            ).result()
+        ]
+    elif season_id:
+        s_cfg = bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter("season_id", "STRING", season_id),
+                bigquery.ArrayQueryParameter("ep_ids", "STRING", list(ep_entity_ids) or ["__none__"]),
+            ]
+        )
+        shot_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('shots')} WHERE season_id = @season_id OR episode_id IN UNNEST(@ep_ids) ORDER BY episode_id, shot_number ASC",
+                job_config=s_cfg,
+            ).result()
+        ]
+        bq_asset_rows = [
+            _serialize_row(r)
+            for r in bq.query(
+                f"SELECT * FROM {_table('assets')} WHERE season_id = @season_id OR episode_id IN UNNEST(@ep_ids) ORDER BY kind, episode_id, gcs_uri",
+                job_config=s_cfg,
+            ).result()
+        ]
+        if ep_entity_ids:
+            qa_rows = [
+                _serialize_row(r)
+                for r in bq.query(
+                    f"SELECT * FROM {_table('qa_runs')} WHERE episode_id IN UNNEST(@ep_ids) ORDER BY created_at DESC LIMIT 200",
+                    job_config=s_cfg,
+                ).result()
+            ]
+
+    # Collect known direct URIs from BigQuery rows so we can match video_eval_runs and direct GCS blobs
+    direct_uris: set[str] = set()
+    bq_asset_uris: set[str] = set()
+    for sr in season_rows:
+        if sr.get("cover_gcs_uri"):
+            direct_uris.add(str(sr["cover_gcs_uri"]))
+    for ch in char_rows:
+        if ch.get("portrait_gcs_uri"):
+            direct_uris.add(str(ch["portrait_gcs_uri"]))
+    for ep in ep_rows:
+        for fld in ("first_frame_gcs_uri", "final_gcs_uri", "srt_gcs_uri"):
+            if ep.get(fld):
+                direct_uris.add(str(ep[fld]))
+    for ar in bq_asset_rows:
+        if ar.get("gcs_uri"):
+            uri = str(ar["gcs_uri"])
+            direct_uris.add(uri)
+            bq_asset_uris.add(uri)
+    for qr in qa_rows:
+        if qr.get("take_gcs_uri"):
+            direct_uris.add(str(qr["take_gcs_uri"]))
+
+    # Query video_eval_runs linked to this season or episode
+    try:
+        ev_clauses: list[str] = []
+        ev_params: list[Any] = []
+        if ep_entity_ids:
+            ev_clauses.append("entity_id IN UNNEST(@ep_ids)")
+            ev_params.append(bigquery.ArrayQueryParameter("ep_ids", "STRING", list(ep_entity_ids)))
+        if direct_uris:
+            ev_clauses.append("video_gcs_uri IN UNNEST(@direct_uris)")
+            ev_params.append(bigquery.ArrayQueryParameter("direct_uris", "STRING", list(direct_uris)))
+        if scope_type == "season" and season_id:
+            ev_clauses.append("REGEXP_CONTAINS(LOWER(video_gcs_uri), @season_pat)")
+            ev_params.append(
+                bigquery.ScalarQueryParameter(
+                    "season_pat", "STRING", rf"(^|[/_\-]){re.escape(season_id.lower())}(e\d{{2}}|/)"
+                )
+            )
+        if ev_clauses:
+            eval_sql = f"""
+                SELECT
+                  run_id, source_app, entity_id, shot_number, video_gcs_uri, mode,
+                  verdict, verdict_reason, overall_score_0_10, confidence,
+                  report_gcs_uri, evidence_uris_json, created_at
+                FROM {_table('video_eval_runs')}
+                WHERE {' OR '.join(ev_clauses)}
+                ORDER BY created_at DESC
+                LIMIT 200
+            """
+            eval_rows = [
+                _serialize_row(r)
+                for r in bq.query(eval_sql, job_config=bigquery.QueryJobConfig(query_parameters=ev_params)).result()
+            ]
+            for ev in eval_rows:
+                if ev.get("report_gcs_uri"):
+                    direct_uris.add(str(ev["report_gcs_uri"]))
+                ev_uris = _safe_json_load(ev.get("evidence_uris_json"), {})
+                if isinstance(ev_uris, dict):
+                    for v in ev_uris.values():
+                        if isinstance(v, str) and v.startswith("gs://"):
+                            direct_uris.add(v)
+    except Exception:
+        pass
+
+    # 2. Discover GCS bucket objects related to the scope (in parallel)
+    gcs_assets_by_uri: dict[str, dict[str, Any]] = {}
+
+    def _blob_to_asset(blob: storage.Blob, assoc_ep_id: str | None = None) -> dict[str, Any]:
+        uri = f"gs://{blob.bucket.name}/{blob.name}"
+        ct = blob.content_type or mimetypes.guess_type(blob.name)[0] or "application/octet-stream"
+        updated = blob.updated.isoformat() if getattr(blob, "updated", None) else None
+        return {
+            "gcs_uri": uri,
+            "blob_path": blob.name,
+            "name": blob.name.split("/")[-1],
+            "category": _categorize_blob(blob.name),
+            "media_type": _classify_media_type(blob.name, ct),
+            "content_type": ct,
+            "size_bytes": int(blob.size or 0),
+            "updated_at": updated,
+            "episode_id": assoc_ep_id,
+            "url": _proxy_media_url(blob.bucket.name, blob.name),
+            "in_bq_assets": uri in bq_asset_uris,
+        }
+
+    def _scan_prefix(prefix: str, assoc_ep_id: str | None = None, predicate: Any = None) -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = []
+        try:
+            for blob in bucket.list_blobs(prefix=prefix):
+                if not blob.name or blob.name.endswith("/"):
+                    continue
+                if predicate and not predicate(blob.name):
+                    continue
+                found.append(_blob_to_asset(blob, assoc_ep_id=assoc_ep_id))
+        except Exception:
+            pass
+        return found
+
+    prefix_tasks: list[tuple[str, str | None, Any]] = []
+    seen_prefixes: set[str] = set()
+
+    def _queue_prefix(prefix: str, assoc_ep_id: str | None = None, predicate: Any = None) -> None:
+        if prefix in seen_prefixes and predicate is None:
+            return
+        if predicate is None:
+            seen_prefixes.add(prefix)
+        prefix_tasks.append((prefix, assoc_ep_id, predicate))
+
+    if scope_type == "episode":
+        ep_obj = ep_rows[0] if ep_rows else {"episode_id": episode_id, "season_id": season_id}
+        tokens, code = _episode_match_tokens(ep_obj)
+        sid = str(ep_obj.get("season_id") or season_id or "").lower()
+
+        def _matches_ep(name: str) -> bool:
+            low = name.lower()
+            return any(tok in low for tok in tokens)
+
+        refs_pfx = _parse_gs_uri(str(ep_obj.get("refs_gcs_prefix") or ""))
+        if refs_pfx and refs_pfx[0] == GCS_BUCKET:
+            _queue_prefix(refs_pfx[1], assoc_ep_id=episode_id)
+        if code:
+            _queue_prefix(f"refs/refs_{code}", assoc_ep_id=episode_id)
+
+        for tok in list(ep_entity_ids):
+            _queue_prefix(f"output/{tok}/", assoc_ep_id=episode_id)
+
+        _queue_prefix("episodes/", assoc_ep_id=episode_id, predicate=_matches_ep)
+
+        if sid:
+            _queue_prefix(f"finals/{sid}/", assoc_ep_id=episode_id, predicate=_matches_ep)
+            _queue_prefix(f"final/{sid}/", assoc_ep_id=episode_id, predicate=_matches_ep)
+    else:
+        sid = str(season_id or "").lower()
+        season_ep_pat = re.compile(rf"(^|[/_\-]){re.escape(sid)}e\d{{2}}", re.IGNORECASE)
+
+        _queue_prefix(f"ideation/{sid}/")
+        _queue_prefix(f"branding/{sid}/")
+        _queue_prefix(f"refs/refs_{sid}")
+        _queue_prefix(f"finals/{sid}/")
+        _queue_prefix(f"final/{sid}/")
+        _queue_prefix("episodes/", predicate=lambda n: bool(season_ep_pat.search(n)))
+
+        ep_tokens_lower = {t.lower() for t in ep_entity_ids if t}
+        _queue_prefix(
+            "output/",
+            predicate=lambda n: bool(season_ep_pat.search(n))
+            or any(n.lower().startswith(f"output/{t}/") for t in ep_tokens_lower),
+        )
+
+        # Any non-standard refs_gcs_prefix not covered by refs/refs_{sid}
+        for ep in ep_rows:
+            refs_pfx = _parse_gs_uri(str(ep.get("refs_gcs_prefix") or ""))
+            if refs_pfx and refs_pfx[0] == GCS_BUCKET and not refs_pfx[1].startswith(f"refs/refs_{sid}"):
+                _queue_prefix(refs_pfx[1], assoc_ep_id=str(ep.get("episode_id") or ""))
+
+        char_prefixes: set[str] = set()
+        for ch in char_rows:
+            cid = str(ch.get("character_id") or "").lower()
+            cname = str(ch.get("name") or "").lower()
+            if cid:
+                char_prefixes.add(cid)
+                if "_" in cid:
+                    char_prefixes.add(cid.split("_", 1)[1])
+            if cname:
+                char_prefixes.add(re.sub(r"[^a-z0-9]+", "_", cname).strip("_"))
+        if char_prefixes:
+            _queue_prefix(
+                "portraits/final/",
+                predicate=lambda n: any(
+                    pathlib.Path(n).name.lower().startswith(f"{cp}_") or pathlib.Path(n).stem.lower() == cp
+                    for cp in char_prefixes
+                    if cp
+                ),
+            )
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futs = [pool.submit(_scan_prefix, pfx, aep, pred) for pfx, aep, pred in prefix_tasks]
+        for fut in futs:
+            for item in fut.result():
+                gcs_assets_by_uri.setdefault(item["gcs_uri"], item)
+
+    # Check any remaining direct gs:// URIs referenced by BigQuery rows in parallel
+    missing_uris = [
+        uri for uri in sorted(direct_uris)
+        if uri not in gcs_assets_by_uri and uri.startswith(f"gs://{GCS_BUCKET}/")
+    ]
+    if missing_uris:
+        def _probe_uri(uri: str) -> dict[str, Any] | None:
+            parsed = _parse_gs_uri(uri)
+            if not parsed or parsed[0] != GCS_BUCKET:
+                return None
+            blob = bucket.blob(parsed[1])
+            try:
+                blob.reload()
+                return _blob_to_asset(blob, assoc_ep_id=episode_id)
+            except Exception:
+                return None
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            for item in pool.map(_probe_uri, missing_uris[:60]):
+                if item:
+                    gcs_assets_by_uri.setdefault(item["gcs_uri"], item)
+
+    gcs_assets = sorted(
+        gcs_assets_by_uri.values(),
+        key=lambda a: (a["category"], a["blob_path"]),
+    )
+
+    # Build BigQuery tables summary with delete key info
+    bq_tables: list[dict[str, Any]] = []
+    if scope_type == "season":
+        bq_tables.append(
+            {"table": "seasons", "key_columns": ["season_id"], "count": len(season_rows), "rows": season_rows}
+        )
+        bq_tables.append(
+            {"table": "characters", "key_columns": ["character_id"], "count": len(char_rows), "rows": char_rows}
+        )
+    bq_tables.extend(
+        [
+            {"table": "episodes", "key_columns": ["episode_id"], "count": len(ep_rows), "rows": ep_rows},
+            {"table": "shots", "key_columns": ["episode_id", "shot_number"], "count": len(shot_rows), "rows": shot_rows},
+            {"table": "assets", "key_columns": ["asset_id"], "count": len(bq_asset_rows), "rows": bq_asset_rows},
+            {"table": "qa_runs", "key_columns": ["run_id"], "count": len(qa_rows), "rows": qa_rows},
+            {"table": "video_eval_runs", "key_columns": ["run_id"], "count": len(eval_rows), "rows": eval_rows},
+        ]
+    )
+
+    category_counts: dict[str, int] = {}
+    total_bytes = 0
+    for item in gcs_assets:
+        category_counts[item["category"]] = category_counts.get(item["category"], 0) + 1
+        total_bytes += int(item.get("size_bytes") or 0)
+
+    return {
+        "scope": {
+            "type": scope_type,
+            "season_id": season_id,
+            "episode_id": episode_id,
+        },
+        "summary": {
+            "gcs_count": len(gcs_assets),
+            "gcs_total_bytes": total_bytes,
+            "bq_total_rows": sum(t["count"] for t in bq_tables),
+            "category_counts": category_counts,
+        },
+        "gcs_assets": gcs_assets,
+        "bq_tables": bq_tables,
+    }
+
+
+def delete_assets(
+    gcs_uris: list[str] | None = None,
+    bq_deletes: list[dict[str, Any]] | None = None,
+    clean_bq_refs: bool = True,
+) -> dict[str, Any]:
+    """Delete specific GCS objects and/or BigQuery rows (strictly allowlisted)."""
+    gcs = storage.Client(project=PROJECT_ID)
+    bq = _bq()
+
+    deleted_gcs: list[str] = []
+    deleted_bq: list[dict[str, Any]] = []
+    errors: list[str] = []
+
+    valid_uris: list[str] = []
+    for uri in gcs_uris or []:
+        try:
+            bkt_name, blob_path = _validate_bucket_uri(uri)
+            blob = gcs.bucket(bkt_name).blob(blob_path)
+            if blob.exists():
+                blob.delete()
+                deleted_gcs.append(uri)
+                valid_uris.append(uri)
+            else:
+                # Still allow cleaning stale BQ refs if requested
+                valid_uris.append(uri)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"GCS delete failed for {uri}: {exc}")
+
+    # Clean up matching BQ `assets` rows & dangling URI columns when GCS blobs are deleted
+    if clean_bq_refs and valid_uris:
+        uri_cfg = bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ArrayQueryParameter("uris", "STRING", valid_uris)]
+        )
+        for sql, label in (
+            (f"DELETE FROM {_table('assets')} WHERE gcs_uri IN UNNEST(@uris)", "assets"),
+            (
+                f"UPDATE {_table('episodes')} SET first_frame_gcs_uri = NULL, updated_at = CURRENT_TIMESTAMP() WHERE first_frame_gcs_uri IN UNNEST(@uris)",
+                "episodes.first_frame_gcs_uri",
+            ),
+            (
+                f"UPDATE {_table('episodes')} SET final_gcs_uri = NULL, updated_at = CURRENT_TIMESTAMP() WHERE final_gcs_uri IN UNNEST(@uris)",
+                "episodes.final_gcs_uri",
+            ),
+            (
+                f"UPDATE {_table('episodes')} SET srt_gcs_uri = NULL, updated_at = CURRENT_TIMESTAMP() WHERE srt_gcs_uri IN UNNEST(@uris)",
+                "episodes.srt_gcs_uri",
+            ),
+            (
+                f"UPDATE {_table('seasons')} SET cover_gcs_uri = NULL, updated_at = CURRENT_TIMESTAMP() WHERE cover_gcs_uri IN UNNEST(@uris)",
+                "seasons.cover_gcs_uri",
+            ),
+            (
+                f"UPDATE {_table('characters')} SET portrait_gcs_uri = NULL, updated_at = CURRENT_TIMESTAMP() WHERE portrait_gcs_uri IN UNNEST(@uris)",
+                "characters.portrait_gcs_uri",
+            ),
+        ):
+            try:
+                job = bq.query(sql, job_config=uri_cfg)
+                job.result()
+                affected = int(job.num_dml_affected_rows or 0)
+                if affected > 0:
+                    deleted_bq.append({"table": label, "affected_rows": affected})
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"BQ ref cleanup failed for {label}: {exc}")
+
+    # Explicit BigQuery row deletes
+    for item in bq_deletes or []:
+        table = str(item.get("table") or "").strip()
+        if table not in _BQ_DELETE_ALLOWLIST:
+            errors.append(f"Disallowed BigQuery table: {table!r}")
+            continue
+        allowed_cols = _BQ_DELETE_ALLOWLIST[table]
+        keys = item.get("keys")
+        if not isinstance(keys, dict) or not keys:
+            errors.append(f"Missing keys for BigQuery delete on {table}")
+            continue
+        clauses: list[str] = []
+        params: list[bigquery.ScalarQueryParameter] = []
+        valid_req = True
+        for col in allowed_cols:
+            if col not in keys or keys[col] is None or keys[col] == "":
+                errors.append(f"Missing required key {col!r} for table {table!r}")
+                valid_req = False
+                break
+            val = keys[col]
+            ptype = "INT64" if col == "shot_number" else "STRING"
+            pval = int(val) if ptype == "INT64" else str(val)
+            clauses.append(f"{col} = @{col}")
+            params.append(bigquery.ScalarQueryParameter(col, ptype, pval))
+        if not valid_req:
+            continue
+        try:
+            cfg = bigquery.QueryJobConfig(query_parameters=params)
+            job = bq.query(f"DELETE FROM {_table(table)} WHERE {' AND '.join(clauses)}", job_config=cfg)
+            job.result()
+            deleted_bq.append(
+                {"table": table, "keys": keys, "affected_rows": int(job.num_dml_affected_rows or 0)}
+            )
+            if table == "video_eval_runs":
+                try:
+                    j2 = bq.query(
+                        f"DELETE FROM {_table('video_eval_issues')} WHERE run_id = @run_id",
+                        job_config=cfg,
+                    )
+                    j2.result()
+                except Exception as exc2:  # noqa: BLE001
+                    errors.append(f"BQ video_eval_issues cascade failed: {exc2}")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"BQ delete failed for {table} ({keys}): {exc}")
+
+    return {
+        "deleted_gcs_count": len(deleted_gcs),
+        "deleted_gcs": deleted_gcs,
+        "deleted_bq": deleted_bq,
+        "errors": errors,
+    }
+
+
+def purge_scoped_assets(
+    season_id: str,
+    episode_id: str | None = None,
+    target: str = "all",
+    categories: list[str] | None = None,
+    include_season_row: bool = False,
+    confirm_text: str = "",
+) -> dict[str, Any]:
+    """Purge all GCS objects and/or BigQuery rows for a season or episode."""
+    expected_confirm = (episode_id or season_id or "").strip()
+    if not expected_confirm:
+        raise ValueError("season_id or episode_id is required to purge.")
+    if confirm_text.strip() != expected_confirm:
+        raise ValueError(f"Confirmation text must exactly match {expected_confirm!r}.")
+
+    snapshot = list_scoped_assets(season_id=season_id, episode_id=episode_id)
+    gcs = storage.Client(project=PROJECT_ID)
+    bq = _bq()
+
+    deleted_gcs: list[str] = []
+    deleted_bq: dict[str, int] = {}
+    errors: list[str] = []
+
+    # 1. GCS Purge
+    if target in ("gcs_only", "all", "ideation_only"):
+        allowed_cats = {"ideation"} if target == "ideation_only" else (set(categories) if categories else None)
+        for asset in snapshot["gcs_assets"]:
+            if allowed_cats and asset["category"] not in allowed_cats:
+                continue
+            uri = asset["gcs_uri"]
+            try:
+                bkt_name, blob_path = _validate_bucket_uri(uri)
+                gcs.bucket(bkt_name).blob(blob_path).delete()
+                deleted_gcs.append(uri)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"GCS purge failed for {uri}: {exc}")
+
+    # 2. BigQuery Purge
+    if target in ("bq_only", "all"):
+        table_map = {t["table"]: t["rows"] for t in snapshot["bq_tables"]}
+        ep_ids = [str(r["episode_id"]) for r in table_map.get("episodes", []) if r.get("episode_id")]
+        if episode_id and episode_id not in ep_ids:
+            ep_ids.append(episode_id)
+        qa_ids = [str(r["run_id"]) for r in table_map.get("qa_runs", []) if r.get("run_id")]
+        eval_ids = [str(r["run_id"]) for r in table_map.get("video_eval_runs", []) if r.get("run_id")]
+        asset_ids = [str(r["asset_id"]) for r in table_map.get("assets", []) if r.get("asset_id")]
+
+        def _exec_del(tbl: str, sql: str, params: list[Any]) -> None:
+            try:
+                job = bq.query(sql, job_config=bigquery.QueryJobConfig(query_parameters=params))
+                job.result()
+                deleted_bq[tbl] = int(job.num_dml_affected_rows or 0)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"BQ purge failed for {tbl}: {exc}")
+
+        if eval_ids:
+            p = [bigquery.ArrayQueryParameter("ids", "STRING", eval_ids)]
+            _exec_del("video_eval_issues", f"DELETE FROM {_table('video_eval_issues')} WHERE run_id IN UNNEST(@ids)", p)
+            _exec_del("video_eval_runs", f"DELETE FROM {_table('video_eval_runs')} WHERE run_id IN UNNEST(@ids)", p)
+        if qa_ids:
+            _exec_del(
+                "qa_runs",
+                f"DELETE FROM {_table('qa_runs')} WHERE run_id IN UNNEST(@ids)",
+                [bigquery.ArrayQueryParameter("ids", "STRING", qa_ids)],
+            )
+        if asset_ids:
+            _exec_del(
+                "assets",
+                f"DELETE FROM {_table('assets')} WHERE asset_id IN UNNEST(@ids)",
+                [bigquery.ArrayQueryParameter("ids", "STRING", asset_ids)],
+            )
+        if ep_ids:
+            p_ep = [bigquery.ArrayQueryParameter("ep_ids", "STRING", ep_ids)]
+            _exec_del("shots", f"DELETE FROM {_table('shots')} WHERE episode_id IN UNNEST(@ep_ids)", p_ep)
+            _exec_del("episodes", f"DELETE FROM {_table('episodes')} WHERE episode_id IN UNNEST(@ep_ids)", p_ep)
+
+        if not episode_id and include_season_row:
+            char_ids = [str(r["character_id"]) for r in table_map.get("characters", []) if r.get("character_id")]
+            if char_ids:
+                _exec_del(
+                    "characters",
+                    f"DELETE FROM {_table('characters')} WHERE character_id IN UNNEST(@ids)",
+                    [bigquery.ArrayQueryParameter("ids", "STRING", char_ids)],
+                )
+            _exec_del(
+                "seasons",
+                f"DELETE FROM {_table('seasons')} WHERE season_id = @season_id",
+                [bigquery.ScalarQueryParameter("season_id", "STRING", season_id)],
+            )
+    elif target == "gcs_only" and deleted_gcs:
+        # Clean up matching BQ `assets` rows for purged GCS blobs so they don't go stale
+        try:
+            job = bq.query(
+                f"DELETE FROM {_table('assets')} WHERE gcs_uri IN UNNEST(@uris)",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ArrayQueryParameter("uris", "STRING", deleted_gcs)]
+                ),
+            )
+            job.result()
+            if job.num_dml_affected_rows:
+                deleted_bq["assets"] = int(job.num_dml_affected_rows)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"BQ assets ref cleanup failed: {exc}")
+
+    return {
+        "scope": snapshot["scope"],
+        "target": target,
+        "deleted_gcs_count": len(deleted_gcs),
+        "deleted_bq": deleted_bq,
+        "errors": errors,
     }

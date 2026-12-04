@@ -1527,6 +1527,208 @@
       word-break: break-word;
       margin: 0;
     }
+
+    /* Assets Manager view */
+    #assets-view {
+      max-inline-size: 1320px;
+      margin-inline: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    #assets-view[hidden] {
+      display: none;
+    }
+    .assets-controls {
+      display: grid;
+      grid-template-columns: minmax(210px, 1fr) minmax(240px, 1.3fr) auto auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    @media (max-width: 860px) {
+      .assets-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+    .assets-controls select,
+    .assets-search-input {
+      inline-size: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .assets-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .assets-stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.15s ease;
+    }
+    .asset-card.selected {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .asset-thumb {
+      inline-size: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #0d1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .asset-thumb img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .asset-thumb-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      color: #c9d1d9;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .asset-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .asset-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .asset-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-block-start: auto;
+      padding-block-start: 0.25rem;
+      border-block-start: 1px solid var(--border);
+    }
+    .assets-table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(520px, 68dvh);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      container-type: inline-size;
+    }
+    .assets-table-wrapper table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .assets-table-wrapper thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--subtle);
+    }
+    .assets-table-wrapper th {
+      background: var(--subtle);
+      white-space: nowrap;
+    }
+    .assets-table-wrapper td.mono-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      max-inline-size: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    dialog.asset-preview-dialog {
+      max-inline-size: min(860px, calc(100vw - 2rem));
+      inline-size: 100%;
+    }
+    .asset-preview-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b0d12;
+      border-radius: 8px;
+      padding: 0.75rem;
+      max-block-size: 62dvh;
+      overflow: auto;
+    }
+    .asset-preview-stage img {
+      max-inline-size: 100%;
+      max-block-size: 58dvh;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .asset-preview-stage video {
+      max-inline-size: 100%;
+      max-block-size: 58dvh;
+      border-radius: 6px;
+    }
+    .asset-preview-stage pre {
+      inline-size: 100%;
+      margin: 0;
+      color: #d7e0ea;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-block-size: 56dvh;
+      overflow: auto;
+    }
+    .purge-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .purge-options label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 13px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1536,6 +1738,7 @@
       <button id="view-production-btn" type="button" class="tab" aria-pressed="false">Production</button>
       <button id="view-eval-btn" type="button" class="tab" aria-pressed="false">Video Evaluator</button>
       <button id="view-ideation-btn" type="button" class="tab admin-only" aria-pressed="false">Writers' Room</button>
+      <button id="view-assets-btn" type="button" class="tab admin-only" aria-pressed="false" hidden>Assets</button>
       <button id="view-arch-btn" type="button" class="tab" aria-pressed="false">Architecture</button>
       <span id="auth-controls" class="auth-controls" hidden>
         <button id="owner-signin-btn" type="button" class="tab" title="Owner sign-in to unlock agent triggers">Owner Sign In</button>
@@ -1851,10 +2054,12 @@
             <button type="button" class="tab idea-starter" data-mood="Late-autumn Kyoto rain, amber streetlights, misty glass" data-concept="Two strangers on the last Kyoto night bus keep meeting during an autumn rainy week — a quiet watchmaker and a night-shift florist.">Starter: Kyoto Night Bus</button>
             <button type="button" class="tab idea-starter" data-mood="Seto Inland Sea twilight, indigo sky, warm cabin deck lamps" data-concept="An overnight ferry between Hiroshima and Matsuyama where a returning ceramicist and a lighthouse technician share instant ramen on the upper deck.">Starter: Overnight Ferry</button>
             <button type="button" class="tab idea-starter" data-mood="Crisp mountain autumn fog, golden cedar leaves, soft morning sun" data-concept="A small mountain cable car line in Hakone during its final autumn before renovation — the young conductor and a sound-hunting violinist.">Starter: Mountain Cable Car</button>
+            <button id="idea-lucky-btn" type="button" class="tab" title="Fill with a surprise Shuden Stories premise">I'm Lucky ✦</button>
           </div>
         </div>
         <div class="actions" style="margin-top:0;">
           <button id="idea-generate-btn" type="submit" class="btn primary">Launch Agent Factory &amp; Generate Pitch</button>
+          <button id="idea-stop-btn" type="button" class="btn danger" hidden>Stop</button>
           <button id="idea-toggle-console-btn" type="button" class="btn">Show Live Agent Console</button>
         </div>
       </form>
@@ -1912,6 +2117,140 @@
 
     <div id="idea-workspace" hidden style="display:flex;flex-direction:column;gap:1rem;"></div>
   </section>
+
+  <section id="assets-view" hidden aria-label="Season & Episode Assets Manager">
+    <div class="panel">
+      <div class="ep-row" style="margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h2 style="margin:0;">Assets Manager — BigQuery &amp; GCS</h2>
+          <div class="meta">Select a season or specific episode to inspect, preview, delete, or purge GCS bucket files and BigQuery records. Ideal for iterating on new seasons.</div>
+        </div>
+        <span id="assets-bucket-badge" class="badge">gs://shuden-stories-media</span>
+      </div>
+
+      <div class="assets-controls">
+        <div class="field">
+          <label for="assets-season-select">Season</label>
+          <select id="assets-season-select">
+            <option value="">Loading seasons…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="assets-episode-select">Episode (optional)</label>
+          <select id="assets-episode-select">
+            <option value="">All Episodes (Entire Season)</option>
+          </select>
+        </div>
+        <button id="assets-refresh-btn" type="button" class="btn">Refresh</button>
+        <button id="assets-purge-btn" type="button" class="btn danger admin-only" disabled>Purge Scope…</button>
+      </div>
+
+      <div id="assets-status-banner" class="status-banner" hidden style="margin-top:0.85rem;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="assets-summary-bar" style="margin-bottom:0.75rem;">
+        <div>
+          <h2 style="margin:0;">GCS Bucket Assets</h2>
+          <div id="assets-gcs-meta" class="meta">Select a season or episode above.</div>
+        </div>
+        <div class="assets-stat-row">
+          <input id="assets-search-input" class="assets-search-input" type="search" placeholder="Filter by filename or path…" aria-label="Filter GCS assets" style="inline-size:210px;" />
+          <button id="assets-layout-grid-btn" type="button" class="tab" aria-pressed="true">Grid</button>
+          <button id="assets-layout-table-btn" type="button" class="tab" aria-pressed="false">Table</button>
+          <button id="assets-select-all-btn" type="button" class="btn admin-only">Select Visible</button>
+          <button id="assets-delete-selected-btn" type="button" class="btn danger admin-only" hidden>Delete Selected (0)</button>
+        </div>
+      </div>
+
+      <div id="assets-category-pills" class="chips" style="margin-bottom:0.85rem;"></div>
+      <div id="assets-gcs-container">
+        <div class="empty">Loading assets…</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="assets-summary-bar" style="margin-bottom:0.75rem;">
+        <div>
+          <h2 style="margin:0;">BigQuery Records</h2>
+          <div id="assets-bq-meta" class="meta">Related rows across seasons, characters, episodes, shots, assets, qa_runs, and video_eval_runs.</div>
+        </div>
+      </div>
+      <div id="assets-bq-tabs" class="chips" style="margin-bottom:0.85rem;"></div>
+      <div id="assets-bq-container">
+        <div class="empty">Select a season or episode to inspect BigQuery records.</div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="asset-preview-modal" class="asset-preview-dialog" closedby="any" aria-labelledby="asset-preview-title">
+    <div class="ep-row" style="gap:0.5rem;">
+      <h1 id="asset-preview-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Asset Preview</h1>
+      <span id="asset-preview-badge" class="badge"></span>
+    </div>
+    <div id="asset-preview-uri" class="asset-path" style="white-space:normal;word-break:break-all;"></div>
+    <div id="asset-preview-stage" class="asset-preview-stage"></div>
+    <div id="asset-preview-meta" class="meta"></div>
+    <div class="dialog-actions">
+      <button id="asset-preview-copy-btn" type="button" class="btn">Copy URI</button>
+      <a id="asset-preview-open-link" class="btn" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;" hidden>Open Raw</a>
+      <button id="asset-preview-delete-btn" type="button" class="btn danger admin-only" hidden>Delete Asset</button>
+      <form method="dialog" style="margin:0;">
+        <button type="submit" value="close" class="btn primary" autofocus>Close</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="asset-delete-modal" aria-labelledby="asset-delete-title">
+    <h1 id="asset-delete-title">Delete Asset(s)?</h1>
+    <div id="asset-delete-desc" class="meta"></div>
+    <pre id="asset-delete-list" class="stream-preview" style="max-block-size:160px;"></pre>
+    <label id="asset-delete-clean-bq-wrap" style="display:flex;align-items:center;gap:0.45rem;font-size:13px;cursor:pointer;">
+      <input id="asset-delete-clean-bq" type="checkbox" checked />
+      <span>Also remove matching BigQuery <code>assets</code> rows &amp; clear dangling GCS URI references</span>
+    </label>
+    <div id="asset-delete-error" class="meta" style="color:var(--danger);" hidden></div>
+    <div class="dialog-actions">
+      <button id="asset-delete-cancel-btn" type="button" class="btn" autofocus>Cancel</button>
+      <button id="asset-delete-confirm-btn" type="button" class="btn danger">Delete Permanently</button>
+    </div>
+  </dialog>
+
+  <dialog id="asset-purge-modal" aria-labelledby="asset-purge-title">
+    <h1 id="asset-purge-title">Purge Scope Assets</h1>
+    <div id="asset-purge-desc" class="meta"></div>
+    <div class="purge-options" role="radiogroup" aria-label="Purge target">
+      <label id="purge-opt-ideation-wrap">
+        <input type="radio" name="purge-target" value="ideation_only" checked />
+        <span><strong>Ideation images only</strong> — deletes GCS <code>ideation/&lt;season&gt;/</code> files only (keeps BigQuery &amp; production refs)</span>
+      </label>
+      <label>
+        <input type="radio" name="purge-target" value="gcs_only" />
+        <span><strong>All GCS files in this scope</strong> — deletes all bucket objects (and matching BQ <code>assets</code> rows)</span>
+      </label>
+      <label>
+        <input type="radio" name="purge-target" value="bq_only" />
+        <span><strong>All BigQuery rows in this scope</strong> — deletes episodes, shots, assets, qa_runs, video_eval_runs (keeps GCS files)</span>
+      </label>
+      <label>
+        <input type="radio" name="purge-target" value="all" />
+        <span><strong>Full Purge (GCS + BigQuery)</strong> — wipes both bucket files and BigQuery rows for this scope</span>
+      </label>
+    </div>
+    <label id="purge-include-season-wrap" style="display:flex;align-items:center;gap:0.45rem;font-size:13px;cursor:pointer;">
+      <input id="purge-include-season" type="checkbox" />
+      <span>Also delete the <code>seasons</code> and <code>characters</code> rows from BigQuery</span>
+    </label>
+    <div class="field">
+      <label for="asset-purge-confirm-input" id="asset-purge-confirm-label">Type scope ID to confirm</label>
+      <input id="asset-purge-confirm-input" type="text" autocomplete="off" placeholder="" />
+    </div>
+    <div id="asset-purge-error" class="meta" style="color:var(--danger);" hidden></div>
+    <div class="dialog-actions">
+      <button id="asset-purge-cancel-btn" type="button" class="btn" autofocus>Cancel</button>
+      <button id="asset-purge-confirm-btn" type="button" class="btn danger" disabled>Purge Permanently</button>
+    </div>
+  </dialog>
 
   <section id="arch-view" hidden aria-label="System Architecture">
     <div class="panel">
@@ -2344,12 +2683,14 @@
     const gateFilters = document.getElementById("gate-filters");
     const evalView = document.getElementById("eval-view");
     const ideationView = document.getElementById("ideation-view");
+    const assetsView = document.getElementById("assets-view");
     const archView = document.getElementById("arch-view");
     const viewSeasonsBtn = document.getElementById("view-seasons-btn");
     const viewProductionBtn = document.getElementById("view-production-btn");
     const viewEpisodesBtn = document.getElementById("view-episodes-btn");
     const viewEvalBtn = document.getElementById("view-eval-btn");
     const viewIdeationBtn = document.getElementById("view-ideation-btn");
+    const viewAssetsBtn = document.getElementById("view-assets-btn");
     const viewArchBtn = document.getElementById("view-arch-btn");
 
     const GCP_ICONS = {
@@ -2532,20 +2873,26 @@
     }
 
     function setView(mode) {
+      if ((mode === "assets" || mode === "ideation") && !authState.is_admin) {
+        mode = "seasons";
+      }
       seasonsView.hidden = mode !== "seasons";
       if (productionView) productionView.hidden = mode !== "production";
       episodesView.hidden = mode !== "episodes";
       gateFilters.hidden = mode !== "episodes";
       evalView.hidden = mode !== "eval";
       ideationView.hidden = mode !== "ideation";
+      if (assetsView) assetsView.hidden = mode !== "assets";
       archView.hidden = mode !== "arch";
       viewSeasonsBtn.setAttribute("aria-pressed", mode === "seasons" ? "true" : "false");
       if (viewProductionBtn) viewProductionBtn.setAttribute("aria-pressed", mode === "production" ? "true" : "false");
       if (viewEpisodesBtn) viewEpisodesBtn.setAttribute("aria-pressed", mode === "episodes" ? "true" : "false");
       viewEvalBtn.setAttribute("aria-pressed", mode === "eval" ? "true" : "false");
       viewIdeationBtn.setAttribute("aria-pressed", mode === "ideation" ? "true" : "false");
+      if (viewAssetsBtn) viewAssetsBtn.setAttribute("aria-pressed", mode === "assets" ? "true" : "false");
       viewArchBtn.setAttribute("aria-pressed", mode === "arch" ? "true" : "false");
       if (mode === "eval") loadEvalRuns();
+      if (mode === "assets") loadAssetScopes();
       if (mode === "production") {
         loadProductionSpecs();
         loadFinalGateQueue();
@@ -2561,6 +2908,7 @@
     if (viewEpisodesBtn) viewEpisodesBtn.addEventListener("click", () => setView("episodes"));
     viewEvalBtn.addEventListener("click", () => setView("eval"));
     viewIdeationBtn.addEventListener("click", () => setView("ideation"));
+    if (viewAssetsBtn) viewAssetsBtn.addEventListener("click", () => setView("assets"));
     viewArchBtn.addEventListener("click", () => setView("arch"));
     document.getElementById("hero-ideate-btn").addEventListener("click", () => setView("ideation"));
     document.getElementById("hero-eval-btn").addEventListener("click", () => setView("eval"));
@@ -3338,7 +3686,18 @@
     const ideaMood = document.getElementById("idea-mood");
     const ideaConcept = document.getElementById("idea-concept");
     const ideaGenerateBtn = document.getElementById("idea-generate-btn");
+    const ideaStopBtn = document.getElementById("idea-stop-btn");
     const ideaToggleConsoleBtn = document.getElementById("idea-toggle-console-btn");
+    let ideaAbortController = null;
+
+    if (ideaStopBtn) {
+      ideaStopBtn.addEventListener("click", () => {
+        if (ideaAbortController) {
+          ideaAbortController.abort();
+          ideaAbortController = null;
+        }
+      });
+    }
     const ideaStatus = document.getElementById("idea-status");
     const ideaWorkspace = document.getElementById("idea-workspace");
 
@@ -3429,16 +3788,70 @@
       }
     }
 
+    const LUCKY_IDEAS = [
+      {
+        mood: "Summer Kamakura dusk, ocean breeze, warm incandescent station lamps",
+        concept: "Two regulars at an unmanned Enoden seaside stop keep leaving half-read paperbacks on the wooden bench — a quiet bookbinder and an insomniac baker.",
+      },
+      {
+        mood: "Early spring Kanazawa drizzle, wet stone alleys, soft lantern reflections",
+        concept: "A late-evening shinkansen waiting room where an umbrella repair apprentice and a traveling cello tuner keep missing the same 9:40 p.m. departure.",
+      },
+      {
+        mood: "Mid-winter Nagano snowfall, steaming glass doors, warm vending-machine glow",
+        concept: "At a tiny snowed-in mountain junction, the night-shift snowplow operator and a stranded botanical illustrator trade hot canned corn soup over ten nights.",
+      },
+      {
+        mood: "Golden-hour Nagasaki hillside, clattering streetcar bells, harbor haze",
+        concept: "A vintage tram conductor on his final summer route notices a postcard photographer who only rides the uphill loop during the last 20 minutes of sunset.",
+      },
+      {
+        mood: "Late-summer Otaru canal twilight, salt air, flickering amber gas lamps",
+        concept: "Two strangers waiting out sudden evening squalls under the same glass-studio awning by the tracks — a weather-station intern and a retired ferry captain's granddaughter.",
+      },
+      {
+        mood: "Crisp Nara dawn mist, pale cedar light, quiet wooden footbridge",
+        concept: "Every morning before 6 a.m., a bicycle courier and a temple bell-ringer cross the same railway footbridge without ever speaking — until a dropped bento lid breaks the silence.",
+      },
+      {
+        mood: "Warm Tokyo rainy-season midnight, neon puddles, quiet 24-hour laundromat",
+        concept: "Across from the last subway exit, a night-shift subway announcer and a sleepless film colorist share the same corner dryer every Tuesday at 12:15 a.m.",
+      },
+      {
+        mood: "Autumn Aomori twilight, apple-orchard wind, warm diesel railcar windows",
+        concept: "On a one-car rural line through apple country, a shy orchard heir delivering crates to the station and a city architect surveying old wooden depots keep sharing the last seat.",
+      },
+    ];
+    let lastLuckyIdx = -1;
+
     for (const chip of document.querySelectorAll(".idea-starter")) {
       chip.addEventListener("click", () => {
         ideaConcept.value = chip.dataset.concept || "";
         ideaMood.value = chip.dataset.mood || "";
       });
     }
+    const ideaLuckyBtn = document.getElementById("idea-lucky-btn");
+    if (ideaLuckyBtn) {
+      ideaLuckyBtn.addEventListener("click", () => {
+        let idx = Math.floor(Math.random() * LUCKY_IDEAS.length);
+        if (idx === lastLuckyIdx) idx = (idx + 1) % LUCKY_IDEAS.length;
+        lastLuckyIdx = idx;
+        const pick = LUCKY_IDEAS[idx];
+        ideaConcept.value = pick.concept;
+        ideaMood.value = pick.mood;
+      });
+    }
 
     async function generateConceptVisual(kind, item, btn, imgHost) {
       if (!currentPitch) return;
-      const prompt = kind === "character" ? item.portrait_prompt : item.background_prompt;
+      let prompt = kind === "character" ? (item.portrait_prompt || "") : (item.background_prompt || "");
+      if (kind === "character") {
+        // Strip legacy "plain white tee" casting phrasing and enforce the character's actual season wardrobe
+        prompt = prompt.replace(/\b(wearing\s+a?\s*)?plain\s+white\s+(tee|t-shirt|shirt)\b,?\s*/gi, "").trim();
+        const appearance = item.visual_description ? `Appearance: ${item.visual_description}.` : "";
+        const wardrobe = item.wardrobe ? `Wardrobe (MUST wear this exact outfit, visible waist-up): ${item.wardrobe}.` : "";
+        prompt = `Medium waist-up studio costume portrait on a clean light-grey seamless background, 85mm cinema lens, natural skin texture, no text. ${appearance} ${wardrobe} ${prompt}`.trim();
+      }
       const itemId = kind === "character" ? (item.character_id || item.name) : (item.location_id || item.name);
       btn.disabled = true;
       btn.textContent = "Rendering with Nano Banana 2.1…";
@@ -3498,6 +3911,8 @@
         const inst = refineInput.value.trim();
         if (!inst) return;
         refineBtn.disabled = true;
+        if (ideaStopBtn) ideaStopBtn.hidden = false;
+        ideaAbortController = new AbortController();
         openAgentConsole(false);
         streamRawBuffer = "";
         agentStreamPreview.textContent = "";
@@ -3506,36 +3921,55 @@
           const data = await streamPost(
             "/api/ideation/refine/stream",
             { draft: currentPitch, instruction: inst },
-            handleAgentStreamEvent
+            handleAgentStreamEvent,
+            ideaAbortController.signal
           );
           currentPitch = data.pitch;
           renderPitchWorkspace();
           setIdeaStatus("Pitch updated live!");
         } catch (err) {
-          setAgentNodeStatus("showrunner", "error");
-          setIdeaStatus(`Refine failed: ${err.message}`);
+          if (err.name === "AbortError") {
+            setAgentNodeStatus("showrunner", "warn");
+            setIdeaStatus("Refinement stopped by user.");
+          } else {
+            setAgentNodeStatus("showrunner", "error");
+            setIdeaStatus(`Refine failed: ${err.message}`);
+          }
         } finally {
+          ideaAbortController = null;
+          if (ideaStopBtn) ideaStopBtn.hidden = true;
           refineBtn.disabled = false;
         }
       });
 
       saveBtn.addEventListener("click", async () => {
         saveBtn.disabled = true;
+        if (ideaStopBtn) ideaStopBtn.hidden = false;
+        ideaAbortController = new AbortController();
         openAgentConsole(false);
-        setIdeaStatus("Publishing season, characters, and draft episodes to BigQuery…");
+        setIdeaStatus("Publishing season, characters, draft episodes & Production Loop specs to BigQuery…");
         try {
           const data = await streamPost(
             "/api/ideation/save-to-bigquery/stream",
             { pitch: currentPitch },
-            handleAgentStreamEvent
+            handleAgentStreamEvent,
+            ideaAbortController.signal
           );
-          setIdeaStatus(`Saved ${data.season_id} (${data.characters_saved} characters, ${data.episodes_saved} episodes at SCRIPT_GATE) to BigQuery! It now appears on the Seasons page.`);
+          setIdeaStatus(`Saved ${data.season_id} (${data.characters_saved} characters, ${data.episodes_saved} episodes at SCRIPT_GATE) to BigQuery and exported ${data.specs_exported ?? data.episodes_saved} runnable specs to the Production Loop!`);
           loadSeasons();
           loadEpisodes();
+          loadProductionSpecs();
         } catch (err) {
-          setAgentNodeStatus("publisher", "error");
-          setIdeaStatus(`Save failed: ${err.message}`);
+          if (err.name === "AbortError") {
+            setAgentNodeStatus("publisher", "warn");
+            setIdeaStatus("Publish cancelled by user.");
+          } else {
+            setAgentNodeStatus("publisher", "error");
+            setIdeaStatus(`Save failed: ${err.message}`);
+          }
         } finally {
+          ideaAbortController = null;
+          if (ideaStopBtn) ideaStopBtn.hidden = true;
           saveBtn.disabled = false;
         }
       });
@@ -3586,15 +4020,81 @@
       bgPanel.appendChild(bgGrid);
       ideaWorkspace.appendChild(bgPanel);
 
-      // 4. Storyline Arc Table
+      // 4. Storyline Arc Table + Starting Frame Generator
       const epsPanel = el("div", { class: "panel" });
-      epsPanel.appendChild(el("h2", {}, `Storyline Arc (${(currentPitch.episodes || []).length} Episodes)`));
+      const epsHead = el("div", { class: "ep-row", style: "margin-bottom:0.65rem;flex-wrap:wrap;gap:0.5rem;" });
+      epsHead.appendChild(el("h2", { style: "margin:0;" }, `Storyline Arc (${(currentPitch.episodes || []).length} Episodes)`));
+      const genAllFramesBtn = el("button", { type: "button", class: "btn" }, "Generate All Starting Frames");
+      epsHead.appendChild(genAllFramesBtn);
+      epsPanel.appendChild(epsHead);
+
+      const bgById = {};
+      for (const b of (currentPitch.backgrounds || [])) {
+        if (b.location_id) bgById[b.location_id] = b;
+      }
+
+      async function generateEpisodeStartingFrame(ep, btn, thumbHost) {
+        if (!currentPitch) return;
+        const bg = bgById[ep.location_id] || (currentPitch.backgrounds || [])[0] || {};
+        const chars = currentPitch.characters || [];
+        const refUris = [];
+        for (const ch of chars) {
+          if (ch.image_gcs_uri) refUris.push(ch.image_gcs_uri);
+        }
+        if (bg.image_gcs_uri) refUris.push(bg.image_gcs_uri);
+
+        const castText = chars
+          .map((c) => `${c.name} (${c.age || ""}): ${c.visual_description || ""} Wardrobe: ${c.wardrobe || ""}`)
+          .join(" | ");
+        const prompt = [
+          "Photorealistic vertical 9:16 opening frame still for a quiet Japanese live-action TV drama (locked-off eye-level medium two-shot, zero text, zero subtitles, zero watermarks, mouths closed).",
+          refUris.length ? "Match the exact faces, hairstyles, outfits, and environment from the provided reference images." : "",
+          `Episode ${ep.ep_number} — ${ep.title || ep.slug}: ${ep.synopsis || ""}`,
+          bg.name ? `Location (${bg.name}): ${bg.setting_description || ""} Lighting: ${bg.lighting_mood || currentPitch.season_mood || ""}` : `Mood: ${currentPitch.season_mood || ""}`,
+          castText ? `Cast & Wardrobe: ${castText}` : "",
+        ].filter(Boolean).join("\n");
+
+        btn.disabled = true;
+        btn.textContent = "Rendering…";
+        openAgentConsole(false);
+        try {
+          const data = await streamPost(
+            "/api/ideation/generate-image/stream",
+            {
+              kind: "starting_frame",
+              season_id: currentPitch.season_id || `s${ideaSeasonNum.value}`,
+              item_id: `ep${String(ep.ep_number).padStart(2, "0")}_${ep.slug || "frame"}`,
+              prompt,
+              ref_gcs_uris: refUris,
+            },
+            handleAgentStreamEvent
+          );
+          ep.first_frame_gcs_uri = data.gcs_uri;
+          ep.first_frame_signed_url = data.signed_url;
+          thumbHost.replaceChildren(
+            el("img", {
+              src: data.signed_url,
+              alt: `Ep ${ep.ep_number} starting frame`,
+              style: "inline-size:92px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;margin-bottom:0.35rem;",
+            })
+          );
+          btn.textContent = "Regenerate Frame";
+        } catch (err) {
+          setAgentNodeStatus("art_director", "error");
+          setIdeaStatus(`Ep ${ep.ep_number} starting frame failed: ${err.message}`);
+          btn.textContent = "Retry Frame";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
       const tbl = el("table");
       const thead = el("thead");
       const hr = el("tr");
-      for (const h of ["Ep", "Title & Hook", "Synopsis", "Sample Line"]) hr.appendChild(el("th", {}, h));
+      for (const h of ["Ep", "Title & Hook", "Synopsis", "Sample Line", "Starting Frame"]) hr.appendChild(el("th", {}, h));
       thead.appendChild(hr);
       const tbody = el("tbody");
+      const epFrameTriggers = [];
       for (const ep of (currentPitch.episodes || [])) {
         const tr = el("tr");
         tr.appendChild(el("td", {}, String(ep.ep_number)));
@@ -3607,8 +4107,38 @@
         lineTd.appendChild(el("div", {}, ep.japanese_sample_line || ""));
         lineTd.appendChild(el("div", { class: "meta" }, ep.english_caption || ""));
         tr.appendChild(lineTd);
+
+        const frameTd = el("td", { style: "min-inline-size:125px;vertical-align:top;" });
+        const thumbHost = el("div");
+        if (ep.first_frame_signed_url) {
+          thumbHost.appendChild(
+            el("img", {
+              src: ep.first_frame_signed_url,
+              alt: `Ep ${ep.ep_number} starting frame`,
+              style: "inline-size:92px;aspect-ratio:9/16;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;margin-bottom:0.35rem;",
+            })
+          );
+        }
+        const frameBtn = el("button", { type: "button", class: "btn", style: "padding:0.3rem 0.55rem;font-size:11.5px;white-space:nowrap;" }, ep.first_frame_signed_url ? "Regenerate Frame" : "Generate Frame");
+        frameBtn.addEventListener("click", () => generateEpisodeStartingFrame(ep, frameBtn, thumbHost));
+        epFrameTriggers.push(() => generateEpisodeStartingFrame(ep, frameBtn, thumbHost));
+        frameTd.append(thumbHost, frameBtn);
+        tr.appendChild(frameTd);
+
         tbody.appendChild(tr);
       }
+      genAllFramesBtn.addEventListener("click", async () => {
+        genAllFramesBtn.disabled = true;
+        genAllFramesBtn.textContent = "Generating All Frames…";
+        try {
+          for (const runOne of epFrameTriggers) {
+            await runOne();
+          }
+        } finally {
+          genAllFramesBtn.disabled = false;
+          genAllFramesBtn.textContent = "Generate All Starting Frames";
+        }
+      });
       tbl.append(thead, tbody);
       epsPanel.appendChild(tbl);
       ideaWorkspace.appendChild(epsPanel);
@@ -3622,6 +4152,8 @@
         return;
       }
       ideaGenerateBtn.disabled = true;
+      if (ideaStopBtn) ideaStopBtn.hidden = false;
+      ideaAbortController = new AbortController();
       openAgentConsole(true);
       setIdeaStatus("Agent Factory running live — watch the Continuity Archivist, Showrunner, and Canon Checker below…");
       try {
@@ -3633,15 +4165,25 @@
             episode_count: Number(ideaEpCount.value) || 10,
             mood: ideaMood.value.trim(),
           },
-          handleAgentStreamEvent
+          handleAgentStreamEvent,
+          ideaAbortController.signal
         );
         currentPitch = data && data.pitch;
         if (!currentPitch) throw new Error("No season pitch returned");
         renderPitchWorkspace();
         setIdeaStatus(`Generated Season ${currentPitch.season_number}: ${currentPitch.title} in ${data.elapsed_s ?? ""}s. Generate character portraits / set stills or refine live below!`);
       } catch (err) {
-        setIdeaStatus(`Generation failed: ${err.message}`);
+        if (err.name === "AbortError") {
+          for (const node of document.querySelectorAll('#agent-pipeline .agent-node[data-status="running"]')) {
+            node.setAttribute("data-status", "warn");
+          }
+          setIdeaStatus("Generation stopped by user.");
+        } else {
+          setIdeaStatus(`Generation failed: ${err.message}`);
+        }
       } finally {
+        ideaAbortController = null;
+        if (ideaStopBtn) ideaStopBtn.hidden = true;
         ideaGenerateBtn.disabled = false;
       }
     });
@@ -4371,6 +4913,7 @@
 
     function applyAuthUI() {
       document.body.dataset.readonly = authState.is_admin ? "false" : "true";
+      if (viewAssetsBtn) viewAssetsBtn.hidden = !authState.is_admin;
       if (!authState.public_mode) {
         authControls.hidden = true;
         return;
@@ -4382,10 +4925,674 @@
       if (authState.is_admin) {
         ownerBadge.textContent = authState.email || "Owner";
       }
-      if (!authState.is_admin && !ideationView.hidden) {
+      if (!authState.is_admin && (!ideationView.hidden || (assetsView && !assetsView.hidden))) {
         setView("seasons");
       }
     }
+
+    // =========================================================================
+    // Assets Manager (BigQuery & GCS browser, viewer, delete & purge)
+    // =========================================================================
+    const assetsSeasonSelect = document.getElementById("assets-season-select");
+    const assetsEpisodeSelect = document.getElementById("assets-episode-select");
+    const assetsRefreshBtn = document.getElementById("assets-refresh-btn");
+    const assetsPurgeBtn = document.getElementById("assets-purge-btn");
+    const assetsStatusBanner = document.getElementById("assets-status-banner");
+    const assetsBucketBadge = document.getElementById("assets-bucket-badge");
+    const assetsGcsMeta = document.getElementById("assets-gcs-meta");
+    const assetsGcsContainer = document.getElementById("assets-gcs-container");
+    const assetsCategoryPills = document.getElementById("assets-category-pills");
+    const assetsSearchInput = document.getElementById("assets-search-input");
+    const assetsLayoutGridBtn = document.getElementById("assets-layout-grid-btn");
+    const assetsLayoutTableBtn = document.getElementById("assets-layout-table-btn");
+    const assetsSelectAllBtn = document.getElementById("assets-select-all-btn");
+    const assetsDeleteSelectedBtn = document.getElementById("assets-delete-selected-btn");
+    const assetsBqMeta = document.getElementById("assets-bq-meta");
+    const assetsBqTabs = document.getElementById("assets-bq-tabs");
+    const assetsBqContainer = document.getElementById("assets-bq-container");
+
+    const assetPreviewModal = document.getElementById("asset-preview-modal");
+    const assetPreviewTitle = document.getElementById("asset-preview-title");
+    const assetPreviewBadge = document.getElementById("asset-preview-badge");
+    const assetPreviewUri = document.getElementById("asset-preview-uri");
+    const assetPreviewStage = document.getElementById("asset-preview-stage");
+    const assetPreviewMeta = document.getElementById("asset-preview-meta");
+    const assetPreviewCopyBtn = document.getElementById("asset-preview-copy-btn");
+    const assetPreviewOpenLink = document.getElementById("asset-preview-open-link");
+    const assetPreviewDeleteBtn = document.getElementById("asset-preview-delete-btn");
+
+    const assetDeleteModal = document.getElementById("asset-delete-modal");
+    const assetDeleteDesc = document.getElementById("asset-delete-desc");
+    const assetDeleteList = document.getElementById("asset-delete-list");
+    const assetDeleteCleanBqWrap = document.getElementById("asset-delete-clean-bq-wrap");
+    const assetDeleteCleanBq = document.getElementById("asset-delete-clean-bq");
+    const assetDeleteError = document.getElementById("asset-delete-error");
+    const assetDeleteCancelBtn = document.getElementById("asset-delete-cancel-btn");
+    const assetDeleteConfirmBtn = document.getElementById("asset-delete-confirm-btn");
+
+    const assetPurgeModal = document.getElementById("asset-purge-modal");
+    const assetPurgeDesc = document.getElementById("asset-purge-desc");
+    const purgeOptIdeationWrap = document.getElementById("purge-opt-ideation-wrap");
+    const purgeIncludeSeasonWrap = document.getElementById("purge-include-season-wrap");
+    const purgeIncludeSeason = document.getElementById("purge-include-season");
+    const assetPurgeConfirmLabel = document.getElementById("asset-purge-confirm-label");
+    const assetPurgeConfirmInput = document.getElementById("asset-purge-confirm-input");
+    const assetPurgeError = document.getElementById("asset-purge-error");
+    const assetPurgeCancelBtn = document.getElementById("asset-purge-cancel-btn");
+    const assetPurgeConfirmBtn = document.getElementById("asset-purge-confirm-btn");
+
+    // Progressive-enhancement light-dismiss fallback for <dialog closedby="any"> (Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const isOutsideDialog = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dlg.addEventListener("pointerdown", (e) => { pressedOutside = isOutsideDialog(e, dlg); });
+        dlg.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutsideDialog(e, dlg)) dlg.close();
+        });
+      }
+    }
+
+    let assetScopesData = null;
+    let assetSnapshot = null;
+    let activeAssetCategory = "all";
+    let activeAssetLayout = "grid";
+    let activeBqTable = "";
+    const selectedGcsUris = new Set();
+    let pendingDeletePayload = null;
+    let currentPreviewAsset = null;
+
+    function formatBytes(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let idx = 0;
+      let val = n;
+      while (val >= 1024 && idx < units.length - 1) {
+        val /= 1024;
+        idx += 1;
+      }
+      return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+    }
+
+    function showAssetsBanner(msg, isError = false) {
+      assetsStatusBanner.hidden = false;
+      assetsStatusBanner.textContent = msg;
+      assetsStatusBanner.style.borderColor = isError ? "var(--danger)" : "var(--border)";
+      assetsStatusBanner.style.color = isError ? "var(--danger)" : "var(--text)";
+    }
+
+    async function loadAssetScopes(preserveSelection = false) {
+      const prevSeason = preserveSelection ? assetsSeasonSelect.value : "";
+      const prevEp = preserveSelection ? assetsEpisodeSelect.value : "";
+      try {
+        const res = await fetch("/api/assets/scopes");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        assetScopesData = data;
+        if (data.bucket) assetsBucketBadge.textContent = `gs://${data.bucket} · ${data.dataset || ""}`;
+
+        assetsSeasonSelect.replaceChildren();
+        if (!data.seasons || !data.seasons.length) {
+          assetsSeasonSelect.appendChild(el("option", { value: "" }, "No seasons found"));
+          assetsPurgeBtn.disabled = true;
+          return;
+        }
+        for (const s of data.seasons) {
+          const label = `${s.season_id.toUpperCase()} — ${s.title}${s.status ? ` (${s.status})` : ""}`;
+          assetsSeasonSelect.appendChild(el("option", { value: s.season_id }, label));
+        }
+        if (prevSeason && data.seasons.some((s) => s.season_id === prevSeason)) {
+          assetsSeasonSelect.value = prevSeason;
+        }
+        populateAssetEpisodeSelect(prevEp);
+        await loadScopedAssets();
+      } catch (err) {
+        showAssetsBanner(`Failed to load seasons/episodes: ${err.message}`, true);
+      }
+    }
+
+    function populateAssetEpisodeSelect(preferredEp = "") {
+      const sid = assetsSeasonSelect.value;
+      assetsEpisodeSelect.replaceChildren();
+      assetsEpisodeSelect.appendChild(el("option", { value: "" }, "All Episodes (Entire Season)"));
+      const eps = (assetScopesData?.episodes || []).filter((e) => e.season_id === sid);
+      for (const ep of eps) {
+        const epNum = ep.episode_number != null ? `Ep ${String(ep.episode_number).padStart(2, "0")}` : ep.episode_id;
+        const label = `${ep.episode_id} · ${epNum} — ${ep.title} [${ep.status || "DRAFT"}]`;
+        assetsEpisodeSelect.appendChild(el("option", { value: ep.episode_id }, label));
+      }
+      if (preferredEp && eps.some((e) => e.episode_id === preferredEp)) {
+        assetsEpisodeSelect.value = preferredEp;
+      }
+    }
+
+    async function loadScopedAssets() {
+      const sid = assetsSeasonSelect.value;
+      const eid = assetsEpisodeSelect.value;
+      if (!sid && !eid) return;
+      assetsPurgeBtn.disabled = false;
+      selectedGcsUris.clear();
+      updateSelectedDeleteBtn();
+      assetsGcsContainer.replaceChildren(el("div", { class: "empty" }, "Loading GCS & BigQuery assets…"));
+      assetsBqContainer.replaceChildren(el("div", { class: "empty" }, "Loading BigQuery records…"));
+      try {
+        const qs = new URLSearchParams();
+        if (sid) qs.set("season_id", sid);
+        if (eid) qs.set("episode_id", eid);
+        const res = await fetch(`/api/assets?${qs.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        assetSnapshot = data;
+        activeAssetCategory = "all";
+        const firstNonEmpty = (data.bq_tables || []).find((t) => t.count > 0);
+        activeBqTable = firstNonEmpty ? firstNonEmpty.table : (data.bq_tables?.[0]?.table || "");
+        renderAssetsSnapshot();
+      } catch (err) {
+        showAssetsBanner(`Failed to load assets: ${err.message}`, true);
+        assetsGcsContainer.replaceChildren(el("div", { class: "empty" }, `Error: ${err.message}`));
+      }
+    }
+
+    function getFilteredGcsAssets() {
+      const items = assetSnapshot?.gcs_assets || [];
+      const q = (assetsSearchInput.value || "").trim().toLowerCase();
+      return items.filter((a) => {
+        if (activeAssetCategory !== "all" && a.category !== activeAssetCategory) return false;
+        if (q && !a.blob_path.toLowerCase().includes(q) && !a.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function updateSelectedDeleteBtn() {
+      const n = selectedGcsUris.size;
+      assetsDeleteSelectedBtn.hidden = n === 0;
+      assetsDeleteSelectedBtn.textContent = `Delete Selected (${n})`;
+    }
+
+    function renderAssetsSnapshot() {
+      if (!assetSnapshot) return;
+      const sum = assetSnapshot.summary || {};
+      const scopeLabel = assetSnapshot.scope?.episode_id || (assetSnapshot.scope?.season_id || "").toUpperCase();
+      assetsGcsMeta.textContent = `${scopeLabel}: ${sum.gcs_count || 0} GCS file(s) · ${formatBytes(sum.gcs_total_bytes)} total`;
+      assetsBqMeta.textContent = `${scopeLabel}: ${sum.bq_total_rows || 0} BigQuery row(s) across ${(assetSnapshot.bq_tables || []).length} tables`;
+
+      // Category pills
+      assetsCategoryPills.replaceChildren();
+      const catCounts = sum.category_counts || {};
+      const cats = [["all", sum.gcs_count || 0], ...Object.entries(catCounts).sort((a, b) => a[0].localeCompare(b[0]))];
+      for (const [cat, count] of cats) {
+        const btn = el("button", {
+          type: "button",
+          class: "tab",
+          "aria-pressed": activeAssetCategory === cat ? "true" : "false",
+        }, `${cat} (${count})`);
+        btn.addEventListener("click", () => {
+          activeAssetCategory = cat;
+          renderAssetsSnapshot();
+        });
+        assetsCategoryPills.appendChild(btn);
+      }
+
+      renderGcsAssetsList();
+      renderBqTablesPanel();
+    }
+
+    function renderGcsAssetsList() {
+      const items = getFilteredGcsAssets();
+      assetsGcsContainer.replaceChildren();
+      if (!items.length) {
+        assetsGcsContainer.appendChild(el("div", { class: "empty" }, "No GCS assets match the current scope/filter."));
+        return;
+      }
+
+      if (activeAssetLayout === "grid") {
+        const grid = el("div", { class: "assets-grid" });
+        for (const item of items) {
+          const isSel = selectedGcsUris.has(item.gcs_uri);
+          const card = el("div", { class: `asset-card${isSel ? " selected" : ""}` });
+
+          const thumb = el("div", { class: "asset-thumb", title: "Click to preview" });
+          if (item.media_type === "image") {
+            thumb.appendChild(el("img", { src: item.url, alt: item.name, loading: "lazy" }));
+          } else {
+            const icon = item.media_type === "video" ? "🎬 VIDEO"
+              : item.media_type === "audio" ? "🎵 AUDIO"
+              : item.media_type === "json" ? "{ } JSON"
+              : item.media_type === "text" ? "📄 TEXT / SRT"
+              : "📦 FILE";
+            thumb.appendChild(el("div", { class: "asset-thumb-placeholder" }, icon));
+          }
+          thumb.addEventListener("click", () => openGcsPreview(item));
+          card.appendChild(thumb);
+
+          const head = el("div", { class: "ep-row" });
+          const cb = el("input", {
+            type: "checkbox",
+            class: "admin-only",
+            "aria-label": `Select ${item.name}`,
+          });
+          cb.checked = isSel;
+          cb.addEventListener("change", () => {
+            if (cb.checked) selectedGcsUris.add(item.gcs_uri);
+            else selectedGcsUris.delete(item.gcs_uri);
+            card.classList.toggle("selected", cb.checked);
+            updateSelectedDeleteBtn();
+          });
+          const badges = el("div", { class: "chips", style: "margin:0;" });
+          badges.appendChild(el("span", { class: "badge" }, item.category));
+          if (item.in_bq_assets) badges.appendChild(el("span", { class: "badge locked" }, "BQ"));
+          head.append(cb, badges);
+          card.appendChild(head);
+
+          card.appendChild(el("div", { class: "asset-name", title: item.name }, item.name));
+          card.appendChild(el("div", { class: "asset-path", title: item.blob_path }, item.blob_path));
+          card.appendChild(el("div", { class: "meta" }, `${formatBytes(item.size_bytes)}${item.updated_at ? ` · ${item.updated_at.slice(0, 10)}` : ""}`));
+
+          const act = el("div", { class: "asset-card-actions" });
+          const viewBtn = el("button", { type: "button", class: "btn" }, "View");
+          viewBtn.addEventListener("click", () => openGcsPreview(item));
+          const delBtn = el("button", { type: "button", class: "btn danger admin-only" }, "Delete");
+          delBtn.addEventListener("click", () => openDeleteModal({ gcs_uris: [item.gcs_uri] }));
+          act.append(viewBtn, delBtn);
+          card.appendChild(act);
+
+          grid.appendChild(card);
+        }
+        assetsGcsContainer.appendChild(grid);
+        return;
+      }
+
+      // Table layout (responsive scrollable region with sticky header)
+      const wrap = el("div", {
+        class: "assets-table-wrapper",
+        tabindex: "0",
+        role: "region",
+        "aria-label": "GCS bucket assets table",
+      });
+      const tbl = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const h of ["", "Name", "Category", "Type", "Size", "Updated", "GCS Path", "Actions"]) {
+        hr.appendChild(el("th", { scope: "col" }, h));
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+
+      const tbody = el("tbody");
+      for (const item of items) {
+        const tr = el("tr");
+        const cbCell = el("td");
+        const cb = el("input", { type: "checkbox", class: "admin-only", "aria-label": `Select ${item.name}` });
+        cb.checked = selectedGcsUris.has(item.gcs_uri);
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedGcsUris.add(item.gcs_uri);
+          else selectedGcsUris.delete(item.gcs_uri);
+          updateSelectedDeleteBtn();
+        });
+        cbCell.appendChild(cb);
+        tr.appendChild(cbCell);
+
+        tr.appendChild(el("th", { scope: "row", style: "font-weight:600;" }, item.name));
+        tr.appendChild(el("td", {}, el("span", { class: "badge" }, item.category)));
+        tr.appendChild(el("td", {}, item.media_type));
+        tr.appendChild(el("td", { style: "white-space:nowrap;" }, formatBytes(item.size_bytes)));
+        tr.appendChild(el("td", { style: "white-space:nowrap;" }, item.updated_at ? item.updated_at.slice(0, 16).replace("T", " ") : "—"));
+        tr.appendChild(el("td", { class: "mono-cell", title: item.gcs_uri }, item.blob_path));
+
+        const actCell = el("td", { style: "white-space:nowrap;" });
+        const viewBtn = el("button", { type: "button", class: "btn", style: "margin-inline-end:0.35rem;" }, "View");
+        viewBtn.addEventListener("click", () => openGcsPreview(item));
+        const delBtn = el("button", { type: "button", class: "btn danger admin-only" }, "Delete");
+        delBtn.addEventListener("click", () => openDeleteModal({ gcs_uris: [item.gcs_uri] }));
+        actCell.append(viewBtn, delBtn);
+        tr.appendChild(actCell);
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      assetsGcsContainer.appendChild(wrap);
+    }
+
+    function renderBqTablesPanel() {
+      const tables = assetSnapshot?.bq_tables || [];
+      assetsBqTabs.replaceChildren();
+      assetsBqContainer.replaceChildren();
+
+      for (const tbl of tables) {
+        const btn = el("button", {
+          type: "button",
+          class: "tab",
+          "aria-pressed": activeBqTable === tbl.table ? "true" : "false",
+        }, `${tbl.table} (${tbl.count})`);
+        btn.addEventListener("click", () => {
+          activeBqTable = tbl.table;
+          renderBqTablesPanel();
+        });
+        assetsBqTabs.appendChild(btn);
+      }
+
+      const active = tables.find((t) => t.table === activeBqTable);
+      if (!active || !active.rows.length) {
+        assetsBqContainer.appendChild(el("div", { class: "empty" }, `No rows in BigQuery table "${activeBqTable || "—"}" for this scope.`));
+        return;
+      }
+
+      const PREFERRED_COLS = {
+        seasons: ["season_id", "season_number", "title", "status", "episode_count", "cover_gcs_uri"],
+        characters: ["character_id", "name", "age", "voice_profile", "portrait_gcs_uri"],
+        episodes: ["episode_id", "episode_number", "title", "status", "shot_count", "final_gcs_uri", "source_json"],
+        shots: ["episode_id", "shot_number", "speaker", "line", "caption", "mute"],
+        assets: ["asset_id", "kind", "episode_id", "character", "bytes", "gcs_uri"],
+        qa_runs: ["run_id", "episode_id", "shot_number", "review_type", "decision", "score_out_of_10", "created_at"],
+        video_eval_runs: ["run_id", "entity_id", "shot_number", "mode", "verdict", "overall_score_0_10", "video_gcs_uri"],
+      };
+      const sampleKeys = Object.keys(active.rows[0] || {});
+      const cols = (PREFERRED_COLS[active.table] || sampleKeys.slice(0, 6)).filter((c) => sampleKeys.includes(c));
+
+      const wrap = el("div", {
+        class: "assets-table-wrapper",
+        tabindex: "0",
+        role: "region",
+        "aria-label": `BigQuery ${active.table} rows`,
+      });
+      const tableEl = el("table");
+      const thead = el("thead");
+      const hr = el("tr");
+      for (const c of cols) hr.appendChild(el("th", { scope: "col" }, c));
+      hr.appendChild(el("th", { scope: "col" }, "Actions"));
+      thead.appendChild(hr);
+      tableEl.appendChild(thead);
+
+      const tbody = el("tbody");
+      for (const row of active.rows) {
+        const tr = el("tr");
+        cols.forEach((c, idx) => {
+          const raw = row[c];
+          const text = raw === null || raw === undefined ? "—"
+            : typeof raw === "object" ? JSON.stringify(raw)
+            : String(raw);
+          const cell = el(idx === 0 ? "th" : "td", {
+            class: c.includes("uri") || c.includes("id") || c.includes("json") ? "mono-cell" : "",
+            title: text,
+            ...(idx === 0 ? { scope: "row" } : {}),
+          }, text.length > 90 ? `${text.slice(0, 87)}…` : text);
+          tr.appendChild(cell);
+        });
+
+        const actCell = el("td", { style: "white-space:nowrap;" });
+        const viewBtn = el("button", { type: "button", class: "btn", style: "margin-inline-end:0.35rem;" }, "View");
+        viewBtn.addEventListener("click", () => openBqRowPreview(active.table, row));
+        const keysObj = {};
+        for (const kc of active.key_columns || []) keysObj[kc] = row[kc];
+        const delBtn = el("button", { type: "button", class: "btn danger admin-only" }, "Delete");
+        delBtn.addEventListener("click", () => openDeleteModal({ bq_deletes: [{ table: active.table, keys: keysObj }] }));
+        actCell.append(viewBtn, delBtn);
+        tr.appendChild(actCell);
+        tbody.appendChild(tr);
+      }
+      tableEl.appendChild(tbody);
+      wrap.appendChild(tableEl);
+      assetsBqContainer.appendChild(wrap);
+    }
+
+    async function openGcsPreview(item) {
+      currentPreviewAsset = item;
+      assetPreviewTitle.textContent = item.name;
+      assetPreviewBadge.textContent = `${item.category} · ${item.media_type}`;
+      assetPreviewUri.textContent = item.gcs_uri;
+      assetPreviewMeta.textContent = `Size: ${formatBytes(item.size_bytes)} · MIME: ${item.content_type}${item.updated_at ? ` · Updated: ${item.updated_at}` : ""}`;
+      assetPreviewOpenLink.href = item.url;
+      assetPreviewOpenLink.hidden = false;
+      assetPreviewDeleteBtn.hidden = !authState.is_admin;
+      assetPreviewStage.replaceChildren();
+
+      if (item.media_type === "image") {
+        assetPreviewStage.appendChild(el("img", { src: item.url, alt: item.name }));
+      } else if (item.media_type === "video") {
+        assetPreviewStage.appendChild(el("video", { src: item.url, controls: "", playsinline: "" }));
+      } else if (item.media_type === "audio") {
+        assetPreviewStage.appendChild(el("audio", { src: item.url, controls: "", style: "inline-size:100%;" }));
+      } else if (item.media_type === "json" || item.media_type === "text") {
+        const pre = el("pre", {}, "Loading file contents…");
+        assetPreviewStage.appendChild(pre);
+        assetPreviewModal.showModal();
+        try {
+          const r = await fetch(item.url);
+          const txt = await r.text();
+          if (item.media_type === "json") {
+            try {
+              pre.textContent = JSON.stringify(JSON.parse(txt), null, 2);
+            } catch {
+              pre.textContent = txt;
+            }
+          } else {
+            pre.textContent = txt;
+          }
+        } catch (err) {
+          pre.textContent = `Failed to load file: ${err.message}`;
+        }
+        return;
+      } else {
+        assetPreviewStage.appendChild(el("div", { class: "meta" }, "Binary file — use Open Raw to download."));
+      }
+      assetPreviewModal.showModal();
+    }
+
+    function openBqRowPreview(tableName, row) {
+      currentPreviewAsset = null;
+      assetPreviewTitle.textContent = `BigQuery · ${tableName}`;
+      assetPreviewBadge.textContent = "BigQuery Row";
+      const gcsUri = row.gcs_uri || row.final_gcs_uri || row.portrait_gcs_uri || row.first_frame_gcs_uri || row.cover_gcs_uri || row.video_gcs_uri || "";
+      assetPreviewUri.textContent = gcsUri || `${assetScopesData?.dataset || "shuden_stories"}.${tableName}`;
+      assetPreviewMeta.textContent = `Table: ${tableName}`;
+      assetPreviewOpenLink.hidden = !gcsUri;
+      if (gcsUri && gcsUri.startsWith("gs://")) {
+        assetPreviewOpenLink.href = `/api/media?uri=${encodeURIComponent(gcsUri)}`;
+      }
+      assetPreviewDeleteBtn.hidden = true;
+      assetPreviewStage.replaceChildren(el("pre", {}, JSON.stringify(row, null, 2)));
+      assetPreviewModal.showModal();
+    }
+
+    assetPreviewModal.addEventListener("close", () => {
+      // Stop any playing media when preview modal closes
+      for (const m of assetPreviewStage.querySelectorAll("video, audio")) {
+        try { m.pause(); } catch {}
+      }
+      assetPreviewModal.returnValue = "";
+    });
+
+    assetPreviewCopyBtn.addEventListener("click", async () => {
+      const txt = assetPreviewUri.textContent || "";
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        assetPreviewCopyBtn.textContent = "Copied!";
+        setTimeout(() => { assetPreviewCopyBtn.textContent = "Copy URI"; }, 1400);
+      } catch {}
+    });
+
+    assetPreviewDeleteBtn.addEventListener("click", () => {
+      if (!currentPreviewAsset) return;
+      const uri = currentPreviewAsset.gcs_uri;
+      assetPreviewModal.close();
+      openDeleteModal({ gcs_uris: [uri] });
+    });
+
+    function openDeleteModal({ gcs_uris = [], bq_deletes = [] }) {
+      pendingDeletePayload = { gcs_uris, bq_deletes };
+      assetDeleteError.hidden = true;
+      assetDeleteError.textContent = "";
+      assetDeleteConfirmBtn.disabled = false;
+      assetDeleteConfirmBtn.textContent = "Delete Permanently";
+
+      const lines = [];
+      for (const u of gcs_uris) lines.push(`GCS  ${u}`);
+      for (const b of bq_deletes) lines.push(`BQ   ${b.table} ${JSON.stringify(b.keys)}`);
+      assetDeleteDesc.textContent = `You are about to permanently delete ${lines.length} item(s). This cannot be undone.`;
+      assetDeleteList.textContent = lines.join("\n");
+      assetDeleteCleanBqWrap.hidden = gcs_uris.length === 0;
+      assetDeleteModal.showModal();
+    }
+
+    assetDeleteCancelBtn.addEventListener("click", () => assetDeleteModal.close());
+    assetDeleteModal.addEventListener("close", () => { assetDeleteModal.returnValue = ""; });
+
+    assetDeleteConfirmBtn.addEventListener("click", async () => {
+      if (!pendingDeletePayload) return;
+      assetDeleteConfirmBtn.disabled = true;
+      assetDeleteConfirmBtn.textContent = "Deleting…";
+      assetDeleteError.hidden = true;
+      try {
+        const res = await fetch("/api/assets/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            gcs_uris: pendingDeletePayload.gcs_uris,
+            bq_deletes: pendingDeletePayload.bq_deletes,
+            clean_bq_refs: assetDeleteCleanBq.checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        assetDeleteModal.close();
+        const errNote = data.errors && data.errors.length ? ` (${data.errors.length} warning(s): ${data.errors[0]})` : "";
+        showAssetsBanner(
+          `Deleted ${data.deleted_gcs_count || 0} GCS object(s) and ${(data.deleted_bq || []).length} BigQuery update(s).${errNote}`,
+          Boolean(data.errors && data.errors.length)
+        );
+        await loadScopedAssets();
+      } catch (err) {
+        assetDeleteError.hidden = false;
+        assetDeleteError.textContent = `Delete failed: ${err.message}`;
+        assetDeleteConfirmBtn.disabled = false;
+        assetDeleteConfirmBtn.textContent = "Delete Permanently";
+      }
+    });
+
+    function openPurgeModal() {
+      const sid = assetsSeasonSelect.value;
+      const eid = assetsEpisodeSelect.value;
+      const targetKey = eid || sid;
+      if (!targetKey) return;
+
+      const isEpisode = Boolean(eid);
+      purgeOptIdeationWrap.hidden = isEpisode;
+      const defaultRadio = assetPurgeModal.querySelector(
+        isEpisode ? 'input[name="purge-target"][value="gcs_only"]' : 'input[name="purge-target"][value="ideation_only"]'
+      );
+      if (defaultRadio) defaultRadio.checked = true;
+      purgeIncludeSeason.checked = false;
+      updatePurgeSeasonRowVisibility();
+
+      const sum = assetSnapshot?.summary || {};
+      assetPurgeDesc.textContent = `Scope: ${isEpisode ? `Episode ${eid}` : `Season ${sid.toUpperCase()}`} (${sum.gcs_count || 0} GCS files, ${sum.bq_total_rows || 0} BigQuery rows).`;
+      assetPurgeConfirmLabel.textContent = `Type "${targetKey}" to confirm purge`;
+      assetPurgeConfirmInput.value = "";
+      assetPurgeConfirmInput.placeholder = targetKey;
+      assetPurgeConfirmBtn.disabled = true;
+      assetPurgeConfirmBtn.textContent = "Purge Permanently";
+      assetPurgeError.hidden = true;
+      assetPurgeModal.showModal();
+    }
+
+    function updatePurgeSeasonRowVisibility() {
+      const isEpisode = Boolean(assetsEpisodeSelect.value);
+      const checked = assetPurgeModal.querySelector('input[name="purge-target"]:checked')?.value || "all";
+      purgeIncludeSeasonWrap.hidden = isEpisode || !(checked === "bq_only" || checked === "all");
+    }
+
+    for (const r of assetPurgeModal.querySelectorAll('input[name="purge-target"]')) {
+      r.addEventListener("change", updatePurgeSeasonRowVisibility);
+    }
+
+    assetPurgeConfirmInput.addEventListener("input", () => {
+      const expected = assetsEpisodeSelect.value || assetsSeasonSelect.value;
+      assetPurgeConfirmBtn.disabled = assetPurgeConfirmInput.value.trim() !== expected;
+    });
+
+    assetPurgeCancelBtn.addEventListener("click", () => assetPurgeModal.close());
+    assetPurgeModal.addEventListener("close", () => { assetPurgeModal.returnValue = ""; });
+
+    assetPurgeConfirmBtn.addEventListener("click", async () => {
+      const sid = assetsSeasonSelect.value;
+      const eid = assetsEpisodeSelect.value || null;
+      const target = assetPurgeModal.querySelector('input[name="purge-target"]:checked')?.value || "all";
+      assetPurgeConfirmBtn.disabled = true;
+      assetPurgeConfirmBtn.textContent = "Purging…";
+      assetPurgeError.hidden = true;
+      try {
+        const res = await fetch("/api/assets/purge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            season_id: sid,
+            episode_id: eid,
+            target,
+            include_season_row: purgeIncludeSeason.checked,
+            confirm_text: assetPurgeConfirmInput.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        assetPurgeModal.close();
+        const bqSummary = Object.entries(data.deleted_bq || {}).map(([t, c]) => `${t}:${c}`).join(", ") || "none";
+        const errNote = data.errors && data.errors.length ? ` · Warnings: ${data.errors.join("; ")}` : "";
+        showAssetsBanner(
+          `Purged (${target}) — ${data.deleted_gcs_count || 0} GCS object(s), BigQuery rows: ${bqSummary}.${errNote}`,
+          Boolean(data.errors && data.errors.length)
+        );
+        await loadAssetScopes(true);
+      } catch (err) {
+        assetPurgeError.hidden = false;
+        assetPurgeError.textContent = `Purge failed: ${err.message}`;
+        assetPurgeConfirmBtn.disabled = false;
+        assetPurgeConfirmBtn.textContent = "Purge Permanently";
+      }
+    });
+
+    assetsSeasonSelect.addEventListener("change", () => {
+      populateAssetEpisodeSelect("");
+      loadScopedAssets();
+    });
+    assetsEpisodeSelect.addEventListener("change", () => loadScopedAssets());
+    assetsRefreshBtn.addEventListener("click", () => loadScopedAssets());
+    assetsPurgeBtn.addEventListener("click", () => openPurgeModal());
+    assetsSearchInput.addEventListener("input", () => renderGcsAssetsList());
+
+    assetsLayoutGridBtn.addEventListener("click", () => {
+      activeAssetLayout = "grid";
+      assetsLayoutGridBtn.setAttribute("aria-pressed", "true");
+      assetsLayoutTableBtn.setAttribute("aria-pressed", "false");
+      renderGcsAssetsList();
+    });
+    assetsLayoutTableBtn.addEventListener("click", () => {
+      activeAssetLayout = "table";
+      assetsLayoutGridBtn.setAttribute("aria-pressed", "false");
+      assetsLayoutTableBtn.setAttribute("aria-pressed", "true");
+      renderGcsAssetsList();
+    });
+
+    assetsSelectAllBtn.addEventListener("click", () => {
+      const visible = getFilteredGcsAssets();
+      const allSelected = visible.length > 0 && visible.every((a) => selectedGcsUris.has(a.gcs_uri));
+      if (allSelected) {
+        for (const a of visible) selectedGcsUris.delete(a.gcs_uri);
+      } else {
+        for (const a of visible) selectedGcsUris.add(a.gcs_uri);
+      }
+      updateSelectedDeleteBtn();
+      renderGcsAssetsList();
+    });
+
+    assetsDeleteSelectedBtn.addEventListener("click", () => {
+      if (!selectedGcsUris.size) return;
+      openDeleteModal({ gcs_uris: Array.from(selectedGcsUris) });
+    });
 
     async function handleGoogleCredentialResponse(resp) {
       ownerAuthMsg.hidden = false;

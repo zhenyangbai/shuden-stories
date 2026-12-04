@@ -40,13 +40,17 @@ from services import (
     GCS_BUCKET,
     PROJECT_ID,
     apply_gate_decision,
+    delete_assets,
     get_bq_episode_spec,
     get_episode_detail,
     get_eval_run_detail,
+    list_asset_scopes,
     list_bq_episode_specs,
     list_episodes,
     list_eval_runs,
+    list_scoped_assets,
     list_seasons_showcase,
+    purge_scoped_assets,
     submit_video_eval,
     submit_video_eval_stream,
 )
@@ -76,10 +80,11 @@ class RefinePitchRequest(BaseModel):
 
 
 class ConceptImageRequest(BaseModel):
-    kind: Literal["character", "background"]
+    kind: Literal["character", "background", "starting_frame"]
     season_id: str = Field(..., min_length=1, max_length=32)
     item_id: str = Field(..., min_length=1, max_length=64)
-    prompt: str = Field(..., min_length=5, max_length=3000)
+    prompt: str = Field(..., min_length=5, max_length=5000)
+    ref_gcs_uris: list[str] = Field(default_factory=list)
 
 
 class SavePitchRequest(BaseModel):
@@ -115,6 +120,26 @@ class ProductionRunRequest(BaseModel):
 
 class GoogleSignInRequest(BaseModel):
     credential: str = Field(..., min_length=20)
+
+
+class BqDeleteItem(BaseModel):
+    table: str = Field(..., min_length=1, max_length=64)
+    keys: dict[str, Any]
+
+
+class AssetDeleteRequest(BaseModel):
+    gcs_uris: list[str] = Field(default_factory=list)
+    bq_deletes: list[BqDeleteItem] = Field(default_factory=list)
+    clean_bq_refs: bool = Field(default=True)
+
+
+class AssetPurgeRequest(BaseModel):
+    season_id: str = Field(..., min_length=1, max_length=32)
+    episode_id: str | None = Field(default=None, max_length=120)
+    target: Literal["gcs_only", "bq_only", "all", "ideation_only"] = "all"
+    categories: list[str] | None = Field(default=None)
+    include_season_row: bool = Field(default=False)
+    confirm_text: str = Field(..., min_length=1, max_length=120)
 
 
 @app.get("/api/auth/status")
@@ -456,6 +481,7 @@ def api_ideation_image_stream(
             season_id=payload.season_id,
             item_id=payload.item_id,
             prompt=payload.prompt,
+            ref_gcs_uris=payload.ref_gcs_uris,
         )
     )
 
@@ -551,11 +577,11 @@ def api_production_spec_preview(episode_json: str = Query(..., min_length=2, max
 
     import sys
 
-    repo_root = pathlib.Path(__file__).resolve().parent.parent
-    pipeline_root = (repo_root / "pipeline").resolve()
-    agents_dir = repo_root / "agents"
-    for p in (str(repo_root), str(agents_dir)):
-        if p not in sys.path:
+    here = pathlib.Path(__file__).resolve().parent
+    repo_root = here.parent
+    pipeline_root = (here / "pipeline" if (here / "pipeline").exists() else repo_root / "pipeline").resolve()
+    for p in (str(here), str(here / "agents"), str(repo_root), str(repo_root / "agents")):
+        if pathlib.Path(p).exists() and p not in sys.path:
             sys.path.insert(0, p)
 
     target = pathlib.Path(episode_json)
@@ -631,10 +657,10 @@ def api_production_run_stream(
     """Stream the autonomous 4-shot + music -> FINAL_GATE production loop over SSE (owner-only)."""
     import sys
 
-    repo_root = pathlib.Path(__file__).resolve().parent.parent
-    agents_dir = repo_root / "agents"
-    for p in (str(repo_root), str(agents_dir)):
-        if p not in sys.path:
+    here = pathlib.Path(__file__).resolve().parent
+    repo_root = here.parent
+    for p in (str(here), str(here / "agents"), str(repo_root), str(repo_root / "agents")):
+        if pathlib.Path(p).exists() and p not in sys.path:
             sys.path.insert(0, p)
 
     from shuden_factory.production_loop import ProductionConfig, stream_episode_production
@@ -693,3 +719,70 @@ def api_production_run_stream(
             production_hub.finish_run(status=final_status)
 
     return _sse_response(_broadcast_gen())
+
+
+@app.get("/api/assets/scopes")
+def api_asset_scopes(_admin: str = Depends(require_admin)) -> dict[str, Any]:
+    """List available seasons and episodes for the Assets Manager tab (owner-only)."""
+    try:
+        return list_asset_scopes()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/assets")
+def api_list_assets(
+    season_id: str | None = Query(default=None, max_length=32),
+    episode_id: str | None = Query(default=None, max_length=120),
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """List all GCS objects and BigQuery records related to a season or episode (owner-only)."""
+    if not season_id and not episode_id:
+        raise HTTPException(status_code=400, detail="Provide season_id or episode_id.")
+    try:
+        return list_scoped_assets(season_id=season_id, episode_id=episode_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/assets/delete")
+def api_delete_assets(
+    payload: AssetDeleteRequest,
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Delete specific GCS objects and/or BigQuery rows (owner-only)."""
+    if not payload.gcs_uris and not payload.bq_deletes:
+        raise HTTPException(status_code=400, detail="Provide at least one gcs_uri or bq_delete item.")
+    try:
+        return delete_assets(
+            gcs_uris=payload.gcs_uris,
+            bq_deletes=[item.model_dump() for item in payload.bq_deletes],
+            clean_bq_refs=payload.clean_bq_refs,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/assets/purge")
+def api_purge_assets(
+    payload: AssetPurgeRequest,
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Purge all GCS objects and/or BigQuery rows for a season or episode (owner-only)."""
+    try:
+        return purge_scoped_assets(
+            season_id=payload.season_id,
+            episode_id=payload.episode_id,
+            target=payload.target,
+            categories=payload.categories,
+            include_season_row=payload.include_season_row,
+            confirm_text=payload.confirm_text,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc

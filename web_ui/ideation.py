@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import re
 import time
 from typing import Any, Iterator
@@ -82,9 +83,9 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
   "title": "English season title (e.g. The Night Ferry)",
   "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
   "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
-  "theme": "One-sentence thematic premise",
-  "arc_summary": "2-3 sentence emotional arc across the {episode_count} episodes",
-  "season_mood": "Time of year, weather, lighting, and colour palette",
+  "theme": "One crisp, evocative logline sentence in the style of 'Two strangers trapped side-by-side behind the same summer railway crossing barrier every afternoon.'",
+  "arc_summary": "2-3 warm narrative sentences introducing the setting, both leads by name, and their 10-episode emotional arc",
+  "season_mood": "Exactly 3 concise dot-separated evocative phrases matching the card style (e.g. 'Neon-soaked Hong Kong rain · Wooden double-decker tram · 1990s indie jazz-pop')",
   "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
   "characters": [
     {{
@@ -95,7 +96,7 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
       "visual_description": "Detailed photorealistic face, hair, expression, build",
       "wardrobe": "Consistent iconic outfit carried across the season",
       "voice_profile": "Soft/low/warm voice timbre for Gemini Omni",
-      "portrait_prompt": "Head-and-shoulders studio casting portrait prompt on light-grey seamless background, plain white tee, 85mm cinema lens, natural skin texture, no text"
+      "portrait_prompt": "Medium waist-up studio costume portrait on light-grey seamless background, wearing their exact season wardrobe (describe every garment, layer, colour, and accessory from wardrobe), 85mm cinema lens, natural skin texture, no text"
     }}
   ],
   "backgrounds": [
@@ -163,15 +164,33 @@ def generate_concept_image(
     season_id: str,
     item_id: str,
     prompt: str,
+    ref_gcs_uris: list[str] | None = None,
 ) -> dict[str, str]:
-    """Generate a character portrait (3:4) or background still (9:16) with Nano Banana 2.1 and store in GCS."""
+    """Generate a character portrait (3:4), background still (9:16), or episode starting frame (9:16) with Nano Banana 2.1 and store in GCS."""
     ratio = "3:4" if kind == "character" else "9:16"
     full_prompt = f"{HOUSE_LOOK}\n\n{prompt.strip()}"
+
+    gcs = storage.Client(project=PROJECT_ID)
+    contents: list[Any] = []
+    for uri in (ref_gcs_uris or [])[:4]:
+        if not uri or not uri.startswith("gs://"):
+            continue
+        rest = uri[5:]
+        if "/" not in rest:
+            continue
+        bkt_name, blob_name = rest.split("/", 1)
+        try:
+            ref_bytes = gcs.bucket(bkt_name).blob(blob_name).download_as_bytes()
+            mime = "image/jpeg" if blob_name.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            contents.append(types.Part.from_bytes(data=ref_bytes, mime_type=mime))
+        except Exception:
+            continue
+    contents.append(full_prompt)
 
     client = _genai_client()
     resp = client.models.generate_content(
         model=IMAGE_MODEL,
-        contents=[full_prompt],
+        contents=contents,
         config=types.GenerateContentConfig(
             response_modalities=["IMAGE"],
             image_config=types.ImageConfig(aspect_ratio=ratio),
@@ -188,7 +207,6 @@ def generate_concept_image(
     ts = int(time.time())
     blob_path = f"ideation/{safe_season}/{kind}_{safe_item}_{ts}.png"
 
-    gcs = storage.Client(project=PROJECT_ID)
     bucket = gcs.bucket(GCS_BUCKET)
     blob = bucket.blob(blob_path)
     blob.upload_from_string(img_bytes, content_type="image/png")
@@ -197,6 +215,84 @@ def generate_concept_image(
         "gcs_uri": f"gs://{GCS_BUCKET}/{blob_path}",
         "signed_url": _sign_blob_url(blob),
         "aspect_ratio": ratio,
+    }
+
+
+def generate_season_banner(pitch: dict[str, Any]) -> dict[str, str]:
+    """Generate a bespoke 16:9 widescreen season cover banner and upload to branding/<season_id>/season_banner_16x9.jpg."""
+    import io
+    from PIL import Image
+
+    season_id = _slugify(str(pitch.get("season_id") or "s7"))
+    characters = pitch.get("characters") or []
+    backgrounds = pitch.get("backgrounds") or []
+    bg = backgrounds[0] if backgrounds else {}
+
+    ref_uris: list[str] = []
+    if bg.get("image_gcs_uri"):
+        ref_uris.append(str(bg["image_gcs_uri"]))
+    for ch in characters[:3]:
+        if ch.get("image_gcs_uri"):
+            ref_uris.append(str(ch["image_gcs_uri"]))
+
+    cast_lines = "; ".join(
+        f"{c.get('name', '')} ({c.get('age', '')}): {c.get('visual_description', '')} Wardrobe: {c.get('wardrobe', '')}"
+        for c in characters[:3]
+    )
+    prompt = (
+        f"{HOUSE_LOOK}\n\n"
+        "Widescreen 16:9 cinema still cover banner for a quiet Japanese live-action micro-drama season "
+        "(zero text, zero titles, zero subtitles, zero watermarks). "
+        + ("Match the exact faces, hairstyles, outfits, and environment from the provided reference images. " if ref_uris else "")
+        + f"Season: {pitch.get('title', season_id)} — {pitch.get('theme', '')} {pitch.get('arc_summary', '')} "
+        + (f"Location ({bg.get('name', '')}): {bg.get('setting_description', '')} Lighting: {bg.get('lighting_mood', '')} " if bg else "")
+        + f"Mood: {pitch.get('season_mood', '')}. "
+        + (f"Cast & Wardrobe: {cast_lines}. " if cast_lines else "")
+        + "Compose as an intimate, cinematic 16:9 medium two-shot with both leads in natural, understated quiet chemistry "
+          "and atmospheric breathing room in the lower-left foreground for a card title overlay. Completely empty of extras."
+    )
+
+    gcs = storage.Client(project=PROJECT_ID)
+    contents: list[Any] = []
+    for uri in ref_uris[:4]:
+        if not uri.startswith("gs://") or "/" not in uri[5:]:
+            continue
+        bkt_name, blob_name = uri[5:].split("/", 1)
+        try:
+            ref_bytes = gcs.bucket(bkt_name).blob(blob_name).download_as_bytes()
+            mime = "image/jpeg" if blob_name.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            contents.append(types.Part.from_bytes(data=ref_bytes, mime_type=mime))
+        except Exception:
+            continue
+    contents.append(prompt)
+
+    client = _genai_client()
+    resp = client.models.generate_content(
+        model=IMAGE_MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            response_modalities=["IMAGE"],
+            image_config=types.ImageConfig(aspect_ratio="16:9"),
+        ),
+    )
+    img_bytes = next(
+        p.inline_data.data
+        for p in resp.candidates[0].content.parts
+        if getattr(p, "inline_data", None) and p.inline_data.data
+    )
+
+    im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=92, optimize=True)
+    jpg_bytes = buf.getvalue()
+
+    blob_path = f"branding/{season_id}/season_banner_16x9.jpg"
+    blob = gcs.bucket(GCS_BUCKET).blob(blob_path)
+    blob.upload_from_string(jpg_bytes, content_type="image/jpeg")
+    return {
+        "gcs_uri": f"gs://{GCS_BUCKET}/{blob_path}",
+        "signed_url": _sign_blob_url(blob),
+        "aspect_ratio": "16:9",
     }
 
 
@@ -211,7 +307,14 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
     leads = [str(c.get("name", "")).strip() for c in characters if c.get("name")]
 
     bg_by_id = {b.get("location_id"): b for b in backgrounds}
-    cover_uri = next((b.get("image_gcs_uri") for b in backgrounds if b.get("image_gcs_uri")), None)
+    cover_uri = pitch.get("banner_gcs_uri") or next((b.get("image_gcs_uri") for b in backgrounds if b.get("image_gcs_uri")), None)
+    if not pitch.get("banner_gcs_uri"):
+        try:
+            banner = generate_season_banner(pitch)
+            cover_uri = banner["gcs_uri"]
+            pitch["banner_gcs_uri"] = cover_uri
+        except Exception:
+            pass
 
     # 1. Upsert season
     season_sql = f"""
@@ -229,10 +332,13 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
         episode_count = @episode_count,
         status = 'IDEATION',
         cover_gcs_uri = COALESCE(@cover_gcs_uri, T.cover_gcs_uri),
+        theme = COALESCE(@theme, T.theme),
+        introduction = COALESCE(@introduction, T.introduction),
+        mood = COALESCE(@mood, T.mood),
         updated_at = CURRENT_TIMESTAMP()
     WHEN NOT MATCHED THEN
-      INSERT (season_id, season_number, pipeline_code, title, title_ja, tag_label, leads, episode_count, final_count, status, cover_gcs_uri, updated_at)
-      VALUES (@season_id, @season_number, @season_id, @title, @title_ja, @tag_label, @leads, @episode_count, 0, 'IDEATION', @cover_gcs_uri, CURRENT_TIMESTAMP())
+      INSERT (season_id, season_number, pipeline_code, title, title_ja, tag_label, leads, episode_count, final_count, status, cover_gcs_uri, theme, introduction, mood, updated_at)
+      VALUES (@season_id, @season_number, @season_id, @title, @title_ja, @tag_label, @leads, @episode_count, 0, 'IDEATION', @cover_gcs_uri, @theme, @introduction, @mood, CURRENT_TIMESTAMP())
     """
     bq.query(
         season_sql,
@@ -246,6 +352,9 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
                 bigquery.ArrayQueryParameter("leads", "STRING", leads),
                 bigquery.ScalarQueryParameter("episode_count", "INT64", len(episodes)),
                 bigquery.ScalarQueryParameter("cover_gcs_uri", "STRING", cover_uri),
+                bigquery.ScalarQueryParameter("theme", "STRING", pitch.get("theme") or None),
+                bigquery.ScalarQueryParameter("introduction", "STRING", pitch.get("arc_summary") or None),
+                bigquery.ScalarQueryParameter("mood", "STRING", pitch.get("season_mood") or None),
             ]
         ),
     ).result()
@@ -338,18 +447,112 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
                     bigquery.ScalarQueryParameter("music_prompt", "STRING", pitch.get("default_music", "")),
                     bigquery.ScalarQueryParameter("character_text", "STRING", char_blob),
                     bigquery.ScalarQueryParameter("style_text", "STRING", style_text),
-                    bigquery.ScalarQueryParameter("first_frame_gcs_uri", "STRING", bg.get("image_gcs_uri")),
+                    bigquery.ScalarQueryParameter("first_frame_gcs_uri", "STRING", ep.get("first_frame_gcs_uri") or bg.get("image_gcs_uri")),
                 ]
             ),
         ).result()
         saved_ep_ids.append(ep_id)
+
+        # Also export a runnable 4-shot episode JSON spec for the Autonomous Production Loop
+        ep_spec = _build_production_episode_spec(
+            ep_id=ep_id,
+            season_id=season_id,
+            ep_num=ep_num,
+            ep=ep,
+            pitch=pitch,
+            characters=characters,
+            bg=bg,
+            char_blob=char_blob,
+        )
+        _persist_episode_spec(ep_id, ep_spec)
 
     return {
         "season_id": season_id,
         "characters_saved": len(characters),
         "episodes_saved": len(saved_ep_ids),
         "episode_ids": saved_ep_ids,
+        "specs_exported": len(saved_ep_ids),
     }
+
+
+def _build_production_episode_spec(
+    *,
+    ep_id: str,
+    season_id: str,
+    ep_num: int,
+    ep: dict[str, Any],
+    pitch: dict[str, Any],
+    characters: list[dict[str, Any]],
+    bg: dict[str, Any],
+    char_blob: str,
+) -> dict[str, Any]:
+    """Build a 4-shot pipeline/episodes/<ep_id>.json spec ready for the Production Loop."""
+    lead_a = characters[0]["name"] if len(characters) > 0 and characters[0].get("name") else "Lead A"
+    lead_b = characters[1]["name"] if len(characters) > 1 and characters[1].get("name") else "Lead B"
+    setting = f"{bg.get('name', 'Station platform')} — {bg.get('setting_description', '')}".strip(" —")
+    mood = str(bg.get("lighting_mood") or pitch.get("season_mood") or "Warm Japanese indie drama lighting")
+    synopsis = str(ep.get("synopsis") or ep.get("title") or "")
+    jp_line = str(ep.get("japanese_sample_line") or "").strip()
+    en_cap = str(ep.get("english_caption") or "").strip()
+    base_frame = (
+        f"FIXED CAMERA: locked-off, eye-level medium two-shot in {setting}. {mood}. "
+        f"{char_blob} NOBODY ELSE in frame; no readable text, no signage, no watermarks."
+    )
+    shots = [
+        {
+            "prompt": f"{base_frame} Opening beat: {lead_a} and {lead_b} share a quiet moment as the episode begins — {synopsis}",
+            "audio": "Quiet environmental ambience and soft footsteps, natural room tone.",
+            "mute": True,
+        },
+        {
+            "prompt": f"{base_frame} {lead_a} glances over softly toward {lead_b}, a small unspoken shift in expression.",
+            "speaker": f"{lead_a} only" if jp_line else "",
+            "line": jp_line,
+            "caption": en_cap,
+            "audio": "Quiet natural Japanese dialogue over soft ambient room tone." if jp_line else "Quiet ambient room tone.",
+            "mute": not bool(jp_line),
+        },
+        {
+            "prompt": f"{base_frame} {lead_b} reacts with subtle warmth and quiet humour, holding the moment without rushing.",
+            "audio": "Soft ambient atmosphere, gentle distant transit hum. No voices.",
+            "mute": True,
+        },
+        {
+            "prompt": f"{base_frame} Closing lingering beat: both leads settle into the quiet warmth between them as light shifts softly.",
+            "audio": "Soft ambient atmosphere fading into the instrumental score. No voices.",
+            "mute": True,
+        },
+    ]
+    return {
+        "title": f"{pitch.get('title', season_id)} — Ep {ep_num}: {ep.get('title', ep_id)}",
+        "hook": str(ep.get("hook_text") or ""),
+        "corner_tag": str(pitch.get("tag_label") or ""),
+        "style": f"{HOUSE_LOOK} {mood}",
+        "character": char_blob,
+        "music": str(pitch.get("default_music") or ""),
+        "music_volume": 0.28,
+        "refs": f"refs_{season_id}e{ep_num:02d}",
+        "synopsis": synopsis,
+        "shots": shots,
+    }
+
+
+def _persist_episode_spec(ep_id: str, ep_spec: dict[str, Any]) -> None:
+    """Write episode JSON to local pipeline/episodes/ (if writable) and GCS episodes/."""
+    payload = json.dumps(ep_spec, indent=2, ensure_ascii=False)
+    try:
+        ep_dir = pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "episodes"
+        ep_dir.mkdir(parents=True, exist_ok=True)
+        (ep_dir / f"{ep_id}.json").write_text(payload, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        client = storage.Client(project=PROJECT_ID)
+        client.bucket(GCS_BUCKET).blob(f"episodes/{ep_id}.json").upload_from_string(
+            payload, content_type="application/json"
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _existing_canon_snapshot() -> tuple[str, list[str], list[str]]:
@@ -480,9 +683,9 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
   "title": "English season title (e.g. The Night Ferry)",
   "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
   "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
-  "theme": "One-sentence thematic premise",
-  "arc_summary": "2-3 sentence emotional arc across the {episode_count} episodes",
-  "season_mood": "Time of year, weather, lighting, and colour palette",
+  "theme": "One crisp, evocative logline sentence in the style of 'Two strangers trapped side-by-side behind the same summer railway crossing barrier every afternoon.'",
+  "arc_summary": "2-3 warm narrative sentences introducing the setting, both leads by name, and their 10-episode emotional arc",
+  "season_mood": "Exactly 3 concise dot-separated evocative phrases matching the card style (e.g. 'Neon-soaked Hong Kong rain · Wooden double-decker tram · 1990s indie jazz-pop')",
   "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
   "characters": [
     {{
@@ -493,7 +696,7 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
       "visual_description": "Detailed photorealistic face, hair, expression, build",
       "wardrobe": "Consistent iconic outfit carried across the season",
       "voice_profile": "Soft/low/warm voice timbre for Gemini Omni",
-      "portrait_prompt": "Head-and-shoulders studio casting portrait prompt on light-grey seamless background, plain white tee, 85mm cinema lens, natural skin texture, no text"
+      "portrait_prompt": "Medium waist-up studio costume portrait on light-grey seamless background, wearing their exact season wardrobe (describe every garment, layer, colour, and accessory from wardrobe), 85mm cinema lens, natural skin texture, no text"
     }}
   ],
   "backgrounds": [
@@ -729,6 +932,7 @@ def stream_concept_image(
     season_id: str,
     item_id: str,
     prompt: str,
+    ref_gcs_uris: list[str] | None = None,
 ) -> Iterator[dict[str, Any]]:
     """Stream Art Director (Nano Banana 2.1) concept image generation and GCS upload."""
     t0 = time.monotonic()
@@ -745,13 +949,20 @@ def stream_concept_image(
             "elapsed_s": round(time.monotonic() - t0, 1),
         }
 
+    ref_note = f" with {len(ref_gcs_uris)} reference image(s)" if ref_gcs_uris else ""
     yield step(
         "running",
-        f"Rendering {kind} concept still ({ratio})",
-        f"Applying Kodak Portra 400 house look & invoking {IMAGE_MODEL} for '{item_id}'",
+        f"Rendering {kind.replace('_', ' ')} ({ratio})",
+        f"Applying Kodak Portra 400 house look{ref_note} & invoking {IMAGE_MODEL} for '{item_id}'",
         tool=f"vertex.generate_content({IMAGE_MODEL})",
     )
-    result = generate_concept_image(kind=kind, season_id=season_id, item_id=item_id, prompt=prompt)
+    result = generate_concept_image(
+        kind=kind,
+        season_id=season_id,
+        item_id=item_id,
+        prompt=prompt,
+        ref_gcs_uris=ref_gcs_uris,
+    )
     yield step(
         "done",
         f"Uploaded {kind} visual to GCS & signed URL",
@@ -779,6 +990,39 @@ def stream_save_pitch(pitch: dict[str, Any]) -> Iterator[dict[str, Any]]:
     sid = str(pitch.get("season_id") or "s6")
     n_chars = len(pitch.get("characters") or [])
     n_eps = len(pitch.get("episodes") or [])
+
+    if not pitch.get("banner_gcs_uri"):
+        yield {
+            "type": "agent_step",
+            "agent": "art_director",
+            "status": "running",
+            "title": f"Generating 16:9 season cover banner for {sid}",
+            "detail": f"Rendering bespoke Kodak Portra 400 widescreen banner → gs://{GCS_BUCKET}/branding/{sid}/season_banner_16x9.jpg",
+            "tool": f"vertex.generate_content({IMAGE_MODEL})",
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+        try:
+            banner = generate_season_banner(pitch)
+            pitch["banner_gcs_uri"] = banner["gcs_uri"]
+            yield {
+                "type": "agent_step",
+                "agent": "art_director",
+                "status": "done",
+                "title": f"Uploaded 16:9 season banner for {sid}",
+                "detail": banner["gcs_uri"],
+                "tool": "gcs.upload + branding",
+                "elapsed_s": round(time.monotonic() - t0, 1),
+            }
+        except Exception as exc:
+            yield {
+                "type": "agent_step",
+                "agent": "art_director",
+                "status": "error",
+                "title": f"Banner generation skipped ({exc})",
+                "detail": "Falling back to primary location background still",
+                "tool": f"vertex.generate_content({IMAGE_MODEL})",
+                "elapsed_s": round(time.monotonic() - t0, 1),
+            }
 
     yield step(
         "running",
