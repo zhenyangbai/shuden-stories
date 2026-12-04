@@ -221,10 +221,12 @@ def synthesize_report(
         else:
             dim_scores[cscore.dimension] = cal_10
 
-    # Weighted overall score (0–10)
+    # Weighted overall score (0–10); skip un-run viewer_engagement in single-take mode (viewer_runs == 0)
     num = 0.0
     den = 0.0
     for dim, weight in DIMENSION_WEIGHTS.items():
+        if dim == "viewer_engagement" and request.mode == "take" and request.viewer_runs == 0:
+            continue
         if dim in dim_scores:
             num += dim_scores[dim] * weight
             den += weight
@@ -269,7 +271,7 @@ def synthesize_report(
             f"Overall score {overall_10:.1f}/10 is below pass threshold ({cfg.pass_threshold * 10:.1f}/10)."
         )
 
-    # 4. Prioritized, concrete rewrite instructions
+    # 4. Prioritized, concrete rewrite instructions (always populate on non-passing takes, including medium/low issues)
     rewrite_instructions: list[str] = []
     for g in failed_gates:
         rewrite_instructions.append(f"[HARD GATE: {g.id}] Fix violation: {g.description or g.id}")
@@ -278,6 +280,15 @@ def synthesize_report(
             line = f"[{iss.start_s:.1f}s–{iss.end_s:.1f}s | {iss.dimension}] {iss.title}: {iss.suggested_fix}"
             if line not in rewrite_instructions:
                 rewrite_instructions.append(line)
+    if verdict != "PASS" and len(rewrite_instructions) < 4:
+        for iss in issues:
+            if iss.severity in {"medium", "low"} and (iss.suggested_fix or iss.description):
+                fix = iss.suggested_fix or iss.description
+                line = f"[{iss.start_s:.1f}s–{iss.end_s:.1f}s | {iss.dimension}] {iss.title}: {fix}"
+                if line not in rewrite_instructions:
+                    rewrite_instructions.append(line)
+                if len(rewrite_instructions) >= 6:
+                    break
     rewrite_instructions = rewrite_instructions[:8]
 
     # Collect evidence URIs

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import threading
 from typing import Any
 
 from google.cloud import run_v2, storage
@@ -10,6 +11,7 @@ from google.cloud import run_v2, storage
 from ..config import GCP_REGION, GCS_BUCKET, PROJECT_ID, RENDER_JOB_NAME
 
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[3] / "pipeline"
+_gcs_patch_lock = threading.Lock()
 
 
 def _ep_stem(episode_json: str) -> str:
@@ -57,33 +59,35 @@ def patch_shot_prompt(
     bucket = client.bucket(GCS_BUCKET)
     blob = bucket.blob(f"output/{stem}/episode_working.json")
 
-    if blob.exists():
-        ep = json.loads(blob.download_as_text(encoding="utf-8"))
-    else:
-        local_path = PIPELINE_DIR / episode_json
-        if not local_path.exists():
-            raise FileNotFoundError(f"Episode JSON not found: {local_path}")
-        ep = json.loads(local_path.read_text(encoding="utf-8"))
+    with _gcs_patch_lock:
+        if blob.exists():
+            ep = json.loads(blob.download_as_text(encoding="utf-8"))
+        else:
+            local_path = PIPELINE_DIR / episode_json
+            if not local_path.exists():
+                raise FileNotFoundError(f"Episode JSON not found: {local_path}")
+            ep = json.loads(local_path.read_text(encoding="utf-8"))
 
-    shots = ep.get("shots", [])
-    idx = shot_number - 1
-    if idx < 0 or idx >= len(shots):
-        raise ValueError(f"shot_number={shot_number} out of range (1..{len(shots)})")
+        shots = ep.get("shots", [])
+        idx = shot_number - 1
+        if idx < 0 or idx >= len(shots):
+            raise ValueError(f"shot_number={shot_number} out of range (1..{len(shots)})")
 
-    shot = shots[idx]
-    if revised_prompt:
-        shot["prompt"] = revised_prompt
-    if revised_audio:
-        shot["audio"] = revised_audio
-    if mute is not None:
-        shot["mute"] = mute
-    if rules_applied:
-        shot["rules_applied"] = list(rules_applied)
+        shot = shots[idx]
+        if revised_prompt:
+            shot.setdefault("_original_prompt", shot.get("prompt", ""))
+            shot["prompt"] = revised_prompt
+        if revised_audio:
+            shot["audio"] = revised_audio
+        if mute is not None:
+            shot["mute"] = mute
+        if rules_applied:
+            shot["rules_applied"] = list(rules_applied)
 
-    blob.upload_from_string(
-        json.dumps(ep, indent=2, ensure_ascii=False),
-        content_type="application/json",
-    )
+        blob.upload_from_string(
+            json.dumps(ep, indent=2, ensure_ascii=False),
+            content_type="application/json",
+        )
     return {
         "status": "PATCHED",
         "episode_working_uri": f"gs://{GCS_BUCKET}/output/{stem}/episode_working.json",

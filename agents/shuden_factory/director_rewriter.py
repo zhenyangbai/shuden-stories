@@ -66,9 +66,26 @@ def rewrite_shot_prompt(
     issues = (eval_result or {}).get("top_issues") or []
     instructions = (eval_result or {}).get("top_rewrite_instructions") or []
     rationale = (eval_result or {}).get("rationale") or ""
+    original_prompt = str(current_shot.get("_original_prompt") or current_shot.get("prompt") or "")
+    has_locked_endpoints = bool(current_shot.get("first_frame") and current_shot.get("last_frame"))
+    endpoint_note = (
+        "\nCRITICAL KEYFRAME RULE: This shot renders between a locked `first_frame` and `last_frame` whose exterior "
+        "scenery or character poses advance across the 8 seconds. NEVER instruct the vehicle or exterior background to "
+        "be 'completely parked', 'motionless', or have 'zero exterior scrolling' — allow smooth, natural continuous motion "
+        "connecting the starting frame to the ending frame!"
+        if has_locked_endpoints
+        else ""
+    )
 
     prompt = f"""You are the Director for 終電 Shuden Stories (photorealistic 9:16 Japanese live-action vertical micro-dramas, 8-second shots on Gemini Omni 1.2 Flash).
-Shot {shot_number} failed QA on attempt {attempt}. Produce a MINIMAL, TARGETED rewrite of the shot prompt and audio instructions to fix the exact issues below without breaking character continuity or story beats.
+Shot {shot_number} failed QA on attempt {attempt}. Produce a CONCISE, NATURAL, TARGETED rewrite of the shot prompt and audio instructions to fix the exact QA issues below while keeping the original dramatic beat intact.
+
+STYLE & ANTI-BLOAT RULES:
+- Keep `revised_prompt` crisp and natural (60–120 words max, matching ORIGINAL AUTHORED PROMPT's concise [0-2s] / [2-5s] / [5-8s] beat style). NEVER output a 200+ word wall of repetitive negative clauses or robotic acting directions ('statue-still', 'jaw clenched').
+- Rewrite starting from the ORIGINAL AUTHORED PROMPT so previous failed rewrites do not accumulate bloat, adding ONLY the specific clarifications needed to solve the QA issues.{endpoint_note}
+
+ORIGINAL AUTHORED PROMPT:
+{original_prompt}
 
 CURRENT SHOT SPEC:
 {json.dumps(current_shot, indent=2, ensure_ascii=False)}

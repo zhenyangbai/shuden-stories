@@ -158,26 +158,52 @@ def _fallback_calibrate(
     for qid, m in meta.items():
         if m["kind"] == "gate":
             fail_on_true = bool(m["fail_when_true"])
-            # Infer gate probability from matching critical/high issues
-            if "visual" in qid:
-                hits = [i for i in all_issues if i.dimension == "visual_physics" and i.severity in {"critical", "high"}]
-            elif "lip" in qid or "audio" in qid:
-                hits = [i for i in all_issues if i.dimension == "audio_lipsync" and i.severity in {"critical", "high"}]
+            # Match each gate strictly to relevant critical/high issues (never fail unrelated domain gates)
+            def _text(iss: Any) -> str:
+                return f"{iss.title} {iss.description}".lower()
+
+            if "nobody_else" in qid:
+                hits = [
+                    i
+                    for i in all_issues
+                    if i.severity in {"critical", "high"}
+                    and any(w in _text(i) for w in ("extra", "stranger", "bystander", "pedestrian", "passenger", "person in background", "background figure"))
+                ]
+            elif "doors_shut" in qid:
+                hits = [
+                    i
+                    for i in all_issues
+                    if i.severity in {"critical", "high"}
+                    and "door" in _text(i)
+                    and "open" in _text(i)
+                ]
+            elif "frame_endpoints" in qid:
+                hits = [
+                    i
+                    for i in all_issues
+                    if i.severity in {"critical", "high"}
+                    and any(w in _text(i) for w in ("starting keyframe", "ending keyframe", "starting frame", "ending frame", "locked endpoint"))
+                ]
             elif "cut" in qid or "reframe" in qid:
                 hits = [
                     i
                     for i in all_issues
-                    if "cut" in (i.title + i.description).lower() or "refram" in (i.title + i.description).lower()
+                    if i.severity in {"critical", "high"}
+                    and ("cut" in _text(i) or "refram" in _text(i) or "snap-back" in _text(i))
                 ]
+            elif "visual" in qid:
+                hits = [i for i in all_issues if i.dimension == "visual_physics" and i.severity == "critical"]
+            elif "lip" in qid or "audio" in qid:
+                hits = [i for i in all_issues if i.dimension == "audio_lipsync" and i.severity == "critical"]
             else:
-                hits = [i for i in all_issues if i.severity == "critical"]
+                hits = []
 
             crit_hits = sum(1 for i in hits if i.severity == "critical")
             high_hits = sum(1 for i in hits if i.severity == "high")
-            prob_defect = min(0.95, 0.10 + 0.48 * crit_hits + 0.25 * high_hits)
+            prob_defect = min(0.95, 0.08 + 0.55 * crit_hits + 0.30 * high_hits)
             prob = prob_defect if fail_on_true else (1.0 - prob_defect)
             passed = (prob < cfg.hard_gate_fail_prob) if fail_on_true else (prob >= cfg.hard_gate_fail_prob)
-            confidence = round(min(0.92, max(0.55, abs(prob - 0.5) * 1.8)), 3)
+            confidence = round(min(0.92, max(0.72, abs(prob - 0.5) * 1.8)), 3)
             gates.append(
                 CalibratedGate(
                     id=qid,

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import uuid
 from typing import Any
 
@@ -154,7 +155,7 @@ def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, durati
     silent_lips = has_voiceover or not bool(line) or ("NOBODY SPEAKS" in prompt_text.upper())
 
     constraints = ["NOBODY_ELSE", "LOCKED_CAMERA"]
-    if "train" in prompt_text.lower() or "car" in prompt_text.lower():
+    if re.search(r"\b(train|tram|subway|carriage)\b", prompt_text, flags=re.IGNORECASE):
         constraints.append("DOORS_SHUT")
 
     vo_text = shot.get("voiceover", {}).get("text") if isinstance(shot.get("voiceover"), dict) else None
@@ -197,13 +198,19 @@ def build_take_eval_request(
         ff_uri = _resolve_frame_uri(ep.get("first_frame"))
     lf_uri = _resolve_frame_uri(last_frame_uri) or _resolve_frame_uri(shot.get("last_frame"))
 
-    rubric = list(SHUDEN_HOUSE_RUBRIC)
+    style_text = str(ep.get("style") or "")
+    is_transit_vehicle = bool(
+        re.search(r"\b(train|tram|subway|carriage)\b", f"{style_text} {beat.action}", flags=re.IGNORECASE)
+    )
+    rubric = [
+        item for item in SHUDEN_HOUSE_RUBRIC
+        if item.id != "shuden_doors_shut" or is_transit_vehicle
+    ]
     if ff_uri or lf_uri:
         rubric.append(SHUDEN_FRAME_ENDPOINT_GATE)
 
     plugins = []
-    style_text = str(ep.get("style") or "")
-    if "train" in (style_text + beat.action).lower():
+    if is_transit_vehicle:
         plugins.append("shuden_pole_direction")
 
     return EvalRequest(

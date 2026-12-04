@@ -387,6 +387,7 @@ class LocalPipelineBackend:
             ep = json.loads(working.read_text(encoding="utf-8"))
             shot = ep["shots"][shot_number - 1]
             if revised_prompt:
+                shot.setdefault("_original_prompt", shot.get("prompt", ""))
                 shot["prompt"] = revised_prompt
             if revised_audio:
                 shot["audio"] = revised_audio

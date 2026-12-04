@@ -24,11 +24,14 @@ from .signals import extract_frame_strip
 SCORING_ANCHOR = (
     "SCORING ANCHOR (calibrate 0–10 realistically for AI-generated vertical micro-dramas):\n"
     "- 9.0–10.0: Exceptional, cinema-grade, virtually flawless.\n"
-    "- 7.5–8.9: Shippable — natural acting/physics/audio with at most minor, non-distracting blemishes a viewer on a phone won't notice.\n"
-    "- 6.0–7.4: Usable with a noticeable but non-fatal flaw.\n"
-    "- 4.0–5.9: Needs retry — clear defect (broken lip-sync, wrong words, unwanted jump cut, obvious anatomy warp, distracting extra).\n"
+    "- 7.5–8.9: Shippable (PASS) — natural acting/physics/audio that works on a phone screen; may have minor/low/medium "
+    "generative quirks (slight rain/bokeh variation, soft distant signage, subtle loudness variance, minor hand/prop softness).\n"
+    "- 6.0–6.9: Needs retry — has at least ONE genuine HIGH-severity flaw a normal viewer clearly notices.\n"
+    "- 4.0–5.9: Clear failure — broken lip-sync, wrong/missing spoken line, unwanted jump cut, obvious anatomy warp, or distracting extra.\n"
     "- 0.0–3.9: Severe failure / unusable.\n"
-    "Be strict on real deal-breakers, but do NOT deduct heavily for minor generative softness, subtle background bokeh, or tiny imperceptible details.\n"
+    "CRITICAL CALIBRATION RULE: If you report ZERO `critical` and ZERO `high` issues, your `raw_score_0_10` MUST be >= 7.5 "
+    "(typically 7.6–8.8). NEVER give a 6.x score when all issues are `medium` or `low`! Reserve `high`/`critical` ONLY for "
+    "unmistakable deal-breakers visible at normal playback speed on a phone.\n"
 )
 
 PERSONA_PROMPTS: dict[str, str] = {
@@ -70,6 +73,16 @@ def _to_part(uri_or_path: str, *, default_mime: str, use_vertex_gs: bool = True)
     mime = _guess_mime(uri_or_path, default_mime)
     if uri_or_path.startswith("gs://"):
         if use_vertex_gs:
+            # Verify reference images exist in GCS so a deleted/missing ref never crashes Vertex AI with 404
+            if mime.startswith("image/") and "/" in uri_or_path[5:]:
+                try:
+                    from google.cloud import storage
+
+                    bkt, blob_name = uri_or_path[5:].split("/", 1)
+                    if not storage.Client().bucket(bkt).blob(blob_name).exists():
+                        return None
+                except Exception:
+                    pass
             return types.Part.from_uri(file_uri=uri_or_path, mime_type=mime)
         return None
     p = pathlib.Path(uri_or_path)
