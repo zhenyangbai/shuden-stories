@@ -118,3 +118,71 @@ def test_public_readonly_blocks_posts_and_allows_owner_cookie(monkeypatch) -> No
             st_admin = client.get("/api/auth/status")
             assert st_admin.json()["is_admin"] is True
             client.post("/api/auth/logout")
+
+
+def test_assets_endpoints_and_validation() -> None:
+    fake_scopes = {
+        "seasons": [{"season_id": "s6", "season_number": 6, "title": "The Tram", "status": "in_production"}],
+        "episodes": [{"episode_id": "s6e01", "season_id": "s6", "episode_number": 1, "title": "The Ding Ding"}],
+        "bucket": "shuden-stories-media",
+        "dataset": "shuden-stories.shuden_stories",
+    }
+    with patch.object(web_app, "list_asset_scopes", return_value=fake_scopes):
+        res = client.get("/api/assets/scopes")
+        assert res.status_code == 200
+        assert res.json()["seasons"][0]["season_id"] == "s6"
+
+    # Missing both season_id and episode_id -> 400
+    assert client.get("/api/assets").status_code == 400
+
+    fake_snapshot = {
+        "scope": {"type": "season", "season_id": "s6", "episode_id": None},
+        "summary": {"gcs_count": 1, "gcs_total_bytes": 1024, "bq_total_rows": 2, "category_counts": {"ideation": 1}},
+        "gcs_assets": [
+            {
+                "gcs_uri": "gs://shuden-stories-media/ideation/s6/bg.png",
+                "blob_path": "ideation/s6/bg.png",
+                "name": "bg.png",
+                "category": "ideation",
+                "media_type": "image",
+                "size_bytes": 1024,
+            }
+        ],
+        "bq_tables": [{"table": "episodes", "key_columns": ["episode_id"], "count": 2, "rows": []}],
+    }
+    with patch.object(web_app, "list_scoped_assets", return_value=fake_snapshot):
+        res = client.get("/api/assets?season_id=s6")
+        assert res.status_code == 200
+        assert res.json()["summary"]["gcs_count"] == 1
+
+    # Delete endpoint rejects empty payload
+    assert client.post("/api/assets/delete", json={}).status_code == 400
+
+    with patch.object(
+        web_app,
+        "delete_assets",
+        return_value={"deleted_gcs_count": 1, "deleted_gcs": ["gs://shuden-stories-media/ideation/s6/bg.png"], "deleted_bq": [], "errors": []},
+    ) as mock_del:
+        res = client.post(
+            "/api/assets/delete",
+            json={"gcs_uris": ["gs://shuden-stories-media/ideation/s6/bg.png"], "clean_bq_refs": True},
+        )
+        assert res.status_code == 200
+        assert res.json()["deleted_gcs_count"] == 1
+        mock_del.assert_called_once()
+
+    # Purge endpoint passes through ValueError as 400 (mismatched confirm_text)
+    with patch.object(web_app, "purge_scoped_assets", side_effect=ValueError("Confirmation text must exactly match 's6'.")):
+        res = client.post(
+            "/api/assets/purge",
+            json={"season_id": "s6", "target": "ideation_only", "confirm_text": "wrong"},
+        )
+        assert res.status_code == 400
+
+
+def test_public_readonly_blocks_all_asset_endpoints(monkeypatch) -> None:
+    monkeypatch.setenv("PUBLIC_READ_ONLY", "true")
+    assert client.get("/api/assets/scopes").status_code == 401
+    assert client.get("/api/assets?season_id=s6").status_code == 401
+    assert client.post("/api/assets/delete", json={"gcs_uris": ["gs://shuden-stories-media/ideation/s6/bg.png"]}).status_code == 401
+    assert client.post("/api/assets/purge", json={"season_id": "s6", "target": "ideation_only", "confirm_text": "s6"}).status_code == 401

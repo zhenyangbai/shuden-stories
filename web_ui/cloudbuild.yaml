@@ -44,7 +44,7 @@ steps:
           --timeout=3600 \
           --min-instances=0 \
           --max-instances=3 \
-          --update-env-vars="^|^GOOGLE_CLOUD_PROJECT=${PROJECT_ID}|GCP_REGION=${_REGION}|GCS_BUCKET=${_GCS_BUCKET}|BQ_DATASET=shuden_stories|PUBLIC_READ_ONLY=true|ADMIN_EMAILS=zhenyang.bai@gmail.com,admin@zhenyangbai.altostrat.com" \
+          --update-env-vars="^|^GOOGLE_CLOUD_PROJECT=${PROJECT_ID}|GCP_REGION=${_REGION}|GCS_BUCKET=${_GCS_BUCKET}|BQ_DATASET=shuden_stories|PUBLIC_READ_ONLY=true|ADMIN_EMAILS=zhenyang.bai@gmail.com,admin@zhenyangbai.altostrat.com|GOOGLE_OAUTH_CLIENT_ID=875244194976-non762e7v5qm957p2jamej008pq8kisi.apps.googleusercontent.com" \
           --update-secrets="SESSION_SECRET=shuden-session-secret:latest"
 
 options:

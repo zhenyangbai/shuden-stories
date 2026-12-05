@@ -12,14 +12,16 @@ def main(ep_path):
     if not h and not corner: print("no hook in", name); return
     d = ROOT / "output" / name
     ts = lambda s: f"0:{int(s // 60):02d}:{s % 60:05.2f}"
+    hook_font = engine_cast._ass_font("Arial", "Noto Sans CJK HK")
+    corner_font = engine_cast._ass_font("Hiragino Sans", "Noto Sans CJK HK")
     ass = d / f"{name}_hook.ass"
     ass.write_text(
         "[Script Info]\nScriptType: v4.00+\nPlayResX: 720\nPlayResY: 1280\nWrapStyle: 0\n\n[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
         "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Hook,Arial,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,8,50,50,170,1\n"
+        f"Style: Hook,{hook_font},54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,8,50,50,170,1\n"
         # small countdown tag in the top-right corner for the whole episode ("corner_tag")
-        "Style: Corner,Hiragino Sans,26,&H00F0F0F0,&H00F0F0F0,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,2,1,9,40,40,48,1\n\n"
+        f"Style: Corner,{corner_font},26,&H00F0F0F0,&H00F0F0F0,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,2,1,9,40,40,48,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
         + (f"Dialogue: 0,{ts(h.get('start', 0))},{ts(h['end'])},Hook,,0,0,0,,{{\\fad(0,300)}}{h['text'].replace(chr(10), r'\N')}\n" if h else "")
         + (f"Dialogue: 0,{ts(0)},{ts(600)},Corner,,0,0,0,,{corner}\n" if corner else ""))

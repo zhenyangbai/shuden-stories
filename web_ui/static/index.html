@@ -602,7 +602,7 @@
       display: none;
     }
     #production-view {
-      max-inline-size: 1240px;
+      max-inline-size: 1360px;
       margin-inline: auto;
       padding: 1.25rem;
       display: flex;
@@ -619,7 +619,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      margin-block-start: 1rem;
+      margin-block-start: 0.85rem;
     }
     .prod-progress-track {
       block-size: 6px;
@@ -633,29 +633,269 @@
       background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 75%, #fff));
       transition: inline-size 0.35s ease;
     }
+
+    /* Autonomous Production Workflow / DAG Graph Canvas */
+    .prod-dag-canvas {
+      margin-block-start: 0.9rem;
+      border-radius: 14px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--border) 65%, transparent) 1px, transparent 1px);
+      background-size: 18px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .prod-dag-root {
+      max-inline-size: 680px;
+      inline-size: 100%;
+      margin-inline: auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .prod-dag-root[data-status="running"] {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand), 0 0 18px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+    .prod-dag-root[data-status="done"] {
+      border-color: var(--ok);
+    }
+    .prod-dag-root[data-status="error"] {
+      border-color: var(--danger);
+    }
+    .prod-dag-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 40px;
+      overflow: visible;
+    }
+    .prod-dag-edge {
+      fill: none;
+      stroke: color-mix(in srgb, var(--muted) 38%, var(--border));
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease;
+    }
+    .prod-dag-edge[data-status="running"] {
+      stroke: var(--brand);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 5;
+      animation: prodEdgeFlow 0.9s linear infinite;
+    }
+    .prod-dag-edge[data-status="done"] {
+      stroke: var(--ok);
+      stroke-width: 2.2;
+    }
+    .prod-dag-edge[data-status="warn"] {
+      stroke: var(--warn);
+      stroke-width: 2.2;
+    }
+    .prod-dag-edge[data-status="error"] {
+      stroke: var(--danger);
+      stroke-width: 2.2;
+    }
+    @keyframes prodEdgeFlow {
+      to { stroke-dashoffset: -22; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .prod-dag-edge[data-status="running"] { animation: none; }
+    }
+
     .prod-shot-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.75rem;
-      margin-block-start: 0.9rem;
+      position: relative;
     }
     .prod-shot-tile {
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--bg);
+      background: var(--surface);
       overflow: clip;
       display: flex;
       flex-direction: column;
+      min-inline-size: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .prod-shot-tile[data-status="running"] {
       border-color: var(--brand);
-      box-shadow: 0 0 0 1px var(--brand);
+      box-shadow: 0 0 0 1px var(--brand), 0 6px 22px color-mix(in srgb, var(--brand) 14%, transparent);
     }
     .prod-shot-tile[data-status="done"] {
       border-color: var(--ok);
     }
     .prod-shot-tile[data-status="warn"] {
       border-color: var(--warn);
+    }
+    .prod-shot-tile[data-status="error"] {
+      border-color: var(--danger);
+    }
+
+    /* Per-Shot Agent Loop Header Card sitting directly above the 9:16 video */
+    .prod-shot-agent-top {
+      padding: 0.6rem 0.65rem 0.5rem;
+      background: color-mix(in srgb, var(--subtle) 65%, var(--surface));
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+    .prod-shot-tile[data-status="running"] .prod-shot-agent-top {
+      background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+      border-block-end-color: color-mix(in srgb, var(--brand) 38%, var(--border));
+    }
+    .prod-shot-tile[data-status="done"] .prod-shot-agent-top {
+      background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+    }
+    .prod-shot-agent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .prod-shot-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .prod-inline-redo-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .prod-inline-redo-btn:hover {
+      color: var(--text);
+      border-color: var(--brand);
+    }
+    .prod-loop-steps {
+      display: flex;
+      align-items: center;
+      gap: 0.22rem;
+      flex-wrap: nowrap;
+    }
+    .prod-loop-step {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 0.22rem 0.3rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: clip;
+      text-overflow: ellipsis;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .prod-loop-step[data-state="active"] {
+      border-color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 20%, var(--bg));
+      color: var(--text);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent);
+    }
+    .prod-loop-step[data-state="done"] {
+      border-color: color-mix(in srgb, var(--ok) 60%, var(--border));
+      color: var(--ok);
+    }
+    .prod-loop-step[data-state="warn"] {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .prod-loop-arrow {
+      font-size: 10px;
+      color: var(--muted);
+      flex: none;
+    }
+    .prod-shot-live-note {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+      min-block-size: 2.6em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-clamp: 2;
+      overflow: clip;
+    }
+    .prod-shot-tile[data-status="running"] .prod-shot-live-note {
+      color: var(--text);
+    }
+    .prod-inline-redo-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.45rem;
+      border-radius: 7px;
+      border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--border));
+      background: var(--bg);
+    }
+    .prod-inline-redo-drawer input {
+      inline-size: 100%;
+      padding: 0.35rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .prod-shot-stem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-size: 9.5px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-block: 0.18rem;
+      background: var(--bg);
+      border-block-end: 1px solid var(--border);
+    }
+    .prod-take-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      padding: 0.35rem 0.5rem;
+      background: #0d1017;
+      border-block-end: 1px solid rgb(255 255 255 / 8%);
+    }
+    .prod-take-pill {
+      border: 1px solid rgb(255 255 255 / 16%);
+      background: rgb(255 255 255 / 5%);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .prod-take-pill:hover {
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .prod-take-pill[aria-pressed="true"] {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-fg);
     }
     .prod-shot-media {
       aspect-ratio: 9 / 16;
@@ -671,12 +911,46 @@
       object-fit: cover;
       display: block;
     }
+    .prod-shot-placeholder-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 1rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+    }
     .prod-shot-meta {
       padding: 0.55rem 0.65rem;
       font-size: 11.5px;
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
+      background: var(--bg);
+      flex: 1 1 auto;
+    }
+    .prod-post-dag {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .prod-post-dag .agent-node {
+      flex: 1 1 165px;
+      max-inline-size: 235px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+    }
+    .prod-post-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
     }
     .prod-kf-pair {
       display: grid;
@@ -758,6 +1032,8 @@
       padding: 0.4rem 0.5rem;
       max-block-size: 110px;
       overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -782,6 +1058,10 @@
     @media (max-width: 820px) {
       .prod-approval-grid { grid-template-columns: 1fr; }
       .prod-shot-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .prod-dag-svg, .prod-post-arrow { display: none; }
+    }
+    @media (max-width: 520px) {
+      .prod-shot-strip { grid-template-columns: 1fr; }
     }
     #seasons-landing {
       display: flex;
@@ -818,9 +1098,12 @@
     }
     .hero-stage {
       position: relative;
-      display: grid;
-      place-items: center;
-      min-block-size: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      min-block-size: 276px;
       padding-block: 0.35rem;
     }
     .hero-kanji-bg {
@@ -840,14 +1123,17 @@
     .hero-poster-fan {
       position: relative;
       z-index: 1;
+      inline-size: 100%;
+      block-size: 236px;
       display: flex;
       align-items: center;
       justify-content: center;
-      inline-size: 100%;
     }
     .hero-poster {
-      position: relative;
-      inline-size: 128px;
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-start: 50%;
+      inline-size: 132px;
       aspect-ratio: 9 / 16;
       border-radius: 12px;
       overflow: clip;
@@ -858,7 +1144,8 @@
       padding: 0;
       text-align: left;
       color: #f8f4ec;
-      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, filter 0.24s ease;
+      transform-origin: center bottom;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, border-color 0.28s ease, box-shadow 0.28s ease, filter 0.28s ease;
     }
     .hero-poster img {
       position: absolute;
@@ -897,28 +1184,34 @@
       line-height: 1.2;
       color: #fbf7f0;
     }
-    .hero-poster:nth-child(1) {
-      transform: translateX(18px) translateY(10px) rotate(-7deg);
-      filter: brightness(0.82);
-      z-index: 1;
+    .hero-poster[data-active="true"] {
+      border-color: rgb(230 181 102 / 62%);
+      box-shadow: 0 20px 46px rgb(0 0 0 / 70%), 0 0 30px rgb(230 181 102 / 20%);
     }
-    .hero-poster:nth-child(2) {
-      inline-size: 142px;
-      z-index: 3;
-      border-color: rgb(230 181 102 / 48%);
-      box-shadow: 0 18px 44px rgb(0 0 0 / 65%), 0 0 28px rgb(230 181 102 / 14%);
+    .hero-fan-dots {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.32rem;
     }
-    .hero-poster:nth-child(3) {
-      transform: translateX(-18px) translateY(10px) rotate(7deg);
-      filter: brightness(0.82);
-      z-index: 1;
+    .hero-fan-dot {
+      border: 1px solid rgb(255 245 230 / 18%);
+      background: rgb(15 18 26 / 70%);
+      color: rgb(245 239 230 / 72%);
+      border-radius: 999px;
+      padding: 0.14rem 0.5rem;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
-    .hero-poster:hover {
-      z-index: 4;
-      filter: brightness(1.02);
+    .hero-fan-dot[aria-current="true"] {
+      background: #e6b566;
       border-color: #e6b566;
-      transform: translateY(-6px) scale(1.04);
-      box-shadow: 0 22px 48px rgb(0 0 0 / 72%), 0 0 32px rgb(230 181 102 / 22%);
+      color: #14110b;
     }
     @media (max-width: 880px) {
       .hero-banner {
@@ -926,10 +1219,10 @@
         gap: 1.5rem;
       }
       .hero-stage {
-        min-block-size: 200px;
+        min-block-size: 235px;
       }
-      .hero-poster { inline-size: 106px; }
-      .hero-poster:nth-child(2) { inline-size: 118px; }
+      .hero-poster-fan { block-size: 200px; }
+      .hero-poster { inline-size: 108px; }
     }
     .hero-eyebrow {
       font-family: var(--font-display);
@@ -1806,6 +2099,7 @@
         <div class="hero-stage" aria-label="Featured Seasons">
           <div class="hero-kanji-bg" aria-hidden="true">終電</div>
           <div id="hero-poster-fan" class="hero-poster-fan"></div>
+          <div id="hero-fan-dots" class="hero-fan-dots" aria-label="Select Season in Hero"></div>
         </div>
       </div>
 
@@ -1888,41 +2182,6 @@
         <div class="prod-progress-track"><div id="prod-progress-fill" class="prod-progress-fill"></div></div>
       </div>
 
-      <div id="prod-pipeline" class="agent-pipeline" style="margin-top:0.85rem;">
-        <div class="agent-node" data-prod-stage="keyframes" data-status="idle">
-          <div class="agent-node-head"><span>Keyframes</span><span class="pulse-dot"></span></div>
-          <div class="meta">k0–k4 · Nano Banana</div>
-        </div>
-        <div class="agent-node" data-prod-stage="shot_1" data-status="idle">
-          <div class="agent-node-head"><span>Shot 1</span><span class="pulse-dot"></span></div>
-          <div class="meta">Render · Eval · Retry</div>
-        </div>
-        <div class="agent-node" data-prod-stage="shot_2" data-status="idle">
-          <div class="agent-node-head"><span>Shot 2</span><span class="pulse-dot"></span></div>
-          <div class="meta">Chain · Eval · Retry</div>
-        </div>
-        <div class="agent-node" data-prod-stage="shot_3" data-status="idle">
-          <div class="agent-node-head"><span>Shot 3</span><span class="pulse-dot"></span></div>
-          <div class="meta">Chain · Eval · Retry</div>
-        </div>
-        <div class="agent-node" data-prod-stage="shot_4" data-status="idle">
-          <div class="agent-node-head"><span>Shot 4</span><span class="pulse-dot"></span></div>
-          <div class="meta">Chain · Eval · Retry</div>
-        </div>
-        <div class="agent-node" data-prod-stage="music" data-status="idle">
-          <div class="agent-node-head"><span>Music Critic</span><span class="pulse-dot"></span></div>
-          <div class="meta">Lyria · Gemini 4 Neon</div>
-        </div>
-        <div class="agent-node" data-prod-stage="assemble_and_hook" data-status="idle">
-          <div class="agent-node-head"><span>Final Stitch</span><span class="pulse-dot"></span></div>
-          <div class="meta">Mix · Captions · Hook</div>
-        </div>
-        <div class="agent-node" data-prod-stage="final_gate" data-status="idle">
-          <div class="agent-node-head"><span>FINAL_GATE</span><span class="pulse-dot"></span></div>
-          <div class="meta">Ready for approval</div>
-        </div>
-      </div>
-
       <details id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.55rem 0.8rem;" hidden>
         <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;font-size:12.5px;font-weight:600;list-style:none;">
           <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -1934,24 +2193,190 @@
         <pre id="prod-spec-json-code" style="margin:0.65rem 0 0;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11.5px;line-height:1.45;max-block-size:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;"></pre>
       </details>
 
-      <div id="prod-refs-bar" class="prod-refs-bar" hidden></div>
+      <!-- Autonomous Workflow DAG: Keyframes -> 4 [Agent Loop + 9:16 Video] Shot Lanes -> Post-Production & FINAL_GATE -->
+      <div id="prod-pipeline" class="prod-dag-canvas" aria-label="Autonomous Production Workflow Graph">
+        <!-- Upstream Root Node: Art Director / Keyframes -->
+        <div class="prod-dag-root agent-node" data-prod-stage="keyframes" data-status="idle">
+          <div class="ep-row" style="gap:0.5rem;flex-wrap:wrap;">
+            <div class="agent-node-head" style="gap:0.45rem;">
+              <span class="pulse-dot"></span>
+              <span>Art Director · Keyframes &amp; Continuity (k0–k4)</span>
+            </div>
+            <span id="prod-flow-mode-badge" class="badge">Parallel Fan-Out 1 → 4</span>
+          </div>
+          <div id="prod-keyframes-note" class="meta">Locks character &amp; scene continuity frames with Nano Banana 2.1 before fanning out to the 4 shot loops.</div>
+          <div id="prod-refs-bar" class="prod-refs-bar" style="margin-block-start:0.35rem;" hidden></div>
+        </div>
 
-      <div id="prod-shot-strip" class="prod-shot-strip" hidden>
-        <div class="prod-shot-tile" data-shot-tile="1" data-status="idle">
-          <div class="prod-shot-media"><span class="meta">Shot 1 · Pending</span></div>
-          <div class="prod-shot-meta"><strong>Shot 1</strong><span class="meta">Waiting…</span></div>
+        <!-- Fan-Out SVG Edges (1 -> 4) -->
+        <svg class="prod-dag-svg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="prod-dag-edge" data-edge-out="1" data-status="idle" d="M 500 0 C 500 22, 125 18, 125 40" />
+          <path class="prod-dag-edge" data-edge-out="2" data-status="idle" d="M 500 0 C 500 20, 375 20, 375 40" />
+          <path class="prod-dag-edge" data-edge-out="3" data-status="idle" d="M 500 0 C 500 20, 625 20, 625 40" />
+          <path class="prod-dag-edge" data-edge-out="4" data-status="idle" d="M 500 0 C 500 22, 875 18, 875 40" />
+        </svg>
+
+        <!-- Middle Tier: 4 Parallel/Chained Shot Columns (Agent Loop Card directly above each 9:16 Video) -->
+        <div id="prod-shot-strip" class="prod-shot-strip">
+          <div class="prod-shot-tile" data-shot-tile="1" data-prod-stage="shot_1" data-status="idle">
+            <div class="prod-shot-agent-top">
+              <div class="prod-shot-agent-head">
+                <span class="prod-shot-title-group"><span class="pulse-dot"></span><span class="prod-shot-heading">Shot 1</span></span>
+                <div style="display:inline-flex;align-items:center;gap:0.3rem;">
+                  <span class="prod-shot-score-slot"></span>
+                  <button type="button" class="prod-inline-redo-btn admin-only" data-redo-toggle="1" title="Redo Shot 1 with optional Director note">↻ Redo</button>
+                </div>
+              </div>
+              <div class="prod-loop-steps" aria-label="Shot 1 agent loop">
+                <span class="prod-loop-step" data-substep="render">Render</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="eval">QA Critic</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="rewrite">Director ↺</span>
+              </div>
+              <div class="prod-shot-live-note">Awaiting run · Select a spec or click Start</div>
+              <div class="prod-inline-redo-drawer admin-only" data-redo-drawer="1" hidden>
+                <input type="text" data-redo-note="1" placeholder="Optional Director note for Shot 1…" />
+                <div style="display:flex;gap:0.35rem;justify-content:flex-end;">
+                  <button type="button" class="btn" data-redo-cancel="1" style="padding:0.22rem 0.55rem;font-size:11px;">Cancel</button>
+                  <button type="button" class="btn primary" data-redo-submit="1" style="padding:0.22rem 0.6rem;font-size:11px;">Run Shot 1</button>
+                </div>
+              </div>
+            </div>
+            <div class="prod-shot-stem" aria-hidden="true">▾ Generating 9:16 Shot Video</div>
+            <div class="prod-take-bar" data-take-bar="1" hidden></div>
+            <div class="prod-shot-media"><div class="prod-shot-placeholder-state">Shot 1 · Ready</div></div>
+            <div class="prod-shot-meta"><span class="meta">Waiting…</span></div>
+          </div>
+
+          <div class="prod-shot-tile" data-shot-tile="2" data-prod-stage="shot_2" data-status="idle">
+            <div class="prod-shot-agent-top">
+              <div class="prod-shot-agent-head">
+                <span class="prod-shot-title-group"><span class="pulse-dot"></span><span class="prod-shot-heading">Shot 2</span></span>
+                <div style="display:inline-flex;align-items:center;gap:0.3rem;">
+                  <span class="prod-shot-score-slot"></span>
+                  <button type="button" class="prod-inline-redo-btn admin-only" data-redo-toggle="2" title="Redo Shot 2 with optional Director note">↻ Redo</button>
+                </div>
+              </div>
+              <div class="prod-loop-steps" aria-label="Shot 2 agent loop">
+                <span class="prod-loop-step" data-substep="render">Render</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="eval">QA Critic</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="rewrite">Director ↺</span>
+              </div>
+              <div class="prod-shot-live-note">Awaiting run · Select a spec or click Start</div>
+              <div class="prod-inline-redo-drawer admin-only" data-redo-drawer="2" hidden>
+                <input type="text" data-redo-note="2" placeholder="Optional Director note for Shot 2…" />
+                <div style="display:flex;gap:0.35rem;justify-content:flex-end;">
+                  <button type="button" class="btn" data-redo-cancel="2" style="padding:0.22rem 0.55rem;font-size:11px;">Cancel</button>
+                  <button type="button" class="btn primary" data-redo-submit="2" style="padding:0.22rem 0.6rem;font-size:11px;">Run Shot 2</button>
+                </div>
+              </div>
+            </div>
+            <div class="prod-shot-stem" aria-hidden="true">▾ Generating 9:16 Shot Video</div>
+            <div class="prod-take-bar" data-take-bar="2" hidden></div>
+            <div class="prod-shot-media"><div class="prod-shot-placeholder-state">Shot 2 · Ready</div></div>
+            <div class="prod-shot-meta"><span class="meta">Waiting…</span></div>
+          </div>
+
+          <div class="prod-shot-tile" data-shot-tile="3" data-prod-stage="shot_3" data-status="idle">
+            <div class="prod-shot-agent-top">
+              <div class="prod-shot-agent-head">
+                <span class="prod-shot-title-group"><span class="pulse-dot"></span><span class="prod-shot-heading">Shot 3</span></span>
+                <div style="display:inline-flex;align-items:center;gap:0.3rem;">
+                  <span class="prod-shot-score-slot"></span>
+                  <button type="button" class="prod-inline-redo-btn admin-only" data-redo-toggle="3" title="Redo Shot 3 with optional Director note">↻ Redo</button>
+                </div>
+              </div>
+              <div class="prod-loop-steps" aria-label="Shot 3 agent loop">
+                <span class="prod-loop-step" data-substep="render">Render</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="eval">QA Critic</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="rewrite">Director ↺</span>
+              </div>
+              <div class="prod-shot-live-note">Awaiting run · Select a spec or click Start</div>
+              <div class="prod-inline-redo-drawer admin-only" data-redo-drawer="3" hidden>
+                <input type="text" data-redo-note="3" placeholder="Optional Director note for Shot 3…" />
+                <div style="display:flex;gap:0.35rem;justify-content:flex-end;">
+                  <button type="button" class="btn" data-redo-cancel="3" style="padding:0.22rem 0.55rem;font-size:11px;">Cancel</button>
+                  <button type="button" class="btn primary" data-redo-submit="3" style="padding:0.22rem 0.6rem;font-size:11px;">Run Shot 3</button>
+                </div>
+              </div>
+            </div>
+            <div class="prod-shot-stem" aria-hidden="true">▾ Generating 9:16 Shot Video</div>
+            <div class="prod-take-bar" data-take-bar="3" hidden></div>
+            <div class="prod-shot-media"><div class="prod-shot-placeholder-state">Shot 3 · Ready</div></div>
+            <div class="prod-shot-meta"><span class="meta">Waiting…</span></div>
+          </div>
+
+          <div class="prod-shot-tile" data-shot-tile="4" data-prod-stage="shot_4" data-status="idle">
+            <div class="prod-shot-agent-top">
+              <div class="prod-shot-agent-head">
+                <span class="prod-shot-title-group"><span class="pulse-dot"></span><span class="prod-shot-heading">Shot 4</span></span>
+                <div style="display:inline-flex;align-items:center;gap:0.3rem;">
+                  <span class="prod-shot-score-slot"></span>
+                  <button type="button" class="prod-inline-redo-btn admin-only" data-redo-toggle="4" title="Redo Shot 4 with optional Director note">↻ Redo</button>
+                </div>
+              </div>
+              <div class="prod-loop-steps" aria-label="Shot 4 agent loop">
+                <span class="prod-loop-step" data-substep="render">Render</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="eval">QA Critic</span>
+                <span class="prod-loop-arrow" aria-hidden="true">→</span>
+                <span class="prod-loop-step" data-substep="rewrite">Director ↺</span>
+              </div>
+              <div class="prod-shot-live-note">Awaiting run · Select a spec or click Start</div>
+              <div class="prod-inline-redo-drawer admin-only" data-redo-drawer="4" hidden>
+                <input type="text" data-redo-note="4" placeholder="Optional Director note for Shot 4…" />
+                <div style="display:flex;gap:0.35rem;justify-content:flex-end;">
+                  <button type="button" class="btn" data-redo-cancel="4" style="padding:0.22rem 0.55rem;font-size:11px;">Cancel</button>
+                  <button type="button" class="btn primary" data-redo-submit="4" style="padding:0.22rem 0.6rem;font-size:11px;">Run Shot 4</button>
+                </div>
+              </div>
+            </div>
+            <div class="prod-shot-stem" aria-hidden="true">▾ Generating 9:16 Shot Video</div>
+            <div class="prod-take-bar" data-take-bar="4" hidden></div>
+            <div class="prod-shot-media"><div class="prod-shot-placeholder-state">Shot 4 · Ready</div></div>
+            <div class="prod-shot-meta"><span class="meta">Waiting…</span></div>
+          </div>
         </div>
-        <div class="prod-shot-tile" data-shot-tile="2" data-status="idle">
-          <div class="prod-shot-media"><span class="meta">Shot 2 · Pending</span></div>
-          <div class="prod-shot-meta"><strong>Shot 2</strong><span class="meta">Waiting…</span></div>
-        </div>
-        <div class="prod-shot-tile" data-shot-tile="3" data-status="idle">
-          <div class="prod-shot-media"><span class="meta">Shot 3 · Pending</span></div>
-          <div class="prod-shot-meta"><strong>Shot 3</strong><span class="meta">Waiting…</span></div>
-        </div>
-        <div class="prod-shot-tile" data-shot-tile="4" data-status="idle">
-          <div class="prod-shot-media"><span class="meta">Shot 4 · Pending</span></div>
-          <div class="prod-shot-meta"><strong>Shot 4</strong><span class="meta">Waiting…</span></div>
+
+        <!-- Fan-In SVG Edges (4 -> 1) -->
+        <svg class="prod-dag-svg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+          <path class="prod-dag-edge" data-edge-in="1" data-status="idle" d="M 125 0 C 125 22, 500 18, 500 40" />
+          <path class="prod-dag-edge" data-edge-in="2" data-status="idle" d="M 375 0 C 375 20, 500 20, 500 40" />
+          <path class="prod-dag-edge" data-edge-in="3" data-status="idle" d="M 625 0 C 625 20, 500 20, 500 40" />
+          <path class="prod-dag-edge" data-edge-in="4" data-status="idle" d="M 875 0 C 875 22, 500 18, 500 40" />
+        </svg>
+
+        <!-- Downstream Convergence Row: Stitch -> Music Critic -> Hook -> Full Eval -> FINAL_GATE -->
+        <div class="prod-post-dag" aria-label="Post-production and final gate pipeline">
+          <div class="agent-node" data-prod-stage="stitch_nomusic" data-status="idle">
+            <div class="agent-node-head"><span>Silent Stitch</span><span class="pulse-dot"></span></div>
+            <div class="meta" data-stage-sub="stitch_nomusic">Post &amp; Stitch · 4-shot cut</div>
+          </div>
+          <span class="prod-post-arrow" aria-hidden="true">→</span>
+          <div class="agent-node" data-prod-stage="music" data-status="idle">
+            <div class="agent-node-head"><span>Music Critic</span><span class="pulse-dot"></span></div>
+            <div class="meta" data-stage-sub="music">Lyria · Gemini 4 Neon</div>
+          </div>
+          <span class="prod-post-arrow" aria-hidden="true">→</span>
+          <div class="agent-node" data-prod-stage="assemble_and_hook" data-status="idle">
+            <div class="agent-node-head"><span>Final Stitch &amp; Hook</span><span class="pulse-dot"></span></div>
+            <div class="meta" data-stage-sub="assemble_and_hook">Mix · Captions · Hook</div>
+          </div>
+          <span class="prod-post-arrow" aria-hidden="true">→</span>
+          <div class="agent-node" data-prod-stage="final_eval" data-status="idle">
+            <div class="agent-node-head"><span>Episode Eval</span><span class="pulse-dot"></span></div>
+            <div class="meta" data-stage-sub="final_eval">4-Stage Critic + Viewers</div>
+          </div>
+          <span class="prod-post-arrow" aria-hidden="true">→</span>
+          <div class="agent-node" data-prod-stage="final_gate" data-status="idle" id="prod-final-gate-node" style="cursor:pointer;" title="Jump to FINAL_GATE approval desk">
+            <div class="agent-node-head"><span>FINAL_GATE</span><span class="pulse-dot"></span></div>
+            <div class="meta" data-stage-sub="final_gate">Human approval desk ▾</div>
+          </div>
         </div>
       </div>
 
@@ -1971,10 +2396,29 @@
       <div class="ep-row" style="margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
         <div>
           <h2 style="margin:0;">FINAL_GATE — Ready for Your Approval</h2>
-          <div class="meta">Watch the finished 4-shot stitched Short with music &amp; hook, then Approve &amp; Lock or request a targeted autonomous redo.</div>
+          <div class="meta">Watch the finished 4-shot stitched Short with music &amp; hook, then Approve, Lock &amp; Post to <a href="https://www.youtube.com/@shuden.stories" target="_blank" rel="noopener" style="color:var(--brand);">@shuden.stories</a>.</div>
         </div>
-        <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span id="yt-channel-badge" class="badge admin-only" hidden>YouTube: checking…</span>
+          <button id="yt-connect-btn" type="button" class="tab admin-only" hidden>Connect @shuden.stories</button>
+          <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
+        </div>
       </div>
+
+      <dialog id="yt-oauth-modal" closedby="any">
+        <h1>Connect YouTube Channel (@shuden.stories)</h1>
+        <div class="meta" style="display:flex;flex-direction:column;gap:0.55rem;">
+          <div>1. In Google Cloud Console → <strong>APIs &amp; Services → Credentials</strong>, open OAuth 2.0 Web Client <code id="yt-modal-client-id"></code> and ensure this Authorized Redirect URI is added:</div>
+          <code id="yt-modal-redirect-uri" style="padding:0.4rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);word-break:break-all;"></code>
+          <div>2. Paste the OAuth Client Secret once (stored securely in GCP Secret Manager <code>shuden-youtube-oauth</code>, shared across Mac &amp; Cloud Run), then authorize the <strong>@shuden.stories</strong> channel:</div>
+          <input id="yt-client-secret-input" type="password" placeholder="GOCSPX-… (leave blank if already saved)" style="padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;" />
+          <div id="yt-modal-msg" class="meta" style="color:var(--warn);" hidden></div>
+        </div>
+        <div class="dialog-actions" style="margin-top:0.85rem;display:flex;gap:0.5rem;justify-content:flex-end;">
+          <button id="yt-modal-close-btn" type="button" class="btn">Cancel</button>
+          <button id="yt-modal-auth-btn" type="button" class="btn primary">Save &amp; Authorize @shuden.stories →</button>
+        </div>
+      </dialog>
       <div id="prod-approval-desk">
         <div class="empty">No episodes waiting at FINAL_GATE yet. Run the autonomous loop above or select an episode spec.</div>
       </div>
@@ -3047,20 +3491,56 @@
         el("span", { class: "hero-stat" }, `${totalChars} Cast`)
       );
 
-      // Populate fanned 9:16 vertical poster showcase on the right of the hero
+      // Populate dynamic fanned 9:16 vertical poster deck for ALL seasons on the right of the hero
       const heroPosterFan = document.getElementById("hero-poster-fan");
+      const heroFanDots = document.getElementById("hero-fan-dots");
       if (heroPosterFan) {
         heroPosterFan.replaceChildren();
-        const featured = seasonsCache.slice(0, 3);
-        // Order so Season 1 sits center-stage when 3 seasons are shown: [S2, S1, S3]
-        const ordered = featured.length === 3 ? [featured[1], featured[0], featured[2]] : featured;
-        for (const s of ordered) {
+        if (heroFanDots) heroFanDots.replaceChildren();
+        if (window._heroFanTimer) {
+          clearInterval(window._heroFanTimer);
+          window._heroFanTimer = null;
+        }
+        const n = seasonsCache.length;
+        let activeIdx = 0;
+        const posterEls = [];
+        const dotEls = [];
+
+        function updateHeroFanPositions() {
+          const compact = window.innerWidth <= 880;
+          const stepX = compact ? 44 : 56;
+          for (let i = 0; i < n; i++) {
+            let rel = i - activeIdx;
+            if (n > 2) {
+              while (rel > n / 2) rel -= n;
+              while (rel <= -n / 2) rel += n;
+            }
+            const abs = Math.abs(rel);
+            const tx = rel * stepX * (1 - Math.min(abs, 4) * 0.08);
+            const ty = abs * 7;
+            const rot = rel * 4.8;
+            const sc = abs === 0 ? 1.07 : Math.max(0.72, 1 - abs * 0.085);
+            const z = 20 - abs * 2 + (rel > 0 ? 0 : 1);
+            const bright = abs === 0 ? 1.03 : Math.max(0.55, 0.9 - abs * 0.11);
+            const op = abs > 3 ? 0 : 1;
+            const btn = posterEls[i];
+            btn.setAttribute("data-active", abs === 0 ? "true" : "false");
+            btn.style.zIndex = String(z);
+            btn.style.opacity = String(op);
+            btn.style.pointerEvents = op === 0 ? "none" : "auto";
+            btn.style.filter = `brightness(${bright})`;
+            btn.style.transform = `translate(-50%, -50%) translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+            if (dotEls[i]) dotEls[i].setAttribute("aria-current", abs === 0 ? "true" : "false");
+          }
+        }
+
+        seasonsCache.forEach((s, idx) => {
           const thumb = (s.episodes || []).find((ep) => ep.thumbnail_url)?.thumbnail_url || s.cover_url || "";
           const btn = el("button", {
             type: "button",
             class: "hero-poster",
             style: `background:${s.accent || "#0d1017"};`,
-            title: `Open Season ${s.season_number}: ${s.title}`,
+            title: `Season ${s.season_number}: ${s.title} — click to focus or open`,
           });
           if (thumb) {
             btn.appendChild(el("img", { src: thumb, alt: s.title, loading: "eager" }));
@@ -3069,8 +3549,47 @@
           cap.appendChild(el("span", { class: "hero-poster-ja" }, `S${s.season_number || ""} · ${s.title_ja || ""}`));
           cap.appendChild(el("span", { class: "hero-poster-title" }, s.title));
           btn.appendChild(cap);
-          btn.addEventListener("click", () => openSeasonDetail(s.season_id));
+          btn.addEventListener("click", () => {
+            if (activeIdx === idx) {
+              openSeasonDetail(s.season_id);
+            } else {
+              activeIdx = idx;
+              updateHeroFanPositions();
+            }
+          });
+          posterEls.push(btn);
           heroPosterFan.appendChild(btn);
+
+          if (heroFanDots) {
+            const dot = el("button", {
+              type: "button",
+              class: "hero-fan-dot",
+              title: `Focus Season ${s.season_number}: ${s.title}`,
+            }, `S${s.season_number || idx + 1}`);
+            dot.addEventListener("click", () => {
+              activeIdx = idx;
+              updateHeroFanPositions();
+            });
+            dotEls.push(dot);
+            heroFanDots.appendChild(dot);
+          }
+        });
+
+        updateHeroFanPositions();
+
+        if (n > 1) {
+          let paused = false;
+          const stageEl = heroPosterFan.closest(".hero-stage");
+          if (stageEl) {
+            stageEl.addEventListener("mouseenter", () => { paused = true; });
+            stageEl.addEventListener("mouseleave", () => { paused = false; });
+          }
+          window._heroFanTimer = setInterval(() => {
+            if (!paused && !seasonsLanding.hidden) {
+              activeIdx = (activeIdx + 1) % n;
+              updateHeroFanPositions();
+            }
+          }, 3800);
         }
       }
 
@@ -4255,21 +4774,106 @@
       return `/api/local-media?path=${encodeURIComponent(uri)}`;
     }
 
+    const prodFlowModeBadge = document.getElementById("prod-flow-mode-badge");
+    const prodKeyframesNote = document.getElementById("prod-keyframes-note");
+    const prodFinalGateNode = document.getElementById("prod-final-gate-node");
+
+    function updateProdFlowBadge(isParallel) {
+      if (!prodFlowModeBadge) return;
+      prodFlowModeBadge.textContent = isParallel ? "Parallel Fan-Out 1 → 4" : "Sequential Chain 1 → 2 → 3 → 4";
+    }
+    if (prodParallel) {
+      prodParallel.addEventListener("change", () => updateProdFlowBadge(prodParallel.value === "parallel"));
+      updateProdFlowBadge(prodParallel.value === "parallel");
+    }
+    if (prodFinalGateNode) {
+      prodFinalGateNode.addEventListener("click", () => {
+        prodApprovalDesk?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    function emptyShotState() {
+      return {
+        firstFrameUri: "",
+        lastFrameUri: "",
+        prompt: "",
+        line: "",
+        caption: "",
+        audio: "",
+        score: null,
+        status: "idle",
+        substep: "idle",
+        attempt: 0,
+        maxRetries: 0,
+        liveDetail: "",
+        activeAgent: "",
+        takeUris: [],
+        promotedUri: "",
+        selectedVideoKey: "",
+        rationale: "",
+        ranking: [],
+        issues: [],
+        rules: [],
+        rewriteSummary: "",
+      };
+    }
+
+    function setShotEdgesStatus(shotNum, outStatus, inStatus) {
+      const outEdge = document.querySelector(`.prod-dag-edge[data-edge-out="${shotNum}"]`);
+      if (outEdge) outEdge.setAttribute("data-status", outStatus || "idle");
+      const inEdge = document.querySelector(`.prod-dag-edge[data-edge-in="${shotNum}"]`);
+      if (inEdge && inStatus !== undefined) inEdge.setAttribute("data-status", inStatus || "idle");
+    }
+
+    function resetShotTileDOM(i, readyLabel = "Pending", noteLabel = "Waiting for keyframes…") {
+      prodShotState[i] = emptyShotState();
+      const tile = document.querySelector(`[data-shot-tile="${i}"]`);
+      if (!tile) return;
+      tile.setAttribute("data-status", "idle");
+      const heading = tile.querySelector(".prod-shot-heading");
+      if (heading) heading.textContent = `Shot ${i}`;
+      const scoreSlot = tile.querySelector(".prod-shot-score-slot");
+      if (scoreSlot) scoreSlot.replaceChildren();
+      for (const stepEl of tile.querySelectorAll(".prod-loop-step")) {
+        stepEl.removeAttribute("data-state");
+      }
+      const liveNote = tile.querySelector(".prod-shot-live-note");
+      if (liveNote) liveNote.textContent = noteLabel;
+      const takeBar = tile.querySelector(".prod-take-bar");
+      if (takeBar) {
+        takeBar.replaceChildren();
+        takeBar.hidden = true;
+      }
+      tile.querySelector(".prod-shot-media").replaceChildren(
+        el("div", { class: "prod-shot-placeholder-state" }, `Shot ${i} · ${readyLabel}`)
+      );
+      tile.querySelector(".prod-shot-meta").replaceChildren(
+        el("span", { class: "meta" }, "Waiting…")
+      );
+      setShotEdgesStatus(i, "idle", "idle");
+    }
+
+    const DEFAULT_STAGE_SUBS = {
+      stitch_nomusic: "Post & Stitch · 4-shot cut",
+      music: "Lyria · Gemini 4 Neon",
+      assemble_and_hook: "Mix · Captions · Hook",
+      final_eval: "4-Stage Critic + Viewers",
+      final_gate: "Human approval desk ▾",
+    };
+
     function resetProdPipeline() {
-      for (const node of document.querySelectorAll("#prod-pipeline .agent-node")) {
+      for (const node of document.querySelectorAll("#prod-pipeline [data-prod-stage]")) {
         node.setAttribute("data-status", "idle");
       }
+      for (const [stKey, subTxt] of Object.entries(DEFAULT_STAGE_SUBS)) {
+        const subEl = document.querySelector(`[data-stage-sub="${stKey}"]`);
+        if (subEl) subEl.textContent = subTxt;
+      }
+      if (prodKeyframesNote) {
+        prodKeyframesNote.textContent = "Preparing continuity anchors and episode storyboard…";
+      }
       for (let i = 1; i <= 4; i++) {
-        prodShotState[i] = { firstFrameUri: "", lastFrameUri: "", prompt: "", line: "", caption: "", audio: "", score: null, status: "idle", attempt: 0, rationale: "", ranking: [], issues: [], rules: [], rewriteSummary: "" };
-        const tile = document.querySelector(`[data-shot-tile="${i}"]`);
-        if (tile) {
-          tile.setAttribute("data-status", "idle");
-          tile.querySelector(".prod-shot-media").replaceChildren(el("span", { class: "meta" }, `Shot ${i} · Pending`));
-          tile.querySelector(".prod-shot-meta").replaceChildren(
-            el("strong", {}, `Shot ${i}`),
-            el("span", { class: "meta" }, "Waiting…")
-          );
-        }
+        resetShotTileDOM(i, "Pending", "Queued · Waiting for upstream keyframes");
       }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
@@ -4279,7 +4883,7 @@
       prodCurrentPct = 2;
       prodProgressFill.style.inlineSize = "2%";
       prodActiveAgent.textContent = "Orchestrator";
-      prodProgressLabel.textContent = "Initializing autonomous loop…";
+      prodProgressLabel.textContent = "Initializing autonomous workflow graph…";
       prodLog.replaceChildren();
       prodStreamBuf = "";
       prodStream.textContent = "";
@@ -4333,11 +4937,96 @@
       }
     }
 
+    function inferShotSubstep(ev, prevSubstep) {
+      if (ev.substep) return ev.substep;
+      if (ev.status === "done" || ev.status === "warn") return "done";
+      if (ev.status === "error") return "error";
+      const det = String(ev.detail || "").toLowerCase();
+      if (det.includes("rendering") || det.includes("applying director note")) return "render";
+      if (det.includes("evaluating") || ev.agent === "QA Critic") return "eval";
+      if (det.includes("rewriting") || det.includes("patched") || ev.rewrite_summary) return "rewrite";
+      return prevSubstep || "idle";
+    }
+
+    function cleanShotLiveDetail(shotNum, detail, agent) {
+      if (!detail) return "";
+      const stripped = String(detail)
+        .replace(new RegExp(`^Shot\\s+${shotNum}\\s*(\\[parallel\\])?\\s*·\\s*`, "i"), "")
+        .trim();
+      return agent ? `${agent}: ${stripped}` : stripped;
+    }
+
+    function renderShotVideoSelection(shotNum, tile, st) {
+      const takeBar = tile.querySelector(".prod-take-bar");
+      const media = tile.querySelector(".prod-shot-media");
+      if (!takeBar || !media) return;
+
+      const options = [];
+      if (st.promotedUri) {
+        options.push({ key: "winner", label: "★ Winner", uri: st.promotedUri });
+      }
+      const rankByUri = new Map();
+      for (const r of st.ranking || []) {
+        if (r && r.video_uri) rankByUri.set(r.video_uri, r);
+      }
+      (st.takeUris || []).forEach((u, idx) => {
+        const rk = rankByUri.get(u);
+        const sc = rk && rk.overall_score_0_10 != null ? ` · ${Number(rk.overall_score_0_10).toFixed(1)}` : "";
+        options.push({ key: `take_${idx}`, label: `T${idx + 1}${sc}`, uri: u });
+      });
+
+      if (!options.length) {
+        takeBar.replaceChildren();
+        takeBar.hidden = true;
+        if (!media.querySelector("video")) {
+          const msg = st.status === "running"
+            ? (st.substep === "rewrite"
+              ? `Director rewriting prompt (Try ${st.attempt || 1})…`
+              : `Rendering Try ${st.attempt || 1}${st.maxRetries ? `/${st.maxRetries}` : ""}…`)
+            : `Shot ${shotNum} · Ready`;
+          media.replaceChildren(el("div", { class: "prod-shot-placeholder-state" }, msg));
+        }
+        return;
+      }
+
+      if (!st.selectedVideoKey || !options.some((o) => o.key === st.selectedVideoKey)) {
+        st.selectedVideoKey = st.promotedUri ? "winner" : options[0].key;
+      }
+
+      takeBar.hidden = options.length <= 1 && !st.promotedUri;
+      takeBar.replaceChildren();
+      for (const opt of options) {
+        const pill = el("button", {
+          type: "button",
+          class: "prod-take-pill",
+          "aria-pressed": st.selectedVideoKey === opt.key ? "true" : "false",
+        }, opt.label);
+        pill.addEventListener("click", () => {
+          st.selectedVideoKey = opt.key;
+          renderShotVideoSelection(shotNum, tile, st);
+        });
+        takeBar.appendChild(pill);
+      }
+
+      const activeOpt = options.find((o) => o.key === st.selectedVideoKey) || options[0];
+      const src = mediaUrlForUri(activeOpt.uri);
+      const existing = media.querySelector("video");
+      if (!existing || existing.getAttribute("src") !== src) {
+        media.replaceChildren(el("video", { controls: "", muted: "", playsinline: "", preload: "metadata", src }));
+      }
+    }
+
     function updateShotTile(ev) {
       if (!ev.shot_number) return;
-      const st = prodShotState[ev.shot_number] || (prodShotState[ev.shot_number] = { ranking: [], issues: [], rules: [] });
+      const st = prodShotState[ev.shot_number] || (prodShotState[ev.shot_number] = emptyShotState());
       if (ev.status) st.status = ev.status;
       if (ev.attempt) st.attempt = ev.attempt;
+      if (ev.max_retries) st.maxRetries = ev.max_retries;
+      if (ev.status || ev.substep || ev.detail) {
+        st.substep = inferShotSubstep(ev, st.substep);
+      }
+      if (ev.agent) st.activeAgent = ev.agent;
+      if (ev.detail) st.liveDetail = cleanShotLiveDetail(ev.shot_number, ev.detail, ev.agent);
       if (ev.first_frame_uri) st.firstFrameUri = ev.first_frame_uri;
       if (ev.last_frame_uri) st.lastFrameUri = ev.last_frame_uri;
       if (ev.shot_prompt) st.prompt = ev.shot_prompt;
@@ -4351,30 +5040,73 @@
       if (ev.rules_applied && ev.rules_applied.length) st.rules = ev.rules_applied;
       if (ev.rewrite_summary) st.rewriteSummary = ev.rewrite_summary;
 
+      if (ev.take_uris && ev.take_uris.length) {
+        const changed = JSON.stringify(st.takeUris) !== JSON.stringify(ev.take_uris);
+        st.takeUris = ev.take_uris;
+        if (changed && !ev.promoted_uri) st.selectedVideoKey = "take_0";
+      }
+      if (ev.promoted_uri) {
+        st.promotedUri = ev.promoted_uri;
+        st.selectedVideoKey = "winner";
+      }
+
       const tile = document.querySelector(`[data-shot-tile="${ev.shot_number}"]`);
       if (!tile) return;
       tile.setAttribute("data-status", st.status || "idle");
-      const media = tile.querySelector(".prod-shot-media");
-      const meta = tile.querySelector(".prod-shot-meta");
-      const previewUri = ev.promoted_uri || (ev.take_uris && ev.take_uris[0]) || "";
-      if (previewUri) {
-        const src = mediaUrlForUri(previewUri);
-        const existing = media.querySelector("video");
-        if (!existing || existing.getAttribute("src") !== src) {
-          media.replaceChildren(el("video", { controls: "", muted: "", playsinline: "", preload: "metadata", src }));
+
+      // Update DAG edges for this shot lane
+      if (st.status === "running") {
+        setShotEdgesStatus(ev.shot_number, "running", "idle");
+      } else if (st.status === "done") {
+        setShotEdgesStatus(ev.shot_number, "done", "done");
+      } else if (st.status === "warn") {
+        setShotEdgesStatus(ev.shot_number, "warn", "warn");
+      } else if (st.status === "error") {
+        setShotEdgesStatus(ev.shot_number, "error", "error");
+      }
+
+      // Update Top Agent Loop Header Card sitting on top of the video
+      const heading = tile.querySelector(".prod-shot-heading");
+      if (heading) {
+        const tryTxt = st.attempt ? ` · Try ${st.attempt}${st.maxRetries ? `/${st.maxRetries}` : ""}` : "";
+        heading.textContent = `Shot ${ev.shot_number}${tryTxt}`;
+      }
+      const scoreSlot = tile.querySelector(".prod-shot-score-slot");
+      if (scoreSlot) {
+        scoreSlot.replaceChildren();
+        if (st.score != null) {
+          const cls = st.status === "done" ? "badge locked" : st.status === "warn" ? "badge gate" : "badge";
+          scoreSlot.appendChild(el("span", { class: cls, style: "font-size:10.5px;padding:1px 6px;" }, `${Number(st.score).toFixed(1)}/10`));
         }
       }
 
-      meta.replaceChildren();
-      const head = el("div", { class: "ep-row", style: "gap:0.3rem;" });
-      head.appendChild(el("strong", {}, `Shot ${ev.shot_number}${st.attempt ? ` · Try ${st.attempt}` : ""}`));
-      if (st.score != null) {
-        const cls = st.status === "done" ? "badge locked" : st.status === "warn" ? "badge gate" : "badge";
-        head.appendChild(el("span", { class: cls }, `${Number(st.score).toFixed(1)}/10`));
+      for (const stepEl of tile.querySelectorAll(".prod-loop-step")) {
+        const key = stepEl.dataset.substep;
+        stepEl.removeAttribute("data-state");
+        if (st.status === "done") {
+          if (key === "render" || key === "eval") stepEl.setAttribute("data-state", "done");
+          else if (key === "rewrite" && st.rewriteSummary) stepEl.setAttribute("data-state", "done");
+        } else if (st.status === "warn") {
+          if (key === "render" || key === "eval") stepEl.setAttribute("data-state", "warn");
+        } else if (st.status === "running") {
+          if (st.substep === key) stepEl.setAttribute("data-state", "active");
+          else if (st.substep === "eval" && key === "render") stepEl.setAttribute("data-state", "done");
+          else if (st.substep === "rewrite" && (key === "render" || key === "eval")) stepEl.setAttribute("data-state", "done");
+        }
       }
-      meta.appendChild(head);
 
-      // First Frame -> Last Frame visual strip for this shot
+      const liveNote = tile.querySelector(".prod-shot-live-note");
+      if (liveNote) {
+        liveNote.textContent = st.liveDetail || (st.prompt ? "Spec loaded · Ready to render" : "Waiting…");
+      }
+
+      // Update Take Switcher & 9:16 Video Player
+      renderShotVideoSelection(ev.shot_number, tile, st);
+
+      // Update Bottom Meta (First/Last Keyframes, Rules, Eval Summary, Prompt)
+      const meta = tile.querySelector(".prod-shot-meta");
+      meta.replaceChildren();
+
       const kfPair = el("div", { class: "prod-kf-pair" });
       const mkKfSlot = (label, uri, placeholder) => {
         const slot = el("div", { class: "prod-kf-slot" });
@@ -4398,6 +5130,22 @@
         meta.appendChild(pills);
       }
 
+      if ((st.ranking && st.ranking.length) || st.rationale || (st.issues && st.issues.length)) {
+        const evalBox = el("div", { class: "prod-eval-box" });
+        if (st.ranking && st.ranking.length) {
+          const scoreLine = st.ranking.map((r, i) => `T${i + 1}: ${Number(r.overall_score_0_10 || 0).toFixed(1)}`).join(" · ");
+          evalBox.appendChild(el("div", { style: "font-weight:600;color:var(--text);" }, `Eval Ranking: ${scoreLine}`));
+        }
+        if (st.rationale) {
+          evalBox.appendChild(el("div", { class: "meta" }, st.rationale));
+        }
+        if (st.issues && st.issues.length) {
+          const topIss = st.issues.slice(0, 2).map((iss) => `• [${String(iss.severity || "").toUpperCase()}] ${iss.title || iss.description || ""}`).join("\n");
+          evalBox.appendChild(el("div", { style: "white-space:pre-wrap;color:var(--warn);" }, topIss));
+        }
+        meta.appendChild(evalBox);
+      }
+
       if (st.prompt) {
         const det = el("details", { open: "" });
         det.appendChild(el("summary", {}, st.rewriteSummary ? "Rewritten Prompt" : "Prompt"));
@@ -4410,27 +5158,62 @@
         det.appendChild(el("div", { class: "prod-prompt-box", style: "margin-top:0.25rem;" }, pText));
         meta.appendChild(det);
       }
+    }
 
-      if ((st.ranking && st.ranking.length) || st.rationale || (st.issues && st.issues.length)) {
-        const evalBox = el("div", { class: "prod-eval-box" });
-        if (st.ranking && st.ranking.length) {
-          const scoreLine = st.ranking.map((r, i) => `T${i + 1}: ${Number(r.overall_score_0_10 || 0).toFixed(1)}`).join(" · ");
-          evalBox.appendChild(el("div", { style: "font-weight:600;color:var(--text);" }, `Eval Takes: ${scoreLine}`));
+    function setProdStageStatus(stage, status, ev = null) {
+      if (stage === "init" && ev) {
+        if (typeof ev.parallel_shots === "boolean") updateProdFlowBadge(ev.parallel_shots);
+        if (ev.parallel_shots === false) {
+          const kfNode = document.querySelector('#prod-pipeline [data-prod-stage="keyframes"]');
+          if (kfNode) kfNode.setAttribute("data-status", "done");
+          if (prodKeyframesNote) prodKeyframesNote.textContent = "Sequential chaining mode — anchoring Shot 1 and chaining frames 1 → 2 → 3 → 4.";
+        } else if (prodKeyframesNote && ev.detail) {
+          prodKeyframesNote.textContent = ev.detail;
         }
-        if (st.rationale) {
-          evalBox.appendChild(el("div", { class: "meta" }, st.rationale));
+        return;
+      }
+      const node = document.querySelector(`#prod-pipeline [data-prod-stage="${stage}"]`);
+      if (node) node.setAttribute("data-status", status);
+      if (stage === "keyframes" && ev && ev.detail && prodKeyframesNote) {
+        prodKeyframesNote.textContent = ev.detail;
+      }
+      if (stage === "music" && ev && ev.music) {
+        const sub = document.querySelector('[data-stage-sub="music"]');
+        if (sub && ev.music.winner_option_key) {
+          sub.textContent = `${ev.music.winner_option_key} · ${Number(ev.music.score_0_10 || 0).toFixed(1)}/10`;
         }
-        if (st.issues && st.issues.length) {
-          const topIss = st.issues.slice(0, 2).map((iss) => `• [${String(iss.severity || "").toUpperCase()}] ${iss.title || iss.description || ""}`).join("\n");
-          evalBox.appendChild(el("div", { style: "white-space:pre-wrap;color:var(--warn);" }, topIss));
+      }
+      if (stage === "final_eval" && ev && ev.verdict) {
+        const sub = document.querySelector('[data-stage-sub="final_eval"]');
+        if (sub) {
+          sub.textContent = `${ev.verdict} · ${Number(ev.score || 0).toFixed(1)}/10`;
         }
-        meta.appendChild(evalBox);
       }
     }
 
-    function setProdStageStatus(stage, status) {
-      const node = document.querySelector(`#prod-pipeline .agent-node[data-prod-stage="${stage}"]`);
-      if (node) node.setAttribute("data-status", status);
+    // Wire inline per-shot Redo drawers inside each Shot's top Agent card
+    for (let sn = 1; sn <= 4; sn++) {
+      const toggleBtn = document.querySelector(`[data-redo-toggle="${sn}"]`);
+      const drawer = document.querySelector(`[data-redo-drawer="${sn}"]`);
+      const noteIn = document.querySelector(`[data-redo-note="${sn}"]`);
+      const cancelBtn = document.querySelector(`[data-redo-cancel="${sn}"]`);
+      const submitBtn = document.querySelector(`[data-redo-submit="${sn}"]`);
+      if (toggleBtn && drawer) {
+        toggleBtn.addEventListener("click", () => {
+          drawer.hidden = !drawer.hidden;
+          if (!drawer.hidden && noteIn) noteIn.focus();
+        });
+      }
+      if (cancelBtn && drawer) {
+        cancelBtn.addEventListener("click", () => { drawer.hidden = true; });
+      }
+      if (submitBtn && drawer) {
+        submitBtn.addEventListener("click", () => {
+          const note = noteIn ? noteIn.value.trim() : "";
+          drawer.hidden = true;
+          triggerProductionStream({ action: "redo_shot", shot_number: sn, human_note: note });
+        });
+      }
     }
 
     function appendProdLog(ev) {
@@ -4506,12 +5289,7 @@
         }
         renderProdRefs(data);
         for (let i = 1; i <= 4; i++) {
-          prodShotState[i] = { firstFrameUri: "", lastFrameUri: "", prompt: "", line: "", caption: "", audio: "", score: null, status: "idle", attempt: 0, rationale: "", ranking: [], issues: [], rules: [], rewriteSummary: "" };
-          const tile = document.querySelector(`[data-shot-tile="${i}"]`);
-          if (tile) {
-            tile.setAttribute("data-status", "idle");
-            tile.querySelector(".prod-shot-media").replaceChildren(el("span", { class: "meta" }, `Shot ${i} · Ready`));
-          }
+          resetShotTileDOM(i, "Ready", "Spec loaded · Ready to render");
         }
         hydrateShotsPreview(data.shots_preview || []);
       } catch {}
@@ -4589,6 +5367,87 @@
         info.appendChild(mBox);
       }
 
+      // YouTube Publishing (@shuden.stories) — Cover Art + Title + Description
+      const ytPanel = el("div", {
+        class: "admin-only",
+        style: "padding:0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:0.55rem;",
+      });
+      const ytTop = el("div", { class: "ep-row", style: "flex-wrap:wrap;gap:0.5rem;" });
+      const ytToggleLabel = el("label", { style: "display:flex;align-items:center;gap:0.45rem;font-weight:600;font-size:12.5px;cursor:pointer;" });
+      const ytCheck = el("input", { type: "checkbox", checked: "" });
+      ytToggleLabel.append(ytCheck, document.createTextNode("Publish to YouTube (@shuden.stories) on Approve & Lock"));
+      const ytPrivacy = el("select", { style: "padding:0.25rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" });
+      for (const [val, lbl] of [["public", "Public Short"], ["unlisted", "Unlisted"], ["private", "Private"]]) {
+        ytPrivacy.appendChild(el("option", { value: val }, lbl));
+      }
+      ytTop.append(ytToggleLabel, ytPrivacy);
+      ytPanel.appendChild(ytTop);
+
+      const ytBody = el("div", { style: "display:grid;grid-template-columns:108px 1fr;gap:0.75rem;align-items:start;" });
+      const coverCol = el("div", { style: "display:flex;flex-direction:column;gap:0.35rem;" });
+      const coverHost = el("div", {
+        style: "inline-size:108px;aspect-ratio:9/16;border-radius:6px;border:1px dashed var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:4px;",
+      }, el("span", { class: "meta", style: "font-size:10.5px;" }, "Auto-generates 9:16 Cover Art"));
+      let currentCoverGcsUri = item.cover_gcs_uri || "";
+      const genCoverBtn = el("button", { type: "button", class: "btn", style: "padding:0.28rem 0.4rem;font-size:11px;" }, "Generate Cover");
+      genCoverBtn.addEventListener("click", async () => {
+        genCoverBtn.disabled = true;
+        genCoverBtn.textContent = "Rendering…";
+        try {
+          const r = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-cover`, { method: "POST" });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          currentCoverGcsUri = d.cover_gcs_uri || "";
+          coverHost.replaceChildren(el("img", { src: d.cover_url, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
+          genCoverBtn.textContent = "Regen Cover";
+        } catch (err) {
+          prodStatus.textContent = `Cover art failed: ${err.message}`;
+          genCoverBtn.textContent = "Retry Cover";
+        } finally {
+          genCoverBtn.disabled = false;
+        }
+      });
+      coverCol.append(coverHost, genCoverBtn);
+
+      const fieldsCol = el("div", { style: "display:flex;flex-direction:column;gap:0.4rem;min-inline-size:0;" });
+      const ytTitleInput = el("input", {
+        type: "text",
+        maxlength: "100",
+        value: `${item.title || item.episode_id} | 終電 Shuden Stories #Shorts`,
+        placeholder: "YouTube Shorts Title (max 100 chars)",
+        style: "inline-size:100%;padding:0.42rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12.5px;",
+      });
+      const ytDescInput = el("textarea", {
+        rows: "4",
+        placeholder: "YouTube Description, credits & #Shorts hashtags…",
+        style: "inline-size:100%;padding:0.45rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;resize:vertical;font-family:inherit;",
+      });
+      const ytPublishedSlot = el("div", { class: "meta" });
+      fieldsCol.append(ytTitleInput, ytDescInput, ytPublishedSlot);
+      ytBody.append(coverCol, fieldsCol);
+      ytPanel.appendChild(ytBody);
+      info.appendChild(ytPanel);
+
+      // Hydrate default YouTube title, description & existing cover art asynchronously
+      fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-metadata`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((meta) => {
+          if (!meta) return;
+          if (meta.youtube_title) ytTitleInput.value = meta.youtube_title;
+          if (meta.youtube_description) ytDescInput.value = meta.youtube_description;
+          if (meta.cover_gcs_uri) currentCoverGcsUri = meta.cover_gcs_uri;
+          if (meta.cover_url) {
+            coverHost.replaceChildren(el("img", { src: meta.cover_url, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
+            genCoverBtn.textContent = "Regen Cover";
+          }
+          if (meta.youtube_url) {
+            ytPublishedSlot.replaceChildren(
+              el("a", { href: meta.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Already live on YouTube: ${meta.youtube_url} ↗`)
+            );
+          }
+        })
+        .catch(() => {});
+
       // Targeted redo note + action buttons (owner-only)
       const noteInput = el("input", {
         type: "text",
@@ -4599,24 +5458,49 @@
       info.appendChild(noteInput);
 
       const actRow = el("div", { class: "actions admin-only", style: "margin-top:0;align-items:center;" });
-      const approveBtn = el("button", { type: "button", class: "btn primary" }, "Approve & Lock Episode");
+      const approveBtn = el("button", { type: "button", class: "btn primary" }, "Approve, Lock & Post to YouTube");
+      ytCheck.addEventListener("change", () => {
+        ytBody.hidden = !ytCheck.checked;
+        approveBtn.textContent = ytCheck.checked ? "Approve, Lock & Post to YouTube" : "Approve & Lock Episode";
+      });
       approveBtn.addEventListener("click", async () => {
         approveBtn.disabled = true;
-        approveBtn.textContent = "Approving…";
+        approveBtn.textContent = ytCheck.checked ? "Locking & Uploading to @shuden.stories…" : "Approving…";
+        prodStatus.textContent = ytCheck.checked
+          ? `Uploading ${item.episode_id} + cover art to YouTube (@shuden.stories)…`
+          : `Approving ${item.episode_id}…`;
         try {
           const res = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/decision`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "approve", note: noteInput.value.trim() }),
+            body: JSON.stringify({
+              action: "approve",
+              note: noteInput.value.trim(),
+              publish_youtube: ytCheck.checked,
+              youtube_title: ytTitleInput.value.trim(),
+              youtube_description: ytDescInput.value.trim(),
+              youtube_privacy: ytPrivacy.value,
+              video_uri: item.final_uri || "",
+              cover_gcs_uri: currentCoverGcsUri,
+            }),
           });
-          if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
-          prodStatus.textContent = `Approved & locked ${item.episode_id}!`;
-          loadFinalGateQueue();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || res.statusText || `HTTP ${res.status}`);
+          if (data.youtube && data.youtube.youtube_url) {
+            prodStatus.textContent = `Approved & published to YouTube: ${data.youtube.youtube_url}`;
+            ytPublishedSlot.replaceChildren(
+              el("a", { href: data.youtube.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Published to @shuden.stories: ${data.youtube.youtube_url} ↗`)
+            );
+            approveBtn.textContent = "Published ✓";
+          } else {
+            prodStatus.textContent = `Approved & locked ${item.episode_id}!`;
+            loadFinalGateQueue();
+          }
           loadSeasons();
         } catch (err) {
-          prodStatus.textContent = `Approval failed: ${err.message}`;
+          prodStatus.textContent = `Approval / YouTube upload failed: ${err.message}`;
           approveBtn.disabled = false;
-          approveBtn.textContent = "Approve & Lock Episode";
+          approveBtn.textContent = ytCheck.checked ? "Approve, Lock & Post to YouTube" : "Approve & Lock Episode";
         }
       });
 
@@ -4712,7 +5596,7 @@
             if (ev.type === "production_event") {
               if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
               if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
-              setProdStageStatus(ev.stage, ev.status);
+              setProdStageStatus(ev.stage, ev.status, ev);
               updateShotTile(ev);
               appendProdLog(ev);
               if (ev.agent) prodActiveAgent.textContent = ev.agent;
@@ -4801,7 +5685,84 @@
       e.preventDefault();
       triggerProductionStream({ action: "full" });
     });
-    prodRefreshQueueBtn.addEventListener("click", () => loadFinalGateQueue());
+    prodRefreshQueueBtn.addEventListener("click", () => {
+      loadFinalGateQueue();
+      refreshYouTubeStatus();
+    });
+
+    // YouTube (@shuden.stories) OAuth connection bar & modal
+    const ytChannelBadge = document.getElementById("yt-channel-badge");
+    const ytConnectBtn = document.getElementById("yt-connect-btn");
+    const ytOauthModal = document.getElementById("yt-oauth-modal");
+    const ytModalClientId = document.getElementById("yt-modal-client-id");
+    const ytModalRedirectUri = document.getElementById("yt-modal-redirect-uri");
+    const ytClientSecretInput = document.getElementById("yt-client-secret-input");
+    const ytModalMsg = document.getElementById("yt-modal-msg");
+    const ytModalCloseBtn = document.getElementById("yt-modal-close-btn");
+    const ytModalAuthBtn = document.getElementById("yt-modal-auth-btn");
+    let cachedYtStatus = null;
+
+    async function refreshYouTubeStatus() {
+      if (!ytChannelBadge || !ytConnectBtn) return;
+      try {
+        const res = await fetch("/api/youtube/status");
+        if (!res.ok) return;
+        const st = await res.json();
+        cachedYtStatus = st;
+        ytChannelBadge.hidden = false;
+        ytConnectBtn.hidden = false;
+        if (st.connected) {
+          ytChannelBadge.textContent = `● YouTube: ${st.channel_handle || st.channel_title || "@shuden.stories"}`;
+          ytChannelBadge.style.borderColor = "#16a34a";
+          ytChannelBadge.style.color = "#16a34a";
+          ytConnectBtn.textContent = "Reconnect YouTube";
+        } else {
+          ytChannelBadge.textContent = "YouTube: Not connected";
+          ytChannelBadge.style.borderColor = "var(--warn)";
+          ytChannelBadge.style.color = "var(--warn)";
+          ytConnectBtn.textContent = "Connect @shuden.stories";
+        }
+      } catch {}
+    }
+
+    if (ytConnectBtn && ytOauthModal) {
+      ytConnectBtn.addEventListener("click", async () => {
+        if (!cachedYtStatus) await refreshYouTubeStatus();
+        if (ytModalClientId) ytModalClientId.textContent = (cachedYtStatus && cachedYtStatus.client_id) || "";
+        if (ytModalRedirectUri) ytModalRedirectUri.textContent = (cachedYtStatus && cachedYtStatus.redirect_uri) || `${location.origin}/api/youtube/oauth/callback`;
+        if (ytModalMsg) ytModalMsg.hidden = true;
+        ytOauthModal.showModal();
+      });
+      ytModalCloseBtn.addEventListener("click", () => ytOauthModal.close());
+      ytModalAuthBtn.addEventListener("click", async () => {
+        const secret = ytClientSecretInput.value.trim();
+        ytModalAuthBtn.disabled = true;
+        try {
+          if (secret) {
+            const r = await fetch("/api/youtube/config", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ client_secret: secret }),
+            });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.detail || r.statusText);
+          } else if (!(cachedYtStatus && cachedYtStatus.has_client_secret)) {
+            throw new Error("Paste your OAuth Client Secret once before authorizing.");
+          }
+          window.location.href = "/api/youtube/oauth/start";
+        } catch (err) {
+          ytModalMsg.textContent = err.message;
+          ytModalMsg.hidden = false;
+          ytModalAuthBtn.disabled = false;
+        }
+      });
+    }
+
+    refreshYouTubeStatus();
+    if (location.search.includes("yt_connected=1")) {
+      prodStatus.textContent = "Connected YouTube channel (@shuden.stories) successfully!";
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
 
     // -------------------------------------------------------------------------
     // Public Read-Only Live / Replay Production Monitor
@@ -4819,7 +5780,7 @@
       if (ev.type === "production_event") {
         if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
         if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
-        setProdStageStatus(ev.stage, ev.status);
+        setProdStageStatus(ev.stage, ev.status, ev);
         updateShotTile(ev);
         appendProdLog(ev);
         if (ev.agent) prodActiveAgent.textContent = ev.agent;

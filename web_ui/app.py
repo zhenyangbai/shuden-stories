@@ -7,10 +7,11 @@ import os
 import pathlib
 import re
 import threading
+import urllib.parse
 from typing import Any, Iterator, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from google.cloud import storage
 from pydantic import BaseModel, Field
 
@@ -54,6 +55,15 @@ from services import (
     submit_video_eval,
     submit_video_eval_stream,
 )
+from youtube_publisher import (
+    build_episode_youtube_metadata,
+    build_oauth_authorize_url,
+    exchange_code_and_save,
+    generate_reel_cover_art,
+    get_youtube_status,
+    save_youtube_oauth,
+    upload_episode_to_youtube,
+)
 
 STATIC_DIR = pathlib.Path(__file__).resolve().parent / "static"
 
@@ -65,6 +75,17 @@ class GateDecisionRequest(BaseModel):
     note: str = Field(default="", max_length=2000)
     music_pick: str = Field(default="", max_length=500)
     music_volume: float | None = Field(default=None, ge=0.0, le=1.0)
+    publish_youtube: bool = Field(default=False)
+    youtube_title: str = Field(default="", max_length=120)
+    youtube_description: str = Field(default="", max_length=5000)
+    youtube_privacy: Literal["public", "unlisted", "private"] = "public"
+    video_uri: str = Field(default="", max_length=2000)
+    cover_gcs_uri: str = Field(default="", max_length=2000)
+
+
+class YouTubeOAuthConfigRequest(BaseModel):
+    client_id: str = Field(default="", max_length=300)
+    client_secret: str = Field(..., min_length=8, max_length=300)
 
 
 class SeasonPitchRequest(BaseModel):
@@ -239,6 +260,7 @@ def api_proxy_media(
         raise HTTPException(status_code=404, detail=f"Media not found: {blob_path}") from exc
 
     size = int(blob.size or 0)
+    etag = f'"{blob.generation or blob.etag or ""}"'
     content_type = blob.content_type or mimetypes.guess_type(blob_path)[0] or "application/octet-stream"
     range_header = request.headers.get("range")
 
@@ -259,7 +281,8 @@ def api_proxy_media(
                     "Content-Range": f"bytes {start}-{end}/{size}",
                     "Accept-Ranges": "bytes",
                     "Content-Length": str(len(chunk)),
-                    "Cache-Control": "private, max-age=3600",
+                    "ETag": etag,
+                    "Cache-Control": "private, no-cache",
                 },
             )
 
@@ -273,7 +296,8 @@ def api_proxy_media(
 
     headers = {
         "Accept-Ranges": "bytes",
-        "Cache-Control": "private, max-age=3600",
+        "ETag": etag,
+        "Cache-Control": "private, no-cache",
     }
     if size > 0:
         headers["Content-Length"] = str(size)
@@ -310,17 +334,109 @@ def api_gate_decision(
     _admin: str = Depends(require_admin),
 ) -> dict:
     try:
-        return apply_gate_decision(
-            episode_id=episode_id,
-            action=payload.action,
-            note=payload.note,
-            music_pick=payload.music_pick,
-            music_volume=payload.music_volume,
-        )
+        try:
+            res = apply_gate_decision(
+                episode_id=episode_id,
+                action=payload.action,
+                note=payload.note,
+                music_pick=payload.music_pick,
+                music_volume=payload.music_volume,
+            )
+        except KeyError:
+            if not (payload.action == "approve" and payload.publish_youtube):
+                raise
+            res = {"episode_id": episode_id, "state": "final"}
+
+        if payload.action == "approve" and payload.publish_youtube:
+            yt_res = upload_episode_to_youtube(
+                episode_id,
+                title=payload.youtube_title,
+                description=payload.youtube_description,
+                privacy_status=payload.youtube_privacy,
+                video_uri=payload.video_uri,
+                cover_gcs_uri=payload.cover_gcs_uri,
+            )
+            res["youtube"] = yt_res
+        return res
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+def _youtube_redirect_uri(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto") or ("https" if os.environ.get("K_SERVICE") else request.url.scheme)
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}/api/youtube/oauth/callback"
+
+
+@app.get("/api/youtube/status")
+def api_youtube_status(request: Request, _admin: str = Depends(require_admin)) -> dict:
+    st = get_youtube_status()
+    st["redirect_uri"] = _youtube_redirect_uri(request)
+    return st
+
+
+@app.post("/api/youtube/config")
+def api_youtube_save_config(
+    payload: YouTubeOAuthConfigRequest,
+    request: Request,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    updates: dict[str, Any] = {"client_secret": payload.client_secret.strip()}
+    if payload.client_id.strip():
+        updates["client_id"] = payload.client_id.strip()
+    save_youtube_oauth(updates)
+    st = get_youtube_status()
+    st["redirect_uri"] = _youtube_redirect_uri(request)
+    return st
+
+
+@app.get("/api/youtube/oauth/start")
+def api_youtube_oauth_start(request: Request, _admin: str = Depends(require_admin)) -> RedirectResponse:
+    try:
+        auth_url = build_oauth_authorize_url(redirect_uri=_youtube_redirect_uri(request))
+        return RedirectResponse(url=auth_url, status_code=302)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/youtube/oauth/callback")
+def api_youtube_oauth_callback(
+    request: Request,
+    code: str = Query(default=""),
+    error: str = Query(default=""),
+    _admin: str = Depends(require_admin),
+) -> RedirectResponse:
+    if error:
+        return RedirectResponse(url=f"/?yt_error={urllib.parse.quote(error)}#production", status_code=302)
+    if not code:
+        raise HTTPException(status_code=400, detail="Missing authorization code.")
+    try:
+        exchange_code_and_save(code=code, redirect_uri=_youtube_redirect_uri(request))
+        return RedirectResponse(url="/?yt_connected=1#production", status_code=302)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"YouTube OAuth failed: {exc}") from exc
+
+
+@app.get("/api/episodes/{episode_id}/youtube-metadata")
+def api_episode_youtube_metadata(episode_id: str, _admin: str = Depends(require_admin)) -> dict:
+    try:
+        return build_episode_youtube_metadata(episode_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/episodes/{episode_id}/youtube-cover")
+def api_episode_youtube_cover(episode_id: str, _admin: str = Depends(require_admin)) -> dict:
+    try:
+        return generate_reel_cover_art(episode_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

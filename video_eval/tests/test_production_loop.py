@@ -166,7 +166,7 @@ def test_shot_retry_with_director_rewrite_then_pass() -> None:
             change_summary="Added LIPS_SILENT guardrail.",
         )
 
-    _, result = _collect_result(
+    events, result = _collect_result(
         stream_episode_production(
             "episodes/ep1.json",
             config=ProductionConfig(persist_gcp=False),
@@ -183,6 +183,10 @@ def test_shot_retry_with_director_rewrite_then_pass() -> None:
     assert result["shots"][1]["verdict"] == "PASS"
     assert "Added LIPS_SILENT guardrail." in result["shots"][1]["rewrites"]
     assert "REVISED shot 2" in be.spec["shots"][1]["prompt"]
+
+    shot2_events = [e for e in events if e.get("type") == "production_event" and e.get("shot_number") == 2]
+    assert [e.get("substep") for e in shot2_events] == ["render", "eval", "rewrite", "rewrite", "render", "eval", "done"]
+    assert shot2_events[-1].get("take_uris") and shot2_events[-1].get("promoted_uri")
 
 
 def test_retry_cap_best_take_fallback_and_hard_stop() -> None:
