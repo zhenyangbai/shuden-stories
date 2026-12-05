@@ -636,23 +636,55 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
     ref_images: list[dict[str, str]] = []
     seen_uris: set[str] = set()
 
-    def _add_ref(name: str, path: pathlib.Path, kind: str) -> None:
-        uri = str(path)
-        if uri in seen_uris:
+    def _add_ref_uri(name: str, uri: str, kind: str) -> None:
+        if not uri or uri in seen_uris:
             return
         seen_uris.add(uri)
         ref_images.append({"name": name, "uri": uri, "kind": kind})
 
+    def _add_ref(name: str, path: pathlib.Path, kind: str) -> None:
+        _add_ref_uri(name, str(path), kind)
+
     refs_dir_name = str(ep_spec.get("refs") or "").strip()
-    opening_uri = ""
-    if refs_dir_name:
+    refs_gcs_prefix = str(ep_spec.get("refs_gcs_prefix") or "").strip()
+    if not refs_gcs_prefix and refs_dir_name:
+        refs_gcs_prefix = f"gs://{GCS_BUCKET}/refs/{refs_dir_name.strip('/')}/"
+
+    opening_uri = str(ep_spec.get("first_frame_gcs_uri") or "").strip()
+    gcs_kfs: dict[str, str] = {}
+
+    # 1. Check GCS refs folder first so Cloud Run and archived run replays use canonical gs:// URIs
+    if refs_gcs_prefix.startswith("gs://"):
+        rest = refs_gcs_prefix[5:]
+        if "/" in rest:
+            bkt_name, pfx = rest.split("/", 1)
+            try:
+                from google.cloud import storage as _gcs
+
+                sc = _gcs.Client()
+                for blob in sc.list_blobs(bkt_name, prefix=pfx, delimiter="/"):
+                    fname = pathlib.Path(blob.name).name
+                    if not fname or not fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                        continue
+                    gs_uri = f"gs://{bkt_name}/{blob.name}"
+                    low = fname.lower()
+                    if low == "opening.png":
+                        opening_uri = gs_uri
+                    if low.startswith("k") and low[1:2].isdigit():
+                        gcs_kfs[low] = gs_uri
+                    else:
+                        _add_ref_uri(fname, gs_uri, "scene")
+            except Exception:
+                pass
+
+    # 2. Local fallback when running offline or before refs are synced to GCS
+    if refs_dir_name and not any(r.get("kind") == "scene" for r in ref_images):
         local_refs = PIPELINE_DIR / refs_dir_name
         if local_refs.exists() and local_refs.is_dir():
             for img in sorted(local_refs.glob("*")):
                 if img.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
-                    if img.name == "opening.png":
+                    if img.name == "opening.png" and not opening_uri:
                         opening_uri = str(img)
-                    # Keep keyframe stills out of the general ref bar unless no other refs exist
                     if not (img.stem.startswith("k") and img.stem[1:].isdigit()):
                         _add_ref(img.name, img, "scene")
 
@@ -692,10 +724,10 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
 
     shots_preview: list[dict[str, Any]] = []
     for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):
-        ff = _resolve_local_asset(sh.get("first_frame"))
+        ff = _resolve_local_asset(sh.get("first_frame")) or gcs_kfs.get(f"k{idx - 1}.png", "")
         if not ff and idx == 1:
             ff = _resolve_local_asset(ep_spec.get("first_frame")) or opening_uri
-        lf = _resolve_local_asset(sh.get("last_frame"))
+        lf = _resolve_local_asset(sh.get("last_frame")) or gcs_kfs.get(f"k{idx}.png", "")
         shots_preview.append(
             {
                 "shot_number": idx,
@@ -972,13 +1004,19 @@ def _stream_episode_production_inner(
     def _shot_frames_for(spec: dict[str, Any], sn: int) -> tuple[str, str]:
         sh = (spec.get("shots") or [])[sn - 1]
         ff = _resolve_local_asset(sh.get("first_frame"))
+        if not ff and refs_dir_name:
+            ff = _resolve_local_asset(f"{refs_dir_name}/k{sn - 1}.png")
         if not ff and sn == 1:
-            ff = _resolve_local_asset(spec.get("first_frame"))
+            ff = _resolve_local_asset(spec.get("first_frame")) or _resolve_local_asset(spec.get("first_frame_gcs_uri"))
             if not ff and refs_dir_name:
-                op = PIPELINE_DIR / refs_dir_name / "opening.png"
-                if op.exists():
-                    ff = str(op)
+                ff = _resolve_local_asset(f"{refs_dir_name}/opening.png")
+                if not ff:
+                    op = PIPELINE_DIR / refs_dir_name / "opening.png"
+                    if op.exists():
+                        ff = str(op)
         lf = _resolve_local_asset(sh.get("last_frame"))
+        if not lf and refs_dir_name:
+            lf = _resolve_local_asset(f"{refs_dir_name}/k{sn}.png")
         return ff, lf
 
     def _call_render_takes(sn: int, isolated: bool) -> list[str]:

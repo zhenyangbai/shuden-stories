@@ -2160,8 +2160,8 @@
         <div class="form-grid">
           <div class="field" style="grid-column:span 2;">
             <label for="prod-spec-picker">Episode Spec (<code id="prod-spec-source-label">BigQuery · shuden_stories.episodes</code>)</label>
-            <select id="prod-spec-picker" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
-              <option value="">Loading episode specs…</option>
+            <select id="prod-spec-picker" autocomplete="off" style="inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;">
+              <option value="">— Select an episode spec —</option>
             </select>
           </div>
           <div class="field">
@@ -2215,8 +2215,11 @@
         <pre id="prod-spec-json-code" style="margin:0.65rem 0 0;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11.5px;line-height:1.45;max-block-size:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;"></pre>
       </details>
 
+      <!-- Empty state when no episode spec / live run / replay is active -->
+      <div id="prod-workflow-empty" class="empty" style="margin-top:0.85rem;">No episode selected — choose an <strong>Episode Spec</strong> above (or click <strong>Watch Live Run</strong> / <strong>Replay Selected Run</strong>) to open the fan-out production workflow.</div>
+
       <!-- Autonomous Workflow DAG: Keyframes -> 4 [Agent Loop + 9:16 Video] Shot Lanes -> Post-Production & FINAL_GATE -->
-      <div id="prod-pipeline" class="prod-dag-canvas" aria-label="Autonomous Production Workflow Graph">
+      <div id="prod-pipeline" class="prod-dag-canvas" aria-label="Autonomous Production Workflow Graph" hidden>
         <!-- Upstream Root Node: Art Director / Keyframes -->
         <div class="prod-dag-root agent-node" data-prod-stage="keyframes" data-status="idle">
           <div class="ep-row" style="gap:0.5rem;flex-wrap:wrap;">
@@ -2423,7 +2426,8 @@
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span id="yt-channel-badge" class="badge admin-only" hidden>YouTube: checking…</span>
           <button id="yt-connect-btn" type="button" class="tab admin-only" hidden>Connect @shuden.stories</button>
-          <button id="prod-refresh-queue-btn" type="button" class="tab">Load Pending Queue</button>
+          <button id="yt-sync-btn" type="button" class="tab admin-only" title="Pull all @shuden.stories covers, titles, descriptions &amp; playlists into GCS + BigQuery" hidden>Sync Channel → GCS/BQ</button>
+          <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
         </div>
       </div>
 
@@ -2442,7 +2446,7 @@
         </div>
       </dialog>
       <div id="prod-approval-desk">
-        <div class="empty">Clean workspace — start a new production run, click <strong>Watch Live Run</strong>, or click <strong>Replay Selected Run</strong> above to inspect an episode and its FINAL_GATE approval card.</div>
+        <div class="empty">Loading episodes pending FINAL_GATE approval…</div>
       </div>
     </div>
   </section>
@@ -3388,10 +3392,12 @@
       if (mode === "eval") loadEvalRuns();
       if (mode === "assets") loadAssetScopes();
       if (mode === "production") {
-        loadProductionSpecs();
+        const isIdle = !prodAbortController && !liveEventSource && !isReplayingRun;
+        loadProductionSpecs({ keepEmpty: isIdle });
         loadPublicProductionRuns();
-        if (!prodAbortController && !liveEventSource && !isReplayingRun) {
+        if (isIdle) {
           clearProdWorkspaceClean();
+          loadFinalGateQueue();
         }
       }
     }
@@ -4888,6 +4894,8 @@
     const prodTimer = document.getElementById("prod-timer");
     const prodProgressFill = document.getElementById("prod-progress-fill");
     const prodRefsBar = document.getElementById("prod-refs-bar");
+    const prodPipeline = document.getElementById("prod-pipeline");
+    const prodWorkflowEmpty = document.getElementById("prod-workflow-empty");
     const prodShotStrip = document.getElementById("prod-shot-strip");
     const prodConsoleGrid = document.getElementById("prod-console-grid");
     const prodLog = document.getElementById("prod-log");
@@ -5013,9 +5021,15 @@
       prodApprovalDesk.replaceChildren(el("div", { class: "empty" }, message || defaultMsg));
     }
 
+    function setWorkflowVisible(visible) {
+      if (prodPipeline) prodPipeline.hidden = !visible;
+      if (prodWorkflowEmpty) prodWorkflowEmpty.hidden = Boolean(visible);
+    }
+
     function clearProdWorkspaceClean() {
       stopProdTimer();
       displayedEpisodeContext = null;
+      if (prodSpecPicker) prodSpecPicker.value = "";
       for (const node of document.querySelectorAll("#prod-pipeline [data-prod-stage]")) {
         node.setAttribute("data-status", "idle");
       }
@@ -5027,7 +5041,7 @@
         prodKeyframesNote.textContent = "Locks character & scene continuity frames with Nano Banana 2.1 before fanning out to the 4 shot loops.";
       }
       for (let i = 1; i <= 4; i++) {
-        resetShotTileDOM(i, "Idle", "Clean state · Start a run, Watch Live, or Replay");
+        resetShotTileDOM(i, "Idle", "Clean state · Select an episode spec or start a run");
       }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
@@ -5041,13 +5055,12 @@
       prodLog.replaceChildren();
       prodStreamBuf = "";
       prodStream.textContent = "// Real-time drama.py, video_eval, and Lyria output will stream here…";
-      if (!prodSpecPicker.value && prodSpecJsonWrap) {
-        prodSpecJsonWrap.hidden = true;
-      }
-      clearProdApprovalDeskClean();
+      if (prodSpecJsonWrap) prodSpecJsonWrap.hidden = true;
+      setWorkflowVisible(false);
     }
 
-    function resetProdPipeline(statusMsg = "Running — FINAL_GATE approval card will appear here once stitching finishes.") {
+    function resetProdPipeline(statusMsg = "") {
+      setWorkflowVisible(true);
       for (const node of document.querySelectorAll("#prod-pipeline [data-prod-stage]")) {
         node.setAttribute("data-status", "idle");
       }
@@ -5069,11 +5082,10 @@
       prodCurrentPct = 2;
       prodProgressFill.style.inlineSize = "2%";
       prodActiveAgent.textContent = "Orchestrator";
-      prodProgressLabel.textContent = "Initializing autonomous workflow graph…";
+      prodProgressLabel.textContent = statusMsg || "Initializing autonomous workflow graph…";
       prodLog.replaceChildren();
       prodStreamBuf = "";
       prodStream.textContent = "";
-      clearProdApprovalDeskClean(statusMsg);
       prodStartTs = Date.now();
       if (prodTimerHandle) clearInterval(prodTimerHandle);
       prodTimerHandle = setInterval(() => {
@@ -5470,13 +5482,19 @@
 
     async function loadProductionSpecPreview(episodeJson) {
       if (!episodeJson) {
-        if (prodSpecJsonWrap) prodSpecJsonWrap.hidden = true;
+        clearProdWorkspaceClean();
         return;
       }
+      setWorkflowVisible(true);
       try {
         const res = await fetch(`/api/production/spec-preview?episode_json=${encodeURIComponent(episodeJson)}`);
         if (!res.ok) return;
         const data = await res.json();
+        displayedEpisodeContext = {
+          episode_id: data.episode_id || "",
+          episode_json: episodeJson,
+          title: data.title || data.episode_id || "",
+        };
         if (prodSpecJsonWrap && data.spec_json) {
           const rawPath = data.spec_path || episodeJson;
           const isCloudOrBqUri = rawPath.startsWith("bigquery:") || rawPath.startsWith("gs://");
@@ -5484,12 +5502,17 @@
           prodSpecJsonCode.textContent = data.spec_json;
           prodSpecJsonWrap.hidden = false;
         }
+        renderProdRefs(data);
+        for (let i = 1; i <= 4; i++) {
+          resetShotTileDOM(i, "Ready", "Spec loaded · Ready to render");
+        }
+        hydrateShotsPreview(data.shots_preview || []);
       } catch {}
     }
 
-    async function loadProductionSpecs() {
+    async function loadProductionSpecs({ keepEmpty = false } = {}) {
       try {
-        const prevSelected = prodSpecPicker.value;
+        const prevSelected = keepEmpty ? "" : prodSpecPicker.value;
         const res = await fetch("/api/production/specs");
         const data = await res.json();
         const srcLabel = document.getElementById("prod-spec-source-label");
@@ -5502,7 +5525,7 @@
           prodSpecPicker.appendChild(el("option", { value: "" }, data.source === "bigquery" ? "No episode specs found in BigQuery" : "No episode specs found in pipeline/episodes/"));
           return;
         }
-        prodSpecPicker.appendChild(el("option", { value: "" }, "— Select an episode spec to start a new run —"));
+        prodSpecPicker.appendChild(el("option", { value: "" }, "— Select an episode spec —"));
         for (const s of prodSpecsCache) {
           prodSpecPicker.appendChild(
             el("option", { value: s.episode_json }, `${s.episode_id} — ${s.title} (${s.shot_count} shots)`)
@@ -5770,17 +5793,20 @@
       return card;
     }
 
-    async function loadFinalGateQueue() {
+    async function loadFinalGateQueue(overrideCardItem = null) {
       try {
         const res = await fetch("/api/episodes?state=FINAL_GATE");
         const data = await res.json();
         const eps = data.episodes || [];
         prodApprovalDesk.replaceChildren();
-        if (!eps.length) {
-          prodApprovalDesk.appendChild(el("div", { class: "empty" }, "No episodes waiting at FINAL_GATE right now. Start an autonomous loop above to generate, iterate, score, and stitch a full episode."));
-          return;
+        const renderedIds = new Set();
+        if (overrideCardItem && overrideCardItem.episode_id) {
+          renderedIds.add(overrideCardItem.episode_id);
+          prodApprovalDesk.appendChild(renderApprovalCard(overrideCardItem));
         }
         for (const ep of eps) {
+          if (renderedIds.has(ep.episode_id)) continue;
+          renderedIds.add(ep.episode_id);
           prodApprovalDesk.appendChild(
             renderApprovalCard({
               episode_id: ep.episode_id,
@@ -5791,8 +5817,15 @@
             })
           );
         }
+        if (!renderedIds.size) {
+          prodApprovalDesk.appendChild(el("div", { class: "empty" }, "No episodes waiting at FINAL_GATE right now. Select an Episode Spec above to start a new autonomous run."));
+        }
       } catch (err) {
-        prodApprovalDesk.replaceChildren(el("div", { class: "empty" }, `Could not load FINAL_GATE queue: ${err.message}`));
+        if (overrideCardItem) {
+          prodApprovalDesk.replaceChildren(renderApprovalCard(overrideCardItem));
+        } else {
+          prodApprovalDesk.replaceChildren(el("div", { class: "empty" }, `Could not load FINAL_GATE queue: ${err.message}`));
+        }
       }
     }
 
@@ -5860,7 +5893,7 @@
           prodActiveAgent.textContent = "FINAL_GATE";
           prodProgressLabel.textContent = `Completed in ${res.elapsed_s ?? ""}s — ready for your approval`;
           prodStatus.textContent = `Finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
-          prodApprovalDesk.replaceChildren(renderApprovalCard({ ...res, episode_json }));
+          loadFinalGateQueue({ ...res, episode_json });
           loadSeasons();
         } else if (res && res.status === "CANCELLED") {
           prodActiveAgent.textContent = "Stopped";
@@ -5935,12 +5968,33 @@
     });
     prodRefreshQueueBtn.addEventListener("click", () => {
       loadFinalGateQueue();
-      refreshYouTubeStatus();
+      if (ytSyncBtn) {
+      ytSyncBtn.addEventListener("click", async () => {
+        ytSyncBtn.disabled = true;
+        ytSyncBtn.textContent = "Syncing @shuden.stories…";
+        prodStatus.textContent = "Syncing @shuden.stories covers, titles, descriptions & playlists into GCS + BigQuery…";
+        try {
+          const r = await fetch("/api/youtube/sync-channel", { method: "POST" });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          prodStatus.textContent = `Synced ${d.episodes_synced || 0} episodes, ${d.seasons_synced || 0} seasons, ${d.playlists_synced || 0} playlists (${d.gcs_assets_uploaded || 0} GCS covers)!`;
+          loadSeasons();
+        } catch (err) {
+          prodStatus.textContent = `YouTube sync failed: ${err.message}`;
+        } finally {
+          ytSyncBtn.disabled = false;
+          ytSyncBtn.textContent = "Sync Channel → GCS/BQ";
+        }
+      });
+    }
+
+    refreshYouTubeStatus();
     });
 
     // YouTube (@shuden.stories) OAuth connection bar & modal
     const ytChannelBadge = document.getElementById("yt-channel-badge");
     const ytConnectBtn = document.getElementById("yt-connect-btn");
+    const ytSyncBtn = document.getElementById("yt-sync-btn");
     const ytOauthModal = document.getElementById("yt-oauth-modal");
     const ytModalClientId = document.getElementById("yt-modal-client-id");
     const ytModalRedirectUri = document.getElementById("yt-modal-redirect-uri");
@@ -5959,6 +6013,7 @@
         cachedYtStatus = st;
         ytChannelBadge.hidden = false;
         ytConnectBtn.hidden = false;
+        if (ytSyncBtn) ytSyncBtn.hidden = !st.connected;
         if (st.connected) {
           ytChannelBadge.textContent = `● YouTube: ${st.channel_handle || st.channel_title || "@shuden.stories"}`;
           ytChannelBadge.style.borderColor = "#16a34a";
@@ -6002,6 +6057,26 @@
           ytModalMsg.textContent = err.message;
           ytModalMsg.hidden = false;
           ytModalAuthBtn.disabled = false;
+        }
+      });
+    }
+
+    if (ytSyncBtn) {
+      ytSyncBtn.addEventListener("click", async () => {
+        ytSyncBtn.disabled = true;
+        ytSyncBtn.textContent = "Syncing @shuden.stories…";
+        prodStatus.textContent = "Syncing @shuden.stories covers, titles, descriptions & playlists into GCS + BigQuery…";
+        try {
+          const r = await fetch("/api/youtube/sync-channel", { method: "POST" });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          prodStatus.textContent = `Synced ${d.episodes_synced || 0} episodes, ${d.seasons_synced || 0} seasons, ${d.playlists_synced || 0} playlists (${d.gcs_assets_uploaded || 0} GCS covers)!`;
+          loadSeasons();
+        } catch (err) {
+          prodStatus.textContent = `YouTube sync failed: ${err.message}`;
+        } finally {
+          ytSyncBtn.disabled = false;
+          ytSyncBtn.textContent = "Sync Channel → GCS/BQ";
         }
       });
     }
@@ -6105,7 +6180,7 @@
         prodActiveAgent.textContent = "FINAL_GATE";
         prodProgressLabel.textContent = `Completed in ${ev.elapsed_s ?? ""}s — ready at FINAL_GATE`;
         const resolvedSpec = ev.episode_json || displayedEpisodeContext?.episode_json || resolveEpisodeSpecForId(ev.episode_id);
-        prodApprovalDesk.replaceChildren(renderApprovalCard({ ...ev, episode_json: resolvedSpec }));
+        loadFinalGateQueue({ ...ev, episode_json: resolvedSpec });
       }
     }
 

@@ -670,7 +670,9 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
       e.character_text,
       e.status AS state,
       e.duration_s,
+      e.refs_gcs_prefix,
       e.first_frame_gcs_uri,
+      e.cover_gcs_uri,
       e.final_gcs_uri,
       e.music_prompt,
       v.hook_avg,
@@ -688,6 +690,12 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
     eps_by_season: dict[str, list[dict[str, Any]]] = {}
     for ep in ep_rows:
         sid = str(ep.get("season_id") or "")
+        refs_pfx = str(ep.get("refs_gcs_prefix") or "").strip().rstrip("/")
+        thumb_uri = (
+            ep.get("first_frame_gcs_uri")
+            or (f"{refs_pfx}/opening.png" if refs_pfx.startswith("gs://") else None)
+            or ep.get("cover_gcs_uri")
+        )
         ep_item = {
             "episode_id": ep["episode_id"],
             "season_id": sid,
@@ -700,7 +708,7 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
             "duration_s": ep.get("duration_s"),
             "final_gcs_uri": ep.get("final_gcs_uri"),
             "video_url": _sign_gs_uri(ep.get("final_gcs_uri"), gcs_client=gcs),
-            "thumbnail_url": _sign_gs_uri(ep.get("first_frame_gcs_uri"), gcs_client=gcs),
+            "thumbnail_url": _sign_gs_uri(thumb_uri, gcs_client=gcs),
             "hook_avg": ep.get("hook_avg"),
             "overall_avg": ep.get("overall_avg"),
             "latest_eval_run_id": ep.get("latest_eval_run_id"),
@@ -1153,16 +1161,20 @@ def list_bq_episode_specs() -> list[dict[str, Any]]:
 def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
     """Reconstruct an episode spec JSON and its GCS reference/frame visuals from BigQuery."""
     client = _bq()
-    stem = pathlib.Path(episode_key).stem
+    clean_key = str(episode_key or "").strip()
+    if clean_key.startswith("bigquery:"):
+        clean_key = clean_key.split(":", 1)[1]
+    stem = pathlib.Path(clean_key).stem
     ep_sql = f"""
         SELECT *
         FROM {_table('episodes')}
-        WHERE source_json = @key OR episode_id = @key OR episode_id = @stem
+        WHERE source_json = @key OR episode_id = @key OR episode_id = @clean_key OR episode_id = @stem
         LIMIT 1
     """
     job_cfg = bigquery.QueryJobConfig(
         query_parameters=[
             bigquery.ScalarQueryParameter("key", "STRING", episode_key),
+            bigquery.ScalarQueryParameter("clean_key", "STRING", clean_key),
             bigquery.ScalarQueryParameter("stem", "STRING", stem),
         ]
     )
@@ -1259,6 +1271,7 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
     # List reference images and k0..kN keyframes from GCS if refs_gcs_prefix is set
     ref_images: list[dict[str, str]] = []
     gcs_kfs: dict[str, str] = {}
+    gcs_opening_uri = ""
     parsed_prefix = _parse_gs_uri(refs_prefix)
     if parsed_prefix:
         bkt_name, pfx = parsed_prefix
@@ -1268,6 +1281,8 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
                 if not fname or not fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
                     continue
                 gs_uri = f"gs://{bkt_name}/{blob.name}"
+                if fname.lower() == "opening.png":
+                    gcs_opening_uri = gs_uri
                 if fname.lower().startswith("k") and fname[1:2].isdigit():
                     gcs_kfs[fname.lower()] = gs_uri
                 else:
@@ -1322,7 +1337,7 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
     for idx, sh in enumerate(shots, start=1):
         ff_uri = gcs_kfs.get(f"k{idx - 1}.png") or ""
         if not ff_uri and idx == 1:
-            ff_uri = str(ep_row.get("first_frame_gcs_uri") or "")
+            ff_uri = str(ep_row.get("first_frame_gcs_uri") or "") or gcs_opening_uri
         lf_uri = gcs_kfs.get(f"k{idx}.png") or ""
         vo = sh.get("voiceover") or sh.get("vo") or {}
         shots_preview.append(
