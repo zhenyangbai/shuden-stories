@@ -22,6 +22,7 @@ import json
 import os
 import pathlib
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -1731,6 +1732,101 @@ def _resolve_video_bytes_and_gcs_uri(
     raise FileNotFoundError(f"Final video MP4 not found in GCS or local output for {stem}.")
 
 
+def _set_youtube_video_thumbnail_bytes(
+    *,
+    video_id: str,
+    raw_cover_bytes: bytes,
+    active_cover_uri: str,
+    access_token: str,
+) -> str:
+    """Upload 9:16 Reel Cover via thumbnails.set with brief retry for post-upload ingestion lag."""
+    thumb_bytes = raw_cover_bytes
+    thumb_mime = "image/jpeg"
+    if not active_cover_uri.lower().endswith((".jpg", ".jpeg")) or len(thumb_bytes) > 1_900_000:
+        im = Image.open(io.BytesIO(raw_cover_bytes)).convert("RGB")
+        for q in (90, 82, 74):
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=q, optimize=True)
+            thumb_bytes = buf.getvalue()
+            if len(thumb_bytes) <= 1_900_000:
+                break
+
+    last_err = ""
+    for attempt, delay_s in enumerate((0.0, 1.5, 3.0), start=1):
+        if delay_s > 0:
+            time.sleep(delay_s)
+        thumb_req = urllib.request.Request(
+            f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={urllib.parse.quote(video_id)}",
+            data=thumb_bytes,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": thumb_mime,
+                "Content-Length": str(len(thumb_bytes)),
+            },
+        )
+        try:
+            with urllib.request.urlopen(thumb_req, timeout=45) as _:
+                return "uploaded"
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            last_err = f"warning ({exc.code}): {detail[:180]}"
+            if exc.code not in {404, 409, 429, 500, 502, 503, 504} or attempt == 3:
+                break
+    return last_err or "warning: unknown thumbnail upload error"
+
+
+def push_episode_cover_to_youtube(
+    episode_id: str,
+    *,
+    cover_gcs_uri: str = "",
+) -> dict[str, Any]:
+    """Push or update the 9:16 Reel Cover on an already-published YouTube Short."""
+    oauth_cfg = load_youtube_oauth()
+    access_token = _refresh_youtube_access_token(oauth_cfg)
+    ep, _, _, _ = _load_episode_record(episode_id)
+    real_id = str(ep["episode_id"])
+    video_id = str(ep.get("youtube_video_id") or "").strip()
+    if not video_id:
+        yt_url = str(ep.get("youtube_url") or "")
+        m = re.search(r"(?:/shorts/|v=)([A-Za-z0-9_-]{11})", yt_url)
+        if m:
+            video_id = m.group(1)
+    if not video_id:
+        raise ValueError(f"Episode {real_id} does not have a published YouTube video_id yet.")
+
+    active_cover_uri = cover_gcs_uri.strip() or str(ep.get("cover_gcs_uri") or "")
+    gcs = storage.Client(project=PROJECT_ID)
+    cover_blob = None
+    parsed_cover = _parse_gs_uri(active_cover_uri) if active_cover_uri else None
+    if parsed_cover and parsed_cover[0] == GCS_BUCKET:
+        cand = gcs.bucket(parsed_cover[0]).blob(parsed_cover[1])
+        if cand.exists():
+            cover_blob = cand
+    if cover_blob is None:
+        art = generate_reel_cover_art(real_id, fresh_still=False)
+        active_cover_uri = art["cover_gcs_uri"]
+        parsed_cover = _parse_gs_uri(active_cover_uri)
+        if parsed_cover:
+            cover_blob = gcs.bucket(parsed_cover[0]).blob(parsed_cover[1])
+    if cover_blob is None or not cover_blob.exists():
+        raise FileNotFoundError(f"Reel cover image not found for {real_id}.")
+
+    status = _set_youtube_video_thumbnail_bytes(
+        video_id=video_id,
+        raw_cover_bytes=cover_blob.download_as_bytes(),
+        active_cover_uri=active_cover_uri,
+        access_token=access_token,
+    )
+    return {
+        "episode_id": real_id,
+        "youtube_video_id": video_id,
+        "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
+        "cover_gcs_uri": active_cover_uri,
+        "thumbnail_status": status,
+    }
+
+
 def upload_episode_to_youtube(
     episode_id: str,
     *,
@@ -1761,7 +1857,7 @@ def upload_episode_to_youtube(
     gcs = storage.Client(project=PROJECT_ID)
     cover_blob = None
     parsed_cover = _parse_gs_uri(active_cover_uri) if active_cover_uri else None
-    if parsed_cover:
+    if parsed_cover and parsed_cover[0] == GCS_BUCKET:
         cand = gcs.bucket(parsed_cover[0]).blob(parsed_cover[1])
         if cand.exists():
             cover_blob = cand
@@ -1833,34 +1929,12 @@ def upload_episode_to_youtube(
 
     thumbnail_status = "skipped"
     if cover_blob is not None and cover_blob.exists():
-        raw_cover_bytes = cover_blob.download_as_bytes()
-        # Use the 9:16 Reel Cover directly as the YouTube thumbnail (re-encoding to JPEG if >1.9MB or non-JPEG)
-        thumb_bytes = raw_cover_bytes
-        thumb_mime = "image/jpeg"
-        if not active_cover_uri.lower().endswith((".jpg", ".jpeg")) or len(thumb_bytes) > 1_900_000:
-            im = Image.open(io.BytesIO(raw_cover_bytes)).convert("RGB")
-            for q in (90, 82, 74):
-                buf = io.BytesIO()
-                im.save(buf, format="JPEG", quality=q, optimize=True)
-                thumb_bytes = buf.getvalue()
-                if len(thumb_bytes) <= 1_900_000:
-                    break
-        thumb_req = urllib.request.Request(
-            f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={urllib.parse.quote(video_id)}",
-            data=thumb_bytes,
-            method="POST",
-            headers={
-                "Authorization": f"Bearer {access_token}",
-                "Content-Type": thumb_mime,
-                "Content-Length": str(len(thumb_bytes)),
-            },
+        thumbnail_status = _set_youtube_video_thumbnail_bytes(
+            video_id=video_id,
+            raw_cover_bytes=cover_blob.download_as_bytes(),
+            active_cover_uri=active_cover_uri,
+            access_token=access_token,
         )
-        try:
-            with urllib.request.urlopen(thumb_req, timeout=45) as _:
-                thumbnail_status = "uploaded"
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            thumbnail_status = f"warning ({exc.code}): {detail[:180]}"
 
     try:
         _bq().query(

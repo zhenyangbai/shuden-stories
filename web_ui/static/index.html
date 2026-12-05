@@ -2275,16 +2275,47 @@
         <div class="prod-progress-track"><div id="prod-progress-fill" class="prod-progress-fill"></div></div>
       </div>
 
-      <details id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.55rem 0.8rem;" hidden>
-        <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;font-size:12.5px;font-weight:600;list-style:none;">
-          <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <span>▸ Episode Spec JSON</span>
+      <div id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.65rem 0.85rem;display:flex;flex-direction:column;gap:0.55rem;" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:12.5px;font-weight:600;">
+            <span>Story Spec · Prompt &amp; JSON</span>
             <code id="prod-spec-json-path" style="font-size:11px;font-weight:500;padding:0.15rem 0.45rem;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);"></code>
           </span>
-          <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.2rem 0.55rem;font-size:11px;">Copy JSON</button>
-        </summary>
-        <pre id="prod-spec-json-code" style="margin:0.65rem 0 0;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:11.5px;line-height:1.45;max-block-size:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;"></pre>
-      </details>
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <button id="prod-spec-json-toggle" type="button" class="btn" style="padding:0.22rem 0.6rem;font-size:11.5px;">View / Edit JSON ▾</button>
+            <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.22rem 0.55rem;font-size:11.5px;">Copy JSON</button>
+          </div>
+        </div>
+
+        <div class="admin-only" style="display:flex;gap:0.5rem;align-items:stretch;flex-wrap:wrap;">
+          <textarea
+            id="prod-spec-prompt-input"
+            rows="2"
+            placeholder="Prompt Showrunner (Gemini 4 Neon) to update this episode's JSON story spec — e.g. 'In Shot 2 have Aoi hand Kohei a warm egg tart, make Shot 3 silent with a soft smile, and tighten the hook text'…"
+            style="flex:1 1 360px;padding:0.48rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;resize:vertical;min-block-size:48px;"
+          ></textarea>
+          <button id="prod-spec-prompt-btn" type="button" class="btn primary" style="white-space:nowrap;align-self:flex-end;padding:0.5rem 0.85rem;">✦ Update Story Spec</button>
+        </div>
+
+        <div id="prod-spec-update-note" class="meta" style="font-size:12px;" hidden></div>
+
+        <div id="prod-spec-json-drawer" style="display:flex;flex-direction:column;gap:0.45rem;" hidden>
+          <textarea
+            id="prod-spec-json-code"
+            rows="16"
+            spellcheck="false"
+            aria-label="Episode Story Spec JSON"
+            style="margin:0;inline-size:100%;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.45;max-block-size:420px;resize:vertical;"
+          ></textarea>
+          <div class="admin-only" style="display:flex;align-items:center;justify-content:flex-end;gap:0.45rem;flex-wrap:wrap;">
+            <button id="prod-spec-format-btn" type="button" class="btn" style="padding:0.28rem 0.65rem;font-size:11.5px;">Format JSON</button>
+            <button id="prod-spec-save-btn" type="button" class="btn primary" style="padding:0.28rem 0.75rem;font-size:11.5px;">Save JSON Edits</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked & Published to YouTube cleanup banner (shown when inspecting a locked + YouTube-pushed episode) -->
+      <div id="prod-locked-yt-banner" class="status-banner" style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;border-color:var(--ok);" hidden></div>
 
       <!-- Empty state when no episode spec / live run / replay is active -->
       <div id="prod-workflow-empty" class="empty" style="margin-top:0.85rem;">No episode selected — choose an <strong>Episode Spec</strong> above (or click <strong>Watch Live Run</strong> / <strong>Replay Selected Run</strong>) to open the fan-out production workflow.</div>
@@ -2822,6 +2853,18 @@
     <div class="dialog-actions">
       <button id="asset-purge-cancel-btn" type="button" class="btn" autofocus>Cancel</button>
       <button id="asset-purge-confirm-btn" type="button" class="btn danger" disabled>Purge Permanently</button>
+    </div>
+  </dialog>
+
+  <dialog id="purge-takes-modal" aria-labelledby="purge-takes-title" closedby="any">
+    <h1 id="purge-takes-title">Purge Unused Old Takes</h1>
+    <p id="purge-takes-desc" class="meta" style="margin:0;">Inspecting episode takes…</p>
+    <div id="purge-takes-kept" style="margin-top:0.65rem;padding:0.55rem 0.7rem;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:12px;"></div>
+    <pre id="purge-takes-list" class="delete-preview-list" style="margin-top:0.6rem;max-block-size:190px;" hidden></pre>
+    <div id="purge-takes-error" class="meta" style="color:var(--danger);margin-top:0.5rem;" hidden></div>
+    <div class="dialog-actions">
+      <button id="purge-takes-cancel-btn" type="button" class="btn" autofocus>Cancel</button>
+      <button id="purge-takes-confirm-btn" type="button" class="btn danger" hidden>Purge Unused Takes</button>
     </div>
   </dialog>
 
@@ -3924,9 +3967,24 @@
         infoWrap.appendChild(body);
 
         // Action footer (only once episode is approved/published)
-        const foot = el("footer", { class: "video-ep-footer admin-only" });
-        if (isApproved && ep.final_gcs_uri) {
-          const evalBtn = el("button", { type: "button", class: "btn" }, "Evaluate & Score");
+        const foot = el("footer", { class: "video-ep-footer" });
+        if (isApproved && ep.youtube_url) {
+          foot.appendChild(
+            el(
+              "a",
+              {
+                href: ep.youtube_url,
+                target: "_blank",
+                rel: "noopener",
+                class: "btn",
+                style: "text-decoration:none;",
+              },
+              "YouTube ↗"
+            )
+          );
+        }
+        if (isApproved && ep.final_gcs_uri && authState.is_admin) {
+          const evalBtn = el("button", { type: "button", class: "btn admin-only" }, "Evaluate & Score");
           evalBtn.addEventListener("click", () => openEvalModal({
             videoUri: ep.final_gcs_uri,
             title: `S${season.season_number} Ep ${ep.ep_number}: ${ep.title}`,
@@ -3934,6 +3992,26 @@
             existingRunId: ep.latest_eval_run_id || null,
           }));
           foot.appendChild(evalBtn);
+        }
+        if (isApproved && ep.youtube_url && authState.is_admin) {
+          const purgeTakesBtn = el(
+            "button",
+            {
+              type: "button",
+              class: "btn danger admin-only",
+              title: "Delete unused old shot takes from GCS while keeping the active takes and final video",
+            },
+            "Purge Old Takes"
+          );
+          purgeTakesBtn.addEventListener("click", () => {
+            openPurgeUnusedTakesModal(ep.episode_id, (res) => {
+              if (res && res.deleted_count > 0) {
+                purgeTakesBtn.textContent = `Purged ${res.deleted_count} ✓`;
+                purgeTakesBtn.disabled = true;
+              }
+            });
+          });
+          foot.appendChild(purgeTakesBtn);
         }
         if (foot.childElementCount) infoWrap.appendChild(foot);
         card.appendChild(infoWrap);
@@ -5177,6 +5255,11 @@
         prodKfSetsBar.replaceChildren();
         prodKfSetsBar.hidden = true;
       }
+      const lockedBanner = document.getElementById("prod-locked-yt-banner");
+      if (lockedBanner) {
+        lockedBanner.replaceChildren();
+        lockedBanner.hidden = true;
+      }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
       prodProgressWrap.hidden = true;
@@ -5189,7 +5272,13 @@
       prodLog.replaceChildren();
       prodStreamBuf = "";
       prodStream.textContent = "// Real-time drama.py, video_eval, and Lyria output will stream here…";
-      if (prodSpecJsonWrap) prodSpecJsonWrap.hidden = true;
+      if (prodSpecJsonWrap) {
+        prodSpecJsonWrap.hidden = true;
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = true;
+          prodSpecUpdateNote.textContent = "";
+        }
+      }
       setWorkflowVisible(false);
     }
 
@@ -5211,6 +5300,11 @@
       if (prodKfSetsBar) {
         prodKfSetsBar.replaceChildren();
         prodKfSetsBar.hidden = true;
+      }
+      const lockedBanner = document.getElementById("prod-locked-yt-banner");
+      if (lockedBanner) {
+        lockedBanner.replaceChildren();
+        lockedBanner.hidden = true;
       }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
@@ -5345,12 +5439,163 @@
       } catch {}
     }
 
+    function renderLockedYoutubeCleanupBanner(takesData) {
+      const banner = document.getElementById("prod-locked-yt-banner");
+      if (!banner) return;
+      if (!takesData || !takesData.can_purge_unused_takes) {
+        banner.replaceChildren();
+        banner.hidden = true;
+        return;
+      }
+      banner.replaceChildren();
+      banner.hidden = false;
+      banner.style.display = "flex";
+
+      const left = el("div", { style: "display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;" });
+      left.appendChild(el("span", { class: "badge locked" }, "LOCKED · LIVE ON YOUTUBE"));
+      left.appendChild(el("strong", { style: "font-size:12.5px;" }, takesData.title || takesData.episode_id));
+      if (takesData.youtube_url) {
+        left.appendChild(
+          el(
+            "a",
+            { href: takesData.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;font-size:12px;" },
+            "Open YouTube Short ↗"
+          )
+        );
+      }
+      banner.appendChild(left);
+
+      const right = el("div", { style: "display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;" });
+      const unusedCount = Number(takesData.unused_take_count || 0);
+      const unusedBytes = Number(takesData.unused_bytes || 0);
+      if (unusedCount > 0 && authState.is_admin) {
+        const sizeLabel = unusedBytes > 0 ? ` · ${formatBytes(unusedBytes)}` : "";
+        const btn = el(
+          "button",
+          {
+            type: "button",
+            class: "btn danger admin-only",
+            style: "padding:0.28rem 0.65rem;font-size:11.5px;",
+            title: "Delete unused old takes from GCS while keeping the active takes and final Short",
+          },
+          `Purge Unused Old Takes (${unusedCount}${sizeLabel})`
+        );
+        btn.addEventListener("click", () => {
+          openPurgeUnusedTakesModal(takesData.episode_id, () => {
+            loadAllEpisodeTakes(takesData.episode_id, true);
+          });
+        });
+        right.appendChild(btn);
+      } else if (unusedCount === 0) {
+        right.appendChild(el("span", { class: "meta", style: "font-size:11.5px;" }, "✓ Unused old takes purged (active takes & final Short kept)"));
+      }
+      if (right.childElementCount) banner.appendChild(right);
+    }
+
+    const purgeTakesModal = document.getElementById("purge-takes-modal");
+    const purgeTakesDesc = document.getElementById("purge-takes-desc");
+    const purgeTakesKept = document.getElementById("purge-takes-kept");
+    const purgeTakesList = document.getElementById("purge-takes-list");
+    const purgeTakesError = document.getElementById("purge-takes-error");
+    const purgeTakesCancelBtn = document.getElementById("purge-takes-cancel-btn");
+    const purgeTakesConfirmBtn = document.getElementById("purge-takes-confirm-btn");
+    let pendingPurgeTakesState = null;
+
+    if (purgeTakesCancelBtn && purgeTakesModal) {
+      purgeTakesCancelBtn.addEventListener("click", () => purgeTakesModal.close());
+    }
+    if (purgeTakesConfirmBtn && purgeTakesModal) {
+      purgeTakesConfirmBtn.addEventListener("click", async () => {
+        if (!pendingPurgeTakesState) return;
+        const { episodeId, onPurged } = pendingPurgeTakesState;
+        purgeTakesConfirmBtn.disabled = true;
+        purgeTakesConfirmBtn.textContent = "Purging unused takes…";
+        purgeTakesError.hidden = true;
+        try {
+          const res = await fetch(`/api/production/episodes/${encodeURIComponent(episodeId)}/takes/purge-unused`, {
+            method: "POST",
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || res.statusText || `HTTP ${res.status}`);
+          purgeTakesModal.close();
+          const freedTxt = data.deleted_bytes ? ` (${formatBytes(data.deleted_bytes)} freed)` : "";
+          if (prodStatus) {
+            prodStatus.textContent = `Purged ${data.deleted_count || 0} unused old takes for ${episodeId}${freedTxt}.`;
+          }
+          if (typeof onPurged === "function") onPurged(data);
+          if (displayedEpisodeContext?.episode_id && canonicalEpKey(displayedEpisodeContext.episode_id) === canonicalEpKey(episodeId)) {
+            loadAllEpisodeTakes(episodeId, true);
+          }
+        } catch (err) {
+          purgeTakesError.hidden = false;
+          purgeTakesError.textContent = `Purge failed: ${err.message}`;
+          purgeTakesConfirmBtn.disabled = false;
+          purgeTakesConfirmBtn.textContent = "Retry Purge";
+        }
+      });
+    }
+
+    async function openPurgeUnusedTakesModal(episodeId, onPurged = null) {
+      if (!episodeId || !purgeTakesModal) return;
+      pendingPurgeTakesState = { episodeId, onPurged };
+      purgeTakesDesc.textContent = `Checking unused old takes for ${episodeId}…`;
+      purgeTakesKept.textContent = "Verifying active promoted shots and YouTube status…";
+      purgeTakesList.textContent = "";
+      purgeTakesList.hidden = true;
+      purgeTakesError.textContent = "";
+      purgeTakesError.hidden = true;
+      purgeTakesCancelBtn.textContent = "Cancel";
+      purgeTakesConfirmBtn.hidden = true;
+      purgeTakesConfirmBtn.disabled = false;
+      purgeTakesModal.showModal();
+
+      try {
+        const res = await fetch(`/api/production/episodes/${encodeURIComponent(episodeId)}/takes/purge-unused?dry_run=true`, {
+          method: "POST",
+        });
+        const preview = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(preview.detail || res.statusText || `HTTP ${res.status}`);
+
+        const keptSummary = (preview.kept_takes || [])
+          .map((k) => `Shot ${k.shot_number} → #${k.take_number}${k.score_0_10 != null ? ` (${Number(k.score_0_10).toFixed(1)}/10)` : ""}`)
+          .join(" · ");
+        purgeTakesKept.textContent = keptSummary
+          ? `Keeping active takes: ${keptSummary} — plus shot01–04.mp4, music, and final Short.`
+          : "Keeping promoted shot01–04.mp4, music, and final Short.";
+
+        const count = Number(preview.unused_count || 0);
+        const bytes = Number(preview.unused_bytes || 0);
+        if (count === 0) {
+          purgeTakesDesc.textContent = `${preview.title || episodeId} has 0 unused old takes left to purge.`;
+          purgeTakesCancelBtn.textContent = "Close";
+          purgeTakesConfirmBtn.hidden = true;
+          return;
+        }
+        const sizeTxt = bytes > 0 ? ` (${formatBytes(bytes)})` : "";
+        purgeTakesDesc.textContent = `Delete ${count} unused old take video(s)${sizeTxt} from GCS for ${preview.title || episodeId}? This cannot be undone.`;
+        purgeTakesList.textContent = (preview.unused_uris || []).join("\n");
+        purgeTakesList.hidden = false;
+        purgeTakesConfirmBtn.textContent = `Purge ${count} Unused Takes${sizeTxt}`;
+        purgeTakesConfirmBtn.hidden = false;
+      } catch (err) {
+        purgeTakesDesc.textContent = `Cannot purge takes for ${episodeId}.`;
+        purgeTakesKept.textContent = "An episode must be locked (Approved) and published to YouTube before purging unused takes.";
+        purgeTakesError.hidden = false;
+        purgeTakesError.textContent = err.message;
+        purgeTakesCancelBtn.textContent = "Close";
+      }
+    }
+
     async function loadAllEpisodeTakes(episodeId, bustCache = false) {
       if (!episodeId) return;
       try {
         const res = await fetch(`/api/production/episodes/${encodeURIComponent(episodeId)}/takes`);
         if (!res.ok) return;
         const data = await res.json();
+        const curCanon = canonicalEpKey(displayedEpisodeContext?.episode_id || prodSpecPicker.value);
+        if (!curCanon || curCanon === canonicalEpKey(data.episode_id || episodeId)) {
+          renderLockedYoutubeCleanupBanner(data);
+        }
         const shotsMap = data.shots || {};
         for (const [snStr, info] of Object.entries(shotsMap)) {
           const sn = Number(snStr);
@@ -5380,6 +5625,9 @@
       }
       await loadAllEpisodeTakes(episodeId);
       await loadEpisodeKeyframeSets(episodeId);
+      if (prodSpecJsonWrap && prodSpecJsonWrap.hidden) {
+        ensureSpecEditorHydrated(resolveEpisodeSpecForId(episodeId, episodeJson) || episodeId);
+      }
       const targetEl = focusShotNum
         ? document.querySelector(`[data-shot-tile="${focusShotNum}"]`)
         : prodPipeline;
@@ -6302,16 +6550,194 @@
     const prodSpecJsonPath = document.getElementById("prod-spec-json-path");
     const prodSpecJsonCode = document.getElementById("prod-spec-json-code");
     const prodSpecJsonCopy = document.getElementById("prod-spec-json-copy");
+    const prodSpecJsonToggle = document.getElementById("prod-spec-json-toggle");
+    const prodSpecJsonDrawer = document.getElementById("prod-spec-json-drawer");
+    const prodSpecPromptInput = document.getElementById("prod-spec-prompt-input");
+    const prodSpecPromptBtn = document.getElementById("prod-spec-prompt-btn");
+    const prodSpecFormatBtn = document.getElementById("prod-spec-format-btn");
+    const prodSpecSaveBtn = document.getElementById("prod-spec-save-btn");
+    const prodSpecUpdateNote = document.getElementById("prod-spec-update-note");
+    let prodSpecJsonDirty = false;
+
+    function setSpecEditorValue(jsonStr, pathLabel = "", isWorking = false) {
+      if (!prodSpecJsonWrap || !prodSpecJsonCode) return;
+      if (pathLabel && prodSpecJsonPath) {
+        const isCloudOrBqUri = pathLabel.startsWith("bigquery:") || pathLabel.startsWith("gs://");
+        prodSpecJsonPath.textContent = `${isCloudOrBqUri ? pathLabel : `pipeline/${pathLabel}`}${isWorking ? " (working copy)" : ""}`;
+      }
+      prodSpecJsonCode.value = jsonStr || "";
+      prodSpecJsonCode.readOnly = !authState.is_admin;
+      prodSpecJsonDirty = false;
+      prodSpecJsonWrap.hidden = false;
+      prodSpecJsonWrap.style.display = "flex";
+    }
+
+    async function ensureSpecEditorHydrated(episodeIdOrSpec) {
+      if (!episodeIdOrSpec || !prodSpecJsonWrap) return;
+      try {
+        const res = await fetch(`/api/production/spec-preview?episode_json=${encodeURIComponent(episodeIdOrSpec)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.spec_json) {
+          setSpecEditorValue(data.spec_json, data.spec_path || episodeIdOrSpec, Boolean(data.is_working_copy));
+        }
+      } catch {}
+    }
+
+    if (prodSpecJsonCode) {
+      prodSpecJsonCode.addEventListener("input", () => {
+        prodSpecJsonDirty = true;
+      });
+    }
+
+    if (prodSpecJsonToggle && prodSpecJsonDrawer) {
+      prodSpecJsonToggle.addEventListener("click", () => {
+        const nextHidden = !prodSpecJsonDrawer.hidden;
+        prodSpecJsonDrawer.hidden = nextHidden;
+        prodSpecJsonDrawer.style.display = nextHidden ? "none" : "flex";
+        prodSpecJsonToggle.textContent = nextHidden ? "View / Edit JSON ▾" : "Hide JSON ▲";
+      });
+      prodSpecJsonDrawer.style.display = "none";
+    }
+
     if (prodSpecJsonCopy) {
       prodSpecJsonCopy.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();
         try {
-          await navigator.clipboard.writeText(prodSpecJsonCode.textContent || "");
+          await navigator.clipboard.writeText(prodSpecJsonCode?.value || "");
           prodSpecJsonCopy.textContent = "Copied!";
           setTimeout(() => { prodSpecJsonCopy.textContent = "Copy JSON"; }, 1400);
         } catch {}
       });
+    }
+
+    if (prodSpecFormatBtn && prodSpecJsonCode) {
+      prodSpecFormatBtn.addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(prodSpecJsonCode.value);
+          prodSpecJsonCode.value = JSON.stringify(parsed, null, 2);
+          if (prodSpecUpdateNote) {
+            prodSpecUpdateNote.hidden = false;
+            prodSpecUpdateNote.style.color = "var(--muted)";
+            prodSpecUpdateNote.textContent = "Formatted JSON cleanly.";
+          }
+        } catch (err) {
+          if (prodSpecUpdateNote) {
+            prodSpecUpdateNote.hidden = false;
+            prodSpecUpdateNote.style.color = "var(--danger)";
+            prodSpecUpdateNote.textContent = `JSON syntax error: ${err.message}`;
+          }
+        }
+      });
+    }
+
+    async function submitStorySpecUpdate({ usePrompt = false } = {}) {
+      const epId = displayedEpisodeContext?.episode_id || canonicalEpKey(prodSpecPicker.value);
+      if (!epId) {
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--warn)";
+          prodSpecUpdateNote.textContent = "Select an episode spec above first.";
+        }
+        return;
+      }
+      const instruction = usePrompt ? (prodSpecPromptInput?.value || "").trim() : "";
+      if (usePrompt && !instruction) {
+        prodSpecPromptInput?.focus();
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--warn)";
+          prodSpecUpdateNote.textContent = "Enter an instruction for the Showrunner first (e.g. 'Make Shot 3 silent and rewrite Shot 2 dialogue').";
+        }
+        return;
+      }
+
+      const payload = {};
+      if (instruction) payload.instruction = instruction;
+      if (!usePrompt || prodSpecJsonDirty) {
+        payload.spec_json = prodSpecJsonCode?.value || "";
+      }
+
+      if (prodSpecPromptBtn) prodSpecPromptBtn.disabled = true;
+      if (prodSpecSaveBtn) prodSpecSaveBtn.disabled = true;
+      if (usePrompt && prodSpecPromptBtn) prodSpecPromptBtn.textContent = "✦ Updating Spec…";
+      if (!usePrompt && prodSpecSaveBtn) prodSpecSaveBtn.textContent = "Saving…";
+      if (prodSpecUpdateNote) {
+        prodSpecUpdateNote.hidden = false;
+        prodSpecUpdateNote.style.color = "var(--muted)";
+        prodSpecUpdateNote.textContent = usePrompt
+          ? `Showrunner (Gemini 4 Neon) is updating ${epId} story spec & syncing to BigQuery + GCS…`
+          : `Validating & saving ${epId} JSON story spec to BigQuery + GCS…`;
+      }
+
+      try {
+        const res = await fetch(`/api/production/episodes/${encodeURIComponent(epId)}/spec`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const updated = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(updated.detail || res.statusText || `HTTP ${res.status}`);
+
+        if (updated.spec_json) {
+          setSpecEditorValue(updated.spec_json, updated.spec_path || epId, Boolean(updated.is_working_copy));
+        }
+        if (updated.ref_images || updated.hook_text !== undefined) {
+          renderProdRefs(updated);
+        }
+        if (Array.isArray(updated.shots_preview)) {
+          hydrateShotsPreview(updated.shots_preview);
+        }
+        if (usePrompt && prodSpecPromptInput) {
+          prodSpecPromptInput.value = "";
+        }
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--ok)";
+          prodSpecUpdateNote.textContent = `✓ ${updated.change_summary || "Updated story spec and synced to BigQuery & GCS."}`;
+        }
+        if (prodStatus) {
+          prodStatus.textContent = `Updated ${epId} story spec — ready to render keyframes or run shots.`;
+        }
+        // Update dropdown label if title changed without resetting the open workspace
+        const matchingSpec = prodSpecsCache.find((s) => s.episode_id === updated.episode_id);
+        if (matchingSpec && updated.title && matchingSpec.title !== updated.title) {
+          matchingSpec.title = updated.title;
+          const opt = Array.from(prodSpecPicker.options).find((o) => o.value === matchingSpec.episode_json);
+          if (opt) opt.textContent = `${matchingSpec.episode_id} — ${updated.title} (${(updated.shots_preview || []).length || matchingSpec.shot_count} shots)`;
+        }
+      } catch (err) {
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--danger)";
+          prodSpecUpdateNote.textContent = `Update failed: ${err.message}`;
+        }
+      } finally {
+        if (prodSpecPromptBtn) {
+          prodSpecPromptBtn.disabled = false;
+          prodSpecPromptBtn.textContent = "✦ Update Story Spec";
+        }
+        if (prodSpecSaveBtn) {
+          prodSpecSaveBtn.disabled = false;
+          prodSpecSaveBtn.textContent = "Save JSON Edits";
+        }
+      }
+    }
+
+    if (prodSpecPromptBtn) {
+      prodSpecPromptBtn.addEventListener("click", () => submitStorySpecUpdate({ usePrompt: true }));
+    }
+    if (prodSpecPromptInput) {
+      prodSpecPromptInput.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          submitStorySpecUpdate({ usePrompt: true });
+        }
+      });
+    }
+    if (prodSpecSaveBtn) {
+      prodSpecSaveBtn.addEventListener("click", () => submitStorySpecUpdate({ usePrompt: false }));
     }
 
     async function loadProductionSpecPreview(episodeJson) {
@@ -6336,12 +6762,12 @@
           title: data.title || data.episode_id || "",
         };
         syncLiveRunBanner();
-        if (prodSpecJsonWrap && data.spec_json) {
-          const rawPath = data.spec_path || episodeJson;
-          const isCloudOrBqUri = rawPath.startsWith("bigquery:") || rawPath.startsWith("gs://");
-          prodSpecJsonPath.textContent = `${isCloudOrBqUri ? rawPath : `pipeline/${rawPath}`}${data.is_working_copy ? " (working copy)" : ""}`;
-          prodSpecJsonCode.textContent = data.spec_json;
-          prodSpecJsonWrap.hidden = false;
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = true;
+          prodSpecUpdateNote.textContent = "";
+        }
+        if (data.spec_json) {
+          setSpecEditorValue(data.spec_json, data.spec_path || episodeJson, Boolean(data.is_working_copy));
         }
         renderProdRefs(data);
         for (let i = 1; i <= 4; i++) {
@@ -6381,7 +6807,13 @@
           loadProductionSpecPreview(prevSelected);
         } else {
           prodSpecPicker.value = "";
-          if (prodSpecJsonWrap) prodSpecJsonWrap.hidden = true;
+          if (prodSpecJsonWrap) {
+        prodSpecJsonWrap.hidden = true;
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = true;
+          prodSpecUpdateNote.textContent = "";
+        }
+      }
         }
       } catch (err) {
         prodSpecPicker.replaceChildren(el("option", { value: "" }, `Error loading specs: ${err.message}`));
@@ -6473,6 +6905,14 @@
         info.appendChild(mBox);
       }
 
+      if (item.post_summary || (item.post_mix && item.post_mix.summary)) {
+        const pm = item.post_mix || {};
+        const pBox = el("div", { style: "padding:0.55rem 0.75rem;border:1px solid color-mix(in srgb, var(--brand) 45%, var(--border));border-radius:8px;background:color-mix(in srgb, var(--brand) 7%, var(--surface));" });
+        pBox.appendChild(el("div", { style: "font-weight:600;font-size:12px;color:var(--brand);" }, "🎛 Post-Processing Mix Active"));
+        pBox.appendChild(el("div", { class: "meta", style: "margin-top:2px;color:var(--text);" }, item.post_summary || pm.summary));
+        info.appendChild(pBox);
+      }
+
       // YouTube Publishing (@shuden.stories) — Cover Art + Title + Description
       const ytPanel = el("div", {
         class: "admin-only",
@@ -6532,7 +6972,25 @@
           genCoverBtn.disabled = false;
         }
       });
-      coverCol.append(coverHost, genCoverBtn);
+      const pushCoverBtn = el("button", { type: "button", class: "btn", hidden: "", title: "Push this 9:16 Reel Cover to the live YouTube Short via thumbnails.set", style: "padding:0.28rem 0.4rem;font-size:10.5px;" }, "Push Cover to YT");
+      pushCoverBtn.addEventListener("click", async () => {
+        pushCoverBtn.disabled = true;
+        pushCoverBtn.textContent = "Pushing…";
+        try {
+          const q = currentCoverGcsUri ? `?cover_gcs_uri=${encodeURIComponent(currentCoverGcsUri)}` : "";
+          const r = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-thumbnail${q}`, { method: "POST" });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          prodStatus.textContent = `YouTube Reel Cover status for ${item.episode_id}: ${d.thumbnail_status || "uploaded"} (YouTube /shorts grid CDN updates in ~1–3 min).`;
+          pushCoverBtn.textContent = d.thumbnail_status === "uploaded" ? "Cover Pushed ✓" : "Retry Push";
+        } catch (err) {
+          prodStatus.textContent = `YouTube cover push failed: ${err.message}`;
+          pushCoverBtn.textContent = "Retry Push";
+        } finally {
+          pushCoverBtn.disabled = false;
+        }
+      });
+      coverCol.append(coverHost, genCoverBtn, pushCoverBtn);
 
       const fieldsCol = el("div", { style: "display:flex;flex-direction:column;gap:0.4rem;min-inline-size:0;block-size:100%;" });
       const ytTitleInput = el("input", {
@@ -6571,6 +7029,7 @@
             genCoverBtn.textContent = "Regen Cover";
           }
           if (meta.youtube_url) {
+            pushCoverBtn.hidden = false;
             ytPublishedSlot.replaceChildren(
               el("a", { href: meta.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Already live on YouTube: ${meta.youtube_url} ↗`)
             );
@@ -6585,14 +7044,35 @@
       ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
       loadYtMeta(false);
 
-      // Targeted Director note + action buttons (owner-only)
+      // Targeted Director / Post-Processing note + quick presets + action buttons (owner-only)
+      const noteWrap = el("div", { class: "admin-only", style: "display:flex;flex-direction:column;gap:0.35rem;" });
       const noteInput = el("input", {
         type: "text",
-        class: "admin-only",
-        placeholder: "Optional Director note for Redo Music or Deny & Redo All (e.g. 'warmer cafe lighting' or 'quieter ambient guitar')…",
+        placeholder: "Director / Post-Process note (e.g. 'reduce background sound & increase music', 'duck music under dialogue', or 'warmer piano score')…",
         style: "inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;",
       });
-      info.appendChild(noteInput);
+      const quickChips = el("div", { style: "display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;" });
+      quickChips.appendChild(el("span", { class: "meta", style: "font-size:11px;" }, "Quick mix notes:"));
+      for (const [lbl, preset, replaceAll] of [
+        ["+ Quieter Background", "reduce background ambient sound while keeping spoken dialogue clear", false],
+        ["+ Louder Music", "increase the sound of the music", false],
+        ["+ Quieter Music", "lower the music volume slightly", false],
+        ["+ Duck Music on Speech", "duck music slightly under spoken dialogue", false],
+        ["↺ Reset Mix", "reset all post-processing and audio mix levels to default", true],
+      ]) {
+        const chip = el("button", { type: "button", class: "tab", style: "padding:0.15rem 0.55rem;font-size:11px;" }, lbl);
+        chip.addEventListener("click", () => {
+          if (replaceAll || !noteInput.value.trim()) {
+            noteInput.value = preset;
+          } else if (!noteInput.value.toLowerCase().includes(preset.toLowerCase())) {
+            noteInput.value = `${noteInput.value.trim()}, ${preset}`;
+          }
+          noteInput.focus();
+        });
+        quickChips.appendChild(chip);
+      }
+      noteWrap.append(noteInput, quickChips);
+      info.appendChild(noteWrap);
 
       const actRow = el("div", { class: "actions admin-only", style: "margin-top:0;align-items:center;" });
       const approveBtn = el("button", { type: "button", class: "btn primary" }, "Approve, Lock & Post to YouTube");
@@ -6600,6 +7080,25 @@
         ytBody.hidden = !ytCheck.checked;
         approveBtn.textContent = ytCheck.checked ? "Approve, Lock & Post to YouTube" : "Approve & Lock Episode";
       });
+      const purgeOldTakesBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "btn danger",
+          hidden: "",
+          title: "Delete unused old shot takes from GCS now that this episode is locked & live on YouTube",
+        },
+        "Purge Unused Old Takes"
+      );
+      purgeOldTakesBtn.addEventListener("click", () => {
+        openPurgeUnusedTakesModal(item.episode_id, (res) => {
+          if (res && res.deleted_count > 0) {
+            purgeOldTakesBtn.textContent = `Purged ${res.deleted_count} Old Takes ✓`;
+            purgeOldTakesBtn.disabled = true;
+          }
+        });
+      });
+
       approveBtn.addEventListener("click", async () => {
         approveBtn.disabled = true;
         approveBtn.textContent = ytCheck.checked ? "Locking & Uploading to @shuden.stories…" : "Approving…";
@@ -6624,11 +7123,32 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.detail || res.statusText || `HTTP ${res.status}`);
           if (data.youtube && data.youtube.youtube_url) {
-            prodStatus.textContent = `Approved & published to YouTube: ${data.youtube.youtube_url}`;
+            const thumbStat = data.youtube.thumbnail_status || "uploaded";
+            const thumbNote = thumbStat === "uploaded"
+              ? "9:16 Reel Cover uploaded — YouTube /shorts grid CDN updates in ~1–3 min"
+              : `Reel Cover ${thumbStat}`;
+            prodStatus.textContent = `Approved & published to YouTube: ${data.youtube.youtube_url} (${thumbNote})`;
+            pushCoverBtn.hidden = false;
             ytPublishedSlot.replaceChildren(
-              el("a", { href: data.youtube.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Published to @shuden.stories: ${data.youtube.youtube_url} ↗`)
+              el("a", { href: data.youtube.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Published to @shuden.stories: ${data.youtube.youtube_url} ↗`),
+              el("div", { class: "meta", style: `margin-top:2px;${thumbStat === "uploaded" ? "" : "color:var(--warn);"}` }, `Thumbnail: ${thumbNote}`)
             );
             approveBtn.textContent = "Published ✓";
+            postProcessBtn.hidden = true;
+            redoMusicBtn.hidden = true;
+            denyRedoAllBtn.hidden = true;
+            purgeOldTakesBtn.hidden = false;
+            fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/takes`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((tData) => {
+                if (tData && tData.unused_take_count > 0) {
+                  const sz = tData.unused_bytes ? ` · ${formatBytes(tData.unused_bytes)}` : "";
+                  purgeOldTakesBtn.textContent = `Purge Unused Old Takes (${tData.unused_take_count}${sz})`;
+                } else if (tData && tData.unused_take_count === 0) {
+                  purgeOldTakesBtn.hidden = true;
+                }
+              })
+              .catch(() => {});
           } else {
             prodStatus.textContent = `Approved & locked ${item.episode_id}!`;
             loadFinalGateQueue();
@@ -6641,7 +7161,36 @@
         }
       });
 
-      const redoMusicBtn = el("button", { type: "button", class: "btn" }, "Redo Music");
+      const postProcessBtn = el("button", {
+        type: "button",
+        class: "btn",
+        title: "Fast AI-guided ffmpeg post-processing on the final stems (background noise reduction, music/dialogue volume, ducking, warmth) using the comment box above — no video/Lyria re-generation",
+      }, "🎛 Post-Process Final");
+      postProcessBtn.addEventListener("click", async () => {
+        const note = noteInput.value.trim();
+        if (!note) {
+          noteInput.focus();
+          prodStatus.textContent = "Type a post-processing note in the comment box first (e.g. 'reduce background sound and increase music').";
+          return;
+        }
+        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
+        if (!spec) return;
+        postProcessBtn.disabled = true;
+        postProcessBtn.textContent = "Post-Processing…";
+        try {
+          await triggerProductionStream({
+            episode_json: spec,
+            episode_id: item.episode_id,
+            action: "post_process",
+            human_note: note,
+          });
+        } finally {
+          postProcessBtn.disabled = false;
+          postProcessBtn.textContent = "🎛 Post-Process Final";
+        }
+      });
+
+      const redoMusicBtn = el("button", { type: "button", class: "btn", title: "Generate new Lyria music candidates and remix" }, "Redo Music");
       redoMusicBtn.addEventListener("click", () => {
         const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
         if (!spec) return;
@@ -6678,7 +7227,7 @@
         });
       });
 
-      actRow.append(approveBtn, redoMusicBtn, inspectTakesBtn, denyRedoAllBtn);
+      actRow.append(approveBtn, purgeOldTakesBtn, postProcessBtn, redoMusicBtn, inspectTakesBtn, denyRedoAllBtn);
       info.appendChild(actRow);
 
       grid.appendChild(info);
@@ -6758,11 +7307,11 @@
 
     async function triggerProductionStream(overrides = {}) {
       const action = overrides.action || "full";
-      const isIncremental = action === "redo_shot" || action === "redo_music" || action === "use_take";
+      const isIncremental = action === "redo_shot" || action === "redo_music" || action === "use_take" || action === "post_process";
       const shotNum = overrides.shot_number ? Number(overrides.shot_number) : null;
       const slotKey = (action === "redo_shot" || action === "use_take") && shotNum
         ? `shot_${shotNum}`
-        : (action === "redo_music" ? "music" : action);
+        : (action === "redo_music" ? "music" : (action === "post_process" ? "post_process" : action));
 
       const episode_json = overrides.episode_json || prodSpecPicker.value;
       if (!episode_json) {
@@ -6854,6 +7403,21 @@
             detail: humanNote ? `Redo Shot ${shotNum}: ${humanNote}` : `Redo Shot ${shotNum}`,
             elapsed_s: 0,
           });
+        } else if (action === "post_process") {
+          setWorkflowVisible(true);
+          prodProgressWrap.hidden = false;
+          prodConsoleGrid.hidden = false;
+          for (const stKey of ["assemble_and_hook", "final_gate"]) {
+            const n = document.querySelector(`#prod-pipeline [data-prod-stage="${stKey}"]`);
+            if (n) n.setAttribute("data-status", stKey === "assemble_and_hook" ? "running" : "idle");
+          }
+          appendProdLog({
+            stage: "assemble_and_hook",
+            status: "running",
+            agent: "Human Director",
+            detail: `Post-Process Final: “${humanNote}”`,
+            elapsed_s: 0,
+          });
         } else {
           prepareMusicForRedo();
           appendProdLog({
@@ -6868,10 +7432,14 @@
           .filter((k) => k.startsWith("shot_"))
           .map((k) => `Shot ${k.split("_")[1]}`)
           .join(" + ");
-        prodActiveAgent.textContent = activeShotsLabel ? `Redoing ${activeShotsLabel}` : "Music Critic";
+        prodActiveAgent.textContent = activeShotsLabel
+          ? `Redoing ${activeShotsLabel}`
+          : (action === "post_process" ? "Post-Prod Engineer" : "Music Critic");
         prodProgressLabel.textContent = activeShotsLabel
           ? `[${activeEpisodeId}] Running ${activeShotsLabel} in parallel (other shots remain intact)…`
-          : `[${activeEpisodeId}] Redoing music score & remixing episode…`;
+          : (action === "post_process"
+            ? `[${activeEpisodeId}] Post-processing stems & audio mix with ffmpeg…`
+            : `[${activeEpisodeId}] Redoing music score & remixing episode…`);
         prodStatus.textContent = prodProgressLabel.textContent;
         if (!prodTimerHandle) {
           prodStartTs = Date.now();

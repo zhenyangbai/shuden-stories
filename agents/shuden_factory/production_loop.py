@@ -1003,6 +1003,7 @@ def stream_episode_production(
     skip_music: bool = False,
     force_keyframes: bool = False,
     keyframes_only: bool = False,
+    post_process_only: bool = False,
     human_note: str = "",
     override_take_uri: str = "",
     override_take_score: float | None = None,
@@ -1043,6 +1044,7 @@ def stream_episode_production(
             skip_music=skip_music,
             force_keyframes=force_keyframes,
             keyframes_only=keyframes_only,
+            post_process_only=post_process_only,
             human_note=human_note,
             override_take_uri=override_take_uri,
             override_take_score=override_take_score,
@@ -1093,6 +1095,7 @@ def _stream_episode_production_inner(
     skip_music: bool,
     force_keyframes: bool = False,
     keyframes_only: bool = False,
+    post_process_only: bool = False,
     human_note: str,
     override_take_uri: str = "",
     override_take_score: float | None = None,
@@ -1188,7 +1191,11 @@ def _stream_episode_production_inner(
 
     is_manual_take = bool(override_take_uri and target_shots)
     is_shot_redo = bool(target_shots and skip_music and not skip_shots)
-    is_incremental = bool((target_shots or skip_shots or is_manual_take) and not force_keyframes and not keyframes_only)
+    is_incremental = bool(
+        (target_shots or skip_shots or is_manual_take or post_process_only)
+        and not force_keyframes
+        and not keyframes_only
+    )
     m_canon = re.search(r"(s\d+[a-z]?e\d+)", (ep_id or stem).lower())
     canon_ep_key = m_canon.group(1) if m_canon else (ep_id or stem).lower()
 
@@ -1198,21 +1205,25 @@ def _stream_episode_production_inner(
     shots_preview = visuals["shots_preview"]
 
     init_detail = (
-        f"Regenerating starting frame (opening.png) & locked keyframes (k0–k{total_shots}) for {ep_title}…"
-        if keyframes_only
+        f"Post-processing final mix & grade for {ep_title}: “{human_note}”…"
+        if post_process_only
         else (
-            f"Denied previous cut — regenerating starting frame + k0–k{total_shots} and re-running all {len(shots_to_run)} shots + music for {ep_title}…"
-            if force_keyframes
+            f"Regenerating starting frame (opening.png) & locked keyframes (k0–k{total_shots}) for {ep_title}…"
+            if keyframes_only
             else (
-                f"Promoting {pathlib.Path(override_take_uri).name} for Shot {shots_to_run[0]} & restitching {ep_title}…"
-                if is_manual_take
+                f"Denied previous cut — regenerating starting frame + k0–k{total_shots} and re-running all {len(shots_to_run)} shots + music for {ep_title}…"
+                if force_keyframes
                 else (
-                    f"Redoing Shot {', '.join(str(s) for s in shots_to_run)} in isolation for {ep_title} (mode={cfg.mode})…"
-                    if is_shot_redo
+                    f"Promoting {pathlib.Path(override_take_uri).name} for Shot {shots_to_run[0]} & restitching {ep_title}…"
+                    if is_manual_take
                     else (
-                        f"Redoing music selection & final mix for {ep_title} (mode={cfg.mode})…"
-                        if skip_shots
-                        else f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'})."
+                        f"Redoing Shot {', '.join(str(s) for s in shots_to_run)} in isolation for {ep_title} (mode={cfg.mode})…"
+                        if is_shot_redo
+                        else (
+                            f"Redoing music selection & final mix for {ep_title} (mode={cfg.mode})…"
+                            if skip_shots
+                            else f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'})."
+                        )
                     )
                 )
             )
@@ -1222,7 +1233,7 @@ def _stream_episode_production_inner(
         "init",
         "running",
         init_detail,
-        agent="Orchestrator",
+        agent="Post-Prod Engineer" if post_process_only else "Orchestrator",
         episode_id=ep_id,
         episode_json=episode_json,
         title=ep_title,
@@ -1233,8 +1244,66 @@ def _stream_episode_production_inner(
         parallel_shots=cfg.parallel_shots,
         incremental=is_incremental,
         target_shots=shots_to_run,
-        progress_pct=3,
+        progress_pct=15 if post_process_only else 3,
     )
+
+    if post_process_only:
+        from .post_processor import run_post_process
+
+        yield ev(
+            "assemble_and_hook",
+            "running",
+            f"Post-Prod Engineer planning DSP chain & remixing stems for {ep_title}…",
+            agent="Post-Prod Engineer",
+            incremental=True,
+            progress_pct=45,
+        )
+        pp_res = yield from run_with_live_logs(
+            "assemble_and_hook",
+            lambda: run_post_process(
+                episode_json,
+                episode_id=canon_ep_key,
+                human_note=human_note,
+                log_callback=log_q.put,
+            ),
+        )
+        final_uri = str(pp_res.get("final_uri") or "")
+        summary_txt = str(pp_res.get("summary") or "Post-processing applied.")
+        yield ev(
+            "assemble_and_hook",
+            "done",
+            summary_txt,
+            agent="Post-Prod Engineer",
+            final_uri=final_uri,
+            post_mix=pp_res.get("post_mix"),
+            incremental=True,
+            cache_bust=True,
+            progress_pct=96,
+        )
+        yield ev(
+            "final_gate",
+            "done",
+            f"Post-processed video ready at FINAL_GATE — {summary_txt}",
+            agent="Post-Prod Engineer",
+            final_uri=final_uri,
+            post_mix=pp_res.get("post_mix"),
+            incremental=True,
+            cache_bust=True,
+            progress_pct=100,
+        )
+        yield {
+            "type": "result",
+            "status": "FINAL_GATE",
+            "episode_id": canon_ep_key,
+            "episode_json": episode_json,
+            "title": ep_title,
+            "final_uri": final_uri,
+            "post_mix": pp_res.get("post_mix"),
+            "post_summary": summary_txt,
+            "cache_bust": str(int(time.time() * 1000)),
+            "elapsed_s": round(time.monotonic() - t0, 1),
+        }
+        return
 
     # Optional Stage 0: Pre-generate (or force-regenerate) opening.png + k0..kN keyframes
     should_run_keyframes = (force_keyframes or keyframes_only or cfg.parallel_shots) and not skip_shots and hasattr(be, "prepare_keyframes")

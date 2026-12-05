@@ -497,3 +497,240 @@ def test_multi_episode_parallel_runs_are_isolated_and_targetable() -> None:
         with web_app._active_production_lock:
             web_app._active_cancel_events_by_ep.pop("s6e02", None)
             web_app._active_cancel_events_by_ep.pop("s6e04", None)
+
+
+def test_purge_unused_episode_takes_requires_locked_youtube_and_keeps_active() -> None:
+    import services as svc
+
+    # 1. Refuses (400) if episode is not locked or not pushed to YouTube
+    unlocked_takes = {
+        "episode_id": "s6e02",
+        "title": "The Tram — Ep 2",
+        "stem": "lasttrain_s6e02_lemontea",
+        "status": "FINAL_GATE",
+        "is_locked": False,
+        "youtube_url": "",
+        "shots": {},
+    }
+    with patch.object(svc, "list_episode_takes", return_value=unlocked_takes):
+        bad = client.post("/api/production/episodes/s6e02/takes/purge-unused")
+        assert bad.status_code == 400
+        assert "locked" in bad.json()["detail"].lower()
+
+    # 2. Refuses (409) if episode currently has an active production run
+    web_app.production_hub._active_runs["s6e01"] = {"run": {"episode_id": "s6e01"}, "workers": 1, "subscribers": set()}
+    try:
+        conflict = client.post("/api/production/episodes/s6e01/takes/purge-unused")
+        assert conflict.status_code == 409
+    finally:
+        web_app.production_hub._active_runs.pop("s6e01", None)
+
+    # 3. Dry-run and actual purge keep active takes & unpromoted shots, deleting only unused old takes
+    deleted_blobs: list[str] = []
+
+    class _MockBlob:
+        def __init__(self, path: str) -> None:
+            self.path = path
+
+        def exists(self) -> bool:
+            return self.path.endswith(".mp4")
+
+        def delete(self) -> None:
+            deleted_blobs.append(self.path)
+
+    class _MockBucket:
+        def blob(self, path: str) -> _MockBlob:
+            return _MockBlob(path)
+
+    class _MockStorage:
+        def __init__(self, *a, **kw) -> None:
+            pass
+
+        def bucket(self, name: str) -> _MockBucket:
+            return _MockBucket()
+
+    locked_yt_takes = {
+        "episode_id": "s6e99",
+        "title": "The Tram — Ep 99",
+        "stem": "test_ep_nonexistent_s6e99",
+        "status": "final",
+        "is_locked": True,
+        "youtube_url": "https://www.youtube.com/shorts/mBveAzWFJc8",
+        "shots": {
+            "1": {
+                "shot_number": 1,
+                "promoted_uri": "gs://shuden-stories-media/output/test_ep_nonexistent_s6e99/shot01.mp4",
+                "active_take_uri": "gs://shuden-stories-media/output/test_ep_nonexistent_s6e99/takes/shot01_take2.mp4",
+                "takes": [
+                    {
+                        "take_number": 2,
+                        "name": "shot01_take2.mp4",
+                        "uri": "gs://shuden-stories-media/output/test_ep_nonexistent_s6e99/takes/shot01_take2.mp4",
+                        "size_bytes": 4_000_000,
+                        "is_active": True,
+                        "score_0_10": 7.8,
+                    },
+                    {
+                        "take_number": 1,
+                        "name": "shot01_take1.mp4",
+                        "uri": "gs://shuden-stories-media/output/test_ep_nonexistent_s6e99/takes/shot01_take1.mp4",
+                        "size_bytes": 3_500_000,
+                        "is_active": False,
+                        "score_0_10": 6.5,
+                    },
+                ],
+            },
+            # Shot 2 has no promoted_uri -> safety guard must NOT delete any of its takes
+            "2": {
+                "shot_number": 2,
+                "promoted_uri": "",
+                "active_take_uri": "",
+                "takes": [
+                    {
+                        "take_number": 1,
+                        "name": "shot02_take1.mp4",
+                        "uri": "gs://shuden-stories-media/output/test_ep_nonexistent_s6e99/takes/shot02_take1.mp4",
+                        "size_bytes": 3_000_000,
+                        "is_active": False,
+                        "score_0_10": 7.0,
+                    }
+                ],
+            },
+        },
+    }
+
+    with (
+        patch.object(svc, "list_episode_takes", return_value=locked_yt_takes),
+        patch.object(svc.storage, "Client", _MockStorage),
+        patch.object(svc, "_bq") as mock_bq,
+    ):
+        # Unauthenticated Cloud Run visitor gets 401
+        with patch.dict("os.environ", {"K_SERVICE": "shuden-web-ui", "PUBLIC_READ_ONLY": "true"}):
+            unauth = client.post("/api/production/episodes/s6e99/takes/purge-unused")
+            assert unauth.status_code == 401
+
+        # Dry run deletes nothing
+        prev = client.post("/api/production/episodes/s6e99/takes/purge-unused?dry_run=true")
+        assert prev.status_code == 200
+        pbody = prev.json()
+        assert pbody["unused_count"] == 1
+        assert pbody["unused_bytes"] == 3_500_000
+        assert deleted_blobs == []
+
+        # Actual purge deletes ONLY shot01_take1.mp4 and keeps shot01_take2.mp4 + shot02_take1.mp4
+        mock_bq.return_value.query.return_value.num_dml_affected_rows = 1
+        real = client.post("/api/production/episodes/s6e99/takes/purge-unused")
+        assert real.status_code == 200
+        rbody = real.json()
+        assert rbody["deleted_count"] == 1
+        assert rbody["deleted_bytes"] == 3_500_000
+        assert deleted_blobs == ["output/test_ep_nonexistent_s6e99/takes/shot01_take1.mp4"]
+
+
+def test_update_episode_story_spec_via_prompt_and_manual_json() -> None:
+    import json
+    import pathlib
+    import services as svc
+
+    # 1. Invalid JSON string returns 400
+    bad_json = client.post("/api/production/episodes/s6e04/spec", json={"spec_json": "{not valid json"})
+    assert bad_json.status_code == 400
+
+    # 2. Empty instruction + no spec returns 400
+    empty_req = client.post("/api/production/episodes/s6e04/spec", json={})
+    assert empty_req.status_code == 400
+
+    uploaded_blobs: dict[str, str] = {}
+
+    class _MockBlob:
+        def __init__(self, path: str) -> None:
+            self.path = path
+
+        def upload_from_string(self, data: str, content_type: str = "") -> None:
+            uploaded_blobs[self.path] = data
+
+    class _MockBucket:
+        def blob(self, path: str) -> _MockBlob:
+            return _MockBlob(path)
+
+    class _MockStorage:
+        def __init__(self, *a, **kw) -> None:
+            pass
+
+        def bucket(self, name: str) -> _MockBucket:
+            return _MockBucket()
+
+    prior_bundle = {
+        "episode_id": "s6e99",
+        "title": "The Tram — Ep 99: Old Title",
+        "spec_path": "bigquery:shuden-stories.shuden_stories.episodes/s6e99",
+        "is_working_copy": False,
+        "spec_json": "{}",
+        "spec": {
+            "episode_id": "s6e99",
+            "season_id": "s6",
+            "title": "The Tram — Ep 99: Old Title",
+            "refs": "refs_s6e99",
+            "refs_gcs_prefix": "gs://shuden-stories-media/refs/refs_s6e99/",
+            "source_json": "episodes/test_nonexistent_s6e99.json",
+            "hook": {"text": "Old hook", "start": 0, "end": 3.6},
+            "shots": [
+                {"prompt": "Old shot 1", "mute": True, "first_frame": "refs_s6e99/k0.png", "last_frame": "refs_s6e99/k1.png"},
+                {"prompt": "Old shot 2", "speaker": "Aoi only", "line": "古いセリフ", "caption": "Old line", "mute": False, "first_frame": "refs_s6e99/k1.png", "last_frame": "refs_s6e99/k2.png"},
+            ],
+        },
+        "ref_images": [],
+        "refs_dir": "gs://shuden-stories-media/refs/refs_s6e99/",
+        "hook_text": "Old hook",
+        "shots_preview": [],
+        "source": "bigquery",
+    }
+
+    class _FakeResp:
+        text = json.dumps(
+            {
+                "change_summary": "Updated Shot 2 dialogue to warm egg tart exchange and refreshed hook.",
+                "spec": {
+                    "title": "The Tram — Ep 99: Egg Tart",
+                    "hook": {"text": "Still warm from the oven.", "start": 0, "end": 3.6},
+                    "shots": [
+                        {"prompt": "Old shot 1", "mute": True},
+                        {"prompt": "Aoi hands Kohei a warm egg tart.", "speaker": "Aoi only", "line": "まだ温かいよ。", "caption": "It's still warm.", "mute": False},
+                    ],
+                },
+            },
+            ensure_ascii=False,
+        )
+
+    class _FakeGenAI:
+        def __init__(self, *a, **kw) -> None:
+            self.models = self
+
+        def generate_content(self, **kw) -> _FakeResp:
+            return _FakeResp()
+
+    try:
+        with (
+            patch.object(svc, "get_bq_episode_spec", side_effect=lambda k: json.loads(json.dumps(prior_bundle))),
+            patch.object(svc, "_bq"),
+            patch.object(svc.storage, "Client", _MockStorage),
+            patch("google.genai.Client", _FakeGenAI),
+        ):
+            res = client.post(
+                "/api/production/episodes/s6e99/spec",
+                json={"instruction": "Have Aoi hand Kohei a warm egg tart in Shot 2 and update the hook"},
+            )
+            assert res.status_code == 200
+            body = res.json()
+            assert "egg tart" in body["change_summary"].lower()
+
+            # Verify both GCS working copy and canonical episodes/*.json were written with preserved keyframe anchors
+            saved_working = json.loads(uploaded_blobs["output/test_nonexistent_s6e99/episode_working.json"])
+            assert saved_working["episode_id"] == "s6e99"
+            assert saved_working["refs"] == "refs_s6e99"
+            assert saved_working["shots"][1]["caption"] == "It's still warm."
+            assert saved_working["shots"][1]["first_frame"] == "refs_s6e99/k1.png"
+            assert "episodes/test_nonexistent_s6e99.json" in uploaded_blobs
+    finally:
+        p_root = pathlib.Path(svc.__file__).resolve().parent.parent / "pipeline"
+        (p_root / "episodes" / "test_nonexistent_s6e99.json").unlink(missing_ok=True)

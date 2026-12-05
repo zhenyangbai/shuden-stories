@@ -674,6 +674,8 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
       e.first_frame_gcs_uri,
       e.cover_gcs_uri,
       e.final_gcs_uri,
+      e.youtube_video_id,
+      e.youtube_url,
       e.music_prompt,
       v.hook_avg,
       v.overall_avg,
@@ -711,6 +713,8 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
             "is_approved": is_approved,
             "duration_s": ep.get("duration_s") if is_approved else None,
             "final_gcs_uri": approved_video_uri,
+            "youtube_video_id": ep.get("youtube_video_id") or None,
+            "youtube_url": ep.get("youtube_url") or None,
             "video_url": _sign_gs_uri(approved_video_uri, gcs_client=gcs) if approved_video_uri else None,
             "thumbnail_url": _sign_gs_uri(thumb_uri, gcs_client=gcs),
             "hook_avg": ep.get("hook_avg") if is_approved else None,
@@ -1356,6 +1360,13 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
             }
         )
 
+    raw_hook_val = ep_spec.get("hook")
+    eff_hook_text = (
+        str(raw_hook_val.get("text") or "")
+        if isinstance(raw_hook_val, dict)
+        else str(raw_hook_val or ep_row.get("hook_text") or "")
+    ).replace("\n", " ").strip()
+
     return {
         "episode_id": ep_id,
         "title": ep_spec["title"],
@@ -1365,10 +1376,242 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
         "spec": ep_spec,
         "ref_images": ref_images,
         "refs_dir": refs_prefix,
-        "hook_text": str(ep_row.get("hook_text") or "").replace("\n", " "),
+        "hook_text": eff_hook_text,
         "shots_preview": shots_preview,
         "source": "bigquery",
     }
+
+
+def save_episode_story_spec(episode_key: str, updated_spec: dict[str, Any]) -> dict[str, Any]:
+    """Validate and persist an updated episode story spec across BigQuery, GCS, and local pipeline files."""
+    if not isinstance(updated_spec, dict):
+        raise ValueError("Story spec must be a JSON object.")
+    raw_shots = updated_spec.get("shots")
+    if not isinstance(raw_shots, list) or not raw_shots or not all(isinstance(s, dict) for s in raw_shots):
+        raise ValueError("Story spec must contain a non-empty 'shots' array of shot objects.")
+
+    existing_bundle = get_bq_episode_spec(episode_key)
+    if not existing_bundle or not isinstance(existing_bundle.get("spec"), dict):
+        raise ValueError(f"Episode spec not found in BigQuery: {episode_key}")
+
+    prior_spec = existing_bundle["spec"]
+    ep_id = str(existing_bundle["episode_id"])
+    season_id = str(prior_spec.get("season_id") or updated_spec.get("season_id") or "")
+    src_json_rel = str(prior_spec.get("source_json") or updated_spec.get("source_json") or f"episodes/{ep_id}.json")
+    src_stem = pathlib.Path(src_json_rel).stem
+
+    # Merge while preserving immutable asset/routing anchors unless explicitly overridden
+    merged_spec: dict[str, Any] = {**prior_spec, **updated_spec}
+    merged_spec["episode_id"] = ep_id
+    if season_id:
+        merged_spec["season_id"] = season_id
+    merged_spec["source_json"] = src_json_rel
+    for anchor_key in ("refs", "refs_gcs_prefix", "first_frame_gcs_uri"):
+        if not merged_spec.get(anchor_key) and prior_spec.get(anchor_key):
+            merged_spec[anchor_key] = prior_spec[anchor_key]
+
+    prior_shots = prior_spec.get("shots") or []
+    cleaned_shots: list[dict[str, Any]] = []
+    for idx, sh in enumerate(raw_shots):
+        sh_copy = dict(sh)
+        if idx < len(prior_shots) and isinstance(prior_shots[idx], dict):
+            for kf_field in ("first_frame", "last_frame"):
+                if not sh_copy.get(kf_field) and prior_shots[idx].get(kf_field):
+                    sh_copy[kf_field] = prior_shots[idx][kf_field]
+        cleaned_shots.append(sh_copy)
+    merged_spec["shots"] = cleaned_shots
+
+    hook_val = merged_spec.get("hook")
+    hook_text = (
+        str(hook_val.get("text") or "").strip()
+        if isinstance(hook_val, dict)
+        else str(hook_val or "").strip()
+    )
+    full_title = str(merged_spec.get("title") or ep_id).strip()
+    short_title = full_title.split("—", 1)[-1].strip() if "—" in full_title else full_title
+    music_prompt = str(merged_spec.get("music") or "")
+    try:
+        music_vol = float(merged_spec.get("music_volume")) if merged_spec.get("music_volume") is not None else 0.3
+    except (TypeError, ValueError):
+        music_vol = 0.3
+    char_text = str(merged_spec.get("character") or "")
+    style_text = str(merged_spec.get("style") or "")
+    corner_tag = str(merged_spec.get("corner_tag") or "")
+
+    bq = _bq()
+    # 1. Update BigQuery episodes row
+    bq.query(
+        f"""
+        UPDATE {_table('episodes')}
+        SET title = @short_title,
+            full_title = @full_title,
+            hook_text = @hook_text,
+            corner_tag = @corner_tag,
+            music_prompt = @music_prompt,
+            music_volume = @music_vol,
+            character_text = @char_text,
+            style_text = @style_text,
+            shot_count = @shot_count,
+            updated_at = CURRENT_TIMESTAMP()
+        WHERE episode_id = @ep_id
+        """,
+        job_config=bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter("short_title", "STRING", short_title),
+                bigquery.ScalarQueryParameter("full_title", "STRING", full_title),
+                bigquery.ScalarQueryParameter("hook_text", "STRING", hook_text),
+                bigquery.ScalarQueryParameter("corner_tag", "STRING", corner_tag),
+                bigquery.ScalarQueryParameter("music_prompt", "STRING", music_prompt),
+                bigquery.ScalarQueryParameter("music_vol", "FLOAT64", music_vol),
+                bigquery.ScalarQueryParameter("char_text", "STRING", char_text),
+                bigquery.ScalarQueryParameter("style_text", "STRING", style_text),
+                bigquery.ScalarQueryParameter("shot_count", "INT64", len(cleaned_shots)),
+                bigquery.ScalarQueryParameter("ep_id", "STRING", ep_id),
+            ]
+        ),
+    ).result()
+
+    # 2. Replace BigQuery shots rows for this episode via SQL DML (avoids streaming-buffer locks)
+    bq.query(
+        f"DELETE FROM {_table('shots')} WHERE episode_id = @ep_id",
+        job_config=bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ScalarQueryParameter("ep_id", "STRING", ep_id)]
+        ),
+    ).result()
+
+    for idx, sh in enumerate(cleaned_shots, start=1):
+        vo_obj = sh.get("voiceover") or sh.get("vo")
+        vo_json = json.dumps(vo_obj, ensure_ascii=False) if isinstance(vo_obj, dict) else None
+        raw_json_str = json.dumps(sh, ensure_ascii=False)
+        bq.query(
+            f"""
+            INSERT INTO {_table('shots')}
+              (episode_id, season_id, shot_number, prompt, speaker, line, caption, audio, mute, voiceover_json, raw_json, updated_at)
+            VALUES
+              (@ep_id, @season_id, @sn, @prompt, @speaker, @line, @caption, @audio, @mute, @vo_json, @raw_json, CURRENT_TIMESTAMP())
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("ep_id", "STRING", ep_id),
+                    bigquery.ScalarQueryParameter("season_id", "STRING", season_id),
+                    bigquery.ScalarQueryParameter("sn", "INT64", idx),
+                    bigquery.ScalarQueryParameter("prompt", "STRING", str(sh.get("prompt") or "")),
+                    bigquery.ScalarQueryParameter("speaker", "STRING", str(sh.get("speaker") or "")),
+                    bigquery.ScalarQueryParameter("line", "STRING", str(sh.get("line") or "")),
+                    bigquery.ScalarQueryParameter("caption", "STRING", str(sh.get("caption") or "")),
+                    bigquery.ScalarQueryParameter("audio", "STRING", str(sh.get("audio") or "")),
+                    bigquery.ScalarQueryParameter("mute", "BOOL", bool(sh.get("mute")) if sh.get("mute") is not None else False),
+                    bigquery.ScalarQueryParameter("vo_json", "STRING", vo_json),
+                    bigquery.ScalarQueryParameter("raw_json", "STRING", raw_json_str),
+                ]
+            ),
+        ).result()
+
+    # 3. Upload updated JSON to GCS working copy + canonical episodes/<stem>.json
+    payload_str = json.dumps(merged_spec, indent=2, ensure_ascii=False)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+    bucket.blob(f"output/{src_stem}/episode_working.json").upload_from_string(
+        payload_str, content_type="application/json"
+    )
+    bucket.blob(src_json_rel).upload_from_string(
+        payload_str, content_type="application/json"
+    )
+
+    # 4. Sync local pipeline files when running on Mac so local subprocesses pick up changes immediately
+    if not os.environ.get("K_SERVICE"):
+        pipeline_root = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+        for loc_path in (
+            pipeline_root / src_json_rel,
+            pipeline_root / "episodes" / f"{src_stem}.json",
+            pipeline_root / "output" / src_stem / f"{src_stem}.json",
+        ):
+            try:
+                if loc_path.parent.exists():
+                    loc_path.write_text(payload_str, encoding="utf-8")
+            except Exception:
+                pass
+
+    refreshed = get_bq_episode_spec(ep_id) or existing_bundle
+    refreshed.pop("spec", None)
+    return refreshed
+
+
+def update_episode_story_spec(
+    episode_key: str,
+    *,
+    instruction: str = "",
+    spec_override: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Update an episode story spec via natural-language Showrunner prompt (Gemini 4 Neon) and/or direct JSON edits."""
+    clean_inst = str(instruction or "").strip()
+    if not clean_inst and spec_override is None:
+        raise ValueError("Provide either a prompt instruction or an updated story spec JSON object.")
+
+    if not clean_inst and spec_override is not None:
+        saved = save_episode_story_spec(episode_key, spec_override)
+        saved["change_summary"] = "Saved manual JSON story spec edits to BigQuery & GCS."
+        return saved
+
+    base_bundle = get_bq_episode_spec(episode_key)
+    if not base_bundle or not isinstance(base_bundle.get("spec"), dict):
+        raise ValueError(f"Episode spec not found in BigQuery: {episode_key}")
+
+    current_spec = (
+        spec_override
+        if isinstance(spec_override, dict) and isinstance(spec_override.get("shots"), list) and spec_override.get("shots")
+        else base_bundle["spec"]
+    )
+
+    from google import genai
+    from google.genai import types
+
+    refine_model = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
+    prompt = f"""You are the Head Showrunner & Script Editor for 終電 Last Train Stories — quiet, photorealistic Japanese live-action vertical (9:16) micro-dramas (typically 4 shots x 8s = 32s, Japanese dialogue with English subtitles).
+
+Apply the Director's instruction below to update the episode's JSON story spec cleanly and precisely.
+
+PRODUCTION RULES TO RESPECT:
+1. Keep immutable asset/routing fields (`episode_id`, `season_id`, `refs`, `refs_gcs_prefix`, `first_frame_gcs_uri`, `source_json`, and per-shot `first_frame` / `last_frame`) intact unless the Director explicitly asks to add/remove shots.
+2. Visual shot `prompt` rules: locked-off 9:16 framing (`FIXED CAMERA` / `ONE CONTINUOUS UNCUT TAKE`), consistent character names, faces, and wardrobe matching `character`, zero readable text/subtitles/watermarks inside video prompts.
+3. Dialogue & lip-sync rules:
+   - Spoken shot: set `speaker` (e.g. `"Aoi only"`), Japanese `line`, natural English `caption`, `mute: false`, and ensure the visual `prompt` shows only that speaker's mouth moving while the listener's mouth stays closed.
+   - Silent / ambient shot: omit `line` (or `""`), set `mute: true` (or keep ambient `audio` with `"No voices; both mouths stay closed"` in `prompt`).
+   - Inner-thought voiceover shot: keep `voiceover` object (`{{"text": "...", "voice": "...", "style": "..."}}`), English `caption`, and keep both characters' mouths closed in `prompt`.
+4. Only modify the shots or top-level fields (`title`, `hook`, `music`, `music_volume`, `character`, `style`, `shots`, etc.) relevant to the Director's instruction; preserve unaffected shots verbatim.
+
+DIRECTOR INSTRUCTION:
+{clean_inst}
+
+CURRENT EPISODE SPEC JSON:
+{json.dumps(current_spec, ensure_ascii=False, indent=2)}
+
+Reply ONLY with valid JSON matching this exact wrapper structure:
+{{
+  "change_summary": "1-2 concise sentences summarizing exactly what was updated in the story spec",
+  "spec": {{ ...full updated episode spec JSON... }}
+}}"""
+
+    gclient = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    resp = gclient.models.generate_content(
+        model=refine_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.5,
+        ),
+    )
+    parsed = json.loads(resp.text or "{}")
+    new_spec = parsed.get("spec") if isinstance(parsed, dict) and isinstance(parsed.get("spec"), dict) else parsed
+    summary = (
+        str(parsed.get("change_summary") or "").strip()
+        if isinstance(parsed, dict)
+        else ""
+    ) or "Updated episode story spec with Gemini 4 Neon."
+
+    saved = save_episode_story_spec(episode_key, new_spec)
+    saved["change_summary"] = summary
+    return saved
 
 
 def list_episode_takes(episode_key: str) -> dict[str, Any]:
@@ -1387,11 +1630,16 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
     ep_id = stem_guess
     src_stem = stem_guess
     shot_count = 4
+    ep_title = stem_guess
+    ep_status = ""
+    youtube_url = ""
+    youtube_video_id = ""
     try:
         rows = list(
             client.query(
                 f"""
-                SELECT episode_id, source_json, shot_count
+                SELECT episode_id, COALESCE(full_title, title, episode_id) AS title,
+                       source_json, shot_count, status, youtube_url, youtube_video_id
                 FROM {_table('episodes')}
                 WHERE source_json = @key
                    OR source_json LIKE @like_stem
@@ -1412,6 +1660,10 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
         )
         if rows:
             ep_id = str(rows[0]["episode_id"] or stem_guess)
+            ep_title = str(rows[0]["title"] or ep_id)
+            ep_status = str(rows[0]["status"] or "").strip()
+            youtube_url = str(rows[0]["youtube_url"] or "").strip()
+            youtube_video_id = str(rows[0]["youtube_video_id"] or "").strip()
             src_json = str(rows[0]["source_json"] or "").strip()
             if src_json:
                 src_stem = pathlib.Path(src_json).stem
@@ -1447,6 +1699,7 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                     "take_number": tnum,
                     "name": pathlib.Path(blob.name).name,
                     "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                    "size_bytes": int(blob.size or 0),
                     "md5": blob.md5_hash or "",
                     "updated_ts": blob.updated.timestamp() if blob.updated else None,
                     "updated_at": blob.updated.isoformat() if blob.updated else None,
@@ -1486,6 +1739,7 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                         "take_number": tnum,
                         "name": tk_file.name,
                         "uri": f"output/{src_stem}/takes/{tk_file.name}",
+                        "size_bytes": int(st_stat.st_size or 0),
                         "md5": base64.b64encode(hashlib.md5(tk_file.read_bytes()).digest()).decode("ascii"),
                         "updated_ts": st_stat.st_mtime,
                         "updated_at": dt_utc.isoformat(),
@@ -1576,6 +1830,7 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                     "is_latest_try": t_try == total_tries,
                     "name": tk["name"],
                     "uri": tk["uri"],
+                    "size_bytes": int(tk.get("size_bytes") or 0),
                     "is_active": is_act,
                     "score_0_10": ev_info.get("score_0_10"),
                     "verdict": ev_info.get("verdict") or "",
@@ -1595,10 +1850,182 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
             "takes": enriched,
         }
 
+    is_locked = ep_status.lower() in {"final", "locked", "shipped"}
+    is_youtube_published = bool(youtube_url or youtube_video_id)
+    unused_take_count = 0
+    unused_bytes = 0
+    for s_info in shots_out.values():
+        if not s_info.get("promoted_uri"):
+            continue
+        takes_list = s_info.get("takes") or []
+        if not takes_list:
+            continue
+        kept_uri = s_info.get("active_take_uri") or takes_list[0].get("uri")
+        for tk in takes_list:
+            if tk.get("uri") != kept_uri:
+                unused_take_count += 1
+                unused_bytes += int(tk.get("size_bytes") or 0)
+
     return {
         "episode_id": ep_id,
+        "title": ep_title,
         "stem": src_stem,
+        "status": ep_status,
+        "is_locked": is_locked,
+        "youtube_url": youtube_url or (f"https://www.youtube.com/shorts/{youtube_video_id}" if youtube_video_id else ""),
+        "youtube_video_id": youtube_video_id,
+        "can_purge_unused_takes": bool(is_locked and is_youtube_published),
+        "unused_take_count": unused_take_count,
+        "unused_bytes": unused_bytes,
         "shots": shots_out,
+    }
+
+
+def purge_unused_episode_takes(episode_key: str, *, dry_run: bool = False) -> dict[str, Any]:
+    """Delete unused old shot takes after an episode is locked AND published to YouTube.
+
+    Always preserves:
+      - output/<stem>/shot01..04.mp4 (promoted active shots)
+      - output/<stem>/*_hook.mp4 / *_captioned.mp4 / *_nomusic.mp4 / *.srt / music_options / refs
+      - The active take in output/<stem>/takes/ for each shot (or top/newest 1 take if MD5 differed)
+    """
+    info = list_episode_takes(episode_key)
+    ep_id = str(info.get("episode_id") or episode_key)
+    src_stem = str(info.get("stem") or "")
+    if not info.get("is_locked") or not info.get("youtube_url"):
+        raise ValueError(
+            f"Episode {ep_id} must be locked (status='final') and pushed to YouTube before purging unused takes "
+            f"(current status={info.get('status')!r}, youtube_url={info.get('youtube_url')!r})."
+        )
+    if not src_stem or "/" in src_stem or ".." in src_stem:
+        raise ValueError(f"Invalid episode stem for {ep_id!r}: {src_stem!r}")
+
+    kept_takes: list[dict[str, Any]] = []
+    unused_takes: list[dict[str, Any]] = []
+    for sn_str, s_info in sorted((info.get("shots") or {}).items(), key=lambda kv: int(kv[0])):
+        sn = int(sn_str)
+        takes_list = s_info.get("takes") or []
+        if not takes_list:
+            continue
+        # Never purge a shot that does not have a promoted shotNN.mp4 safely stored
+        if not s_info.get("promoted_uri"):
+            for tk in takes_list:
+                kept_takes.append({"shot_number": sn, "take_number": tk["take_number"], "uri": tk["uri"], "reason": "no_promoted_shot"})
+            continue
+        kept_uri = s_info.get("active_take_uri") or takes_list[0].get("uri")
+        for tk in takes_list:
+            if tk.get("uri") == kept_uri:
+                kept_takes.append(
+                    {
+                        "shot_number": sn,
+                        "take_number": tk["take_number"],
+                        "uri": tk["uri"],
+                        "score_0_10": tk.get("score_0_10"),
+                    }
+                )
+            else:
+                unused_takes.append(
+                    {
+                        "shot_number": sn,
+                        "take_number": tk["take_number"],
+                        "name": tk["name"],
+                        "uri": tk["uri"],
+                        "size_bytes": int(tk.get("size_bytes") or 0),
+                    }
+                )
+
+    total_bytes = sum(int(t.get("size_bytes") or 0) for t in unused_takes)
+    if dry_run or not unused_takes:
+        return {
+            "dry_run": dry_run,
+            "episode_id": ep_id,
+            "title": info.get("title") or ep_id,
+            "stem": src_stem,
+            "youtube_url": info.get("youtube_url") or "",
+            "unused_count": len(unused_takes),
+            "unused_bytes": total_bytes,
+            "deleted_count": 0,
+            "deleted_bytes": 0,
+            "kept_takes": kept_takes,
+            "unused_uris": [t["uri"] for t in unused_takes],
+        }
+
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+    prefix_check = f"gs://{GCS_BUCKET}/output/{src_stem}/takes/"
+
+    deleted_uris: list[str] = []
+    deleted_bytes = 0
+    errors: list[str] = []
+
+    def _del_one(tk: dict[str, Any]) -> tuple[str | None, int, str | None]:
+        uri = str(tk.get("uri") or "")
+        f_stem = pathlib.Path(str(tk.get("name") or "")).stem
+        freed = 0
+        try:
+            if uri.startswith(prefix_check):
+                blob_path = uri[len(f"gs://{GCS_BUCKET}/") :]
+                blob = bucket.blob(blob_path)
+                if blob.exists():
+                    blob.delete()
+                freed = int(tk.get("size_bytes") or 0)
+                # Also remove optional QA lipcheck/dirs sidecars for this deleted take if present
+                if f_stem:
+                    for sfx in ("_lipcheck.jpg", "_dirs.txt"):
+                        qa_blob = bucket.blob(f"output/{src_stem}/qa/{f_stem}{sfx}")
+                        if qa_blob.exists():
+                            qa_blob.delete()
+            if not os.environ.get("K_SERVICE"):
+                pipeline_root = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+                loc_file = pipeline_root / "output" / src_stem / "takes" / str(tk.get("name") or "")
+                if loc_file.exists() and loc_file.is_file():
+                    if not freed:
+                        freed = int(loc_file.stat().st_size or 0)
+                    loc_file.unlink(missing_ok=True)
+            return uri, freed, None
+        except Exception as exc:  # noqa: BLE001
+            return None, 0, f"{uri}: {exc}"
+
+    with ThreadPoolExecutor(max_workers=min(12, max(1, len(unused_takes)))) as pool:
+        for d_uri, d_bytes, err in pool.map(_del_one, unused_takes):
+            if d_uri:
+                deleted_uris.append(d_uri)
+                deleted_bytes += d_bytes
+            if err:
+                errors.append(err)
+
+    # Clean BigQuery video_eval_runs and assets rows pointing to deleted gs:// take URIs
+    cleaned_bq_rows = 0
+    gs_deleted = [u for u in deleted_uris if u.startswith("gs://")]
+    if gs_deleted:
+        bq = _bq()
+        for tbl_name, col_name in (("video_eval_runs", "video_gcs_uri"), ("assets", "gcs_uri")):
+            try:
+                job = bq.query(
+                    f"DELETE FROM {_table(tbl_name)} WHERE {col_name} IN UNNEST(@uris)",
+                    job_config=bigquery.QueryJobConfig(
+                        query_parameters=[bigquery.ArrayQueryParameter("uris", "STRING", gs_deleted)]
+                    ),
+                )
+                job.result()
+                cleaned_bq_rows += int(job.num_dml_affected_rows or 0)
+            except Exception:
+                pass
+
+    return {
+        "dry_run": False,
+        "episode_id": ep_id,
+        "title": info.get("title") or ep_id,
+        "stem": src_stem,
+        "youtube_url": info.get("youtube_url") or "",
+        "unused_count": 0,
+        "unused_bytes": 0,
+        "deleted_count": len(deleted_uris),
+        "deleted_bytes": deleted_bytes,
+        "deleted_uris": deleted_uris,
+        "kept_takes": kept_takes,
+        "cleaned_bq_rows": cleaned_bq_rows,
+        "errors": errors,
     }
 
 

@@ -54,9 +54,11 @@ from services import (
     list_scoped_assets,
     list_seasons_showcase,
     purge_scoped_assets,
+    purge_unused_episode_takes,
     select_episode_keyframes,
     submit_video_eval,
     submit_video_eval_stream,
+    update_episode_story_spec,
 )
 from youtube_publisher import (
     build_episode_youtube_metadata,
@@ -65,6 +67,7 @@ from youtube_publisher import (
     exchange_code_and_save,
     generate_reel_cover_art,
     get_youtube_status,
+    push_episode_cover_to_youtube,
     save_youtube_oauth,
     sync_youtube_channel_to_gcp,
     upload_episode_to_youtube,
@@ -127,6 +130,12 @@ class SeasonPlaylistRequest(BaseModel):
     privacy_status: Literal["public", "unlisted", "private"] = "public"
 
 
+class UpdateEpisodeSpecRequest(BaseModel):
+    instruction: str = Field(default="", max_length=4000)
+    spec: dict[str, Any] | None = None
+    spec_json: str = Field(default="", max_length=200000)
+
+
 class VideoEvalSubmitRequest(BaseModel):
     video_gcs_uri: str = Field(..., min_length=3, max_length=2000)
     mode: Literal["take", "episode", "general"] = "general"
@@ -150,7 +159,7 @@ class ProductionRunRequest(BaseModel):
     slug: str = Field(default="", max_length=120)
     title: str = Field(default="", max_length=300)
     mode: Literal["cloud", "local"] | None = None
-    action: Literal["full", "regen_keyframes", "redo_all", "redo_shot", "redo_music", "use_take"] = "full"
+    action: Literal["full", "regen_keyframes", "redo_all", "redo_shot", "redo_music", "post_process", "use_take"] = "full"
     shot_number: int | None = Field(default=None, ge=1, le=12)
     take_uri: str = Field(default="", max_length=2000)
     take_score: float | None = Field(default=None, ge=0.0, le=10.0)
@@ -474,6 +483,23 @@ def api_episode_youtube_cover(
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+@app.post("/api/episodes/{episode_id}/youtube-thumbnail")
+def api_episode_youtube_thumbnail(
+    episode_id: str,
+    cover_gcs_uri: str = Query(default=""),
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Re-push the 9:16 Reel Cover to an already-published YouTube Short."""
+    try:
+        return push_episode_cover_to_youtube(episode_id, cover_gcs_uri=cover_gcs_uri)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @app.post("/api/youtube/sync-channel")
 def api_youtube_sync_channel(_admin: str = Depends(require_admin)) -> dict:
     """Pull all @shuden.stories Reel Covers, titles, descriptions & playlists into GCS and BigQuery."""
@@ -749,11 +775,57 @@ def api_production_spec_preview(episode_json: str = Query(..., min_length=2, max
     return bq_preview
 
 
+@app.post("/api/production/episodes/{episode_id}/spec")
+def api_production_update_episode_spec(
+    episode_id: str,
+    payload: UpdateEpisodeSpecRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Update an episode's JSON story spec via natural-language prompt (Gemini 4 Neon) and/or direct JSON edits."""
+    parsed_spec: dict[str, Any] | None = payload.spec
+    if parsed_spec is None and payload.spec_json.strip():
+        try:
+            obj = json.loads(payload.spec_json)
+            if not isinstance(obj, dict):
+                raise ValueError("Story spec JSON root must be an object.")
+            parsed_spec = obj
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON in story spec editor: {exc}") from exc
+    try:
+        return update_episode_story_spec(
+            episode_id,
+            instruction=payload.instruction,
+            spec_override=parsed_spec,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @app.get("/api/production/episodes/{episode_id}/takes")
 def api_production_episode_takes(episode_id: str) -> dict:
     """List all rendered takes across all attempts for every shot of an episode, with eval scores & active status."""
     try:
         return list_episode_takes(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/production/episodes/{episode_id}/takes/purge-unused")
+def api_production_purge_unused_takes(
+    episode_id: str,
+    dry_run: bool = Query(default=False),
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Purge unused old shot takes once an episode is locked and published to YouTube."""
+    ep_key = production_hub._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
+    if ep_key in production_hub._active_runs:
+        raise HTTPException(status_code=409, detail=f"Cannot purge takes while {episode_id} has an active production run.")
+    try:
+        return purge_unused_episode_takes(episode_id, dry_run=dry_run)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -868,10 +940,11 @@ def api_production_run_stream(
         if payload.action in {"redo_shot", "use_take"} and payload.shot_number
         else None
     )
-    skip_shots = payload.action == "redo_music"
-    skip_music = payload.action in {"redo_shot", "use_take"}
+    skip_shots = payload.action in {"redo_music", "post_process"}
+    skip_music = payload.action in {"redo_shot", "use_take", "post_process"}
     force_keyframes = payload.action in {"regen_keyframes", "redo_all"}
     keyframes_only = payload.action == "regen_keyframes"
+    post_process_only = payload.action == "post_process"
 
     if payload.action == "redo_all" and payload.episode_id:
         try:
@@ -894,7 +967,7 @@ def api_production_run_stream(
         cancel_event = threading.Event()
         with _active_production_lock:
             _active_cancel_events_by_ep.setdefault(ep_key, []).append(cancel_event)
-        is_redo = payload.action in {"redo_shot", "redo_music", "use_take", "regen_keyframes"}
+        is_redo = payload.action in {"redo_shot", "redo_music", "use_take", "regen_keyframes", "post_process"}
         action_label = (
             f"Use {pathlib.Path(payload.take_uri).name} for Shot {payload.shot_number}"
             if payload.action == "use_take" and payload.shot_number
@@ -905,9 +978,13 @@ def api_production_run_stream(
                     "Redo Music"
                     if payload.action == "redo_music"
                     else (
-                        "Regenerate Starting Frame & k0–k4"
-                        if payload.action == "regen_keyframes"
-                        else ("Deny & Redo All (incl. k0–k4)" if payload.action == "redo_all" else "")
+                        "Post-Process Final Mix"
+                        if payload.action == "post_process"
+                        else (
+                            "Regenerate Starting Frame & k0–k4"
+                            if payload.action == "regen_keyframes"
+                            else ("Deny & Redo All (incl. k0–k4)" if payload.action == "redo_all" else "")
+                        )
                     )
                 )
             )
@@ -935,6 +1012,7 @@ def api_production_run_stream(
                 skip_music=skip_music,
                 force_keyframes=force_keyframes,
                 keyframes_only=keyframes_only,
+                post_process_only=post_process_only,
                 human_note=payload.human_note,
                 override_take_uri=payload.take_uri.strip() if payload.action == "use_take" else "",
                 override_take_score=payload.take_score if payload.action == "use_take" else None,
