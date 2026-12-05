@@ -24,17 +24,25 @@ class ProductionBroadcastHub:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._active_run: dict[str, Any] | None = None
-        self._active_workers: int = 0
-        self._prior_result: dict[str, Any] | None = None
+        self._active_runs: dict[str, dict[str, Any]] = {}
+        self._completed_by_episode: dict[str, dict[str, Any]] = {}
         self._last_completed: dict[str, Any] | None = None
-        self._subscribers: set[queue.Queue[dict[str, Any] | None]] = set()
+
+    @property
+    def _active_run(self) -> dict[str, Any] | None:
+        """Backwards-compatible view returning the newest active episode run (or None)."""
+        if not self._active_runs:
+            return None
+        last_slot = next(reversed(self._active_runs.values()))
+        return last_slot["run"]
 
     def _find_latest_run_for_episode(self, episode_id: str, episode_json: str) -> dict[str, Any] | None:
         """Find the most recent archived run matching this episode (in-memory or GCS)."""
         want_key = self._canonical_episode_key({"episode_id": episode_id, "episode_json": episode_json})
         target_ids = {x for x in (episode_id, pathlib.Path(episode_json).stem) if x}
         with self._lock:
+            if want_key and want_key in self._completed_by_episode:
+                return dict(self._completed_by_episode[want_key])
             lc = dict(self._last_completed) if self._last_completed else None
         if lc:
             lc_key = self._canonical_episode_key(lc)
@@ -76,7 +84,10 @@ class ProductionBroadcastHub:
         action_label: str = "",
         human_note: str = "",
     ) -> str:
-        want_key = self._canonical_episode_key({"episode_id": episode_id, "episode_json": episode_json, "title": title})
+        ep_key = (
+            self._canonical_episode_key({"episode_id": episode_id, "episode_json": episode_json, "title": title})
+            or str(episode_id or pathlib.Path(episode_json).stem or "default").strip().lower()
+        )
         director_ev: dict[str, Any] | None = None
         if action_label:
             detail = f"{action_label}: {human_note}" if human_note else action_label
@@ -86,20 +97,23 @@ class ProductionBroadcastHub:
                 "status": "running",
                 "agent": "Human Director",
                 "detail": detail,
+                "episode_id": episode_id or ep_key,
+                "episode_key": ep_key,
                 "elapsed_s": 0.0,
             }
 
-        # 1. Join an already-active run on the same episode (e.g. parallel Redo Shot 1 + Redo Shot 4)
+        # 1. Join an already-active run on THIS SAME episode (e.g. parallel Redo Shot 1 + Redo Shot 4 on s6e02)
         if append_to_existing:
             joined_run_id = ""
             subs_to_notify: list[queue.Queue[dict[str, Any] | None]] = []
             with self._lock:
-                if self._active_run is not None and want_key and self._canonical_episode_key(self._active_run) == want_key:
-                    self._active_workers += 1
+                slot = self._active_runs.get(ep_key)
+                if slot is not None:
+                    slot["workers"] += 1
                     if director_ev:
-                        self._active_run["events"].append(director_ev)
-                        subs_to_notify = list(self._subscribers)
-                    joined_run_id = str(self._active_run["run_id"])
+                        slot["run"]["events"].append(director_ev)
+                        subs_to_notify = list(slot["subscribers"])
+                    joined_run_id = str(slot["run"]["run_id"])
             if joined_run_id:
                 if director_ev:
                     for q in subs_to_notify:
@@ -122,24 +136,29 @@ class ProductionBroadcastHub:
                 prior_events.append(director_ev)
             subs_to_notify = []
             with self._lock:
-                # Re-check in case a sibling parallel redo just created _active_run while we read GCS
-                if self._active_run is not None and want_key and self._canonical_episode_key(self._active_run) == want_key:
-                    self._active_workers += 1
+                slot = self._active_runs.get(ep_key)
+                if slot is not None:
+                    slot["workers"] += 1
                     if director_ev:
-                        self._active_run["events"].append(director_ev)
-                        subs_to_notify = list(self._subscribers)
-                    run_id = str(self._active_run["run_id"])
+                        slot["run"]["events"].append(director_ev)
+                        subs_to_notify = list(slot["subscribers"])
+                    run_id = str(slot["run"]["run_id"])
                 else:
-                    self._prior_result = dict(prior_result) if isinstance(prior_result, dict) else None
-                    self._active_workers = 1
-                    self._active_run = {
-                        **existing,
-                        "episode_id": existing.get("episode_id") or episode_id,
-                        "episode_json": existing.get("episode_json") or episode_json,
-                        "title": existing.get("title") or title or episode_id,
-                        "mode": mode,
-                        "status": "RUNNING",
-                        "events": prior_events,
+                    self._active_runs[ep_key] = {
+                        "ep_key": ep_key,
+                        "workers": 1,
+                        "prior_result": dict(prior_result) if isinstance(prior_result, dict) else None,
+                        "subscribers": set(),
+                        "run": {
+                            **existing,
+                            "episode_id": existing.get("episode_id") or episode_id or ep_key,
+                            "episode_key": ep_key,
+                            "episode_json": existing.get("episode_json") or episode_json,
+                            "title": existing.get("title") or title or episode_id,
+                            "mode": mode,
+                            "status": "RUNNING",
+                            "events": prior_events,
+                        },
                     }
             if subs_to_notify and director_ev:
                 for q in subs_to_notify:
@@ -152,28 +171,33 @@ class ProductionBroadcastHub:
         run_id = f"prod_{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
         initial_events = [director_ev] if (append_to_existing and director_ev) else []
         with self._lock:
-            self._prior_result = None
-            self._active_workers = 1
-            self._active_run = {
-                "run_id": run_id,
-                "episode_id": episode_id,
-                "episode_json": episode_json,
-                "title": title or episode_id,
-                "mode": mode,
-                "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "status": "RUNNING",
-                "events": initial_events,
+            existing_subs = self._active_runs[ep_key]["subscribers"] if ep_key in self._active_runs else set()
+            self._active_runs[ep_key] = {
+                "ep_key": ep_key,
+                "workers": 1,
+                "prior_result": None,
+                "subscribers": existing_subs,
+                "run": {
+                    "run_id": run_id,
+                    "episode_id": episode_id or ep_key,
+                    "episode_key": ep_key,
+                    "episode_json": episode_json,
+                    "title": title or episode_id,
+                    "mode": mode,
+                    "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "status": "RUNNING",
+                    "events": initial_events,
+                },
             }
         return run_id
 
-    def _merge_incremental_result(self, event: dict[str, Any], base_prior: dict[str, Any] | None = None) -> dict[str, Any]:
-        """When appending a Redo Shot / Redo Music run, preserve unchanged shots & music from the prior result."""
-        prior = base_prior or self._prior_result
+    @staticmethod
+    def _merge_incremental_result(event: dict[str, Any], prior: dict[str, Any] | None = None) -> dict[str, Any]:
+        """When appending a Redo Shot / Redo Music / Use Take run, preserve unchanged shots & music from prior result."""
         if not prior or event.get("type") != "result":
             return event
         merged = dict(event)
 
-        # Merge shot summaries by shot_number (new redone shot overwrites old shot; other shots stay intact)
         prior_shots = {int(s["shot_number"]): s for s in (prior.get("shots") or []) if s.get("shot_number")}
         new_shots = {int(s["shot_number"]): s for s in (event.get("shots") or []) if s.get("shot_number")}
         if prior_shots or new_shots:
@@ -183,36 +207,58 @@ class ProductionBroadcastHub:
                 k for k in sorted(combined) if combined[k].get("flagged_warning")
             ]
 
-        # Preserve prior music summary when Redo Shot skipped music
         if not merged.get("music") and prior.get("music"):
             merged["music"] = prior["music"]
 
         return merged
 
-    def publish(self, event: dict[str, Any]) -> dict[str, Any]:
+    def _resolve_slot_key_unlocked(self, episode_key: str = "", event: dict[str, Any] | None = None) -> str:
+        if episode_key:
+            norm = self._canonical_episode_key({"episode_id": episode_key}) or episode_key.strip().lower()
+            if norm in self._active_runs:
+                return norm
+        if event:
+            ev_key = str(event.get("episode_key") or "").strip().lower() or self._canonical_episode_key(event)
+            if ev_key and ev_key in self._active_runs:
+                return ev_key
+        if len(self._active_runs) == 1:
+            return next(iter(self._active_runs))
+        return ""
+
+    def publish(self, event: dict[str, Any], *, episode_key: str = "") -> dict[str, Any]:
+        subs: list[queue.Queue[dict[str, Any] | None]] = []
         with self._lock:
-            active_res = (self._active_run.get("result") if self._active_run else None)
-            base_prior = active_res if isinstance(active_res, dict) else self._prior_result
+            slot_key = self._resolve_slot_key_unlocked(episode_key, event)
+            slot = self._active_runs.get(slot_key) if slot_key else None
+            if slot is not None:
+                active_run = slot["run"]
+                event = {
+                    **event,
+                    "episode_key": slot_key,
+                    "episode_id": event.get("episode_id") or active_run.get("episode_id"),
+                }
+                active_res = active_run.get("result")
+                base_prior = active_res if isinstance(active_res, dict) else slot.get("prior_result")
 
-            # If a parallel shot redo promoted its take early while waiting for sibling redos, merge its shot summary now
-            if event.get("type") == "redo_shot_done" and base_prior:
-                updated_prior = self._merge_incremental_result({**base_prior, "type": "result", "shots": event.get("shots") or []}, base_prior)
-                self._prior_result = updated_prior
-                if self._active_run is not None:
-                    self._active_run["result"] = updated_prior
+                if event.get("type") == "redo_shot_done" and base_prior:
+                    updated_prior = self._merge_incremental_result(
+                        {**base_prior, "type": "result", "shots": event.get("shots") or []},
+                        base_prior,
+                    )
+                    slot["prior_result"] = updated_prior
+                    active_run["result"] = updated_prior
 
-            if event.get("type") == "result" and base_prior:
-                event = self._merge_incremental_result(event, base_prior)
-                self._prior_result = event
-            if self._active_run is not None:
-                # Keep full production_event & result records, cap noisy raw log lines
+                if event.get("type") == "result" and base_prior:
+                    event = self._merge_incremental_result(event, base_prior)
+                    slot["prior_result"] = event
+
                 if event.get("type") not in ("heartbeat", "redo_shot_done"):
-                    if event.get("type") != "production_log" or len(self._active_run["events"]) < 500:
-                        self._active_run["events"].append(event)
+                    if event.get("type") != "production_log" or len(active_run["events"]) < 500:
+                        active_run["events"].append(event)
                 if event.get("type") == "result":
-                    self._active_run["status"] = str(event.get("status") or "DONE")
-                    self._active_run["result"] = event
-            subs = list(self._subscribers)
+                    active_run["status"] = str(event.get("status") or "DONE")
+                    active_run["result"] = event
+                subs = list(slot["subscribers"])
         for q in subs:
             try:
                 q.put_nowait(event)
@@ -220,23 +266,26 @@ class ProductionBroadcastHub:
                 pass
         return event
 
-    def finish_run(self, status: str = "DONE") -> None:
+    def finish_run(self, status: str = "DONE", *, episode_key: str = "") -> None:
         run_copy: dict[str, Any] | None = None
         subs: list[queue.Queue[dict[str, Any] | None]] = []
         with self._lock:
-            if self._active_run is not None:
-                self._active_workers = max(0, self._active_workers - 1)
-                if self._active_workers > 0:
-                    # Another parallel shot redo is still running on this episode — persist snapshot, keep stream open
-                    run_copy = {**self._active_run, "events": list(self._active_run.get("events") or [])}
+            slot_key = self._resolve_slot_key_unlocked(episode_key)
+            slot = self._active_runs.get(slot_key) if slot_key else None
+            if slot is not None:
+                active_run = slot["run"]
+                slot["workers"] = max(0, int(slot["workers"]) - 1)
+                if slot["workers"] > 0:
+                    run_copy = {**active_run, "events": list(active_run.get("events") or [])}
                 else:
-                    self._active_run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                    if self._active_run.get("status") == "RUNNING":
-                        self._active_run["status"] = status
-                    run_copy = {**self._active_run, "events": list(self._active_run.get("events") or [])}
+                    active_run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    if active_run.get("status") == "RUNNING":
+                        active_run["status"] = status
+                    run_copy = {**active_run, "events": list(active_run.get("events") or [])}
+                    self._completed_by_episode[slot_key] = run_copy
                     self._last_completed = run_copy
-                    self._active_run = None
-                    subs = list(self._subscribers)
+                    subs = list(slot["subscribers"])
+                    self._active_runs.pop(slot_key, None)
         for q in subs:
             try:
                 q.put_nowait(None)
@@ -312,26 +361,33 @@ class ProductionBroadcastHub:
 
     def get_latest_run(self) -> dict[str, Any] | None:
         with self._lock:
-            if self._active_run is not None:
-                return dict(self._active_run)
+            if self._active_runs:
+                last_slot = next(reversed(self._active_runs.values()))
+                return dict(last_slot["run"])
         return self.get_latest_completed_run()
 
     def list_recent_runs(self, limit: int = 10) -> dict[str, Any]:
+        active_runs: list[dict[str, Any]] = []
         with self._lock:
-            active_raw = dict(self._active_run) if self._active_run else None
-        active_summary = (
-            {
-                "run_id": active_raw.get("run_id"),
-                "episode_id": active_raw.get("episode_id"),
-                "episode_json": active_raw.get("episode_json"),
-                "title": active_raw.get("title"),
-                "mode": active_raw.get("mode"),
-                "started_at": active_raw.get("started_at"),
-                "event_count": len(active_raw.get("events") or []),
-            }
-            if active_raw
-            else None
-        )
+            for ep_key, slot in self._active_runs.items():
+                r = slot["run"]
+                evs = r.get("events") or []
+                last_prod_ev = next((e for e in reversed(evs) if e.get("type") == "production_event"), {})
+                active_runs.append(
+                    {
+                        "run_id": r.get("run_id"),
+                        "episode_id": r.get("episode_id"),
+                        "episode_key": ep_key,
+                        "episode_json": r.get("episode_json"),
+                        "title": r.get("title"),
+                        "mode": r.get("mode"),
+                        "started_at": r.get("started_at"),
+                        "worker_count": int(slot.get("workers") or 1),
+                        "event_count": len(evs),
+                        "latest_detail": str(last_prod_ev.get("detail") or ""),
+                    }
+                )
+        active_summary = active_runs[0] if active_runs else None
         latest = self.get_latest_completed_run()
         recent: list[dict[str, Any]] = []
         failed_statuses = {"ERROR", "CANCELLED", "CANCELED", "FAILED"}
@@ -373,8 +429,9 @@ class ProductionBroadcastHub:
         except Exception:  # noqa: BLE001
             pass
         return {
-            "active": bool(active_summary),
+            "active": bool(active_runs),
             "active_run": active_summary,
+            "active_runs": active_runs,
             "latest_run": latest,
             "recent_runs": recent,
         }
@@ -383,8 +440,9 @@ class ProductionBroadcastHub:
         if not run_id or "/" in run_id or ".." in run_id:
             return None
         with self._lock:
-            if self._active_run and self._active_run.get("run_id") == run_id:
-                return dict(self._active_run)
+            for slot in self._active_runs.values():
+                if slot["run"].get("run_id") == run_id:
+                    return dict(slot["run"])
             if self._last_completed and self._last_completed.get("run_id") == run_id:
                 return dict(self._last_completed)
         try:
@@ -496,21 +554,39 @@ class ProductionBroadcastHub:
             "remaining_count": len(remaining),
         }
 
-    def subscribe_live(self) -> Iterator[dict[str, Any]]:
-        """Yield run metadata + catch-up events from the active run, then stream live updates."""
+    def subscribe_live(self, episode_id: str | None = None) -> Iterator[dict[str, Any]]:
+        """Yield run metadata + catch-up events from the requested active episode run, then stream live updates."""
         q: queue.Queue[dict[str, Any] | None] = queue.Queue(maxsize=256)
+        slot_key = ""
         with self._lock:
-            if self._active_run is None:
+            if not self._active_runs:
                 return
+            if episode_id:
+                want = self._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
+                if want in self._active_runs:
+                    slot_key = want
+                else:
+                    for k, sl in self._active_runs.items():
+                        if str(sl["run"].get("run_id") or "") == episode_id or str(sl["run"].get("episode_id") or "").lower() == episode_id.lower():
+                            slot_key = k
+                            break
+                if not slot_key:
+                    return
+            else:
+                slot_key = next(reversed(self._active_runs))
+            slot = self._active_runs[slot_key]
+            active_run = slot["run"]
             meta_ev = {
                 "type": "run_meta",
-                "run_id": self._active_run.get("run_id"),
-                "episode_id": self._active_run.get("episode_id"),
-                "title": self._active_run.get("title") or self._active_run.get("episode_id"),
-                "mode": self._active_run.get("mode"),
+                "run_id": active_run.get("run_id"),
+                "episode_id": active_run.get("episode_id"),
+                "episode_key": slot_key,
+                "episode_json": active_run.get("episode_json"),
+                "title": active_run.get("title") or active_run.get("episode_id"),
+                "mode": active_run.get("mode"),
             }
-            catchup = list(self._active_run["events"])
-            self._subscribers.add(q)
+            catchup = list(active_run["events"])
+            slot["subscribers"].add(q)
         try:
             yield meta_ev
             for ev in catchup:
@@ -519,14 +595,17 @@ class ProductionBroadcastHub:
                 try:
                     item = q.get(timeout=15.0)
                 except queue.Empty:
-                    yield {"type": "heartbeat"}
+                    yield {"type": "heartbeat", "episode_key": slot_key}
                     continue
                 if item is None:
+                    yield {"type": "run_closed", "episode_key": slot_key, "episode_id": active_run.get("episode_id")}
                     break
                 yield item
         finally:
             with self._lock:
-                self._subscribers.discard(q)
+                sl = self._active_runs.get(slot_key)
+                if sl is not None:
+                    sl["subscribers"].discard(q)
 
 
 production_hub = ProductionBroadcastHub()

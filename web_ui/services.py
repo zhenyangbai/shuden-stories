@@ -1371,6 +1371,412 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
     }
 
 
+def list_episode_takes(episode_key: str) -> dict[str, Any]:
+    """List all rendered takes across all attempts for every shot of an episode, with eval scores & active flag."""
+    import re as _re
+
+    client = _bq()
+    clean_key = str(episode_key or "").strip()
+    if clean_key.startswith("bigquery:"):
+        clean_key = clean_key.split(":", 1)[1]
+    stem_guess = pathlib.Path(clean_key).stem
+
+    ep_id = stem_guess
+    src_stem = stem_guess
+    shot_count = 4
+    try:
+        rows = list(
+            client.query(
+                f"""
+                SELECT episode_id, source_json, shot_count
+                FROM {_table('episodes')}
+                WHERE source_json = @key OR episode_id = @key OR episode_id = @clean_key OR episode_id = @stem
+                LIMIT 1
+                """,
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[
+                        bigquery.ScalarQueryParameter("key", "STRING", episode_key),
+                        bigquery.ScalarQueryParameter("clean_key", "STRING", clean_key),
+                        bigquery.ScalarQueryParameter("stem", "STRING", stem_guess),
+                    ]
+                ),
+            ).result()
+        )
+        if rows:
+            ep_id = str(rows[0]["episode_id"] or stem_guess)
+            src_json = str(rows[0]["source_json"] or "").strip()
+            if src_json:
+                src_stem = pathlib.Path(src_json).stem
+            if rows[0]["shot_count"]:
+                shot_count = int(rows[0]["shot_count"])
+    except Exception:
+        pass
+
+    sc = storage.Client(project=PROJECT_ID)
+    promoted_by_shot: dict[int, dict[str, Any]] = {}
+    raw_takes_by_shot: dict[int, list[dict[str, Any]]] = {i: [] for i in range(1, shot_count + 1)}
+
+    shot_pat = _re.compile(rf"^output/{_re.escape(src_stem)}/shot(\d+)\.mp4$", _re.IGNORECASE)
+    take_pat = _re.compile(rf"^output/{_re.escape(src_stem)}/takes/shot(\d+)_take(\d+)\.mp4$", _re.IGNORECASE)
+
+    try:
+        for blob in sc.list_blobs(GCS_BUCKET, prefix=f"output/{src_stem}/"):
+            m_sh = shot_pat.match(blob.name)
+            if m_sh:
+                sn = int(m_sh.group(1))
+                promoted_by_shot[sn] = {
+                    "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                    "md5": blob.md5_hash or "",
+                    "generation": str(blob.generation or ""),
+                }
+                raw_takes_by_shot.setdefault(sn, [])
+                continue
+            m_tk = take_pat.match(blob.name)
+            if m_tk:
+                sn = int(m_tk.group(1))
+                tnum = int(m_tk.group(2))
+                raw_takes_by_shot.setdefault(sn, []).append(
+                    {
+                        "take_number": tnum,
+                        "name": pathlib.Path(blob.name).name,
+                        "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                        "md5": blob.md5_hash or "",
+                        "updated_at": blob.updated.isoformat() if blob.updated else None,
+                    }
+                )
+    except Exception:
+        pass
+
+    # Attach latest 4-stage video_eval scores & verdicts from BigQuery
+    eval_by_uri: dict[str, dict[str, Any]] = {}
+    try:
+        like_prefix = f"gs://{GCS_BUCKET}/output/{src_stem}/takes/%"
+        eval_rows = client.query(
+            f"""
+            SELECT video_gcs_uri, verdict, overall_score_0_10, verdict_reason, created_at
+            FROM {_table('video_eval_runs')}
+            WHERE video_gcs_uri LIKE @pfx
+            ORDER BY created_at DESC
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[bigquery.ScalarQueryParameter("pfx", "STRING", like_prefix)]
+            ),
+        ).result()
+        for r in eval_rows:
+            v_uri = str(r["video_gcs_uri"] or "")
+            if v_uri and v_uri not in eval_by_uri:
+                eval_by_uri[v_uri] = {
+                    "verdict": str(r["verdict"] or ""),
+                    "score_0_10": round(float(r["overall_score_0_10"]), 2) if r["overall_score_0_10"] is not None else None,
+                    "reason": str(r["verdict_reason"] or ""),
+                }
+    except Exception:
+        pass
+
+    shots_out: dict[str, dict[str, Any]] = {}
+    for sn in sorted(raw_takes_by_shot):
+        prom = promoted_by_shot.get(sn) or {}
+        prom_md5 = prom.get("md5") or ""
+        prom_uri = prom.get("uri") or ""
+        prom_gen = prom.get("generation") or ""
+        active_take_uri = ""
+        active_take_number: int | None = None
+
+        enriched: list[dict[str, Any]] = []
+        for tk in sorted(raw_takes_by_shot[sn], key=lambda x: int(x["take_number"]), reverse=True):
+            ev_info = eval_by_uri.get(tk["uri"], {})
+            is_act = bool(prom_md5 and tk["md5"] and tk["md5"] == prom_md5)
+            if is_act and not active_take_uri:
+                active_take_uri = tk["uri"]
+                active_take_number = int(tk["take_number"])
+            enriched.append(
+                {
+                    "take_number": tk["take_number"],
+                    "name": tk["name"],
+                    "uri": tk["uri"],
+                    "is_active": is_act,
+                    "score_0_10": ev_info.get("score_0_10"),
+                    "verdict": ev_info.get("verdict") or "",
+                    "reason": ev_info.get("reason") or "",
+                    "updated_at": tk["updated_at"],
+                }
+            )
+
+        shots_out[str(sn)] = {
+            "shot_number": sn,
+            "promoted_uri": prom_uri,
+            "promoted_generation": prom_gen,
+            "active_take_uri": active_take_uri,
+            "active_take_number": active_take_number,
+            "take_count": len(enriched),
+            "takes": enriched,
+        }
+
+    return {
+        "episode_id": ep_id,
+        "stem": src_stem,
+        "shots": shots_out,
+    }
+
+
+def _resolve_episode_refs_info(episode_key: str) -> tuple[str, str, str, int]:
+    """Return (ep_id, src_stem, refs_folder, shot_count) for an episode key."""
+    client = _bq()
+    clean_key = str(episode_key or "").strip()
+    if clean_key.startswith("bigquery:"):
+        clean_key = clean_key.split(":", 1)[1]
+    stem_guess = pathlib.Path(clean_key).stem
+
+    ep_id = stem_guess
+    src_stem = stem_guess
+    refs_folder = f"refs_{stem_guess}"
+    shot_count = 4
+    try:
+        rows = list(
+            client.query(
+                f"""
+                SELECT episode_id, source_json, refs_gcs_prefix, shot_count
+                FROM {_table('episodes')}
+                WHERE source_json = @key OR episode_id = @key OR episode_id = @clean_key OR episode_id = @stem
+                LIMIT 1
+                """,
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[
+                        bigquery.ScalarQueryParameter("key", "STRING", episode_key),
+                        bigquery.ScalarQueryParameter("clean_key", "STRING", clean_key),
+                        bigquery.ScalarQueryParameter("stem", "STRING", stem_guess),
+                    ]
+                ),
+            ).result()
+        )
+        if rows:
+            r0 = rows[0]
+            ep_id = str(r0["episode_id"] or stem_guess)
+            src_json = str(r0["source_json"] or "").strip()
+            if src_json:
+                src_stem = pathlib.Path(src_json).stem
+            refs_pfx = str(r0["refs_gcs_prefix"] or "").strip().rstrip("/")
+            if refs_pfx:
+                refs_folder = refs_pfx.split("/")[-1]
+            else:
+                refs_folder = f"refs_{ep_id}"
+            if r0["shot_count"]:
+                shot_count = int(r0["shot_count"])
+    except Exception:
+        pass
+    return ep_id, src_stem, refs_folder, shot_count
+
+
+def list_episode_keyframe_sets(episode_key: str) -> dict[str, Any]:
+    """List all versioned starting-frame + k0..kN sets in GCS refs/<dir>/sets/v*, auto-archiving v1 if needed."""
+    ep_id, src_stem, refs_folder, shot_count = _resolve_episode_refs_info(episode_key)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+
+    active_blobs: dict[str, storage.Blob] = {}
+    try:
+        for blob in bucket.list_blobs(prefix=f"refs/{refs_folder}/", delimiter="/"):
+            fname = pathlib.Path(blob.name).name.lower()
+            if fname == "opening.png" or (fname.startswith("k") and fname.endswith(".png") and fname[1:2].isdigit()):
+                active_blobs[fname] = blob
+    except Exception:
+        pass
+
+    sets_raw: dict[int, dict[str, Any]] = {}
+    try:
+        for sblob in bucket.list_blobs(prefix=f"refs/{refs_folder}/sets/"):
+            rel = sblob.name[len(f"refs/{refs_folder}/sets/") :]
+            parts = rel.split("/")
+            if len(parts) != 2 or not (parts[0].lower().startswith("v") and parts[0][1:].isdigit()):
+                continue
+            vnum = int(parts[0][1:])
+            entry = sets_raw.setdefault(
+                vnum,
+                {
+                    "set_id": f"v{vnum}",
+                    "set_number": vnum,
+                    "created_at": None,
+                    "note": "",
+                    "label": f"Set #{vnum}",
+                    "frames": {},
+                    "md5s": {},
+                },
+            )
+            fname = parts[1].lower()
+            if fname == "meta.json":
+                try:
+                    meta = json.loads(sblob.download_as_text(encoding="utf-8"))
+                    entry["created_at"] = meta.get("created_at") or entry["created_at"]
+                    entry["note"] = str(meta.get("note") or "")
+                    entry["label"] = str(meta.get("label") or entry["label"])
+                except Exception:
+                    pass
+            elif fname == "opening.png" or (fname.startswith("k") and fname.endswith(".png") and fname[1:2].isdigit()):
+                key = fname[: -len(".png")]  # 'opening', 'k0', 'k1', ...
+                entry["frames"][key] = f"gs://{GCS_BUCKET}/{sblob.name}"
+                entry["md5s"][fname] = sblob.md5_hash or ""
+                if not entry["created_at"] and sblob.updated:
+                    entry["created_at"] = sblob.updated.isoformat()
+    except Exception:
+        pass
+
+    # Lazily snapshot current active frames as v1 so existing episodes immediately show Set #1 before any regen
+    if active_blobs and not sets_raw:
+        try:
+            now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            frames_map: dict[str, str] = {}
+            md5_map: dict[str, str] = {}
+            for fname, ablob in sorted(active_blobs.items()):
+                dest_name = f"refs/{refs_folder}/sets/v1/{fname}"
+                copied = bucket.copy_blob(ablob, bucket, dest_name)
+                key = fname[: -len(".png")]
+                frames_map[key] = f"gs://{GCS_BUCKET}/{dest_name}"
+                md5_map[fname] = copied.md5_hash or ablob.md5_hash or ""
+            meta = {
+                "set_id": "v1",
+                "set_number": 1,
+                "created_at": now_iso,
+                "note": "",
+                "label": "Original",
+                "frame_names": sorted(active_blobs.keys()),
+            }
+            bucket.blob(f"refs/{refs_folder}/sets/v1/meta.json").upload_from_string(
+                json.dumps(meta, indent=2, ensure_ascii=False),
+                content_type="application/json",
+            )
+            sets_raw[1] = {
+                "set_id": "v1",
+                "set_number": 1,
+                "created_at": now_iso,
+                "note": "",
+                "label": "Original",
+                "frames": frames_map,
+                "md5s": md5_map,
+            }
+        except Exception:
+            pass
+
+    active_frames_out: dict[str, str] = {}
+    per_frame_active_set: dict[str, str] = {}
+    for fname, ablob in active_blobs.items():
+        key = fname[: -len(".png")]
+        active_frames_out[key] = f"gs://{GCS_BUCKET}/{ablob.name}"
+        amd5 = ablob.md5_hash or ""
+        if amd5:
+            for vnum in sorted(sets_raw.keys(), reverse=True):
+                if sets_raw[vnum]["md5s"].get(fname) == amd5:
+                    per_frame_active_set[key] = f"v{vnum}"
+                    break
+
+    active_set_id = ""
+    sets_list: list[dict[str, Any]] = []
+    for vnum in sorted(sets_raw.keys(), reverse=True):
+        s = sets_raw[vnum]
+        md5s = s["md5s"]
+        compare_fnames = [fn for fn in active_blobs if fn in md5s]
+        is_full_match = bool(compare_fnames) and all(
+            (active_blobs[fn].md5_hash or "") == md5s[fn] for fn in compare_fnames
+        )
+        if is_full_match and not active_set_id:
+            active_set_id = s["set_id"]
+        sets_list.append(
+            {
+                "set_id": s["set_id"],
+                "set_number": s["set_number"],
+                "label": s["label"],
+                "note": s["note"],
+                "created_at": s["created_at"],
+                "is_active": is_full_match,
+                "frames": s["frames"],
+            }
+        )
+
+    return {
+        "episode_id": ep_id,
+        "stem": src_stem,
+        "refs_folder": refs_folder,
+        "shot_count": shot_count,
+        "active_set_id": active_set_id,
+        "active_frames": active_frames_out,
+        "per_frame_active_set": per_frame_active_set,
+        "sets": sets_list,
+    }
+
+
+def select_episode_keyframes(
+    episode_key: str,
+    set_id: str,
+    frame_key: str | None = None,
+) -> dict[str, Any]:
+    """Promote a saved keyframe set (or a single frame like 'k2' / 'k0' from that set) to active in GCS & locally."""
+    clean_set = str(set_id or "").strip().lower()
+    if not re.match(r"^v\d+$", clean_set):
+        raise ValueError(f"Invalid keyframe set_id: {set_id!r}")
+
+    clean_frame = str(frame_key or "").strip().lower()
+    if clean_frame and not re.match(r"^(opening|k\d+)$", clean_frame):
+        raise ValueError(f"Invalid frame_key: {frame_key!r}")
+
+    ep_id, src_stem, refs_folder, shot_count = _resolve_episode_refs_info(episode_key)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+
+    if clean_frame:
+        target_fnames = ["k0.png", "opening.png"] if clean_frame in {"k0", "opening"} else [f"{clean_frame}.png"]
+    else:
+        target_fnames = ["opening.png"] + [f"k{i}.png" for i in range(0, shot_count + 1)]
+
+    copied_fnames: list[str] = []
+    pipeline_root = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+    local_refs = pipeline_root / refs_folder
+
+    for fname in target_fnames:
+        src_blob = bucket.blob(f"refs/{refs_folder}/sets/{clean_set}/{fname}")
+        if not src_blob.exists():
+            if fname == "opening.png":
+                alt = bucket.blob(f"refs/{refs_folder}/sets/{clean_set}/k0.png")
+                if alt.exists():
+                    src_blob = alt
+                else:
+                    continue
+            else:
+                continue
+        dest_blob_name = f"refs/{refs_folder}/{fname}"
+        bucket.copy_blob(src_blob, bucket, dest_blob_name)
+        copied_fnames.append(fname)
+        if local_refs.exists():
+            try:
+                bucket.blob(dest_blob_name).download_to_filename(str(local_refs / fname))
+            except Exception:
+                pass
+
+    if not copied_fnames:
+        raise ValueError(f"No keyframe images found in {refs_folder}/sets/{clean_set}")
+
+    # Ensure episode_working.json points shots 1..N at refs/<refs_folder>/k0..kN.png
+    try:
+        spec_bundle = get_bq_episode_spec(ep_id)
+        if spec_bundle and isinstance(spec_bundle.get("spec"), dict):
+            ep_spec = dict(spec_bundle["spec"])
+            ep_spec["refs"] = refs_folder
+            for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):
+                if isinstance(sh, dict):
+                    sh["first_frame"] = f"{refs_folder}/k{idx - 1}.png"
+                    sh["last_frame"] = f"{refs_folder}/k{idx}.png"
+            payload_str = json.dumps(ep_spec, indent=2, ensure_ascii=False)
+            bucket.blob(f"output/{src_stem}/episode_working.json").upload_from_string(
+                payload_str,
+                content_type="application/json",
+            )
+            local_working = pipeline_root / "output" / src_stem / f"{src_stem}.json"
+            if local_working.parent.exists():
+                local_working.write_text(payload_str, encoding="utf-8")
+    except Exception:
+        pass
+
+    return list_episode_keyframe_sets(ep_id)
+
+
 # ---------------------------------------------------------------------------
 # Season & Episode Asset Manager (BigQuery + GCS inspection, delete & purge)
 # ---------------------------------------------------------------------------

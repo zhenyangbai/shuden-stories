@@ -105,6 +105,7 @@ def handle_prepare_keyframes(bucket: storage.Bucket) -> list[str]:
     """Pre-generate k0..kN keyframes with Nano Banana 2.1, upload to GCS refs/, and save patched working JSON."""
     ep_rel = _require_env("EPISODE_JSON")
     force = _env("FORCE", "0") == "1"
+    force_k0 = _env("FORCE_K0", "0") == "1"
     ep_path, ep = _load_episode(ep_rel)
     refs_dir_name = str(ep.get("refs") or "").strip()
     _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=refs_dir_name or None)
@@ -112,6 +113,8 @@ def handle_prepare_keyframes(bucket: storage.Bucket) -> list[str]:
     cmd = [sys.executable, "make_refs.py", "keyframes", ep_rel]
     if force:
         cmd.append("--force")
+    if force_k0:
+        cmd.append("--force-k0")
     _run(cmd)
     uploaded: list[str] = []
     if refs_dir_name:

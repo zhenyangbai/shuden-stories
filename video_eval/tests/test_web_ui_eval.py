@@ -392,3 +392,108 @@ def test_production_broadcast_concurrent_parallel_redo_workers() -> None:
         details = [e.get("detail", "") for e in hub._last_completed["events"]]
         assert "Redo Shot 1: drink from cup" in details
         assert "Redo Shot 4: fix ending pose" in details
+
+
+def test_production_episode_takes_endpoint_and_use_take_validation() -> None:
+    with patch.object(
+        web_app,
+        "list_episode_takes",
+        return_value={"episode_id": "s6e02", "shots": {"4": {"take_count": 29, "active_take_number": 28, "takes": []}}},
+    ) as mock_takes:
+        res = client.get("/api/production/episodes/s6e02/takes")
+        assert res.status_code == 200
+        assert res.json()["shots"]["4"]["take_count"] == 29
+        mock_takes.assert_called_once_with("s6e02")
+
+    # Missing take_uri on action='use_take' returns 400
+    bad = client.post(
+        "/api/production/run/stream",
+        json={"episode_json": "bigquery:s6e02", "action": "use_take", "shot_number": 4},
+    )
+    assert bad.status_code == 400
+
+
+def test_multi_episode_parallel_runs_are_isolated_and_targetable() -> None:
+    import threading
+    from production_broadcast import ProductionBroadcastHub
+
+    hub = ProductionBroadcastHub()
+    with patch.object(hub, "_persist_to_gcs"), patch("production_broadcast.storage.Client", side_effect=RuntimeError("offline")):
+        # Episode 2 starts a redo while Episode 4 starts a fresh full run in parallel
+        r_ep2 = hub.start_run(
+            episode_id="s6e02",
+            episode_json="bigquery:s6e02",
+            title="The Tram — Ep 2: Iced Lemon Tea",
+            mode="cloud",
+            append_to_existing=True,
+            action_label="Redo Shot 1",
+            human_note="drink from cup",
+        )
+        r_ep4 = hub.start_run(
+            episode_id="s6e04",
+            episode_json="bigquery:s6e04",
+            title="The Tram — Ep 4: The Pier",
+            mode="cloud",
+            append_to_existing=False,
+        )
+        assert r_ep2 != r_ep4
+
+        # Publish events concurrently to both episodes
+        hub.publish(
+            {"type": "production_event", "stage": "shot_1", "status": "running", "detail": "Ep2 Shot 1 rendering"},
+            episode_key="s6e02",
+        )
+        hub.publish(
+            {"type": "production_event", "stage": "keyframes", "status": "running", "detail": "Ep4 locking k0-k4"},
+            episode_key="s6e04",
+        )
+
+        # Both live runs appear in list_recent_runs()["active_runs"] without overwriting each other
+        listed = hub.list_recent_runs()
+        assert listed["active"] is True
+        active_by_key = {r["episode_key"]: r for r in listed["active_runs"]}
+        assert set(active_by_key.keys()) == {"s6e02", "s6e04"}
+        assert active_by_key["s6e02"]["latest_detail"] == "Ep2 Shot 1 rendering"
+        assert active_by_key["s6e04"]["latest_detail"] == "Ep4 locking k0-k4"
+
+        # Targeted subscribe_live(episode_id="s6e04") yields ONLY s6e04 events, never s6e02's Shot 1
+        sub_ep4 = hub.subscribe_live(episode_id="s6e04")
+        meta_ep4 = next(sub_ep4)
+        ev_ep4 = next(sub_ep4)
+        assert meta_ep4["type"] == "run_meta"
+        assert meta_ep4["episode_key"] == "s6e04"
+        assert ev_ep4["episode_key"] == "s6e04"
+        assert ev_ep4["detail"] == "Ep4 locking k0-k4"
+
+        # Finishing s6e02 closes s6e02 while leaving s6e04 live
+        hub.finish_run("FINAL_GATE", episode_key="s6e02")
+        listed_after = hub.list_recent_runs()
+        assert [r["episode_key"] for r in listed_after["active_runs"]] == ["s6e04"]
+
+        # Finishing s6e04 emits run_closed to s6e04's live subscriber
+        hub.finish_run("FINAL_GATE", episode_key="s6e04")
+        closed_ev = next(sub_ep4)
+        assert closed_ev["type"] == "run_closed"
+        assert closed_ev["episode_key"] == "s6e04"
+        sub_ep4.close()
+
+    # Targeted POST /api/production/stop?episode_id=s6e04 cancels only s6e04, keeping s6e02 running
+    ev_ep2 = threading.Event()
+    ev_ep4 = threading.Event()
+    with web_app._active_production_lock:
+        web_app._active_cancel_events_by_ep["s6e02"] = [ev_ep2]
+        web_app._active_cancel_events_by_ep["s6e04"] = [ev_ep4]
+    try:
+        with patch("subprocess.run") as mock_pkill:
+            mock_pkill.return_value.returncode = 1
+            res = client.post("/api/production/stop?episode_id=s6e04")
+            assert res.status_code == 200
+            body = res.json()
+            assert body["episode_key"] == "s6e04"
+            assert body["cancelled_runs"] == 1
+            assert ev_ep4.is_set() is True
+            assert ev_ep2.is_set() is False
+    finally:
+        with web_app._active_production_lock:
+            web_app._active_cancel_events_by_ep.pop("s6e02", None)
+            web_app._active_cancel_events_by_ep.pop("s6e04", None)

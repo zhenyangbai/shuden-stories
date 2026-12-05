@@ -127,8 +127,13 @@ class CloudRunBackend:
     def __init__(self, log_callback: Callable[[str], None] | None = None) -> None:
         self.log_callback = log_callback
 
-    def prepare_keyframes(self, episode_json: str, force: bool = False) -> dict[str, Any]:
-        res = cloud_prepare_keyframes(episode_json=episode_json, force=force, log_callback=self.log_callback)
+    def prepare_keyframes(self, episode_json: str, force: bool = False, force_k0: bool = False) -> dict[str, Any]:
+        res = cloud_prepare_keyframes(
+            episode_json=episode_json,
+            force=force,
+            force_k0=force_k0,
+            log_callback=self.log_callback,
+        )
         if res.get("status") != "SUCCEEDED":
             raise RuntimeError(f"prepare_keyframes failed: {res}")
         return self.load_episode_spec(episode_json)
@@ -153,14 +158,16 @@ class CloudRunBackend:
         from google.cloud import bigquery
 
         client = bigquery.Client(project=PROJECT_ID)
-        stem = pathlib.Path(episode_json).stem
+        clean_k = episode_json.split(":", 1)[-1] if episode_json.startswith("bigquery:") else episode_json
+        stem = pathlib.Path(clean_k).stem
         ds = os.environ.get("BQ_DATASET", "shuden_stories")
         ep_rows = list(
             client.query(
-                f"SELECT * FROM `{PROJECT_ID}.{ds}.episodes` WHERE source_json = @k OR episode_id = @k OR episode_id = @s LIMIT 1",
+                f"SELECT * FROM `{PROJECT_ID}.{ds}.episodes` WHERE source_json = @k OR source_json = @ck OR episode_id = @ck OR episode_id = @s LIMIT 1",
                 job_config=bigquery.QueryJobConfig(
                     query_parameters=[
                         bigquery.ScalarQueryParameter("k", "STRING", episode_json),
+                        bigquery.ScalarQueryParameter("ck", "STRING", clean_k),
                         bigquery.ScalarQueryParameter("s", "STRING", stem),
                     ]
                 ),
@@ -200,10 +207,16 @@ class CloudRunBackend:
                     "mute": bool(sdict.get("mute")) if sdict.get("mute") is not None else False,
                 }
             )
+        refs_pfx = str(ep_row.get("refs_gcs_prefix") or "").strip().rstrip("/")
+        refs_folder = refs_pfx.split("/")[-1] if refs_pfx else f"refs_{ep_id}"
         return {
             "episode_id": ep_id,
+            "source_json": ep_row.get("source_json") or f"episodes/{ep_id}.json",
             "title": ep_row.get("full_title") or ep_row.get("title") or ep_id,
             "resolution": ep_row.get("resolution") or "1080p",
+            "refs": refs_folder,
+            "refs_gcs_prefix": ep_row.get("refs_gcs_prefix") or f"gs://{GCS_BUCKET}/refs/{refs_folder}/",
+            "first_frame_gcs_uri": ep_row.get("first_frame_gcs_uri") or "",
             "music_volume": ep_row.get("music_volume") if ep_row.get("music_volume") is not None else 0.3,
             "music": ep_row.get("music_prompt") or "",
             "character": ep_row.get("character_text") or "",
@@ -232,8 +245,27 @@ class CloudRunBackend:
         return list(res.get("take_gcs_uris") or [])
 
     def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
-        stem = pathlib.Path(episode_json).stem
+        stem = pathlib.Path(episode_json.split(":", 1)[-1]).stem
         fname = pathlib.Path(winning_uri).name
+        if winning_uri.startswith("gs://"):
+            try:
+                from google.cloud import storage
+
+                bkt_name, src_blob_path = winning_uri[5:].split("/", 1)
+                m_stem = re.match(r"^output/([^/]+)/takes/", src_blob_path)
+                if m_stem:
+                    stem = m_stem.group(1)
+                client = storage.Client(project=PROJECT_ID)
+                bucket = client.bucket(bkt_name)
+                src_blob = bucket.blob(src_blob_path)
+                if src_blob.exists():
+                    dest_path = f"output/{stem}/shot{shot_number:02d}.mp4"
+                    bucket.copy_blob(src_blob, bucket, dest_path)
+                    if self.log_callback:
+                        self.log_callback(f"[GCS] Promoted {fname} → gs://{bkt_name}/{dest_path}")
+                    return f"gs://{bkt_name}/{dest_path}"
+            except Exception:
+                pass
         rel = f"output/{stem}/takes/{fname}"
         res = select_take(episode_json=episode_json, shot_number=shot_number, take_rel_path=rel)
         if res.get("status") != "SUCCEEDED":
@@ -374,7 +406,7 @@ class LocalPipelineBackend:
                     continue
                 gcs_names.add(fname)
                 dest = local_refs / fname
-                if not dest.exists():
+                if not dest.exists() or fname.lower() == "opening.png" or fname.lower().startswith("k"):
                     blob.download_to_filename(str(dest))
             for kfile in local_refs.glob("k*.png"):
                 if kfile.name not in gcs_names:
@@ -454,13 +486,15 @@ class LocalPipelineBackend:
     def load_episode_spec(self, episode_json: str) -> dict[str, Any]:
         return json.loads(self._working_path(episode_json).read_text(encoding="utf-8"))
 
-    def prepare_keyframes(self, episode_json: str, force: bool = False) -> dict[str, Any]:
+    def prepare_keyframes(self, episode_json: str, force: bool = False, force_k0: bool = False) -> dict[str, Any]:
         """Pre-generate k0..kN first/last keyframes locally, upload to GCS refs/, and sync working JSON."""
         working = self._working_path(episode_json)
         stem = pathlib.Path(episode_json).stem
         cmd = [self.python, "make_refs.py", "keyframes", str(working)]
         if force:
             cmd.append("--force")
+        if force_k0:
+            cmd.append("--force-k0")
         self._run(cmd)
         spec = json.loads(working.read_text(encoding="utf-8"))
         refs_dir_name = str(spec.get("refs") or "").strip()
@@ -799,6 +833,163 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _is_keyframe_filename(fname: str) -> bool:
+    low = fname.lower()
+    return low == "opening.png" or (low.startswith("k") and low.endswith(".png") and low[1:2].isdigit())
+
+
+def _archive_active_keyframes_if_needed(
+    bucket: Any,
+    refs_dir_name: str,
+    note: str = "",
+    label: str = "",
+    force_new_set: bool = False,
+) -> str | None:
+    """Snapshot active refs/<refs_dir>/{opening.png, k0..kN.png} into refs/<refs_dir>/sets/v<M>/ without deleting."""
+    if bucket is None or not refs_dir_name:
+        return None
+    import datetime as _dt
+
+    active_blobs: dict[str, Any] = {}
+    for blob in bucket.list_blobs(prefix=f"refs/{refs_dir_name}/", delimiter="/"):
+        fname = pathlib.Path(blob.name).name
+        if fname and _is_keyframe_filename(fname):
+            active_blobs[fname.lower()] = blob
+    if not active_blobs:
+        return None
+
+    existing_nums: list[int] = []
+    sets_blobs_by_num: dict[int, dict[str, str]] = {}
+    for sblob in bucket.list_blobs(prefix=f"refs/{refs_dir_name}/sets/"):
+        rel = sblob.name[len(f"refs/{refs_dir_name}/sets/") :]
+        parts = rel.split("/")
+        if len(parts) == 2 and parts[0].lower().startswith("v") and parts[0][1:].isdigit():
+            vnum = int(parts[0][1:])
+            existing_nums.append(vnum)
+            sets_blobs_by_num.setdefault(vnum, {})[parts[1].lower()] = sblob.md5_hash or ""
+
+    max_v = max(existing_nums) if existing_nums else 0
+    if not force_new_set and max_v > 0:
+        # Check if current active frames already match any archived set
+        for vnum, md5_map in sets_blobs_by_num.items():
+            compare_keys = [k for k in active_blobs if k in md5_map]
+            if compare_keys and all((active_blobs[k].md5_hash or "") == md5_map[k] for k in compare_keys):
+                return f"v{vnum}"
+
+    next_v = max_v + 1
+    set_id = f"v{next_v}"
+    for fname, src_blob in sorted(active_blobs.items()):
+        bucket.copy_blob(src_blob, bucket, f"refs/{refs_dir_name}/sets/{set_id}/{fname}")
+
+    meta = {
+        "set_id": set_id,
+        "set_number": next_v,
+        "created_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "note": note.strip(),
+        "label": label or ("Original" if next_v == 1 and not note.strip() else f"Set #{next_v}"),
+        "frame_names": sorted(active_blobs.keys()),
+    }
+    bucket.blob(f"refs/{refs_dir_name}/sets/{set_id}/meta.json").upload_from_string(
+        json.dumps(meta, indent=2, ensure_ascii=False),
+        content_type="application/json",
+    )
+    return set_id
+
+
+def _wipe_episode_keyframes_and_working_spec(
+    be: ProductionBackend,
+    episode_json: str,
+    human_note: str = "",
+) -> dict[str, Any]:
+    """Archive existing opening.png + k0..kN into sets/v<N>/, then clear active working slots for fresh generation."""
+    stem = pathlib.Path(episode_json.split(":", 1)[-1]).stem
+    try:
+        from google.cloud import storage
+
+        bucket = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+        wblob = bucket.blob(f"output/{stem}/episode_working.json")
+        if wblob.exists():
+            wblob.delete()
+    except Exception:
+        bucket = None
+
+    if isinstance(be, LocalPipelineBackend):
+        with _LOCAL_SPEC_LOCK:
+            be._synced_stems.discard(stem)
+            local_working = be.pipeline_dir / "output" / stem / f"{stem}.json"
+            local_working.unlink(missing_ok=True)
+
+    ep_spec = be.load_episode_spec(episode_json)
+    if episode_json.startswith("bigquery:") and ep_spec.get("source_json"):
+        episode_json = str(ep_spec["source_json"])
+        stem = pathlib.Path(episode_json).stem
+    refs_dir_name = str(ep_spec.get("refs") or f"refs_{stem}").strip()
+    ep_spec["refs"] = refs_dir_name
+    for sh in ep_spec.get("shots") or []:
+        if isinstance(sh, dict):
+            sh.pop("first_frame", None)
+            sh.pop("last_frame", None)
+    if human_note.strip():
+        ep_spec["_keyframe_note"] = human_note.strip()
+
+    if bucket is not None and refs_dir_name:
+        # 1. Preserve current active opening.png + k0..kN in refs/<dir>/sets/v<N>/ BEFORE clearing active slots!
+        try:
+            _archive_active_keyframes_if_needed(bucket, refs_dir_name, label="Original")
+        except Exception:
+            pass
+        # 2. Clear only the active top-level slots so make_refs.py generates a fresh set
+        try:
+            for blob in list(bucket.list_blobs(prefix=f"refs/{refs_dir_name}/", delimiter="/")):
+                fname = pathlib.Path(blob.name).name
+                if fname and _is_keyframe_filename(fname):
+                    blob.delete()
+        except Exception:
+            pass
+        if human_note.strip():
+            try:
+                bucket.blob(f"output/{stem}/episode_working.json").upload_from_string(
+                    json.dumps(ep_spec, indent=2, ensure_ascii=False),
+                    content_type="application/json",
+                )
+            except Exception:
+                pass
+
+    if isinstance(be, LocalPipelineBackend):
+        if refs_dir_name:
+            local_refs = be.pipeline_dir / refs_dir_name
+            if local_refs.exists():
+                (local_refs / "opening.png").unlink(missing_ok=True)
+                for kf in local_refs.glob("k*.png"):
+                    kf.unlink(missing_ok=True)
+        local_working = be._working_path(episode_json)
+        local_working.write_text(json.dumps(ep_spec, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return ep_spec
+
+
+def _sync_first_frame_uri_to_bigquery(ep_id: str, refs_dir_name: str) -> None:
+    if not ep_id or not refs_dir_name:
+        return
+    try:
+        from google.cloud import bigquery
+
+        ds = os.environ.get("BQ_DATASET", "shuden_stories")
+        uri = f"gs://{GCS_BUCKET}/refs/{refs_dir_name}/opening.png"
+        bq = bigquery.Client(project=PROJECT_ID)
+        bq.query(
+            f"UPDATE `{PROJECT_ID}.{ds}.episodes` SET first_frame_gcs_uri = @uri, updated_at = CURRENT_TIMESTAMP() WHERE episode_id = @id",
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("uri", "STRING", uri),
+                    bigquery.ScalarQueryParameter("id", "STRING", ep_id),
+                ]
+            ),
+        ).result()
+    except Exception:
+        pass
+
+
 def stream_episode_production(
     episode_json: str,
     *,
@@ -810,7 +1001,11 @@ def stream_episode_production(
     target_shots: list[int] | None = None,
     skip_shots: bool = False,
     skip_music: bool = False,
+    force_keyframes: bool = False,
+    keyframes_only: bool = False,
     human_note: str = "",
+    override_take_uri: str = "",
+    override_take_score: float | None = None,
     config: ProductionConfig | None = None,
     backend: ProductionBackend | None = None,
     cancel_event: threading.Event | None = None,
@@ -846,7 +1041,11 @@ def stream_episode_production(
             target_shots=target_shots,
             skip_shots=skip_shots,
             skip_music=skip_music,
+            force_keyframes=force_keyframes,
+            keyframes_only=keyframes_only,
             human_note=human_note,
+            override_take_uri=override_take_uri,
+            override_take_score=override_take_score,
             cfg=cfg,
             be=be,
             log_q=log_q,
@@ -892,7 +1091,11 @@ def _stream_episode_production_inner(
     target_shots: list[int] | None,
     skip_shots: bool,
     skip_music: bool,
+    force_keyframes: bool = False,
+    keyframes_only: bool = False,
     human_note: str,
+    override_take_uri: str = "",
+    override_take_score: float | None = None,
     cfg: ProductionConfig,
     be: ProductionBackend,
     log_q: queue.Queue[str],
@@ -971,15 +1174,21 @@ def _stream_episode_production_inner(
         if m_id and m_json and m_id.group(1) != m_json.group(1):
             episode_json = f"bigquery:{m_id.group(1)}"
 
-    ep_spec = be.load_episode_spec(episode_json)
+    if force_keyframes:
+        ep_spec = _wipe_episode_keyframes_and_working_spec(be, episode_json, human_note=human_note)
+    else:
+        ep_spec = be.load_episode_spec(episode_json)
+    if episode_json.startswith("bigquery:") and ep_spec.get("source_json"):
+        episode_json = str(ep_spec["source_json"])
     stem = pathlib.Path(episode_json.split(":", 1)[-1]).stem
     ep_id = episode_id or stem
     ep_title = title or str(ep_spec.get("title") or stem)
     total_shots = len(ep_spec.get("shots", [])) or 4
     shots_to_run = target_shots if target_shots is not None else list(range(1, total_shots + 1))
 
+    is_manual_take = bool(override_take_uri and target_shots)
     is_shot_redo = bool(target_shots and skip_music and not skip_shots)
-    is_incremental = bool(target_shots or skip_shots)
+    is_incremental = bool((target_shots or skip_shots or is_manual_take) and not force_keyframes and not keyframes_only)
     m_canon = re.search(r"(s\d+[a-z]?e\d+)", (ep_id or stem).lower())
     canon_ep_key = m_canon.group(1) if m_canon else (ep_id or stem).lower()
 
@@ -989,12 +1198,24 @@ def _stream_episode_production_inner(
     shots_preview = visuals["shots_preview"]
 
     init_detail = (
-        f"Redoing Shot {', '.join(str(s) for s in shots_to_run)} in isolation for {ep_title} (mode={cfg.mode})…"
-        if is_shot_redo
+        f"Regenerating starting frame (opening.png) & locked keyframes (k0–k{total_shots}) for {ep_title}…"
+        if keyframes_only
         else (
-            f"Redoing music selection & final mix for {ep_title} (mode={cfg.mode})…"
-            if skip_shots
-            else f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'})."
+            f"Denied previous cut — regenerating starting frame + k0–k{total_shots} and re-running all {len(shots_to_run)} shots + music for {ep_title}…"
+            if force_keyframes
+            else (
+                f"Promoting {pathlib.Path(override_take_uri).name} for Shot {shots_to_run[0]} & restitching {ep_title}…"
+                if is_manual_take
+                else (
+                    f"Redoing Shot {', '.join(str(s) for s in shots_to_run)} in isolation for {ep_title} (mode={cfg.mode})…"
+                    if is_shot_redo
+                    else (
+                        f"Redoing music selection & final mix for {ep_title} (mode={cfg.mode})…"
+                        if skip_shots
+                        else f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'})."
+                    )
+                )
+            )
         )
     )
     yield ev(
@@ -1015,9 +1236,10 @@ def _stream_episode_production_inner(
         progress_pct=3,
     )
 
-    # Optional Stage 0: Pre-generate k0..kN keyframes for Parallel Keyframe Mode
-    if cfg.parallel_shots and not skip_shots and hasattr(be, "prepare_keyframes"):
-        missing_kfs = any(
+    # Optional Stage 0: Pre-generate (or force-regenerate) opening.png + k0..kN keyframes
+    should_run_keyframes = (force_keyframes or keyframes_only or cfg.parallel_shots) and not skip_shots and hasattr(be, "prepare_keyframes")
+    if should_run_keyframes:
+        missing_kfs = force_keyframes or keyframes_only or any(
             not (sp["first_frame_uri"] and sp["last_frame_uri"])
             for sp in shots_preview
             if sp["shot_number"] in shots_to_run
@@ -1026,26 +1248,69 @@ def _stream_episode_production_inner(
             yield ev(
                 "keyframes",
                 "running",
-                f"Pre-generating {total_shots + 1} locked keyframes (k0–k{total_shots}) with Nano Banana 2.1 for parallel shot rendering…",
+                (
+                    f"Regenerating fresh starting frame (opening.png) + {total_shots + 1} keyframes (k0–k{total_shots}) with Nano Banana 2.1…"
+                    if (force_keyframes or keyframes_only)
+                    else f"Pre-generating {total_shots + 1} locked keyframes (k0–k{total_shots}) with Nano Banana 2.1 for parallel shot rendering…"
+                ),
                 agent="Art Director",
-                progress_pct=8,
+                progress_pct=25 if keyframes_only else 8,
             )
             ep_spec = yield from run_with_live_logs(
                 "keyframes",
-                lambda: be.prepare_keyframes(episode_json),  # type: ignore[attr-defined]
+                lambda: be.prepare_keyframes(  # type: ignore[attr-defined]
+                    episode_json,
+                    force=bool(force_keyframes or keyframes_only),
+                    force_k0=bool(force_keyframes or keyframes_only),
+                ),
             )
+            saved_set_id: str | None = None
+            try:
+                from google.cloud import storage
+
+                _bkt = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+                saved_set_id = _archive_active_keyframes_if_needed(
+                    _bkt,
+                    str(ep_spec.get("refs") or refs_dir_name or ""),
+                    note=human_note,
+                    force_new_set=bool(force_keyframes or keyframes_only),
+                )
+            except Exception:
+                pass
+            if force_keyframes or keyframes_only:
+                _sync_first_frame_uri_to_bigquery(canon_ep_key, str(ep_spec.get("refs") or refs_dir_name or ""))
             visuals = collect_episode_visuals(ep_spec)
             ref_images = visuals["ref_images"]
+            refs_dir_name = visuals["refs_dir"]
             shots_preview = visuals["shots_preview"]
+            set_tag = f" (saved as {saved_set_id} — switch sets anytime above)" if saved_set_id else ""
             yield ev(
                 "keyframes",
                 "done",
-                f"Generated all {total_shots + 1} keyframes (k0–k{total_shots}) — launching {len(shots_to_run)} shots in parallel!",
+                (
+                    f"Regenerated fresh starting frame (opening.png) & k0–k{total_shots}{set_tag}!"
+                    if keyframes_only
+                    else f"Generated all {total_shots + 1} keyframes (k0–k{total_shots}){set_tag} — launching {len(shots_to_run)} shots!"
+                ),
                 agent="Art Director",
                 ref_images=ref_images,
                 shots_preview=shots_preview,
-                progress_pct=16,
+                keyframe_set_id=saved_set_id or "",
+                cache_bust=bool(force_keyframes or keyframes_only),
+                progress_pct=100 if keyframes_only else 16,
             )
+            if keyframes_only:
+                yield {
+                    "type": "result",
+                    "status": "KEYFRAMES_READY",
+                    "episode_id": ep_id,
+                    "episode_json": episode_json,
+                    "title": ep_title,
+                    "ref_images": ref_images,
+                    "shots_preview": shots_preview,
+                    "elapsed_s": round(time.monotonic() - t0, 1),
+                }
+                return
         else:
             yield ev(
                 "keyframes",
@@ -1096,9 +1361,49 @@ def _stream_episode_production_inner(
             return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt, isolated_shot=True)
         return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt)
 
-    # 1. Autonomous Shot Loop (Parallel Keyframe Mode OR Sequential Chaining)
+    # 1. Autonomous Shot Loop (or Instant Human Take Promotion, Parallel Keyframe Mode, or Sequential Chaining)
     if not skip_shots:
-        if cfg.parallel_shots and len(shots_to_run) > 1:
+        if is_manual_take:
+            for shot_num in shots_to_run:
+                take_name = pathlib.Path(override_take_uri).name
+                yield ev(
+                    f"shot_{shot_num}",
+                    "running",
+                    f"Promoting {take_name} as winning take for Shot {shot_num}…",
+                    agent="Human Director",
+                    substep="done",
+                    shot_number=shot_num,
+                    progress_pct=50,
+                )
+                promoted = yield from run_with_live_logs(
+                    f"shot_{shot_num}",
+                    lambda sn=shot_num: be.select_take(episode_json, sn, override_take_uri),
+                )
+                eff_score = float(override_take_score) if override_take_score is not None else 0.0
+                yield ev(
+                    f"shot_{shot_num}",
+                    "done",
+                    f"Promoted {take_name} for Shot {shot_num} (Human Director override).",
+                    agent="Human Director",
+                    substep="done",
+                    shot_number=shot_num,
+                    score=eff_score if override_take_score is not None else None,
+                    promoted_uri=promoted,
+                    active_take_uri=override_take_uri,
+                    progress_pct=65,
+                )
+                shot_summaries.append(
+                    ShotIterationSummary(
+                        shot_number=shot_num,
+                        attempts=1,
+                        verdict="PASS (MANUAL)",
+                        winning_uri=override_take_uri,
+                        score_0_10=eff_score,
+                        flagged_warning=False,
+                        rewrites=[f"Human selected {take_name}"],
+                    ).__dict__
+                )
+        elif cfg.parallel_shots and len(shots_to_run) > 1:
             par_q: queue.Queue[dict[str, Any]] = queue.Queue()
             par_results: dict[int, tuple[dict[str, Any], bool, bool]] = {}
             par_errors: list[Exception] = []
@@ -1652,27 +1957,37 @@ def _stream_episode_production_inner(
         )
         yield ev("assemble_and_hook", "done", "Final stitched Short rendered with music & hook.", agent="Post & Stitch", final_uri=final_uri, progress_pct=96)
 
-        # 5. Full-Episode 4-Stage Video Eval
-        yield ev("final_eval", "running", "Running full-episode 4-stage video_eval (technical + rubric + blind viewers)…", agent="QA Critic", progress_pct=98)
-        final_eval = yield from run_with_live_logs(
-            "final_eval",
-            lambda: eval_episode_fn(
-                episode_json=episode_json,
-                video_gcs_uri=final_uri,
-                viewer_runs=cfg.viewer_runs,
-                episode_id=ep_id,
-                persist_gcp=cfg.persist_gcp,
-            ),
-        )
-        yield ev(
-            "final_eval",
-            "done",
-            f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
-            agent="QA Critic",
-            verdict=final_eval.get("verdict"),
-            score=final_eval.get("overall_score_0_10"),
-            progress_pct=99,
-        )
+        # 5. Full-Episode 4-Stage Video Eval (skipped on manual take override so restitch finishes fast)
+        if is_manual_take:
+            final_eval = {"verdict": "MANUAL_OVERRIDE", "overall_score_0_10": None}
+            yield ev(
+                "final_eval",
+                "done",
+                "Restitch complete with Human Director take selection.",
+                agent="Human Director",
+                progress_pct=99,
+            )
+        else:
+            yield ev("final_eval", "running", "Running full-episode 4-stage video_eval (technical + rubric + blind viewers)…", agent="QA Critic", progress_pct=98)
+            final_eval = yield from run_with_live_logs(
+                "final_eval",
+                lambda: eval_episode_fn(
+                    episode_json=episode_json,
+                    video_gcs_uri=final_uri,
+                    viewer_runs=cfg.viewer_runs,
+                    episode_id=ep_id,
+                    persist_gcp=cfg.persist_gcp,
+                ),
+            )
+            yield ev(
+                "final_eval",
+                "done",
+                f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
+                agent="QA Critic",
+                verdict=final_eval.get("verdict"),
+                score=final_eval.get("overall_score_0_10"),
+                progress_pct=99,
+            )
     finally:
         stitch_lock.release()
 

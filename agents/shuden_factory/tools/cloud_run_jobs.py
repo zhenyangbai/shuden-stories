@@ -166,13 +166,19 @@ def _run_worker_job(
     }
 
 
-def prepare_keyframes(episode_json: str, force: bool = False, log_callback: Any = None) -> dict[str, Any]:
+def prepare_keyframes(
+    episode_json: str,
+    force: bool = False,
+    force_k0: bool = False,
+    log_callback: Any = None,
+) -> dict[str, Any]:
     """Pre-generate k0..kN keyframes via shuden-render-worker and upload them to GCS."""
     return _run_worker_job(
         {
             "JOB_ACTION": "prepare_keyframes",
             "EPISODE_JSON": episode_json,
             "FORCE": "1" if force else "0",
+            "FORCE_K0": "1" if force_k0 else "0",
         },
         log_callback=log_callback,
     )

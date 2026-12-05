@@ -21,6 +21,8 @@ FACES = {"Saki": ROOT / "portraits/final/saki_front.png", "Ren": ROOT / "portrai
          "Hana": ROOT / "portraits/final/hana_front.png", "Sota": ROOT / "portraits/final/sota_front.png",
          "Natsuki": ROOT / "portraits/final/natsuki_front.png", "Haru": ROOT / "portraits/final/haru_front.png",
          "Aoi": ROOT / "portraits/final/aoi_front.png", "Kohei": ROOT / "portraits/final/kohei_front.png"}
+for _pf in (ROOT / "portraits/final").glob("*_front.png"):
+    FACES.setdefault(_pf.name[: -len("_front.png")].capitalize(), _pf)
 MIO = ("A photorealistic head-and-shoulders portrait of MIO, a fictional Japanese woman of about 30: long wavy "
        "chestnut-brown hair, bold red lipstick, a thin gold necklace, confident and elegant, neutral calm "
        "expression looking straight at the camera. She wears a plain white crew-neck T-shirt. Shot on a cinema "
@@ -96,12 +98,15 @@ def main():
         except Exception as e:
             print("EXTEND_FAIL", repr(e)[:800])
         print("REFS_DONE"); return
-    if "keyframes" in sys.argv:   # make_refs.py keyframes <ep.json> [--force]
+    if "keyframes" in sys.argv:   # make_refs.py keyframes <ep.json> [--force] [--force-k0]
         k = sys.argv.index("keyframes")
         ep_arg = pathlib.Path(sys.argv[k + 1])
         ep_path = ep_arg if ep_arg.is_absolute() else (ROOT / ep_arg)
         force = "--force" in sys.argv
+        force_k0 = "--force-k0" in sys.argv
         ep = json.loads(ep_path.read_text(encoding="utf-8"))
+        kf_note = str(ep.get("_keyframe_note") or "").strip()
+        note_suffix = f"\n\nDIRECTOR NOTE (MUST FOLLOW): {kf_note}" if kf_note else ""
         refs_name = ep.get("refs") or f"refs_{ep_path.stem}"
         refs_dir = ROOT / refs_name
         refs_dir.mkdir(parents=True, exist_ok=True)
@@ -110,15 +115,18 @@ def main():
         # k0.png = opening frame (reuse existing opening.png if present unless --force-k0)
         k0 = refs_dir / "k0.png"
         opening = refs_dir / "opening.png"
-        force_k0 = "--force-k0" in sys.argv
+        if force_k0:
+            k0.unlink(missing_ok=True)
+            opening.unlink(missing_ok=True)
         if force_k0 or not k0.exists():
             if opening.exists() and not force_k0:
                 k0.write_bytes(opening.read_bytes())
                 print(f"  ✓ {k0.relative_to(ROOT)} (copied from opening.png)")
             else:
-                frame(client, ep, ep.get("ref_prompt") or ep["shots"][0]["prompt"], k0)
-                if not opening.exists():
-                    opening.write_bytes(k0.read_bytes())
+                scene_desc = (ep.get("ref_prompt") or ep["shots"][0]["prompt"]) + note_suffix
+                frame(client, ep, scene_desc, k0)
+                opening.write_bytes(k0.read_bytes())
+                print(f"  ✓ {opening.relative_to(ROOT)} (synced from k0.png)")
         print(f"KEYFRAME_READY 0 {k0.relative_to(ROOT)}", flush=True)
 
         # Match cast face portraits for consistent faces across k1..kN
@@ -160,7 +168,7 @@ def main():
                     f"Create the EXACT ENDING FRAME (8s) of Shot {idx}, immediately after all the actions described below finish. "
                     f"{env_rule}"
                     f"Update the characters' poses, positions, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
-                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}\n\n"
+                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}{note_suffix}\n\n"
                     f"All characters have natural, closed or relaxed mouths at the end of the shot. {no_text}"
                 )
                 gen(client, parts + [prompt], "9:16", dest_kf)
@@ -169,6 +177,7 @@ def main():
             print(f"KEYFRAME_READY {idx} {dest_kf.relative_to(ROOT)}", flush=True)
             prev_kf = dest_kf
 
+        ep.pop("_keyframe_note", None)
         ep_path.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
         print("KEYFRAMES_DONE", flush=True)
         return

@@ -47,11 +47,14 @@ from services import (
     get_eval_run_detail,
     list_asset_scopes,
     list_bq_episode_specs,
+    list_episode_keyframe_sets,
+    list_episode_takes,
     list_episodes,
     list_eval_runs,
     list_scoped_assets,
     list_seasons_showcase,
     purge_scoped_assets,
+    select_episode_keyframes,
     submit_video_eval,
     submit_video_eval_stream,
 )
@@ -134,6 +137,11 @@ class VideoEvalSubmitRequest(BaseModel):
     reference_image_uris: list[str] = Field(default_factory=list)
 
 
+class SelectKeyframeSetRequest(BaseModel):
+    set_id: str = Field(..., min_length=2, max_length=16)
+    frame_key: str | None = Field(default=None, max_length=16)
+
+
 class ProductionRunRequest(BaseModel):
     episode_json: str = Field(..., min_length=3, max_length=400)
     episode_id: str = Field(default="", max_length=120)
@@ -142,8 +150,10 @@ class ProductionRunRequest(BaseModel):
     slug: str = Field(default="", max_length=120)
     title: str = Field(default="", max_length=300)
     mode: Literal["cloud", "local"] | None = None
-    action: Literal["full", "redo_shot", "redo_music"] = "full"
+    action: Literal["full", "regen_keyframes", "redo_all", "redo_shot", "redo_music", "use_take"] = "full"
     shot_number: int | None = Field(default=None, ge=1, le=12)
+    take_uri: str = Field(default="", max_length=2000)
+    take_score: float | None = Field(default=None, ge=0.0, le=10.0)
     human_note: str = Field(default="", max_length=2000)
     takes_per_attempt: int = Field(default=2, ge=1, le=5)
     max_retries_per_shot: int = Field(default=3, ge=1, le=8)
@@ -718,9 +728,9 @@ def api_production_purge_failed(_admin: str = Depends(require_admin)) -> dict:
 
 
 @app.get("/api/production/live")
-def api_production_live_stream() -> StreamingResponse:
-    """Read-only SSE stream letting public visitors watch an active production loop in real time."""
-    return _sse_response(production_hub.subscribe_live())
+def api_production_live_stream(episode_id: str | None = Query(default=None)) -> StreamingResponse:
+    """Read-only SSE stream letting visitors/admins watch a specific active episode run in real time."""
+    return _sse_response(production_hub.subscribe_live(episode_id=episode_id))
 
 
 @app.get("/api/production/specs")
@@ -739,23 +749,76 @@ def api_production_spec_preview(episode_json: str = Query(..., min_length=2, max
     return bq_preview
 
 
+@app.get("/api/production/episodes/{episode_id}/takes")
+def api_production_episode_takes(episode_id: str) -> dict:
+    """List all rendered takes across all attempts for every shot of an episode, with eval scores & active status."""
+    try:
+        return list_episode_takes(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/production/episodes/{episode_id}/keyframes")
+def api_production_episode_keyframes(episode_id: str) -> dict:
+    """List all versioned starting-frame + k0..kN keyframe sets for an episode."""
+    try:
+        return list_episode_keyframe_sets(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/production/episodes/{episode_id}/keyframes/select")
+def api_production_select_keyframes(
+    episode_id: str,
+    payload: SelectKeyframeSetRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Promote a saved keyframe set (or a single frame like k2 from that set) to active."""
+    try:
+        return select_episode_keyframes(episode_id, set_id=payload.set_id, frame_key=payload.frame_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 _active_production_lock = threading.Lock()
-_active_cancel_events: list[threading.Event] = []
+_active_cancel_events_by_ep: dict[str, list[threading.Event]] = {}
 
 
 @app.post("/api/production/stop")
-def api_production_stop(_admin: str = Depends(require_admin)) -> dict[str, Any]:
-    """Stop any active autonomous production loop and terminate local render subprocesses."""
+def api_production_stop(
+    episode_id: str | None = Query(default=None),
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Stop one specific episode run (when episode_id is provided) or all active production runs."""
+    import re as _re
     import subprocess
 
+    target_key = ""
+    if episode_id and episode_id.strip():
+        target_key = (
+            production_hub._canonical_episode_key({"episode_id": episode_id})
+            or episode_id.strip().lower()
+        )
+
     with _active_production_lock:
-        events = list(_active_cancel_events)
+        if target_key:
+            events = list(_active_cancel_events_by_ep.get(target_key) or [])
+        else:
+            events = [ev for ev_list in _active_cancel_events_by_ep.values() for ev in ev_list]
     for ev in events:
         ev.set()
 
-    # Also terminate any stray local drama.py / make_refs.py child processes (e.g. across reloads)
+    # Terminate stray local drama.py / make_refs.py child processes (scoped to target_key when specified)
     killed_orphans = 0
-    for pattern in ("drama.py ", "make_refs.py keyframes"):
+    safe_tok = _re.sub(r"[^a-z0-9_]", "", target_key) if target_key else ""
+    patterns = (
+        (f"drama.py .*{safe_tok}", f"make_refs.py keyframes .*{safe_tok}")
+        if safe_tok
+        else ("drama.py ", "make_refs.py keyframes")
+    )
+    for pattern in patterns:
         try:
             res = subprocess.run(["pkill", "-f", pattern], check=False)
             if res.returncode == 0:
@@ -765,6 +828,7 @@ def api_production_stop(_admin: str = Depends(require_admin)) -> dict[str, Any]:
 
     return {
         "stopped": True,
+        "episode_key": target_key or "all",
         "cancelled_runs": len(events),
         "killed_process_groups": killed_orphans,
     }
@@ -796,24 +860,62 @@ def api_production_run_stream(
         mode=effective_mode,
         parallel_shots=payload.parallel_shots,
     )
-    target_shots = [payload.shot_number] if payload.action == "redo_shot" and payload.shot_number else None
+    if payload.action == "use_take":
+        if not payload.shot_number or not payload.take_uri.strip():
+            raise HTTPException(status_code=400, detail="shot_number and take_uri are required for action='use_take'.")
+    target_shots = (
+        [payload.shot_number]
+        if payload.action in {"redo_shot", "use_take"} and payload.shot_number
+        else None
+    )
     skip_shots = payload.action == "redo_music"
-    skip_music = payload.action == "redo_shot"
+    skip_music = payload.action in {"redo_shot", "use_take"}
+    force_keyframes = payload.action in {"regen_keyframes", "redo_all"}
+    keyframes_only = payload.action == "regen_keyframes"
+
+    if payload.action == "redo_all" and payload.episode_id:
+        try:
+            apply_gate_decision(
+                episode_id=payload.episode_id,
+                action="request_revision",
+                note=payload.human_note or "Denied at FINAL_GATE — full redo including starting frame & k0–k4",
+            )
+        except Exception:
+            pass
 
     def _broadcast_gen() -> Iterator[dict[str, Any]]:
+        eff_ep_id = payload.episode_id or pathlib.Path(payload.episode_json.split(":", 1)[-1]).stem
+        ep_key = (
+            production_hub._canonical_episode_key(
+                {"episode_id": eff_ep_id, "episode_json": payload.episode_json, "title": payload.title}
+            )
+            or eff_ep_id.lower()
+        )
         cancel_event = threading.Event()
         with _active_production_lock:
-            _active_cancel_events.append(cancel_event)
-        is_redo = payload.action in {"redo_shot", "redo_music"}
+            _active_cancel_events_by_ep.setdefault(ep_key, []).append(cancel_event)
+        is_redo = payload.action in {"redo_shot", "redo_music", "use_take", "regen_keyframes"}
         action_label = (
-            f"Redo Shot {payload.shot_number}"
-            if payload.action == "redo_shot" and payload.shot_number
-            else ("Redo Music" if payload.action == "redo_music" else "")
+            f"Use {pathlib.Path(payload.take_uri).name} for Shot {payload.shot_number}"
+            if payload.action == "use_take" and payload.shot_number
+            else (
+                f"Redo Shot {payload.shot_number}"
+                if payload.action == "redo_shot" and payload.shot_number
+                else (
+                    "Redo Music"
+                    if payload.action == "redo_music"
+                    else (
+                        "Regenerate Starting Frame & k0–k4"
+                        if payload.action == "regen_keyframes"
+                        else ("Deny & Redo All (incl. k0–k4)" if payload.action == "redo_all" else "")
+                    )
+                )
+            )
         )
         production_hub.start_run(
-            episode_id=payload.episode_id or pathlib.Path(payload.episode_json).stem,
+            episode_id=eff_ep_id,
             episode_json=payload.episode_json,
-            title=payload.title or pathlib.Path(payload.episode_json).stem,
+            title=payload.title or eff_ep_id,
             mode=effective_mode,
             append_to_existing=is_redo,
             action_label=action_label,
@@ -831,11 +933,15 @@ def api_production_run_stream(
                 target_shots=target_shots,
                 skip_shots=skip_shots,
                 skip_music=skip_music,
+                force_keyframes=force_keyframes,
+                keyframes_only=keyframes_only,
                 human_note=payload.human_note,
+                override_take_uri=payload.take_uri.strip() if payload.action == "use_take" else "",
+                override_take_score=payload.take_score if payload.action == "use_take" else None,
                 config=cfg,
                 cancel_event=cancel_event,
             ):
-                ev = production_hub.publish(ev)
+                ev = production_hub.publish(ev, episode_key=ep_key)
                 if ev.get("type") == "result":
                     final_status = str(ev.get("status") or "DONE")
                 yield ev
@@ -844,9 +950,12 @@ def api_production_run_stream(
             raise
         finally:
             with _active_production_lock:
-                if cancel_event in _active_cancel_events:
-                    _active_cancel_events.remove(cancel_event)
-            production_hub.finish_run(status=final_status)
+                ep_list = _active_cancel_events_by_ep.get(ep_key)
+                if ep_list and cancel_event in ep_list:
+                    ep_list.remove(cancel_event)
+                    if not ep_list:
+                        _active_cancel_events_by_ep.pop(ep_key, None)
+            production_hub.finish_run(status=final_status, episode_key=ep_key)
 
     return _sse_response(_broadcast_gen())
 

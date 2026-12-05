@@ -897,6 +897,52 @@
       border-color: var(--brand);
       color: var(--brand-fg);
     }
+    .prod-take-select {
+      flex: 1 1 auto;
+      min-inline-size: 110px;
+      max-inline-size: 100%;
+      background: rgb(255 255 255 / 7%);
+      color: #e2e8f0;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prod-take-select:focus {
+      outline: 1px solid var(--brand);
+      border-color: var(--brand);
+    }
+    .prod-use-take-row {
+      inline-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding-block-start: 0.22rem;
+      border-block-start: 1px solid rgb(255 255 255 / 10%);
+    }
+    .prod-use-take-btn {
+      inline-size: 100%;
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: filter 0.15s ease;
+    }
+    .prod-use-take-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .prod-use-take-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
     .prod-shot-media {
       aspect-ratio: 9 / 16;
       background: #090b10;
@@ -2132,16 +2178,15 @@
         <span class="badge gate">Single Gate: FINAL_GATE</span>
       </div>
 
-      <div id="prod-live-banner" class="status-banner" hidden style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.65rem;border-color:color-mix(in srgb, var(--ok) 45%, var(--border));background:color-mix(in srgb, var(--ok) 8%, var(--subtle));">
-        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
-          <span class="badge locked">● LIVE RUN</span>
-          <span id="prod-live-summary" style="font-weight:600;font-size:13px;">Autonomous Agent Factory is running…</span>
-          <span id="prod-live-watch-state" class="meta"></span>
+      <div id="prod-live-banner" class="status-banner" hidden style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem;border-color:color-mix(in srgb, var(--ok) 45%, var(--border));background:color-mix(in srgb, var(--ok) 8%, var(--subtle));">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+            <span id="prod-live-count-badge" class="badge locked">● LIVE RUN</span>
+            <span id="prod-live-summary" style="font-size:12.5px;color:var(--muted);">Select any parallel live episode below to watch its workflow in real time.</span>
+          </div>
+          <button id="prod-stop-all-btn" type="button" class="btn danger admin-only" style="padding:0.24rem 0.6rem;font-size:11.5px;" hidden>Stop All Runs</button>
         </div>
-        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-          <button id="prod-watch-live-btn" type="button" class="btn primary">Watch Live Run</button>
-          <button id="prod-stop-btn" type="button" class="btn admin-only" style="background:#b91c1c;border-color:#b91c1c;color:#fff;">Stop Active Run</button>
-        </div>
+        <div id="prod-live-runs-list" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
       </div>
 
       <div id="prod-public-bar" class="status-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;">
@@ -2189,6 +2234,7 @@
         </div>
         <div class="actions" style="margin-top:0;">
           <button id="prod-start-btn" type="submit" class="btn primary">Start Autonomous Production Loop</button>
+          <button id="prod-regen-kf-btn" type="button" class="btn" title="Regenerate starting frame (opening.png) and locked continuity keyframes (k0–k4) with Nano Banana 2.1">↻ Regenerate Starting Frame &amp; k0–k4</button>
           <span id="prod-status" class="meta" style="align-self:center;"></span>
         </div>
       </form>
@@ -2227,9 +2273,13 @@
               <span class="pulse-dot"></span>
               <span>Art Director · Keyframes &amp; Continuity (k0–k4)</span>
             </div>
-            <span id="prod-flow-mode-badge" class="badge">Parallel Fan-Out 1 → 4</span>
+            <div style="display:inline-flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+              <button id="prod-dag-regen-kf-btn" type="button" class="prod-inline-redo-btn admin-only" title="Regenerate starting frame (opening.png) and k0–k4 with Nano Banana 2.1">↻ Regen Starting Frame &amp; k0–k4</button>
+              <span id="prod-flow-mode-badge" class="badge">Parallel Fan-Out 1 → 4</span>
+            </div>
           </div>
           <div id="prod-keyframes-note" class="meta">Locks character &amp; scene continuity frames with Nano Banana 2.1 before fanning out to the 4 shot loops.</div>
+          <div id="prod-kf-sets-bar" style="margin-block-start:0.4rem;display:flex;flex-direction:column;gap:0.45rem;" hidden></div>
           <div id="prod-refs-bar" class="prod-refs-bar" style="margin-block-start:0.35rem;" hidden></div>
         </div>
 
@@ -4890,11 +4940,38 @@
     const prodParallel = document.getElementById("prod-parallel");
     const prodRunForm = document.getElementById("prod-run-form");
     const prodStartBtn = document.getElementById("prod-start-btn");
-    const prodStopBtn = document.getElementById("prod-stop-btn");
-    let prodAbortController = null;
-    const activeRedoControllers = new Map();
-    function hasActiveLocalStream() {
-      return Boolean(prodAbortController) || activeRedoControllers.size > 0;
+    const prodRegenKfBtn = document.getElementById("prod-regen-kf-btn");
+    const prodDagRegenKfBtn = document.getElementById("prod-dag-regen-kf-btn");
+    const prodStopAllBtn = document.getElementById("prod-stop-all-btn");
+
+    // Multi-episode client stream registry: epKey -> { episode_id, episode_json, title, controllers: Map<slotKey, AbortController> }
+    const localEpisodeStreams = new Map();
+    let serverActiveRuns = [];
+    let watchedEpisodeKey = "";
+    let liveWatchedEpKey = "";
+
+    function canonicalEpKey(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (!s) return "";
+      const m = s.match(/(s\d+[a-z]?e\d+)/i);
+      if (m) return m[1].toLowerCase();
+      return s.split(":").pop().split("/").pop().replace(/\.json$/i, "");
+    }
+
+    function hasActiveLocalStream(epKey = "") {
+      if (epKey) {
+        const entry = localEpisodeStreams.get(canonicalEpKey(epKey));
+        return Boolean(entry && entry.controllers.size > 0);
+      }
+      for (const entry of localEpisodeStreams.values()) {
+        if (entry.controllers.size > 0) return true;
+      }
+      return false;
+    }
+
+    function hasLocalStreamSlot(epKey, slotKey) {
+      const entry = localEpisodeStreams.get(canonicalEpKey(epKey));
+      return Boolean(entry && entry.controllers.has(slotKey));
     }
     const prodStatus = document.getElementById("prod-status");
     const prodProgressWrap = document.getElementById("prod-progress-wrap");
@@ -4902,6 +4979,7 @@
     const prodProgressLabel = document.getElementById("prod-progress-label");
     const prodTimer = document.getElementById("prod-timer");
     const prodProgressFill = document.getElementById("prod-progress-fill");
+    const prodKfSetsBar = document.getElementById("prod-kf-sets-bar");
     const prodRefsBar = document.getElementById("prod-refs-bar");
     const prodPipeline = document.getElementById("prod-pipeline");
     const prodWorkflowEmpty = document.getElementById("prod-workflow-empty");
@@ -4930,11 +5008,21 @@
       return fallbackSpec || prodSpecPicker.value || "";
     }
 
-    function mediaUrlForUri(uri) {
+    let prodMediaBust = "";
+    function mediaUrlForUri(uri, cacheBust = "") {
       if (!uri) return "";
-      if (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("/api/")) return uri;
-      if (uri.startsWith("gs://")) return `/api/media?uri=${encodeURIComponent(uri)}`;
-      return `/api/local-media?path=${encodeURIComponent(uri)}`;
+      let base = "";
+      if (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("/api/")) {
+        base = uri;
+      } else if (uri.startsWith("gs://")) {
+        base = `/api/media?uri=${encodeURIComponent(uri)}`;
+      } else {
+        base = `/api/local-media?path=${encodeURIComponent(uri)}`;
+      }
+      const isRefImg = /\.(png|jpe?g|webp)$/i.test(uri);
+      const effectiveBust = cacheBust || (isRefImg ? prodMediaBust : "");
+      if (!effectiveBust) return base;
+      return `${base}${base.includes("?") ? "&" : "?"}v=${encodeURIComponent(effectiveBust)}`;
     }
 
     const prodFlowModeBadge = document.getElementById("prod-flow-mode-badge");
@@ -4971,6 +5059,9 @@
         liveDetail: "",
         activeAgent: "",
         takeUris: [],
+        allTakes: [],
+        activeTakeUri: "",
+        mediaBust: "",
         promotedUri: "",
         selectedVideoKey: "",
         rationale: "",
@@ -5038,6 +5129,7 @@
     function clearProdWorkspaceClean() {
       stopProdTimer();
       displayedEpisodeContext = null;
+      watchedEpisodeKey = "";
       if (prodSpecPicker) prodSpecPicker.value = "";
       for (const node of document.querySelectorAll("#prod-pipeline [data-prod-stage]")) {
         node.setAttribute("data-status", "idle");
@@ -5051,6 +5143,10 @@
       }
       for (let i = 1; i <= 4; i++) {
         resetShotTileDOM(i, "Idle", "Clean state · Select an episode spec or start a run");
+      }
+      if (prodKfSetsBar) {
+        prodKfSetsBar.replaceChildren();
+        prodKfSetsBar.hidden = true;
       }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
@@ -5082,6 +5178,10 @@
       }
       for (let i = 1; i <= 4; i++) {
         resetShotTileDOM(i, "Pending", "Queued · Waiting for upstream keyframes");
+      }
+      if (prodKfSetsBar) {
+        prodKfSetsBar.replaceChildren();
+        prodKfSetsBar.hidden = true;
       }
       prodRefsBar.replaceChildren();
       prodRefsBar.hidden = true;
@@ -5126,6 +5226,7 @@
         line: prev.line || "",
         caption: prev.caption || "",
         audio: prev.audio || "",
+        allTakes: prev.allTakes || [],
         status: "running",
         substep: humanNote ? "rewrite" : "render",
         attempt: 1,
@@ -5206,7 +5307,48 @@
           if (ev.type === "result") continue;
           applyProductionStreamEvent(ev);
         }
+        loadAllEpisodeTakes(episodeId);
       } catch {}
+    }
+
+    async function loadAllEpisodeTakes(episodeId, bustCache = false) {
+      if (!episodeId) return;
+      try {
+        const res = await fetch(`/api/production/episodes/${encodeURIComponent(episodeId)}/takes`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const shotsMap = data.shots || {};
+        for (const [snStr, info] of Object.entries(shotsMap)) {
+          const sn = Number(snStr);
+          if (!sn) continue;
+          const st = prodShotState[sn] || (prodShotState[sn] = emptyShotState());
+          st.allTakes = Array.isArray(info.takes) ? info.takes : [];
+          if (info.active_take_uri) st.activeTakeUri = info.active_take_uri;
+          if (info.promoted_uri && !st.promotedUri) st.promotedUri = info.promoted_uri;
+          if (bustCache) {
+            st.mediaBust = String(Date.now());
+          } else if (info.promoted_generation) {
+            st.mediaBust = String(info.promoted_generation);
+          }
+          const tile = document.querySelector(`[data-shot-tile="${sn}"]`);
+          if (tile) renderShotVideoSelection(sn, tile, st);
+        }
+      } catch {}
+    }
+
+    async function inspectEpisodeShotsAndTakes(episodeId, episodeJson = "", focusShotNum = null) {
+      if (!episodeId) return;
+      await ensurePriorRunHydratedForIncremental(episodeId);
+      if (prodPipeline.hidden) {
+        const spec = resolveEpisodeSpecForId(episodeId, episodeJson);
+        if (spec) await loadProductionSpecPreview(spec);
+      }
+      await loadAllEpisodeTakes(episodeId);
+      await loadEpisodeKeyframeSets(episodeId);
+      const targetEl = focusShotNum
+        ? document.querySelector(`[data-shot-tile="${focusShotNum}"]`)
+        : prodPipeline;
+      targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function stopProdTimer() {
@@ -5214,6 +5356,205 @@
         clearInterval(prodTimerHandle);
         prodTimerHandle = null;
       }
+    }
+
+    let currentKfSetsData = null;
+    let previewingKfSetId = "";
+
+    function applyKeyframeFramesToPreview(framesMap, cacheBust = "") {
+      if (!framesMap) return;
+      if (cacheBust) prodMediaBust = String(cacheBust);
+      for (let sn = 1; sn <= 4; sn++) {
+        const ff = framesMap[`k${sn - 1}`] || (sn === 1 ? framesMap.opening : "") || "";
+        const lf = framesMap[`k${sn}`] || "";
+        if (ff || lf) {
+          updateShotTile({
+            shot_number: sn,
+            first_frame_uri: ff,
+            last_frame_uri: lf,
+          });
+        }
+      }
+      if (framesMap.opening && prodRefsBar && !prodRefsBar.hidden) {
+        const firstImg = prodRefsBar.querySelector(".prod-ref-thumb img[alt='opening.png']");
+        if (firstImg) firstImg.src = mediaUrlForUri(framesMap.opening, cacheBust);
+      }
+    }
+
+    function renderKeyframeSetsUI() {
+      if (!prodKfSetsBar) return;
+      const d = currentKfSetsData;
+      const sets = (d && Array.isArray(d.sets)) ? d.sets : [];
+      if (!sets.length) {
+        prodKfSetsBar.replaceChildren();
+        prodKfSetsBar.hidden = true;
+        return;
+      }
+      prodKfSetsBar.replaceChildren();
+      prodKfSetsBar.hidden = false;
+
+      const selectedSet = sets.find((s) => s.set_id === previewingKfSetId)
+        || sets.find((s) => s.is_active)
+        || sets[0];
+      previewingKfSetId = selectedSet.set_id;
+
+      // Row 1: Set Switcher pills + one-click "Use Keyframe Set #N" button
+      const topRow = el("div", { style: "display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;" });
+      topRow.appendChild(el("strong", { style: "font-size:11.5px;margin-inline-end:0.15rem;" }, `Saved Keyframe Sets (${sets.length}):`));
+
+      for (const s of sets) {
+        const isSelected = s.set_id === selectedSet.set_id;
+        const suffix = s.is_active ? " · ★ Active" : (s.label && s.label !== `Set #${s.set_number}` ? ` · ${s.label}` : "");
+        const pill = el(
+          "button",
+          {
+            type: "button",
+            class: "prod-take-pill",
+            "aria-pressed": isSelected ? "true" : "false",
+            title: s.note ? `Director note: ${s.note}` : `Preview Keyframe Set #${s.set_number} (${s.set_id})`,
+          },
+          `Set #${s.set_number}${suffix}`
+        );
+        pill.addEventListener("click", () => {
+          previewingKfSetId = s.set_id;
+          applyKeyframeFramesToPreview(s.frames, s.set_id);
+          renderKeyframeSetsUI();
+        });
+        topRow.appendChild(pill);
+      }
+
+      if (!selectedSet.is_active && authState.is_admin) {
+        const useSetBtn = el(
+          "button",
+          {
+            type: "button",
+            class: "prod-use-take-btn admin-only",
+            style: "inline-size:auto;padding:0.24rem 0.65rem;",
+            title: "Promote this entire set (opening.png + k0–k4) to active without deleting other sets",
+          },
+          `✓ Use Keyframe Set #${selectedSet.set_number} (opening + k0–k4)`
+        );
+        useSetBtn.addEventListener("click", async () => {
+          useSetBtn.disabled = true;
+          useSetBtn.textContent = `Activating Set #${selectedSet.set_number}…`;
+          try {
+            const res = await fetch(`/api/production/episodes/${encodeURIComponent(d.episode_id)}/keyframes/select`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ set_id: selectedSet.set_id }),
+            });
+            const updated = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(updated.detail || res.statusText);
+            currentKfSetsData = updated;
+            previewingKfSetId = updated.active_set_id || selectedSet.set_id;
+            prodMediaBust = String(Date.now());
+            applyKeyframeFramesToPreview(updated.active_frames, prodMediaBust);
+            renderKeyframeSetsUI();
+            prodStatus.textContent = `Switched active starting frame & k0–k4 to Set #${selectedSet.set_number}!`;
+            loadSeasons();
+          } catch (err) {
+            prodStatus.textContent = `Failed to switch keyframe set: ${err.message}`;
+            useSetBtn.disabled = false;
+            useSetBtn.textContent = `✓ Use Keyframe Set #${selectedSet.set_number} (opening + k0–k4)`;
+          }
+        });
+        topRow.appendChild(useSetBtn);
+      } else if (!d.active_set_id && sets.length > 1) {
+        topRow.appendChild(el("span", { class: "badge gate", style: "font-size:10.5px;" }, "★ Custom Mix Active"));
+      }
+      prodKfSetsBar.appendChild(topRow);
+
+      // Row 2: Visual k0..k4 strip (click to zoom; per-frame set dropdown when 2+ sets exist)
+      const shotCount = Number(d.shot_count) || 4;
+      const frameStrip = el("div", { style: "display:flex;gap:0.45rem;flex-wrap:wrap;align-items:flex-start;" });
+      const frameRoles = {
+        0: "k0 · Opening (0s)",
+        [shotCount]: `k${shotCount} · Ending`,
+      };
+      for (let i = 0; i <= shotCount; i++) {
+        const fk = `k${i}`;
+        const uri = selectedSet.frames[fk] || (i === 0 ? selectedSet.frames.opening : "") || d.active_frames?.[fk] || "";
+        if (!uri) continue;
+        const card = el("div", { class: "prod-ref-thumb", style: "cursor:pointer;" });
+        const imgUrl = mediaUrlForUri(uri, `${selectedSet.set_id}_${prodMediaBust}`);
+        const imgEl = el("img", { src: imgUrl, alt: fk, loading: "lazy", title: "Click to inspect full-size 9:16 keyframe" });
+        imgEl.addEventListener("click", () => {
+          if (typeof openGcsPreview === "function") {
+            openGcsPreview({
+              name: `${d.episode_id}_${selectedSet.set_id}_${fk}.png`,
+              category: "refs",
+              media_type: "image",
+              gcs_uri: uri,
+              content_type: "image/png",
+              size_bytes: 0,
+              url: imgUrl,
+            });
+          }
+        });
+        card.appendChild(imgEl);
+        card.appendChild(
+          el("span", { class: "meta", style: "font-size:10px;text-align:center;" }, frameRoles[i] || `${fk} · S${i}→S${i + 1}`)
+        );
+
+        if (sets.length > 1 && authState.is_admin) {
+          const activeOrigin = d.per_frame_active_set?.[fk] || d.active_set_id || "";
+          const fSel = el("select", {
+            class: "admin-only",
+            title: `Choose which version to use for ${fk}`,
+            style: "inline-size:100%;font-size:10px;padding:1px 3px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);",
+          });
+          for (const sOpt of sets) {
+            const hasFrame = Boolean(sOpt.frames[fk] || (i === 0 && sOpt.frames.opening));
+            if (!hasFrame) continue;
+            const isActF = activeOrigin === sOpt.set_id;
+            const oEl = el("option", { value: sOpt.set_id }, `${isActF ? "★ " : ""}Set #${sOpt.set_number}`);
+            if (isActF) oEl.selected = true;
+            fSel.appendChild(oEl);
+          }
+          fSel.addEventListener("change", async (e) => {
+            e.stopPropagation();
+            const chosenSet = fSel.value;
+            fSel.disabled = true;
+            try {
+              const res = await fetch(`/api/production/episodes/${encodeURIComponent(d.episode_id)}/keyframes/select`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ set_id: chosenSet, frame_key: fk }),
+              });
+              const updated = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(updated.detail || res.statusText);
+              currentKfSetsData = updated;
+              previewingKfSetId = updated.active_set_id || chosenSet;
+              prodMediaBust = String(Date.now());
+              applyKeyframeFramesToPreview(updated.active_frames, prodMediaBust);
+              renderKeyframeSetsUI();
+              prodStatus.textContent = `Updated ${fk} to ${chosenSet.toUpperCase()}!`;
+              if (i === 0) loadSeasons();
+            } catch (err) {
+              prodStatus.textContent = `Failed to switch ${fk}: ${err.message}`;
+              fSel.disabled = false;
+            }
+          });
+          card.appendChild(fSel);
+        }
+
+        frameStrip.appendChild(card);
+      }
+      if (frameStrip.childElementCount) {
+        prodKfSetsBar.appendChild(frameStrip);
+      }
+    }
+
+    async function loadEpisodeKeyframeSets(episodeId, preferredSetId = "") {
+      if (!episodeId) return;
+      try {
+        const res = await fetch(`/api/production/episodes/${encodeURIComponent(episodeId)}/keyframes`);
+        if (!res.ok) return;
+        const data = await res.json();
+        currentKfSetsData = data;
+        previewingKfSetId = preferredSetId || data.active_set_id || (data.sets?.[0]?.set_id || "");
+        renderKeyframeSetsUI();
+      } catch {}
     }
 
     function renderProdRefs(ev) {
@@ -5270,24 +5611,93 @@
       return agent ? `${agent}: ${stripped}` : stripped;
     }
 
+    function _extractTakeNum(uriOrName) {
+      const m = String(uriOrName || "").match(/_take(\d+)\.mp4(?:$|\?)/i);
+      return m ? Number(m[1]) : null;
+    }
+
     function renderShotVideoSelection(shotNum, tile, st) {
       const takeBar = tile.querySelector(".prod-take-bar");
       const media = tile.querySelector(".prod-shot-media");
       if (!takeBar || !media) return;
 
-      const options = [];
-      if (st.promotedUri) {
-        options.push({ key: "winner", label: "★ Winner", uri: st.promotedUri });
-      }
+      // Merge live attempt takes (st.takeUris + st.ranking) with full historical GCS+BQ takes (st.allTakes)
       const rankByUri = new Map();
       for (const r of st.ranking || []) {
         if (r && r.video_uri) rankByUri.set(r.video_uri, r);
       }
+      const byUri = new Map();
+      for (const tk of st.allTakes || []) {
+        if (!tk || !tk.uri) continue;
+        byUri.set(tk.uri, {
+          uri: tk.uri,
+          takeNum: tk.take_number ?? _extractTakeNum(tk.uri),
+          score: tk.score_0_10 != null ? Number(tk.score_0_10) : null,
+          verdict: tk.verdict || "",
+          reason: tk.reason || "",
+          isActive: Boolean(tk.is_active),
+        });
+      }
       (st.takeUris || []).forEach((u, idx) => {
+        if (!u) return;
         const rk = rankByUri.get(u);
-        const sc = rk && rk.overall_score_0_10 != null ? ` · ${Number(rk.overall_score_0_10).toFixed(1)}` : "";
-        options.push({ key: `take_${idx}`, label: `T${idx + 1}${sc}`, uri: u });
+        const prev = byUri.get(u) || {};
+        byUri.set(u, {
+          uri: u,
+          takeNum: prev.takeNum ?? _extractTakeNum(u) ?? (idx + 1),
+          score: rk && rk.overall_score_0_10 != null ? Number(rk.overall_score_0_10) : (prev.score ?? null),
+          verdict: (rk && rk.verdict) || prev.verdict || "",
+          reason: prev.reason || "",
+          isActive: Boolean(prev.isActive),
+        });
       });
+
+      const mergedTakes = Array.from(byUri.values());
+      if (st.activeTakeUri) {
+        for (const t of mergedTakes) t.isActive = (t.uri === st.activeTakeUri);
+      }
+      const activeEntry = mergedTakes.find((t) => t.isActive) || null;
+
+      // Sort takes: highest score first (unscored live takes first, tie-break newest takeNum descending)
+      mergedTakes.sort((a, b) => {
+        if (a.score != null && b.score != null && b.score !== a.score) return b.score - a.score;
+        if (a.score != null && b.score == null) return -1;
+        if (a.score == null && b.score != null) return 1;
+        return (b.takeNum || 0) - (a.takeNum || 0);
+      });
+
+      const options = [];
+      if (st.promotedUri) {
+        const actLabel = activeEntry
+          ? `★ Active (#${activeEntry.takeNum}${activeEntry.score != null ? ` · ${activeEntry.score.toFixed(1)}` : ""})`
+          : "★ Active";
+        options.push({
+          key: "winner",
+          label: actLabel,
+          uri: st.promotedUri,
+          isWinner: true,
+          takeNum: activeEntry?.takeNum ?? null,
+          score: activeEntry?.score ?? st.score ?? null,
+          bust: st.mediaBust || "",
+        });
+      }
+      for (const tk of mergedTakes) {
+        const scTxt = tk.score != null ? ` · ${tk.score.toFixed(1)}` : "";
+        const vTxt = tk.verdict ? ` (${tk.verdict})` : "";
+        const actMark = tk.isActive ? " ★" : "";
+        options.push({
+          key: `uri:${tk.uri}`,
+          shortLabel: `#${tk.takeNum ?? "?"}${scTxt}${actMark}`,
+          fullLabel: `Take #${tk.takeNum ?? "?"}${actMark}${scTxt}${vTxt}`,
+          uri: tk.uri,
+          isWinner: Boolean(tk.isActive),
+          takeNum: tk.takeNum,
+          score: tk.score,
+          verdict: tk.verdict,
+          reason: tk.reason,
+          bust: "",
+        });
+      }
 
       if (!options.length) {
         takeBar.replaceChildren();
@@ -5309,21 +5719,94 @@
 
       takeBar.hidden = options.length <= 1 && !st.promotedUri;
       takeBar.replaceChildren();
-      for (const opt of options) {
-        const pill = el("button", {
-          type: "button",
-          class: "prod-take-pill",
-          "aria-pressed": st.selectedVideoKey === opt.key ? "true" : "false",
-        }, opt.label);
-        pill.addEventListener("click", () => {
-          st.selectedVideoKey = opt.key;
+
+      const nonWinnerOpts = options.filter((o) => o.key !== "winner");
+      if (nonWinnerOpts.length <= 3) {
+        // Few takes: show compact pill row
+        for (const opt of options) {
+          if (opt.key !== "winner" && activeEntry && opt.uri === activeEntry.uri && st.promotedUri) continue;
+          const pill = el("button", {
+            type: "button",
+            class: "prod-take-pill",
+            "aria-pressed": st.selectedVideoKey === opt.key ? "true" : "false",
+            title: opt.reason || opt.fullLabel || opt.label,
+          }, opt.label || opt.shortLabel);
+          pill.addEventListener("click", () => {
+            st.selectedVideoKey = opt.key;
+            renderShotVideoSelection(shotNum, tile, st);
+          });
+          takeBar.appendChild(pill);
+        }
+      } else {
+        // Many takes across attempts: show ★ Active pill + full scored dropdown of all takes
+        if (st.promotedUri) {
+          const winOpt = options[0];
+          const winPill = el("button", {
+            type: "button",
+            class: "prod-take-pill",
+            "aria-pressed": st.selectedVideoKey === "winner" ? "true" : "false",
+          }, winOpt.label);
+          winPill.addEventListener("click", () => {
+            st.selectedVideoKey = "winner";
+            renderShotVideoSelection(shotNum, tile, st);
+          });
+          takeBar.appendChild(winPill);
+        }
+        const sel = el("select", {
+          class: "prod-take-select",
+          "aria-label": `All ${nonWinnerOpts.length} takes for Shot ${shotNum} (sorted by score)`,
+        });
+        sel.appendChild(el("option", { value: "winner" }, `All ${nonWinnerOpts.length} takes (by score) ▾`));
+        for (const opt of nonWinnerOpts) {
+          const oEl = el("option", { value: opt.key }, opt.fullLabel);
+          if (st.selectedVideoKey === opt.key) oEl.selected = true;
+          sel.appendChild(oEl);
+        }
+        sel.addEventListener("change", () => {
+          st.selectedVideoKey = sel.value;
           renderShotVideoSelection(shotNum, tile, st);
         });
-        takeBar.appendChild(pill);
+        takeBar.appendChild(sel);
       }
 
       const activeOpt = options.find((o) => o.key === st.selectedVideoKey) || options[0];
-      const src = mediaUrlForUri(activeOpt.uri);
+
+      // Show one-click "✓ Use Take #N & Restitch" button whenever previewing an alternate (non-active) take
+      const isAlternateTake = activeOpt.key !== "winner" && !activeOpt.isWinner;
+      if (isAlternateTake && authState.is_admin) {
+        const useRow = el("div", { class: "prod-use-take-row admin-only" });
+        const scNote = activeOpt.score != null ? ` (${activeOpt.score.toFixed(1)}/10)` : "";
+        const curEpKey = canonicalEpKey(displayedEpisodeContext?.episode_id || prodSpecPicker.value);
+        const isBusy = hasLocalStreamSlot(curEpKey, `shot_${shotNum}`);
+        const useBtn = el(
+          "button",
+          {
+            type: "button",
+            class: "prod-use-take-btn",
+            disabled: isBusy ? "" : null,
+            title: activeOpt.reason || "Promote this take and restitch the episode with existing music",
+          },
+          isBusy ? "Promoting & Restitching…" : `✓ Use Take #${activeOpt.takeNum ?? "?"}${scNote} & Restitch`
+        );
+        if (!isBusy) useBtn.removeAttribute("disabled");
+        useBtn.addEventListener("click", () => {
+          const ctxId = displayedEpisodeContext?.episode_id || "";
+          const ctxSpec = resolveEpisodeSpecForId(ctxId, displayedEpisodeContext?.episode_json || prodSpecPicker.value);
+          if (!ctxSpec) return;
+          triggerProductionStream({
+            episode_json: ctxSpec,
+            episode_id: ctxId || undefined,
+            action: "use_take",
+            shot_number: shotNum,
+            take_uri: activeOpt.uri,
+            take_score: activeOpt.score ?? undefined,
+          });
+        });
+        useRow.appendChild(useBtn);
+        takeBar.appendChild(useRow);
+      }
+
+      const src = mediaUrlForUri(activeOpt.uri, activeOpt.bust || "");
       const existing = media.querySelector("video");
       if (!existing || existing.getAttribute("src") !== src) {
         media.replaceChildren(el("video", { controls: "", muted: "", playsinline: "", preload: "metadata", src }));
@@ -5359,8 +5842,12 @@
         st.takeUris = ev.take_uris;
         if (changed && !ev.promoted_uri) st.selectedVideoKey = "take_0";
       }
+      if (ev.active_take_uri) {
+        st.activeTakeUri = ev.active_take_uri;
+      }
       if (ev.promoted_uri) {
         st.promotedUri = ev.promoted_uri;
+        st.mediaBust = String(Date.now());
         st.selectedVideoKey = "winner";
       }
 
@@ -5600,16 +6087,23 @@
         clearProdWorkspaceClean();
         return;
       }
+      if (liveEventSource) {
+        liveEventSource.close();
+        liveEventSource = null;
+        liveWatchedEpKey = "";
+      }
       setWorkflowVisible(true);
       try {
         const res = await fetch(`/api/production/spec-preview?episode_json=${encodeURIComponent(episodeJson)}`);
         if (!res.ok) return;
         const data = await res.json();
+        watchedEpisodeKey = canonicalEpKey(data.episode_id || episodeJson);
         displayedEpisodeContext = {
           episode_id: data.episode_id || "",
           episode_json: episodeJson,
           title: data.title || data.episode_id || "",
         };
+        syncLiveRunBanner();
         if (prodSpecJsonWrap && data.spec_json) {
           const rawPath = data.spec_path || episodeJson;
           const isCloudOrBqUri = rawPath.startsWith("bigquery:") || rawPath.startsWith("gs://");
@@ -5622,6 +6116,10 @@
           resetShotTileDOM(i, "Ready", "Spec loaded · Ready to render");
         }
         hydrateShotsPreview(data.shots_preview || []);
+        if (data.episode_id) {
+          loadAllEpisodeTakes(data.episode_id);
+          loadEpisodeKeyframeSets(data.episode_id);
+        }
       } catch {}
     }
 
@@ -5668,7 +6166,7 @@
 
       // Left: 9:16 vertical video player
       const stage = el("div", { class: "eval-video-stage" });
-      const videoSrc = item.video_url || mediaUrlForUri(item.final_uri || "");
+      const videoSrc = item.video_url || mediaUrlForUri(item.final_uri || "", item._bust || "");
       if (videoSrc) {
         stage.appendChild(el("video", { controls: "", playsinline: "", src: videoSrc }));
       } else {
@@ -5690,9 +6188,13 @@
       if (item.shots && item.shots.length) {
         const sWrap = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;" });
         for (const sh of item.shots) {
-          const box = el("div", { style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);` });
+          const box = el("div", {
+            title: `Click to inspect all rendered takes for Shot ${sh.shot_number}`,
+            style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);cursor:pointer;`,
+          });
           box.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Shot ${sh.shot_number} · ${sh.verdict}`));
           box.appendChild(el("div", { class: "meta" }, `${Number(sh.score_0_10 || 0).toFixed(1)}/10 · ${sh.attempts} attempt(s)`));
+          box.addEventListener("click", () => inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json, sh.shot_number));
           sWrap.appendChild(box);
         }
         info.appendChild(sWrap);
@@ -5817,11 +6319,11 @@
       ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
       loadYtMeta(false);
 
-      // Targeted music redo note + action buttons (owner-only)
+      // Targeted Director note + action buttons (owner-only)
       const noteInput = el("input", {
         type: "text",
         class: "admin-only",
-        placeholder: "Optional Director note for Redo Music (e.g. 'warmer piano score' or 'quieter ambient guitar')…",
+        placeholder: "Optional Director note for Redo Music or Deny & Redo All (e.g. 'warmer cafe lighting' or 'quieter ambient guitar')…",
         style: "inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;",
       });
       info.appendChild(noteInput);
@@ -5885,7 +6387,32 @@
         });
       });
 
-      actRow.append(approveBtn, redoMusicBtn);
+      const inspectTakesBtn = el("button", { type: "button", class: "btn" }, "Inspect Shots & Takes ↑");
+      inspectTakesBtn.addEventListener("click", () => {
+        inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json);
+      });
+
+      const denyRedoAllBtn = el("button", {
+        type: "button",
+        class: "btn danger",
+        title: "Deny this cut, regenerate starting frame (opening.png) + k0–k4, and re-run all 4 shots + music from scratch",
+      }, "Deny & Redo All (incl. k0–k4)");
+      denyRedoAllBtn.addEventListener("click", () => {
+        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
+        if (!spec) return;
+        if (prodSpecPicker && Array.from(prodSpecPicker.options).some((o) => o.value === spec)) {
+          prodSpecPicker.value = spec;
+        }
+        productionView?.scrollIntoView({ behavior: "smooth", block: "start" });
+        triggerProductionStream({
+          episode_json: spec,
+          episode_id: item.episode_id,
+          action: "redo_all",
+          human_note: noteInput.value.trim(),
+        });
+      });
+
+      actRow.append(approveBtn, redoMusicBtn, inspectTakesBtn, denyRedoAllBtn);
       info.appendChild(actRow);
 
       grid.appendChild(info);
@@ -5929,50 +6456,130 @@
       }
     }
 
+    async function stopEpisodeRun(epKeyOrId = "") {
+      const targetKey = canonicalEpKey(epKeyOrId);
+      prodStatus.textContent = targetKey
+        ? `Stopping ${targetKey} and terminating its active renders…`
+        : "Stopping all active runs…";
+      try {
+        const qs = targetKey ? `?episode_id=${encodeURIComponent(targetKey)}` : "";
+        await fetch(`/api/production/stop${qs}`, { method: "POST" });
+        if (liveEventSource && (!targetKey || liveWatchedEpKey === targetKey)) {
+          liveEventSource.close();
+          liveEventSource = null;
+          liveWatchedEpKey = "";
+        }
+        const entriesToAbort = targetKey
+          ? [localEpisodeStreams.get(targetKey)].filter(Boolean)
+          : Array.from(localEpisodeStreams.values());
+        setTimeout(() => {
+          for (const entry of entriesToAbort) {
+            for (const c of entry.controllers.values()) c.abort();
+          }
+        }, 800);
+        if (!targetKey || watchedEpisodeKey === targetKey) {
+          stopProdTimer();
+          prodActiveAgent.textContent = "Stopped";
+          prodProgressLabel.textContent = targetKey ? `Stopped ${targetKey}.` : "Stopped all runs.";
+        }
+        prodStatus.textContent = targetKey ? `Stopped ${targetKey}.` : "Stopped all active runs.";
+      } catch (err) {
+        prodStatus.textContent = `Failed to stop run: ${err.message}`;
+      } finally {
+        setTimeout(() => loadPublicProductionRuns(), 1200);
+      }
+    }
+
     async function triggerProductionStream(overrides = {}) {
       const action = overrides.action || "full";
-      const isIncremental = action === "redo_shot" || action === "redo_music";
+      const isIncremental = action === "redo_shot" || action === "redo_music" || action === "use_take";
       const shotNum = overrides.shot_number ? Number(overrides.shot_number) : null;
-      const redoKey = action === "redo_shot" && shotNum ? `shot_${shotNum}` : (action === "redo_music" ? "music" : "");
+      const slotKey = (action === "redo_shot" || action === "use_take") && shotNum
+        ? `shot_${shotNum}`
+        : (action === "redo_music" ? "music" : action);
 
       const episode_json = overrides.episode_json || prodSpecPicker.value;
       if (!episode_json) {
         prodStatus.textContent = "Select an episode spec first.";
         return;
       }
-      if (isIncremental && redoKey && activeRedoControllers.has(redoKey)) {
+
+      const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
+      const activeEpisodeId = overrides.episode_id || specMeta.episode_id || canonicalEpKey(episode_json);
+      const epKey = canonicalEpKey(activeEpisodeId || episode_json);
+      const activeTitle = specMeta.title
+        || (canonicalEpKey(displayedEpisodeContext?.episode_id) === epKey ? displayedEpisodeContext?.title : "")
+        || activeEpisodeId
+        || episode_json;
+
+      if (hasLocalStreamSlot(epKey, slotKey)) {
+        prodStatus.textContent = `${activeEpisodeId} (${slotKey}) is already running — click Watch Live in the banner above.`;
+        return;
+      }
+      if (!isIncremental && hasLocalStreamSlot(epKey, "full")) {
+        prodStatus.textContent = `${activeEpisodeId} is already running — click Watch Live in the banner above.`;
         return;
       }
 
-      const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
-      const activeEpisodeId = overrides.episode_id || specMeta.episode_id || "";
-      const activeTitle = specMeta.title || displayedEpisodeContext?.title || episode_json;
-
-      const controller = new AbortController();
-      if (isIncremental && redoKey) {
-        activeRedoControllers.set(redoKey, controller);
-        if (action === "redo_shot" && shotNum) setRedoButtonBusy(shotNum, true);
-      } else {
-        prodStartBtn.disabled = true;
-        prodAbortController = controller;
+      // Close any external EventSource before switching the canvas to this episode
+      if (liveEventSource) {
+        liveEventSource.close();
+        liveEventSource = null;
+        liveWatchedEpKey = "";
       }
-      if (prodStopBtn) prodStopBtn.disabled = false;
+
+      let epEntry = localEpisodeStreams.get(epKey);
+      if (!epEntry) {
+        epEntry = { episode_id: activeEpisodeId, episode_json, title: activeTitle, controllers: new Map() };
+        localEpisodeStreams.set(epKey, epEntry);
+      } else {
+        epEntry.title = activeTitle || epEntry.title;
+        epEntry.episode_json = episode_json || epEntry.episode_json;
+      }
+      const controller = new AbortController();
+      epEntry.controllers.set(slotKey, controller);
+
+      if (isIncremental && (action === "redo_shot" || action === "use_take") && shotNum) {
+        setRedoButtonBusy(shotNum, true);
+      }
 
       if (isIncremental) {
         await ensurePriorRunHydratedForIncremental(activeEpisodeId);
       }
 
-      currentActiveRunMeta = { episode_id: activeEpisodeId, title: activeTitle };
+      // Focus the workflow canvas onto THIS episode cleanly
+      watchedEpisodeKey = epKey;
+      currentActiveRunMeta = { episode_id: activeEpisodeId, episode_key: epKey, title: activeTitle };
       displayedEpisodeContext = {
         episode_id: activeEpisodeId,
         episode_json,
         title: activeTitle,
       };
-      syncLiveRunBanner(currentActiveRunMeta);
+      syncLiveRunBanner();
 
       if (isIncremental) {
         const humanNote = overrides.human_note || "";
-        if (action === "redo_shot" && shotNum) {
+        if (action === "use_take" && shotNum) {
+          setWorkflowVisible(true);
+          prodProgressWrap.hidden = false;
+          prodShotStrip.hidden = false;
+          prodConsoleGrid.hidden = false;
+          const tNum = _extractTakeNum(overrides.take_uri);
+          for (const stKey of ["stitch_nomusic", "assemble_and_hook", "final_eval", "final_gate"]) {
+            const n = document.querySelector(`#prod-pipeline [data-prod-stage="${stKey}"]`);
+            if (n) n.setAttribute("data-status", "idle");
+          }
+          const st = prodShotState[shotNum];
+          const tile = document.querySelector(`[data-shot-tile="${shotNum}"]`);
+          if (st && tile) renderShotVideoSelection(shotNum, tile, st);
+          appendProdLog({
+            stage: `shot_${shotNum}`,
+            status: "running",
+            agent: "Human Director",
+            detail: `Selected Take #${tNum ?? "?"} for Shot ${shotNum} — promoting & restitching…`,
+            elapsed_s: 0,
+          });
+        } else if (action === "redo_shot" && shotNum) {
           prepareSingleShotForRedo(shotNum, humanNote);
           appendProdLog({
             stage: `shot_${shotNum}`,
@@ -5991,14 +6598,14 @@
             elapsed_s: 0,
           });
         }
-        const activeShotsLabel = Array.from(activeRedoControllers.keys())
+        const activeShotsLabel = Array.from(epEntry.controllers.keys())
           .filter((k) => k.startsWith("shot_"))
           .map((k) => `Shot ${k.split("_")[1]}`)
           .join(" + ");
         prodActiveAgent.textContent = activeShotsLabel ? `Redoing ${activeShotsLabel}` : "Music Critic";
         prodProgressLabel.textContent = activeShotsLabel
-          ? `Running ${activeShotsLabel} in parallel (other shots remain intact)…`
-          : "Redoing music score & remixing episode…";
+          ? `[${activeEpisodeId}] Running ${activeShotsLabel} in parallel (other shots remain intact)…`
+          : `[${activeEpisodeId}] Redoing music score & remixing episode…`;
         prodStatus.textContent = prodProgressLabel.textContent;
         if (!prodTimerHandle) {
           prodStartTs = Date.now();
@@ -6008,9 +6615,17 @@
           }, 500);
         }
       } else {
-        resetProdPipeline(`Running ${activeEpisodeId || activeTitle} — FINAL_GATE approval card will appear below once stitching finishes.`);
-        prodStatus.textContent = "Running autonomous production loop…";
+        const pipeMsg = action === "regen_keyframes"
+          ? `Regenerating starting frame (opening.png) & k0–k4 for ${activeEpisodeId || activeTitle} — click Start Autonomous Production Loop once ready.`
+          : (action === "redo_all"
+            ? `Denied previous cut — regenerating starting frame + k0–k4 & re-running ${activeEpisodeId || activeTitle} from scratch…`
+            : `Running ${activeEpisodeId || activeTitle} — FINAL_GATE approval card will appear below once stitching finishes.`);
+        resetProdPipeline(pipeMsg);
+        prodStatus.textContent = action === "regen_keyframes"
+          ? `Regenerating starting frame (opening.png) & locked keyframes (k0–k4) for ${activeEpisodeId}…`
+          : `Running autonomous production loop for ${activeEpisodeId}…`;
       }
+      loadPublicProductionRuns();
 
       try {
         const res = await streamPost(
@@ -6021,6 +6636,8 @@
             title: specMeta.title || "",
             action,
             shot_number: shotNum,
+            take_uri: overrides.take_uri || "",
+            take_score: overrides.take_score ?? null,
             human_note: overrides.human_note || "",
             takes_per_attempt: Number(prodTakes.value) || 2,
             max_retries_per_shot: Number(prodRetries.value) || 3,
@@ -6028,7 +6645,13 @@
             parallel_shots: prodParallel ? prodParallel.value === "parallel" : false,
           },
           (ev) => {
+            // Strict episode isolation: never render background episode events onto another episode's canvas,
+            // and avoid double-rendering if user re-attached to this episode via liveEventSource
+            if (watchedEpisodeKey !== epKey || (liveEventSource && liveWatchedEpKey === epKey)) {
+              return;
+            }
             if (ev.type === "production_event") {
+              if (ev.cache_bust) prodMediaBust = String(Date.now());
               if (ev.incremental) {
                 if ((ev.stage === "init" || ev.ref_images) && prodRefsBar.hidden) {
                   renderProdRefs(ev);
@@ -6045,6 +6668,9 @@
                 if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
                 if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
                 setProdStageStatus(ev.stage, ev.status, ev);
+                if (ev.stage === "keyframes" && ev.status === "done" && activeEpisodeId) {
+                  loadEpisodeKeyframeSets(activeEpisodeId, ev.keyframe_set_id || "");
+                }
               }
               updateShotTile(ev);
               appendProdLog(ev);
@@ -6063,119 +6689,111 @@
           },
           controller.signal
         );
+        const stillWatchingThis = watchedEpisodeKey === epKey;
         if (res && res.status === "FINAL_GATE") {
-          prodCurrentPct = 100;
-          prodProgressFill.style.inlineSize = "100%";
-          prodActiveAgent.textContent = "FINAL_GATE";
-          prodProgressLabel.textContent = `Completed in ${res.elapsed_s ?? ""}s — ready for your approval`;
-          prodStatus.textContent = `Finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
-          loadFinalGateQueue({ ...res, episode_json });
+          if (stillWatchingThis) {
+            prodCurrentPct = 100;
+            prodProgressFill.style.inlineSize = "100%";
+            prodActiveAgent.textContent = "FINAL_GATE";
+            prodProgressLabel.textContent = `[${activeEpisodeId}] Completed in ${res.elapsed_s ?? ""}s — ready for your approval`;
+          }
+          prodStatus.textContent = `${activeEpisodeId} finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
+          loadFinalGateQueue({ ...res, episode_json, _bust: String(Date.now()) });
+          loadSeasons();
+        } else if (res && res.status === "KEYFRAMES_READY") {
+          prodMediaBust = String(Date.now());
+          if (stillWatchingThis) {
+            prodCurrentPct = 100;
+            prodProgressFill.style.inlineSize = "100%";
+            prodActiveAgent.textContent = "Keyframes Ready";
+            prodProgressLabel.textContent = `Regenerated starting frame (opening.png) & k0–k4 in ${res.elapsed_s ?? ""}s`;
+            await loadProductionSpecPreview(episode_json);
+            setProdStageStatus("keyframes", "done", { detail: prodProgressLabel.textContent });
+          }
+          prodStatus.textContent = `[${activeEpisodeId}] Regenerated starting frame & k0–k4 in ${res.elapsed_s ?? ""}s!`;
           loadSeasons();
         } else if (res && res.status === "SHOT_PROMOTED") {
-          prodStatus.textContent = `Shot ${shotNum} promoted — waiting for ${res.remaining_parallel_redos} parallel shot redo(s) to finish before stitching…`;
-          prodProgressLabel.textContent = prodStatus.textContent;
+          if (stillWatchingThis) {
+            prodProgressLabel.textContent = `Shot ${shotNum} promoted — waiting for ${res.remaining_parallel_redos} parallel shot redo(s) to finish before stitching…`;
+            prodStatus.textContent = prodProgressLabel.textContent;
+          }
         } else if (res && res.status === "CANCELLED") {
-          prodActiveAgent.textContent = "Stopped";
-          prodProgressLabel.textContent = "Production run stopped by user.";
-          prodStatus.textContent = "Production run stopped.";
+          if (stillWatchingThis) {
+            prodActiveAgent.textContent = "Stopped";
+            prodProgressLabel.textContent = `Stopped ${activeEpisodeId}.`;
+          }
+          prodStatus.textContent = `Stopped ${activeEpisodeId}.`;
         } else if (res && res.status === "ESCALATED") {
-          prodActiveAgent.textContent = "ESCALATED";
-          prodStatus.textContent = `Escalated on Shot ${res.escalated_shot} after reaching retry cap.`;
+          if (stillWatchingThis) {
+            prodActiveAgent.textContent = "ESCALATED";
+          }
+          prodStatus.textContent = `[${activeEpisodeId}] Escalated on Shot ${res.escalated_shot} after reaching retry cap.`;
         }
       } catch (err) {
+        const stillWatchingThis = watchedEpisodeKey === epKey;
         if (err && err.name === "AbortError") {
-          prodActiveAgent.textContent = "Stopped";
-          prodProgressLabel.textContent = "Production run stopped by user.";
-          prodStatus.textContent = "Production run stopped.";
+          if (stillWatchingThis) {
+            prodActiveAgent.textContent = "Stopped";
+            prodProgressLabel.textContent = `Stopped ${activeEpisodeId}.`;
+          }
         } else if (err && /network|failed to fetch|load failed|body stream/i.test(err.message || "")) {
-          prodActiveAgent.textContent = "Reconnecting…";
-          prodStatus.textContent = "Stream connection interrupted — reconnecting to live production run…";
-          setTimeout(() => {
-            if (typeof watchLiveProduction === "function") watchLiveProduction();
-          }, 1200);
-        } else {
+          if (stillWatchingThis) {
+            prodActiveAgent.textContent = "Reconnecting…";
+            prodStatus.textContent = `Stream interrupted — reconnecting to live ${activeEpisodeId} run…`;
+            setTimeout(() => {
+              if (typeof watchLiveProduction === "function") watchLiveProduction(epKey);
+            }, 1200);
+          }
+        } else if (stillWatchingThis) {
           prodActiveAgent.textContent = "Error";
-          prodStatus.textContent = `Production loop failed: ${err.message}`;
+          prodStatus.textContent = `[${activeEpisodeId}] Production loop failed: ${err.message}`;
         }
       } finally {
-        if (isIncremental && redoKey) {
-          activeRedoControllers.delete(redoKey);
-          if (action === "redo_shot" && shotNum) setRedoButtonBusy(shotNum, false);
-        } else {
-          prodAbortController = null;
-          prodStartBtn.disabled = false;
+        epEntry.controllers.delete(slotKey);
+        if (epEntry.controllers.size === 0) {
+          localEpisodeStreams.delete(epKey);
         }
-        if (!hasActiveLocalStream()) {
+        if (watchedEpisodeKey === epKey && (action === "redo_shot" || action === "use_take") && shotNum) {
+          setRedoButtonBusy(shotNum, false);
+        }
+        if (watchedEpisodeKey === epKey && activeEpisodeId) {
+          loadAllEpisodeTakes(activeEpisodeId, action === "use_take" || action === "redo_shot");
+        }
+        if (watchedEpisodeKey === epKey && !hasActiveLocalStream(epKey) && !(liveEventSource && liveWatchedEpKey === epKey)) {
           stopProdTimer();
-          if (prodStopBtn) prodStopBtn.disabled = false;
         }
+        syncLiveRunBanner();
         loadPublicProductionRuns();
       }
     }
 
-    if (prodStopBtn) {
-      prodStopBtn.addEventListener("click", async () => {
-        const targetLabel = currentActiveRunMeta?.episode_id || "active run";
-        prodStopBtn.disabled = true;
-        prodStopBtn.textContent = `Stopping ${targetLabel}…`;
-        prodStatus.textContent = `Stopping ${targetLabel} and terminating active renders…`;
-        try {
-          const r = await fetch("/api/production/stop", { method: "POST" });
-          const data = await r.json().catch(() => ({}));
-          if (liveEventSource) {
-            liveEventSource.close();
-            liveEventSource = null;
-          }
-          if (hasActiveLocalStream()) {
-            setTimeout(() => {
-              if (prodAbortController) prodAbortController.abort();
-              for (const c of activeRedoControllers.values()) c.abort();
-            }, 1200);
-          } else {
-            prodActiveAgent.textContent = "Stopped";
-            prodProgressLabel.textContent = `Stopped ${targetLabel}.`;
-            prodStatus.textContent = data.stopped
-              ? `Stopped ${targetLabel}.`
-              : "Stop signal sent.";
-          }
-        } catch (err) {
-          prodStatus.textContent = `Failed to stop run: ${err.message}`;
-        } finally {
-          setTimeout(() => {
-            prodStopBtn.disabled = false;
-            loadPublicProductionRuns();
-          }, 1500);
-        }
-      });
+    if (prodStopAllBtn) {
+      prodStopAllBtn.addEventListener("click", () => stopEpisodeRun(""));
     }
 
     prodRunForm.addEventListener("submit", (e) => {
       e.preventDefault();
       triggerProductionStream({ action: "full" });
     });
-    prodRefreshQueueBtn.addEventListener("click", () => {
-      loadFinalGateQueue();
-      if (ytSyncBtn) {
-      ytSyncBtn.addEventListener("click", async () => {
-        ytSyncBtn.disabled = true;
-        ytSyncBtn.textContent = "Syncing @shuden.stories…";
-        prodStatus.textContent = "Syncing @shuden.stories covers, titles, descriptions & playlists into GCS + BigQuery…";
-        try {
-          const r = await fetch("/api/youtube/sync-channel", { method: "POST" });
-          const d = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(d.detail || r.statusText);
-          prodStatus.textContent = `Synced ${d.episodes_synced || 0} episodes, ${d.seasons_synced || 0} seasons, ${d.playlists_synced || 0} playlists (${d.gcs_assets_uploaded || 0} GCS covers)!`;
-          loadSeasons();
-        } catch (err) {
-          prodStatus.textContent = `YouTube sync failed: ${err.message}`;
-        } finally {
-          ytSyncBtn.disabled = false;
-          ytSyncBtn.textContent = "Sync Channel → GCS/BQ";
-        }
+    if (prodRegenKfBtn) {
+      prodRegenKfBtn.addEventListener("click", () => {
+        triggerProductionStream({ action: "regen_keyframes" });
       });
     }
-
-    refreshYouTubeStatus();
+    if (prodDagRegenKfBtn) {
+      prodDagRegenKfBtn.addEventListener("click", () => {
+        const ctxId = displayedEpisodeContext?.episode_id || "";
+        const ctxSpec = prodSpecPicker.value || resolveEpisodeSpecForId(ctxId, displayedEpisodeContext?.episode_json);
+        triggerProductionStream({
+          episode_json: ctxSpec,
+          episode_id: ctxId || undefined,
+          action: "regen_keyframes",
+        });
+      });
+    }
+    prodRefreshQueueBtn.addEventListener("click", () => {
+      loadFinalGateQueue();
+      refreshYouTubeStatus();
     });
 
     // YouTube (@shuden.stories) OAuth connection bar & modal
@@ -6278,12 +6896,12 @@
     // Public Read-Only Live / Replay Production Monitor
     // -------------------------------------------------------------------------
     const prodLiveBanner = document.getElementById("prod-live-banner");
+    const prodLiveCountBadge = document.getElementById("prod-live-count-badge");
+    const prodLiveRunsList = document.getElementById("prod-live-runs-list");
     const prodLiveSummary = document.getElementById("prod-live-summary");
-    const prodLiveWatchState = document.getElementById("prod-live-watch-state");
     const prodLivePill = document.getElementById("prod-live-pill");
     const prodPublicSummary = document.getElementById("prod-public-summary");
     const prodReplayPicker = document.getElementById("prod-replay-picker");
-    const prodWatchLiveBtn = document.getElementById("prod-watch-live-btn");
     const prodReplayBtn = document.getElementById("prod-replay-btn");
     const prodPurgeBtn = document.getElementById("prod-purge-btn");
     let currentActiveRunMeta = null;
@@ -6291,53 +6909,150 @@
     let liveEventSource = null;
     let replayCancelToken = 0;
 
-    function syncLiveRunBanner(activeInfo) {
-      if (!prodLiveBanner) return;
-      if (!activeInfo) {
+    function getMergedActiveRuns() {
+      const byKey = new Map();
+      for (const r of serverActiveRuns || []) {
+        const k = canonicalEpKey(r.episode_key || r.episode_id || r.episode_json || r.title);
+        if (!k) continue;
+        byKey.set(k, {
+          epKey: k,
+          episode_id: r.episode_id || k,
+          episode_json: r.episode_json || "",
+          title: r.title || r.episode_id || k,
+          worker_count: Number(r.worker_count || 1),
+          latest_detail: r.latest_detail || "",
+          event_count: Number(r.event_count || 0),
+        });
+      }
+      for (const [k, local] of localEpisodeStreams.entries()) {
+        if (!local.controllers.size) continue;
+        const prev = byKey.get(k);
+        if (!prev) {
+          byKey.set(k, {
+            epKey: k,
+            episode_id: local.episode_id || k,
+            episode_json: local.episode_json || "",
+            title: local.title || local.episode_id || k,
+            worker_count: local.controllers.size,
+            latest_detail: "Starting…",
+            event_count: 0,
+          });
+        } else {
+          prev.worker_count = Math.max(prev.worker_count, local.controllers.size);
+        }
+      }
+      return Array.from(byKey.values());
+    }
+
+    function syncLiveRunBanner() {
+      if (!prodLiveBanner || !prodLiveRunsList) return;
+      const runs = getMergedActiveRuns();
+      if (!runs.length) {
         prodLiveBanner.hidden = true;
+        prodLiveRunsList.replaceChildren();
         return;
       }
       prodLiveBanner.hidden = false;
-      const epId = activeInfo.episode_id || "";
-      const title = activeInfo.title || "";
-      const epLabel = epId && title && !title.toLowerCase().startsWith(epId.toLowerCase())
-        ? `${epId} — ${title}`
-        : (title || epId || "Active Episode");
+      if (prodLiveCountBadge) {
+        prodLiveCountBadge.textContent = runs.length > 1 ? `● LIVE RUNS (${runs.length})` : "● LIVE RUN";
+      }
       if (prodLiveSummary) {
-        prodLiveSummary.textContent = `Running: ${epLabel}`;
+        prodLiveSummary.textContent = runs.length > 1
+          ? `${runs.length} episodes running in parallel — click Watch Live on any episode to switch your live canvas.`
+          : "Autonomous Agent Factory is running live.";
       }
-      if (prodStopBtn && !prodStopBtn.disabled) {
-        prodStopBtn.textContent = epId ? `Stop Run (${epId})` : "Stop Active Run";
+      if (prodStopAllBtn) {
+        prodStopAllBtn.hidden = runs.length < 2;
       }
-      const isStreamingHere = hasActiveLocalStream() || Boolean(liveEventSource);
-      if (prodWatchLiveBtn) {
-        prodWatchLiveBtn.textContent = isStreamingHere ? "Watching Live ●" : "Watch Live Run";
-        prodWatchLiveBtn.disabled = isStreamingHere;
-      }
-      if (prodLiveWatchState) {
-        prodLiveWatchState.textContent = isStreamingHere
-          ? "· Streaming live in console below"
-          : "· Click Watch Live Run to attach console";
+
+      prodLiveRunsList.replaceChildren();
+      for (const r of runs) {
+        const epId = r.episode_id || r.epKey;
+        const rawTitle = r.title || "";
+        const label = epId && rawTitle && !rawTitle.toLowerCase().startsWith(epId.toLowerCase())
+          ? `${epId} — ${rawTitle}`
+          : (rawTitle || epId);
+
+        const isWatchingThis = watchedEpisodeKey === r.epKey && (
+          (liveEventSource && liveWatchedEpKey === r.epKey)
+          || (!liveEventSource && hasActiveLocalStream(r.epKey))
+        );
+
+        const row = el("div", {
+          style: `display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;padding:0.45rem 0.65rem;border-radius:7px;border:1px solid ${isWatchingThis ? "var(--brand)" : "var(--border)"};background:${isWatchingThis ? "color-mix(in srgb, var(--brand) 10%, var(--bg))" : "var(--bg)"};`,
+        });
+
+        const left = el("div", { style: "display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-inline-size:0;" });
+        left.appendChild(el("strong", { style: "font-size:12.5px;" }, label));
+        if (r.worker_count > 1) {
+          left.appendChild(el("span", { class: "badge gate", style: "font-size:10.5px;padding:1px 6px;" }, `${r.worker_count} parallel workers`));
+        }
+        if (r.latest_detail) {
+          left.appendChild(el("span", { class: "meta", style: "font-size:11.5px;" }, `· ${r.latest_detail}`));
+        }
+
+        const right = el("div", { style: "display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;" });
+        const watchBtn = el(
+          "button",
+          {
+            type: "button",
+            class: isWatchingThis ? "btn" : "btn primary",
+            style: "padding:0.25rem 0.65rem;font-size:11.5px;",
+          },
+          isWatchingThis ? "● Watching Live" : "Watch Live"
+        );
+        if (isWatchingThis) {
+          watchBtn.disabled = true;
+          watchBtn.style.borderColor = "var(--brand)";
+          watchBtn.style.color = "var(--brand)";
+        } else {
+          watchBtn.addEventListener("click", () => watchLiveProduction(r.epKey, r));
+        }
+        right.appendChild(watchBtn);
+
+        if (authState.is_admin) {
+          const stopBtn = el(
+            "button",
+            {
+              type: "button",
+              class: "btn danger admin-only",
+              style: "padding:0.25rem 0.6rem;font-size:11.5px;",
+            },
+            `Stop ${epId}`
+          );
+          stopBtn.addEventListener("click", () => stopEpisodeRun(r.epKey));
+          right.appendChild(stopBtn);
+        }
+
+        row.append(left, right);
+        prodLiveRunsList.appendChild(row);
       }
     }
 
     function applyProductionStreamEvent(ev) {
+      const evEpKey = canonicalEpKey(ev.episode_key || ev.episode_id || ev.episode_json);
+      if (evEpKey && watchedEpisodeKey && evEpKey !== watchedEpisodeKey && !isReplayingRun) {
+        return;
+      }
       if (ev.type === "run_meta") {
         currentActiveRunMeta = {
           ...(currentActiveRunMeta || {}),
           run_id: ev.run_id,
           episode_id: ev.episode_id,
+          episode_key: evEpKey,
           title: ev.title || ev.episode_id,
           mode: ev.mode,
         };
+        if (evEpKey) watchedEpisodeKey = evEpKey;
         displayedEpisodeContext = {
           episode_id: ev.episode_id || displayedEpisodeContext?.episode_id || "",
           episode_json: ev.episode_json || resolveEpisodeSpecForId(ev.episode_id),
           title: ev.title || ev.episode_id || "",
         };
-        syncLiveRunBanner(currentActiveRunMeta);
+        syncLiveRunBanner();
         prodProgressLabel.textContent = `Connected to live broadcast: ${currentActiveRunMeta.title}…`;
       } else if (ev.type === "production_event") {
+        if (ev.cache_bust) prodMediaBust = String(Date.now());
         if (ev.episode_id || ev.episode_json) {
           displayedEpisodeContext = {
             episode_id: ev.episode_id || displayedEpisodeContext?.episode_id || "",
@@ -6391,17 +7106,11 @@
         const data = await res.json();
         latestSavedRun = data.latest_run || null;
         const recent = data.recent_runs || [];
-
-        if (data.active) {
-          currentActiveRunMeta = data.active_run || currentActiveRunMeta || {
-            episode_id: latestSavedRun?.episode_id || "",
-            title: latestSavedRun?.title || "Active Episode",
-          };
-          syncLiveRunBanner(currentActiveRunMeta);
-        } else if (!hasActiveLocalStream()) {
-          currentActiveRunMeta = null;
-          syncLiveRunBanner(null);
-        }
+        serverActiveRuns = Array.isArray(data.active_runs)
+          ? data.active_runs
+          : (data.active && data.active_run ? [data.active_run] : []);
+        currentActiveRunMeta = serverActiveRuns[0] || null;
+        syncLiveRunBanner();
 
         prodLivePill.className = "badge";
         prodLivePill.textContent = latestSavedRun ? "Recorded Run Replay" : "Showcase Monitor";
@@ -6443,37 +7152,62 @@
       } catch {}
     }
 
-    function watchLiveProduction() {
-      if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+    function watchLiveProduction(targetEpisodeId = "", runInfo = null) {
+      if (liveEventSource) {
+        liveEventSource.close();
+        liveEventSource = null;
+        liveWatchedEpKey = "";
+      }
       replayCancelToken++;
       isReplayingRun = false;
-      displayedEpisodeContext = currentActiveRunMeta
+
+      const chosen = runInfo
+        || serverActiveRuns.find((r) => canonicalEpKey(r.episode_key || r.episode_id) === canonicalEpKey(targetEpisodeId))
+        || serverActiveRuns[0]
+        || currentActiveRunMeta;
+      const epId = (chosen && chosen.episode_id) || targetEpisodeId || "";
+      const epKey = canonicalEpKey(epId || targetEpisodeId);
+      watchedEpisodeKey = epKey;
+      liveWatchedEpKey = epKey;
+      displayedEpisodeContext = epId
         ? {
-            episode_id: currentActiveRunMeta.episode_id || "",
-            episode_json: currentActiveRunMeta.episode_json || resolveEpisodeSpecForId(currentActiveRunMeta.episode_id),
-            title: currentActiveRunMeta.title || "",
+            episode_id: epId,
+            episode_json: (chosen && chosen.episode_json) || resolveEpisodeSpecForId(epId),
+            title: (chosen && chosen.title) || epId,
           }
         : null;
-      resetProdPipeline("Watching live run — FINAL_GATE approval card will appear here once stitching finishes.");
+      resetProdPipeline(`Watching live run (${epId || "active"}) — FINAL_GATE approval card will appear below once stitching finishes.`);
       prodActiveAgent.textContent = "LIVE";
-      prodProgressLabel.textContent = "Connected to live Agent Factory broadcast…";
-      liveEventSource = new EventSource("/api/production/live");
-      syncLiveRunBanner(currentActiveRunMeta || { title: "Live Episode" });
+      prodProgressLabel.textContent = `Connected to live broadcast (${(chosen && chosen.title) || epId})…`;
+      const qs = epKey ? `?episode_id=${encodeURIComponent(epKey)}` : "";
+      liveEventSource = new EventSource(`/api/production/live${qs}`);
+      syncLiveRunBanner();
       liveEventSource.onmessage = (msg) => {
         try {
           const ev = JSON.parse(msg.data);
-          applyProductionStreamEvent(ev);
-          if (ev.type === "result") {
+          if (ev.type === "run_closed") {
             stopProdTimer();
             liveEventSource.close();
             liveEventSource = null;
+            liveWatchedEpKey = "";
+            if (epId) loadAllEpisodeTakes(epId, true);
+            loadPublicProductionRuns();
+            return;
+          }
+          applyProductionStreamEvent(ev);
+          if (ev.type === "result" && epId) {
+            loadAllEpisodeTakes(epId, true);
             loadPublicProductionRuns();
           }
         } catch {}
       };
       liveEventSource.onerror = () => {
         stopProdTimer();
-        if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+        if (liveEventSource) {
+          liveEventSource.close();
+          liveEventSource = null;
+          liveWatchedEpKey = "";
+        }
         loadPublicProductionRuns();
       };
     }
@@ -6482,7 +7216,8 @@
       if (liveEventSource) {
         liveEventSource.close();
         liveEventSource = null;
-        syncLiveRunBanner(currentActiveRunMeta);
+        liveWatchedEpKey = "";
+        syncLiveRunBanner();
       }
       const token = ++replayCancelToken;
       let runData = latestSavedRun;
@@ -6494,11 +7229,13 @@
       }
       if (!runData || !(runData.events || []).length) return;
       isReplayingRun = true;
+      watchedEpisodeKey = canonicalEpKey(runData.episode_id || runData.episode_json || runData.title);
       displayedEpisodeContext = {
         episode_id: runData.episode_id || "",
         episode_json: runData.episode_json || resolveEpisodeSpecForId(runData.episode_id),
         title: runData.title || runData.episode_id || "",
       };
+      syncLiveRunBanner();
       resetProdPipeline(`Replaying ${runData.title || runData.episode_id} — FINAL_GATE approval card will appear at the end of replay.`);
       stopProdTimer();
       prodActiveAgent.textContent = "Replay";
@@ -6514,17 +7251,17 @@
       } finally {
         if (token === replayCancelToken) {
           isReplayingRun = false;
+          if (runData.episode_id) loadAllEpisodeTakes(runData.episode_id);
         }
       }
     }
 
-    prodWatchLiveBtn.addEventListener("click", () => watchLiveProduction());
     prodReplayBtn.addEventListener("click", () => replayProductionRun());
     setInterval(() => {
-      if (!document.hidden && productionView && !productionView.hidden && !hasActiveLocalStream()) {
+      if (!document.hidden && productionView && !productionView.hidden) {
         loadPublicProductionRuns();
       }
-    }, 8000);
+    }, 5000);
     if (prodPurgeBtn) {
       prodPurgeBtn.addEventListener("click", async () => {
         prodPurgeBtn.disabled = true;

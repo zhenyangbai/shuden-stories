@@ -343,3 +343,38 @@ def test_parallel_shot_redos_defer_stitch_to_last_worker() -> None:
     assert [s["shot_number"] for s in results[4]["shots"]] == [1, 4]
     assert sum(1 for c in be.calls if c[0] == "stitch_nomusic") == 1
     assert sum(1 for c in be.calls if c[0] == "assemble_and_hook") == 1
+
+
+def test_manual_take_override_promotes_without_rerendering() -> None:
+    be = FakeBackend(num_shots=4)
+    eval_ep_called = 0
+
+    def count_eval_ep(**kw):
+        nonlocal eval_ep_called
+        eval_ep_called += 1
+        return {"verdict": "PASS", "overall_score_0_10": 8.0}
+
+    _, res = _collect_result(
+        stream_episode_production(
+            "episodes/lasttrain_s6e02_lemontea.json",
+            episode_id="s6e02",
+            target_shots=[4],
+            skip_music=True,
+            override_take_uri="gs://shuden-stories-media/output/lasttrain_s6e02_lemontea/takes/shot04_take12.mp4",
+            override_take_score=6.85,
+            config=ProductionConfig(persist_gcp=False),
+            backend=be,
+            eval_episode_fn=count_eval_ep,
+        )
+    )
+    assert res["status"] == "FINAL_GATE"
+    assert res["shots"][0]["shot_number"] == 4
+    assert res["shots"][0]["verdict"] == "PASS (MANUAL)"
+    assert res["shots"][0]["score_0_10"] == 6.85
+    assert res["shots"][0]["flagged_warning"] is False
+    # Zero new video renders and zero full-episode eval delay — only select_take + stitch_nomusic + assemble_and_hook
+    assert not any(c[0] == "render_takes" for c in be.calls)
+    assert any(c[0] == "select_take" and c[1][0] == 4 for c in be.calls)
+    assert any(c[0] == "stitch_nomusic" for c in be.calls)
+    assert any(c[0] == "assemble_and_hook" for c in be.calls)
+    assert eval_ep_called == 0
