@@ -378,3 +378,60 @@ def test_manual_take_override_promotes_without_rerendering() -> None:
     assert any(c[0] == "stitch_nomusic" for c in be.calls)
     assert any(c[0] == "assemble_and_hook" for c in be.calls)
     assert eval_ep_called == 0
+
+
+def test_multi_try_attempt_takes_history_accumulates_across_retries() -> None:
+    be = FakeBackend(num_shots=1)
+    take_counter = 0
+
+    def numbered_render(episode_json: str, shot_number: int, takes: int, isolated_shot: bool = False):
+        nonlocal take_counter
+        out = []
+        for _ in range(takes):
+            take_counter += 1
+            out.append(f"gs://shuden-stories-media/output/ep1/takes/shot{shot_number:02d}_take{take_counter}.mp4")
+        return out
+
+    be.render_takes = numbered_render  # type: ignore[method-assign]
+
+    scores_by_call = [
+        (6.4, 6.2),  # Try 1
+        (6.9, 6.7),  # Try 2 (best across all tries!)
+        (6.5, 6.3),  # Try 3
+    ]
+    eval_idx = 0
+
+    def eval_fn(episode_json: str, shot_number: int, take_gcs_uris: list[str], **kw):
+        nonlocal eval_idx
+        s0, s1 = scores_by_call[eval_idx]
+        eval_idx += 1
+        return {
+            "winner_verdict": "RETRY",
+            "winner_video_uri": take_gcs_uris[0],
+            "rationale": f"Try {eval_idx} rationale",
+            "ranking": [
+                {"video_uri": take_gcs_uris[0], "overall_score_0_10": s0, "verdict": "RETRY"},
+                {"video_uri": take_gcs_uris[1], "overall_score_0_10": s1, "verdict": "RETRY"},
+            ],
+        }
+
+    evs, res = _collect_result(
+        stream_episode_production(
+            "episodes/ep1.json",
+            skip_music=True,
+            config=ProductionConfig(takes_per_attempt=2, max_retries_per_shot=3, persist_gcp=False),
+            backend=be,
+            eval_takes_fn=eval_fn,
+            rewrite_shot_fn=lambda **kw: ShotRewritePatch(revised_prompt="rewritten", change_summary="tweaked"),
+            eval_episode_fn=lambda **kw: {"verdict": "PASS", "overall_score_0_10": 7.5},
+        )
+    )
+    assert res["status"] == "FINAL_GATE"
+    warn_ev = next(e for e in evs if e.get("stage") == "shot_1" and e.get("status") == "warn")
+    hist = warn_ev["attempt_takes_history"]
+    # All 6 takes across Try 1, Try 2, and Try 3 are preserved with their exact try numbers & scores
+    assert len(hist) == 6
+    assert [h["attempt"] for h in hist] == [1, 1, 2, 2, 3, 3]
+    assert [h["score_0_10"] for h in hist] == [6.4, 6.2, 6.9, 6.7, 6.5, 6.3]
+    # Try 2's best take (take3, 6.9) was promoted and explicitly flagged as active_take_uri
+    assert warn_ev["active_take_uri"].endswith("shot01_take3.mp4")

@@ -1363,6 +1363,35 @@ def _stream_episode_production_inner(
 
     # 1. Autonomous Shot Loop (or Instant Human Take Promotion, Parallel Keyframe Mode, or Sequential Chaining)
     if not skip_shots:
+        def _record_attempt_takes(
+            hist: list[dict[str, Any]],
+            att: int,
+            uris: list[str],
+            ev_res: dict[str, Any] | None = None,
+        ) -> list[dict[str, Any]]:
+            rank_map: dict[str, dict[str, Any]] = {}
+            if ev_res:
+                for rk in ev_res.get("ranking") or []:
+                    if isinstance(rk, dict) and rk.get("video_uri"):
+                        rank_map[str(rk["video_uri"])] = rk
+            by_uri = {item["uri"]: dict(item) for item in hist if item.get("uri")}
+            for u in uris:
+                if not u:
+                    continue
+                rk = rank_map.get(u, {})
+                prev = by_uri.get(u, {})
+                sc = rk.get("overall_score_0_10")
+                by_uri[u] = {
+                    "uri": u,
+                    "attempt": prev.get("attempt") or att,
+                    "score_0_10": round(float(sc), 2) if sc is not None else prev.get("score_0_10"),
+                    "verdict": str(rk.get("verdict") or prev.get("verdict") or ""),
+                    "reason": str(
+                        (ev_res or {}).get("rationale") or prev.get("reason") or ""
+                    ) if rk else str(prev.get("reason") or ""),
+                }
+            return list(by_uri.values())
+
         if is_manual_take:
             for shot_num in shots_to_run:
                 take_name = pathlib.Path(override_take_uri).name
@@ -1416,6 +1445,7 @@ def _stream_episode_production_inner(
                 passed = False
                 attempts_used = 0
                 last_verdict = "RETRY"
+                shot_take_hist: list[dict[str, Any]] = []
                 try:
                     if human_note and target_shots and sn in target_shots:
                         cs = be.load_episode_spec(episode_json)["shots"][sn - 1]
@@ -1447,11 +1477,13 @@ def _stream_episode_production_inner(
                             max_retries=cfg.max_retries_per_shot,
                             first_frame_uri=ff_uri, last_frame_uri=lf_uri,
                             shot_prompt=shot_prompt, shot_line=shot_line, shot_caption=shot_caption, shot_audio=shot_audio,
+                            attempt_takes_history=list(shot_take_hist),
                             progress_pct=24,
                         ))
                         take_uris = _call_render_takes(sn, isolated=True)
                         if not take_uris:
                             raise RuntimeError(f"No take videos produced for shot {sn} on attempt {attempt}")
+                        shot_take_hist = _record_attempt_takes(shot_take_hist, attempt, take_uris, None)
 
                         par_q.put(ev(
                             f"shot_{sn}", "running",
@@ -1459,7 +1491,8 @@ def _stream_episode_production_inner(
                             agent="QA Critic", substep="eval", shot_number=sn, attempt=attempt,
                             max_retries=cfg.max_retries_per_shot,
                             first_frame_uri=ff_uri, last_frame_uri=lf_uri,
-                            shot_prompt=shot_prompt, take_uris=take_uris, progress_pct=46,
+                            shot_prompt=shot_prompt, take_uris=take_uris,
+                            attempt_takes_history=list(shot_take_hist), progress_pct=46,
                         ))
                         with eval_sem:
                             _check_cancel()
@@ -1469,6 +1502,7 @@ def _stream_episode_production_inner(
                                 episode_id=ep_id, persist_gcp=cfg.persist_gcp,
                             )
                         gc.collect()
+                        shot_take_hist = _record_attempt_takes(shot_take_hist, attempt, take_uris, eval_res)
                         verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
                         last_verdict = verdict
                         cand_uri, cand_score = _best_candidate_from_eval(eval_res, take_uris)
@@ -1480,6 +1514,7 @@ def _stream_episode_production_inner(
                             "ranking": eval_res.get("ranking") or [],
                             "top_issues": eval_res.get("top_issues") or [],
                             "top_rewrite_instructions": eval_res.get("top_rewrite_instructions") or [],
+                            "attempt_takes_history": list(shot_take_hist),
                         }
                         if verdict == "PASS" and cand_uri:
                             promoted = be.select_take(episode_json, sn, cand_uri)
@@ -1488,7 +1523,8 @@ def _stream_episode_production_inner(
                                 f"shot_{sn}", "done",
                                 f"Shot {sn} PASSED on attempt {attempt} ({cand_score:.1f}/10) → promoted.",
                                 agent="QA Critic", substep="done", shot_number=sn, attempt=attempt, score=cand_score,
-                                promoted_uri=promoted, take_uris=take_uris, first_frame_uri=ff_uri, last_frame_uri=lf_uri,
+                                promoted_uri=promoted, active_take_uri=cand_uri, take_uris=take_uris,
+                                first_frame_uri=ff_uri, last_frame_uri=lf_uri,
                                 shot_prompt=shot_prompt, progress_pct=65, **eval_feedback,
                             ))
                             break
@@ -1515,6 +1551,7 @@ def _stream_episode_production_inner(
                                 first_frame_uri=ff_uri, last_frame_uri=lf_uri,
                                 shot_prompt=patch.revised_prompt, rewrite_summary=patch.change_summary,
                                 rules_applied=patch.rules_applied,
+                                attempt_takes_history=list(shot_take_hist),
                             ))
 
                     escalated = False
@@ -1524,7 +1561,7 @@ def _stream_episode_production_inner(
                             par_q.put(ev(
                                 f"shot_{sn}", "error",
                                 f"Shot {sn} hit {cfg.max_retries_per_shot}-retry cap — escalated for manual review.",
-                                shot_number=sn,
+                                shot_number=sn, attempt_takes_history=list(shot_take_hist),
                             ))
                         else:
                             promoted = be.select_take(episode_json, sn, best_uri)
@@ -1532,6 +1569,7 @@ def _stream_episode_production_inner(
                                 f"shot_{sn}", "warn",
                                 f"Shot {sn} reached {cfg.max_retries_per_shot}-retry cap — promoted best take ({best_score:.1f}/10).",
                                 shot_number=sn, score=best_score, promoted_uri=promoted,
+                                active_take_uri=best_uri, attempt_takes_history=list(shot_take_hist),
                             ))
                     par_results[sn] = (
                         ShotIterationSummary(
@@ -1602,6 +1640,7 @@ def _stream_episode_production_inner(
             passed = False
             attempts_used = 0
             last_verdict = "RETRY"
+            shot_take_hist: list[dict[str, Any]] = []
 
             # If a human note was supplied for a targeted redo, apply it before attempt 1
             if human_note and target_shots and shot_num in target_shots:
@@ -1650,6 +1689,7 @@ def _stream_episode_production_inner(
                     shot_line=shot_line,
                     shot_caption=shot_caption,
                     shot_audio=shot_audio,
+                    attempt_takes_history=list(shot_take_hist),
                     progress_pct=int(((shot_num - 1) / (total_shots + 2)) * 100),
                 )
                 take_uris = yield from run_with_live_logs(
@@ -1658,6 +1698,7 @@ def _stream_episode_production_inner(
                 )
                 if not take_uris:
                     raise RuntimeError(f"No take videos produced for shot {shot_num} on attempt {attempt}")
+                shot_take_hist = _record_attempt_takes(shot_take_hist, attempt, take_uris, None)
 
                 yield ev(
                     f"shot_{shot_num}",
@@ -1672,6 +1713,7 @@ def _stream_episode_production_inner(
                     last_frame_uri=lf_uri,
                     shot_prompt=shot_prompt,
                     take_uris=take_uris,
+                    attempt_takes_history=list(shot_take_hist),
                     progress_pct=int(((shot_num - 0.5) / (total_shots + 2)) * 100),
                 )
                 eval_res = yield from run_with_live_logs(
@@ -1686,6 +1728,7 @@ def _stream_episode_production_inner(
                         persist_gcp=cfg.persist_gcp,
                     ),
                 )
+                shot_take_hist = _record_attempt_takes(shot_take_hist, attempt, take_uris, eval_res)
                 verdict = str(eval_res.get("winner_verdict") or "RETRY").upper()
                 last_verdict = verdict
                 cand_uri, cand_score = _best_candidate_from_eval(eval_res, take_uris)
@@ -1698,6 +1741,7 @@ def _stream_episode_production_inner(
                     "ranking": eval_res.get("ranking") or [],
                     "top_issues": eval_res.get("top_issues") or [],
                     "top_rewrite_instructions": eval_res.get("top_rewrite_instructions") or [],
+                    "attempt_takes_history": list(shot_take_hist),
                 }
 
                 if verdict == "PASS" and cand_uri:
@@ -1713,6 +1757,7 @@ def _stream_episode_production_inner(
                         attempt=attempt,
                         score=cand_score,
                         promoted_uri=promoted,
+                        active_take_uri=cand_uri,
                         take_uris=take_uris,
                         first_frame_uri=ff_uri,
                         last_frame_uri=lf_uri,
@@ -1770,6 +1815,7 @@ def _stream_episode_production_inner(
                         shot_prompt=patch.revised_prompt,
                         rewrite_summary=patch.change_summary,
                         rules_applied=patch.rules_applied,
+                        attempt_takes_history=list(shot_take_hist),
                     )
                     if cfg.persist_gcp:
                         try:
@@ -1804,6 +1850,7 @@ def _stream_episode_production_inner(
                         "error",
                         f"Shot {shot_num} hit {cfg.max_retries_per_shot}-retry cap — escalated for manual review.",
                         shot_number=shot_num,
+                        attempt_takes_history=list(shot_take_hist),
                     )
                     yield {
                         "type": "result",
@@ -1824,6 +1871,8 @@ def _stream_episode_production_inner(
                     shot_number=shot_num,
                     score=best_score,
                     promoted_uri=promoted,
+                    active_take_uri=best_uri,
+                    attempt_takes_history=list(shot_take_hist),
                 )
 
             shot_summaries.append(

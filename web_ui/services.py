@@ -1372,7 +1372,10 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
 
 
 def list_episode_takes(episode_key: str) -> dict[str, Any]:
-    """List all rendered takes across all attempts for every shot of an episode, with eval scores & active flag."""
+    """List all rendered takes across all tries/runs for every shot of an episode, with Try grouping, eval scores & active flag."""
+    import base64
+    import datetime as _dt
+    import hashlib
     import re as _re
 
     client = _bq()
@@ -1390,12 +1393,17 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                 f"""
                 SELECT episode_id, source_json, shot_count
                 FROM {_table('episodes')}
-                WHERE source_json = @key OR episode_id = @key OR episode_id = @clean_key OR episode_id = @stem
+                WHERE source_json = @key
+                   OR source_json LIKE @like_stem
+                   OR episode_id = @key
+                   OR episode_id = @clean_key
+                   OR episode_id = @stem
                 LIMIT 1
                 """,
                 job_config=bigquery.QueryJobConfig(
                     query_parameters=[
                         bigquery.ScalarQueryParameter("key", "STRING", episode_key),
+                        bigquery.ScalarQueryParameter("like_stem", "STRING", f"%/{stem_guess}.json"),
                         bigquery.ScalarQueryParameter("clean_key", "STRING", clean_key),
                         bigquery.ScalarQueryParameter("stem", "STRING", stem_guess),
                     ]
@@ -1414,7 +1422,7 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
 
     sc = storage.Client(project=PROJECT_ID)
     promoted_by_shot: dict[int, dict[str, Any]] = {}
-    raw_takes_by_shot: dict[int, list[dict[str, Any]]] = {i: [] for i in range(1, shot_count + 1)}
+    raw_takes_by_shot: dict[int, dict[int, dict[str, Any]]] = {i: {} for i in range(1, shot_count + 1)}
 
     shot_pat = _re.compile(rf"^output/{_re.escape(src_stem)}/shot(\d+)\.mp4$", _re.IGNORECASE)
     take_pat = _re.compile(rf"^output/{_re.escape(src_stem)}/takes/shot(\d+)_take(\d+)\.mp4$", _re.IGNORECASE)
@@ -1429,26 +1437,63 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                     "md5": blob.md5_hash or "",
                     "generation": str(blob.generation or ""),
                 }
-                raw_takes_by_shot.setdefault(sn, [])
+                raw_takes_by_shot.setdefault(sn, {})
                 continue
             m_tk = take_pat.match(blob.name)
             if m_tk:
                 sn = int(m_tk.group(1))
                 tnum = int(m_tk.group(2))
-                raw_takes_by_shot.setdefault(sn, []).append(
-                    {
-                        "take_number": tnum,
-                        "name": pathlib.Path(blob.name).name,
-                        "uri": f"gs://{GCS_BUCKET}/{blob.name}",
-                        "md5": blob.md5_hash or "",
-                        "updated_at": blob.updated.isoformat() if blob.updated else None,
-                    }
-                )
+                raw_takes_by_shot.setdefault(sn, {})[tnum] = {
+                    "take_number": tnum,
+                    "name": pathlib.Path(blob.name).name,
+                    "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                    "md5": blob.md5_hash or "",
+                    "updated_ts": blob.updated.timestamp() if blob.updated else None,
+                    "updated_at": blob.updated.isoformat() if blob.updated else None,
+                }
     except Exception:
         pass
 
-    # Attach latest 4-stage video_eval scores & verdicts from BigQuery
+    # Localhost fallback: also surface takes currently written on local disk before/during GCS upload
+    if not os.environ.get("K_SERVICE"):
+        pipeline_root = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+        local_out = pipeline_root / "output" / src_stem
+        if local_out.exists():
+            for sh_file in local_out.glob("shot*.mp4"):
+                m_loc_sh = _re.match(r"^shot(\d+)\.mp4$", sh_file.name, _re.IGNORECASE)
+                if m_loc_sh:
+                    sn = int(m_loc_sh.group(1))
+                    if sn not in promoted_by_shot:
+                        md5_b64 = base64.b64encode(hashlib.md5(sh_file.read_bytes()).digest()).decode("ascii")
+                        promoted_by_shot[sn] = {
+                            "uri": f"output/{src_stem}/{sh_file.name}",
+                            "md5": md5_b64,
+                            "generation": str(int(sh_file.stat().st_mtime)),
+                        }
+            local_takes_dir = local_out / "takes"
+            if local_takes_dir.exists():
+                for tk_file in local_takes_dir.glob("shot*_take*.mp4"):
+                    m_loc_tk = _re.match(r"^shot(\d+)_take(\d+)\.mp4$", tk_file.name, _re.IGNORECASE)
+                    if not m_loc_tk:
+                        continue
+                    sn = int(m_loc_tk.group(1))
+                    tnum = int(m_loc_tk.group(2))
+                    if tnum in raw_takes_by_shot.setdefault(sn, {}):
+                        continue
+                    st_stat = tk_file.stat()
+                    dt_utc = _dt.datetime.fromtimestamp(st_stat.st_mtime, tz=_dt.timezone.utc)
+                    raw_takes_by_shot[sn][tnum] = {
+                        "take_number": tnum,
+                        "name": tk_file.name,
+                        "uri": f"output/{src_stem}/takes/{tk_file.name}",
+                        "md5": base64.b64encode(hashlib.md5(tk_file.read_bytes()).digest()).decode("ascii"),
+                        "updated_ts": st_stat.st_mtime,
+                        "updated_at": dt_utc.isoformat(),
+                    }
+
+    # Attach latest 4-stage video_eval scores & verdicts from BigQuery (matched by URI or filename)
     eval_by_uri: dict[str, dict[str, Any]] = {}
+    eval_by_fname: dict[str, dict[str, Any]] = {}
     try:
         like_prefix = f"gs://{GCS_BUCKET}/output/{src_stem}/takes/%"
         eval_rows = client.query(
@@ -1465,11 +1510,14 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
         for r in eval_rows:
             v_uri = str(r["video_gcs_uri"] or "")
             if v_uri and v_uri not in eval_by_uri:
-                eval_by_uri[v_uri] = {
+                entry = {
                     "verdict": str(r["verdict"] or ""),
                     "score_0_10": round(float(r["overall_score_0_10"]), 2) if r["overall_score_0_10"] is not None else None,
                     "reason": str(r["verdict_reason"] or ""),
+                    "eval_ts": r["created_at"].timestamp() if r["created_at"] else None,
                 }
+                eval_by_uri[v_uri] = entry
+                eval_by_fname.setdefault(pathlib.Path(v_uri).name, entry)
     except Exception:
         pass
 
@@ -1482,16 +1530,50 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
         active_take_uri = ""
         active_take_number: int | None = None
 
+        # Cluster chronological takes (take1, take2, ...) into Try batches (Try 1, Try 2, ..., Try M)
+        asc_takes = [raw_takes_by_shot[sn][k] for k in sorted(raw_takes_by_shot[sn])]
+        try_by_tnum: dict[int, int] = {}
+        cur_try = 0
+        prev_ts: float | None = None
+        same_try_count = 0
+        for tk in asc_takes:
+            ev_meta = eval_by_uri.get(tk["uri"]) or eval_by_fname.get(tk["name"]) or {}
+            ts = tk.get("updated_ts") or ev_meta.get("eval_ts")
+            if cur_try == 0:
+                cur_try = 1
+                same_try_count = 1
+            elif ts is not None and prev_ts is not None:
+                # Veo takes within the same Try finish within ~1-4 min; QA + rewrite + next Try takes >4 min
+                if abs(ts - prev_ts) > 240 or same_try_count >= 4:
+                    cur_try += 1
+                    same_try_count = 1
+                else:
+                    same_try_count += 1
+            else:
+                if same_try_count >= 2:
+                    cur_try += 1
+                    same_try_count = 1
+                else:
+                    same_try_count += 1
+            if ts is not None:
+                prev_ts = ts
+            try_by_tnum[int(tk["take_number"])] = cur_try
+        total_tries = cur_try
+
         enriched: list[dict[str, Any]] = []
-        for tk in sorted(raw_takes_by_shot[sn], key=lambda x: int(x["take_number"]), reverse=True):
-            ev_info = eval_by_uri.get(tk["uri"], {})
+        for tk in reversed(asc_takes):
+            tnum = int(tk["take_number"])
+            ev_info = eval_by_uri.get(tk["uri"]) or eval_by_fname.get(tk["name"]) or {}
             is_act = bool(prom_md5 and tk["md5"] and tk["md5"] == prom_md5)
             if is_act and not active_take_uri:
                 active_take_uri = tk["uri"]
-                active_take_number = int(tk["take_number"])
+                active_take_number = tnum
+            t_try = try_by_tnum.get(tnum, 1)
             enriched.append(
                 {
-                    "take_number": tk["take_number"],
+                    "take_number": tnum,
+                    "try_number": t_try,
+                    "is_latest_try": t_try == total_tries,
                     "name": tk["name"],
                     "uri": tk["uri"],
                     "is_active": is_act,
@@ -1509,6 +1591,7 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
             "active_take_uri": active_take_uri,
             "active_take_number": active_take_number,
             "take_count": len(enriched),
+            "total_tries": total_tries,
             "takes": enriched,
         }
 

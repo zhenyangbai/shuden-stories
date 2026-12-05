@@ -871,22 +871,47 @@
     }
     .prod-take-bar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.28rem;
-      padding: 0.35rem 0.5rem;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.4rem 0.5rem;
       background: #0d1017;
-      border-block-end: 1px solid rgb(255 255 255 / 8%);
+      border-block-end: 1px solid rgb(255 255 255 / 10%);
+    }
+    .prod-take-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .prod-take-count-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .prod-take-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.26rem;
+      max-block-size: 118px;
+      overflow-y: auto;
     }
     .prod-take-pill {
       border: 1px solid rgb(255 255 255 / 16%);
       background: rgb(255 255 255 / 5%);
       color: #cbd5e1;
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .prod-take-pill.is-more-toggle {
+      border-style: dashed;
+      color: #94a3b8;
     }
     .prod-take-pill:hover {
       border-color: var(--brand);
@@ -5060,6 +5085,10 @@
         activeAgent: "",
         takeUris: [],
         allTakes: [],
+        liveTakesMap: {},
+        totalTries: 0,
+        showAllTakePills: false,
+        userPickedVideo: false,
         activeTakeUri: "",
         mediaBust: "",
         promotedUri: "",
@@ -5216,7 +5245,7 @@
       prodShotStrip.hidden = false;
       prodConsoleGrid.hidden = false;
 
-      // Keep all OTHER shot cards (videos, scores, takes, rankings) 100% intact; reset ONLY shotNum
+      // Keep all OTHER shot cards (videos, scores, takes, rankings) 100% intact; reset ONLY shotNum while keeping all prior takes browsable
       const prev = prodShotState[shotNum] || emptyShotState();
       prodShotState[shotNum] = {
         ...emptyShotState(),
@@ -5227,13 +5256,18 @@
         caption: prev.caption || "",
         audio: prev.audio || "",
         allTakes: prev.allTakes || [],
+        liveTakesMap: { ...(prev.liveTakesMap || {}) },
+        totalTries: prev.totalTries || 0,
+        activeTakeUri: prev.activeTakeUri || "",
+        promotedUri: prev.promotedUri || "",
+        mediaBust: prev.mediaBust || "",
         status: "running",
         substep: humanNote ? "rewrite" : "render",
         attempt: 1,
         liveDetail: humanNote ? `Human Director: ${humanNote}` : `Redoing Shot ${shotNum}…`,
       };
       const tile = document.querySelector(`[data-shot-tile="${shotNum}"]`);
-      if (tile) {
+      if (tile && !(prev.allTakes?.length || Object.keys(prev.liveTakesMap || {}).length)) {
         const media = tile.querySelector(".prod-shot-media");
         if (media) {
           media.replaceChildren(
@@ -5323,6 +5357,7 @@
           if (!sn) continue;
           const st = prodShotState[sn] || (prodShotState[sn] = emptyShotState());
           st.allTakes = Array.isArray(info.takes) ? info.takes : [];
+          if (info.total_tries) st.totalTries = Math.max(st.totalTries || 0, Number(info.total_tries));
           if (info.active_take_uri) st.activeTakeUri = info.active_take_uri;
           if (info.promoted_uri && !st.promotedUri) st.promotedUri = info.promoted_uri;
           if (bustCache) {
@@ -5616,50 +5651,111 @@
       return m ? Number(m[1]) : null;
     }
 
+    function _takeCanonicalId(uriOrName) {
+      const s = String(uriOrName || "").split("?")[0];
+      const base = s.split("/").pop() || s;
+      return base.toLowerCase();
+    }
+
     function renderShotVideoSelection(shotNum, tile, st) {
       const takeBar = tile.querySelector(".prod-take-bar");
       const media = tile.querySelector(".prod-shot-media");
       if (!takeBar || !media) return;
 
-      // Merge live attempt takes (st.takeUris + st.ranking) with full historical GCS+BQ takes (st.allTakes)
-      const rankByUri = new Map();
+      // Merge historical GCS+BQ takes (st.allTakes), cumulative live retry takes (st.liveTakesMap), and current st.takeUris
+      const rankByKey = new Map();
       for (const r of st.ranking || []) {
-        if (r && r.video_uri) rankByUri.set(r.video_uri, r);
+        if (r && r.video_uri) rankByKey.set(_takeCanonicalId(r.video_uri), r);
       }
-      const byUri = new Map();
+
+      const byCanon = new Map();
+      const upsertTake = (entry) => {
+        if (!entry || !entry.uri) return;
+        const cid = _takeCanonicalId(entry.uri);
+        const prev = byCanon.get(cid) || {};
+        const preferUri = (String(entry.uri).startsWith("gs://") || !prev.uri) ? entry.uri : prev.uri;
+        byCanon.set(cid, {
+          cid,
+          uri: preferUri,
+          takeNum: entry.takeNum ?? prev.takeNum ?? _extractTakeNum(entry.uri),
+          tryNumber: entry.tryNumber ?? prev.tryNumber ?? null,
+          score: entry.score != null ? Number(entry.score) : (prev.score ?? null),
+          verdict: entry.verdict || prev.verdict || "",
+          reason: entry.reason || prev.reason || "",
+          isActive: Boolean(entry.isActive || prev.isActive),
+        });
+      };
+
       for (const tk of st.allTakes || []) {
         if (!tk || !tk.uri) continue;
-        byUri.set(tk.uri, {
+        upsertTake({
           uri: tk.uri,
           takeNum: tk.take_number ?? _extractTakeNum(tk.uri),
+          tryNumber: tk.try_number != null ? Number(tk.try_number) : null,
           score: tk.score_0_10 != null ? Number(tk.score_0_10) : null,
           verdict: tk.verdict || "",
           reason: tk.reason || "",
           isActive: Boolean(tk.is_active),
         });
       }
+
+      // Compute offset if historical GCS tries existed before current live session tries
+      const maxHistTakeNum = Array.from(byCanon.values()).reduce((mx, t) => Math.max(mx, t.takeNum || 0), 0);
+      const maxHistTryNum = Array.from(byCanon.values()).reduce((mx, t) => Math.max(mx, t.tryNumber || 0), 0);
+
+      for (const lt of Object.values(st.liveTakesMap || {})) {
+        if (!lt || !lt.uri) continue;
+        const cid = _takeCanonicalId(lt.uri);
+        const existing = byCanon.get(cid);
+        const rk = rankByKey.get(cid);
+        const inferredTry = existing?.tryNumber
+          ?? (lt.tryNumber != null
+            ? (maxHistTryNum > 0 && (lt.takeNum || 0) > maxHistTakeNum ? maxHistTryNum + Number(lt.tryNumber) : Number(lt.tryNumber))
+            : null);
+        upsertTake({
+          uri: lt.uri,
+          takeNum: lt.takeNum ?? _extractTakeNum(lt.uri),
+          tryNumber: inferredTry,
+          score: rk && rk.overall_score_0_10 != null
+            ? Number(rk.overall_score_0_10)
+            : (lt.score != null ? Number(lt.score) : null),
+          verdict: (rk && rk.verdict) || lt.verdict || "",
+          reason: lt.reason || "",
+          isActive: false,
+        });
+      }
+
       (st.takeUris || []).forEach((u, idx) => {
         if (!u) return;
-        const rk = rankByUri.get(u);
-        const prev = byUri.get(u) || {};
-        byUri.set(u, {
+        const cid = _takeCanonicalId(u);
+        const rk = rankByKey.get(cid);
+        upsertTake({
           uri: u,
-          takeNum: prev.takeNum ?? _extractTakeNum(u) ?? (idx + 1),
-          score: rk && rk.overall_score_0_10 != null ? Number(rk.overall_score_0_10) : (prev.score ?? null),
-          verdict: (rk && rk.verdict) || prev.verdict || "",
-          reason: prev.reason || "",
-          isActive: Boolean(prev.isActive),
+          takeNum: _extractTakeNum(u) ?? (idx + 1),
+          tryNumber: st.attempt || 1,
+          score: rk && rk.overall_score_0_10 != null ? Number(rk.overall_score_0_10) : null,
+          verdict: (rk && rk.verdict) || "",
         });
       });
 
-      const mergedTakes = Array.from(byUri.values());
-      if (st.activeTakeUri) {
-        for (const t of mergedTakes) t.isActive = (t.uri === st.activeTakeUri);
+      const mergedTakes = Array.from(byCanon.values());
+      // Ensure every take has a sensible tryNumber fallback if timestamps weren't clustered yet
+      const ascByTake = [...mergedTakes].sort((a, b) => (a.takeNum || 0) - (b.takeNum || 0));
+      ascByTake.forEach((t, i) => {
+        if (!t.tryNumber) t.tryNumber = Math.floor(i / 2) + 1;
+      });
+
+      const activeCanon = st.activeTakeUri ? _takeCanonicalId(st.activeTakeUri) : "";
+      if (activeCanon) {
+        for (const t of mergedTakes) t.isActive = (t.cid === activeCanon);
       }
       const activeEntry = mergedTakes.find((t) => t.isActive) || null;
+      const distinctTries = new Set(mergedTakes.map((t) => t.tryNumber).filter(Boolean));
+      const maxTry = Math.max(st.totalTries || 0, ...Array.from(distinctTries), 0);
 
-      // Sort takes: highest score first (unscored live takes first, tie-break newest takeNum descending)
+      // Sort takes newest Try first, then highest score within each Try, then takeNum descending
       mergedTakes.sort((a, b) => {
+        if ((b.tryNumber || 0) !== (a.tryNumber || 0)) return (b.tryNumber || 0) - (a.tryNumber || 0);
         if (a.score != null && b.score != null && b.score !== a.score) return b.score - a.score;
         if (a.score != null && b.score == null) return -1;
         if (a.score == null && b.score != null) return 1;
@@ -5668,8 +5764,9 @@
 
       const options = [];
       if (st.promotedUri) {
+        const actTryPrefix = activeEntry?.tryNumber && distinctTries.size > 1 ? `T${activeEntry.tryNumber}·` : "";
         const actLabel = activeEntry
-          ? `★ Active (#${activeEntry.takeNum}${activeEntry.score != null ? ` · ${activeEntry.score.toFixed(1)}` : ""})`
+          ? `★ Active (${actTryPrefix}#${activeEntry.takeNum}${activeEntry.score != null ? ` · ${activeEntry.score.toFixed(1)}` : ""})`
           : "★ Active";
         options.push({
           key: "winner",
@@ -5677,21 +5774,26 @@
           uri: st.promotedUri,
           isWinner: true,
           takeNum: activeEntry?.takeNum ?? null,
+          tryNumber: activeEntry?.tryNumber ?? null,
           score: activeEntry?.score ?? st.score ?? null,
+          verdict: activeEntry?.verdict || "",
+          reason: activeEntry?.reason || "",
           bust: st.mediaBust || "",
         });
       }
       for (const tk of mergedTakes) {
         const scTxt = tk.score != null ? ` · ${tk.score.toFixed(1)}` : "";
-        const vTxt = tk.verdict ? ` (${tk.verdict})` : "";
+        const vTxt = tk.verdict ? ` · ${tk.verdict}` : "";
         const actMark = tk.isActive ? " ★" : "";
+        const tryTag = tk.tryNumber && distinctTries.size > 1 ? `T${tk.tryNumber}·` : "";
         options.push({
-          key: `uri:${tk.uri}`,
-          shortLabel: `#${tk.takeNum ?? "?"}${scTxt}${actMark}`,
-          fullLabel: `Take #${tk.takeNum ?? "?"}${actMark}${scTxt}${vTxt}`,
+          key: `take:${tk.cid}`,
+          shortLabel: `${tryTag}#${tk.takeNum ?? "?"}${scTxt}${actMark}`,
+          fullLabel: `${tk.tryNumber ? `Try ${tk.tryNumber} · ` : ""}Take #${tk.takeNum ?? "?"}${actMark}${scTxt}${vTxt}`,
           uri: tk.uri,
           isWinner: Boolean(tk.isActive),
           takeNum: tk.takeNum,
+          tryNumber: tk.tryNumber,
           score: tk.score,
           verdict: tk.verdict,
           reason: tk.reason,
@@ -5717,92 +5819,169 @@
         st.selectedVideoKey = st.promotedUri ? "winner" : options[0].key;
       }
 
-      takeBar.hidden = options.length <= 1 && !st.promotedUri;
+      takeBar.hidden = false;
       takeBar.replaceChildren();
 
       const nonWinnerOpts = options.filter((o) => o.key !== "winner");
-      if (nonWinnerOpts.length <= 3) {
-        // Few takes: show compact pill row
-        for (const opt of options) {
-          if (opt.key !== "winner" && activeEntry && opt.uri === activeEntry.uri && st.promotedUri) continue;
-          const pill = el("button", {
-            type: "button",
-            class: "prod-take-pill",
-            "aria-pressed": st.selectedVideoKey === opt.key ? "true" : "false",
-            title: opt.reason || opt.fullLabel || opt.label,
-          }, opt.label || opt.shortLabel);
-          pill.addEventListener("click", () => {
-            st.selectedVideoKey = opt.key;
-            renderShotVideoSelection(shotNum, tile, st);
-          });
-          takeBar.appendChild(pill);
-        }
-      } else {
-        // Many takes across attempts: show ★ Active pill + full scored dropdown of all takes
-        if (st.promotedUri) {
-          const winOpt = options[0];
-          const winPill = el("button", {
-            type: "button",
-            class: "prod-take-pill",
-            "aria-pressed": st.selectedVideoKey === "winner" ? "true" : "false",
-          }, winOpt.label);
-          winPill.addEventListener("click", () => {
-            st.selectedVideoKey = "winner";
-            renderShotVideoSelection(shotNum, tile, st);
-          });
-          takeBar.appendChild(winPill);
-        }
+
+      // Header row: total takes & tries count + grouped Try dropdown for instant jump across all tries
+      const headRow = el("div", { class: "prod-take-bar-head" });
+      const triesTxt = distinctTries.size > 1 ? ` · ${distinctTries.size} tries` : (maxTry > 1 ? ` · ${maxTry} tries` : "");
+      headRow.appendChild(
+        el("span", { class: "prod-take-count-label" }, `Takes (${nonWinnerOpts.length}${triesTxt})`)
+      );
+
+      if (nonWinnerOpts.length > 2) {
         const sel = el("select", {
           class: "prod-take-select",
-          "aria-label": `All ${nonWinnerOpts.length} takes for Shot ${shotNum} (sorted by score)`,
+          "aria-label": `All ${nonWinnerOpts.length} takes across tries for Shot ${shotNum}`,
         });
-        sel.appendChild(el("option", { value: "winner" }, `All ${nonWinnerOpts.length} takes (by score) ▾`));
+        sel.appendChild(
+          el("option", { value: st.promotedUri ? "winner" : nonWinnerOpts[0].key }, `Jump to any take (${nonWinnerOpts.length}) ▾`)
+        );
+        const byTryGroups = new Map();
         for (const opt of nonWinnerOpts) {
-          const oEl = el("option", { value: opt.key }, opt.fullLabel);
-          if (st.selectedVideoKey === opt.key) oEl.selected = true;
-          sel.appendChild(oEl);
+          const gKey = opt.tryNumber || 1;
+          if (!byTryGroups.has(gKey)) byTryGroups.set(gKey, []);
+          byTryGroups.get(gKey).push(opt);
+        }
+        const sortedTryNums = Array.from(byTryGroups.keys()).sort((a, b) => b - a);
+        for (const tNum of sortedTryNums) {
+          const grpLabel = tNum === sortedTryNums[0] && sortedTryNums.length > 1
+            ? `Try ${tNum} (Latest)`
+            : `Try ${tNum}`;
+          const grpEl = el("optgroup", { label: grpLabel });
+          for (const opt of byTryGroups.get(tNum)) {
+            const oEl = el("option", { value: opt.key }, opt.fullLabel);
+            if (st.selectedVideoKey === opt.key) oEl.selected = true;
+            grpEl.appendChild(oEl);
+          }
+          sel.appendChild(grpEl);
         }
         sel.addEventListener("change", () => {
           st.selectedVideoKey = sel.value;
+          st.userPickedVideo = sel.value !== "winner";
           renderShotVideoSelection(shotNum, tile, st);
         });
-        takeBar.appendChild(sel);
+        headRow.appendChild(sel);
+      }
+      takeBar.appendChild(headRow);
+
+      // Always-visible 1-click Take Pills (current + older tries; expandable if > 6 takes)
+      const pillsWrap = el("div", { class: "prod-take-pills-wrap" });
+      if (st.promotedUri) {
+        const winOpt = options[0];
+        const winPill = el("button", {
+          type: "button",
+          class: "prod-take-pill",
+          "aria-pressed": st.selectedVideoKey === "winner" ? "true" : "false",
+          title: winOpt.reason || "Currently active take in the episode cut",
+        }, winOpt.label);
+        winPill.addEventListener("click", () => {
+          st.selectedVideoKey = "winner";
+          st.userPickedVideo = false;
+          renderShotVideoSelection(shotNum, tile, st);
+        });
+        pillsWrap.appendChild(winPill);
       }
 
-      const activeOpt = options.find((o) => o.key === st.selectedVideoKey) || options[0];
+      const candidatePills = nonWinnerOpts.filter(
+        (opt) => !(activeEntry && opt.uri === activeEntry.uri && st.promotedUri)
+      );
+      const VISIBLE_LIMIT = 6;
+      const visibleCandidates = st.showAllTakePills
+        ? candidatePills
+        : candidatePills.slice(0, VISIBLE_LIMIT);
+      // Ensure currently selected older take pill stays visible even when collapsed
+      if (
+        !st.showAllTakePills
+        && st.selectedVideoKey !== "winner"
+        && !visibleCandidates.some((o) => o.key === st.selectedVideoKey)
+      ) {
+        const selOpt = candidatePills.find((o) => o.key === st.selectedVideoKey);
+        if (selOpt) visibleCandidates.push(selOpt);
+      }
 
-      // Show one-click "✓ Use Take #N & Restitch" button whenever previewing an alternate (non-active) take
-      const isAlternateTake = activeOpt.key !== "winner" && !activeOpt.isWinner;
-      if (isAlternateTake && authState.is_admin) {
-        const useRow = el("div", { class: "prod-use-take-row admin-only" });
-        const scNote = activeOpt.score != null ? ` (${activeOpt.score.toFixed(1)}/10)` : "";
-        const curEpKey = canonicalEpKey(displayedEpisodeContext?.episode_id || prodSpecPicker.value);
-        const isBusy = hasLocalStreamSlot(curEpKey, `shot_${shotNum}`);
-        const useBtn = el(
+      for (const opt of visibleCandidates) {
+        const pill = el("button", {
+          type: "button",
+          class: "prod-take-pill",
+          "aria-pressed": st.selectedVideoKey === opt.key ? "true" : "false",
+          title: opt.reason ? `${opt.fullLabel} — ${opt.reason}` : opt.fullLabel,
+        }, opt.shortLabel);
+        pill.addEventListener("click", () => {
+          st.selectedVideoKey = opt.key;
+          st.userPickedVideo = true;
+          renderShotVideoSelection(shotNum, tile, st);
+        });
+        pillsWrap.appendChild(pill);
+      }
+
+      if (candidatePills.length > VISIBLE_LIMIT) {
+        const hiddenCount = candidatePills.length - VISIBLE_LIMIT;
+        const moreBtn = el(
           "button",
           {
             type: "button",
-            class: "prod-use-take-btn",
-            disabled: isBusy ? "" : null,
-            title: activeOpt.reason || "Promote this take and restitch the episode with existing music",
+            class: "prod-take-pill is-more-toggle",
+            title: st.showAllTakePills ? "Collapse older take pills" : "Expand all takes from older tries",
           },
-          isBusy ? "Promoting & Restitching…" : `✓ Use Take #${activeOpt.takeNum ?? "?"}${scNote} & Restitch`
+          st.showAllTakePills ? "Show fewer ▲" : `+${hiddenCount} older ▾`
         );
-        if (!isBusy) useBtn.removeAttribute("disabled");
-        useBtn.addEventListener("click", () => {
-          const ctxId = displayedEpisodeContext?.episode_id || "";
-          const ctxSpec = resolveEpisodeSpecForId(ctxId, displayedEpisodeContext?.episode_json || prodSpecPicker.value);
-          if (!ctxSpec) return;
-          triggerProductionStream({
-            episode_json: ctxSpec,
-            episode_id: ctxId || undefined,
-            action: "use_take",
-            shot_number: shotNum,
-            take_uri: activeOpt.uri,
-            take_score: activeOpt.score ?? undefined,
-          });
+        moreBtn.addEventListener("click", () => {
+          st.showAllTakePills = !st.showAllTakePills;
+          renderShotVideoSelection(shotNum, tile, st);
         });
-        useRow.appendChild(useBtn);
+        pillsWrap.appendChild(moreBtn);
+      }
+      takeBar.appendChild(pillsWrap);
+
+      const activeOpt = options.find((o) => o.key === st.selectedVideoKey) || options[0];
+
+      // Show selected alternate take details + one-click "✓ Use Take #N & Restitch" override button
+      const isAlternateTake = activeOpt.key !== "winner" && !activeOpt.isWinner;
+      if (isAlternateTake) {
+        const useRow = el("div", { class: "prod-use-take-row", style: "flex-direction:column;align-items:stretch;gap:0.25rem;" });
+        const previewMeta = [
+          activeOpt.tryNumber ? `Try ${activeOpt.tryNumber}` : "",
+          `Take #${activeOpt.takeNum ?? "?"}`,
+          activeOpt.score != null ? `${activeOpt.score.toFixed(1)}/10` : "",
+          activeOpt.verdict || "",
+        ].filter(Boolean).join(" · ");
+        useRow.appendChild(
+          el("div", { style: "font-size:10.5px;color:#cbd5e1;" }, `Previewing ${previewMeta}${activeOpt.reason ? ` — ${activeOpt.reason}` : ""}`)
+        );
+        if (authState.is_admin) {
+          const scNote = activeOpt.score != null ? ` (${activeOpt.score.toFixed(1)}/10)` : "";
+          const curEpKey = canonicalEpKey(displayedEpisodeContext?.episode_id || prodSpecPicker.value);
+          const isBusy = hasLocalStreamSlot(curEpKey, `shot_${shotNum}`);
+          const useBtn = el(
+            "button",
+            {
+              type: "button",
+              class: "prod-use-take-btn admin-only",
+              disabled: isBusy ? "" : null,
+              title: activeOpt.reason || "Promote this take and restitch the episode with existing music",
+            },
+            isBusy ? "Promoting & Restitching…" : `✓ Use Take #${activeOpt.takeNum ?? "?"}${scNote} & Restitch`
+          );
+          if (!isBusy) useBtn.removeAttribute("disabled");
+          useBtn.addEventListener("click", () => {
+            st.userPickedVideo = false;
+            const ctxId = displayedEpisodeContext?.episode_id || "";
+            const ctxSpec = resolveEpisodeSpecForId(ctxId, displayedEpisodeContext?.episode_json || prodSpecPicker.value);
+            if (!ctxSpec) return;
+            triggerProductionStream({
+              episode_json: ctxSpec,
+              episode_id: ctxId || undefined,
+              action: "use_take",
+              shot_number: shotNum,
+              take_uri: activeOpt.uri,
+              take_score: activeOpt.score ?? undefined,
+            });
+          });
+          useRow.appendChild(useBtn);
+        }
         takeBar.appendChild(useRow);
       }
 
@@ -5837,10 +6016,60 @@
       if (ev.rules_applied && ev.rules_applied.length) st.rules = ev.rules_applied;
       if (ev.rewrite_summary) st.rewriteSummary = ev.rewrite_summary;
 
+      if (!st.liveTakesMap) st.liveTakesMap = {};
+      const evRankByCid = new Map();
+      for (const rk of ev.ranking || []) {
+        if (rk && rk.video_uri) evRankByCid.set(_takeCanonicalId(rk.video_uri), rk);
+      }
+      if (Array.isArray(ev.attempt_takes_history)) {
+        for (const item of ev.attempt_takes_history) {
+          if (!item || !item.uri) continue;
+          const cid = _takeCanonicalId(item.uri);
+          const prev = st.liveTakesMap[cid] || {};
+          st.liveTakesMap[cid] = {
+            uri: item.uri,
+            takeNum: _extractTakeNum(item.uri) ?? prev.takeNum ?? null,
+            tryNumber: item.attempt || prev.tryNumber || st.attempt || 1,
+            score: item.score_0_10 != null ? Number(item.score_0_10) : (prev.score ?? null),
+            verdict: item.verdict || prev.verdict || "",
+            reason: item.reason || prev.reason || "",
+          };
+        }
+      }
       if (ev.take_uris && ev.take_uris.length) {
         const changed = JSON.stringify(st.takeUris) !== JSON.stringify(ev.take_uris);
         st.takeUris = ev.take_uris;
-        if (changed && !ev.promoted_uri) st.selectedVideoKey = "take_0";
+        ev.take_uris.forEach((u, idx) => {
+          if (!u) return;
+          const cid = _takeCanonicalId(u);
+          const prev = st.liveTakesMap[cid] || {};
+          const rk = evRankByCid.get(cid);
+          st.liveTakesMap[cid] = {
+            uri: u,
+            takeNum: _extractTakeNum(u) ?? prev.takeNum ?? (idx + 1),
+            tryNumber: prev.tryNumber || ev.attempt || st.attempt || 1,
+            score: rk && rk.overall_score_0_10 != null ? Number(rk.overall_score_0_10) : (prev.score ?? null),
+            verdict: (rk && rk.verdict) || prev.verdict || "",
+            reason: (rk && ev.rationale) || prev.reason || "",
+          };
+        });
+        if (changed && !ev.promoted_uri && !st.userPickedVideo && ev.take_uris[0]) {
+          st.selectedVideoKey = `take:${_takeCanonicalId(ev.take_uris[0])}`;
+        }
+      } else if (evRankByCid.size) {
+        for (const [cid, rk] of evRankByCid.entries()) {
+          const prev = st.liveTakesMap[cid] || {};
+          const uri = rk.video_uri || prev.uri;
+          if (!uri) continue;
+          st.liveTakesMap[cid] = {
+            uri,
+            takeNum: _extractTakeNum(uri) ?? prev.takeNum ?? null,
+            tryNumber: prev.tryNumber || ev.attempt || st.attempt || 1,
+            score: rk.overall_score_0_10 != null ? Number(rk.overall_score_0_10) : (prev.score ?? null),
+            verdict: rk.verdict || prev.verdict || "",
+            reason: ev.rationale || prev.reason || "",
+          };
+        }
       }
       if (ev.active_take_uri) {
         st.activeTakeUri = ev.active_take_uri;
@@ -5848,7 +6077,10 @@
       if (ev.promoted_uri) {
         st.promotedUri = ev.promoted_uri;
         st.mediaBust = String(Date.now());
-        st.selectedVideoKey = "winner";
+        if (!st.userPickedVideo || ev.agent === "Human Director") {
+          st.selectedVideoKey = "winner";
+          st.userPickedVideo = false;
+        }
       }
 
       const tile = document.querySelector(`[data-shot-tile="${ev.shot_number}"]`);
@@ -6185,19 +6417,53 @@
         info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review carefully (use ↻ Redo on the individual shot card above if needed).`));
       }
 
-      if (item.shots && item.shots.length) {
-        const sWrap = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;" });
-        for (const sh of item.shots) {
-          const box = el("div", {
-            title: `Click to inspect all rendered takes for Shot ${sh.shot_number}`,
-            style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);cursor:pointer;`,
-          });
-          box.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Shot ${sh.shot_number} · ${sh.verdict}`));
-          box.appendChild(el("div", { class: "meta" }, `${Number(sh.score_0_10 || 0).toFixed(1)}/10 · ${sh.attempts} attempt(s)`));
-          box.addEventListener("click", () => inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json, sh.shot_number));
-          sWrap.appendChild(box);
-        }
-        info.appendChild(sWrap);
+      const shotTakeSlotsByNum = new Map();
+      const sWrap = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;" });
+      const shotItems = (item.shots && item.shots.length)
+        ? item.shots
+        : [1, 2, 3, 4].map((sn) => ({ shot_number: sn, verdict: "", score_0_10: null, attempts: null }));
+      for (const sh of shotItems) {
+        const box = el("div", {
+          title: `Click to browse all rendered takes across tries for Shot ${sh.shot_number}`,
+          style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);cursor:pointer;`,
+        });
+        const titleEl = el("div", { style: "font-weight:600;font-size:12.5px;" }, sh.verdict ? `Shot ${sh.shot_number} · ${sh.verdict}` : `Shot ${sh.shot_number}`);
+        const metaEl = el(
+          "div",
+          { class: "meta" },
+          sh.score_0_10 != null || sh.attempts != null
+            ? `${Number(sh.score_0_10 || 0).toFixed(1)}/10 · ${sh.attempts || 1} attempt(s)`
+            : "Loading takes…"
+        );
+        const browseHint = el("div", { style: "font-size:11px;color:var(--brand);font-weight:600;margin-top:2px;" }, "Browse all takes ↑");
+        shotTakeSlotsByNum.set(Number(sh.shot_number), { titleEl, metaEl, browseHint, hasInlineMeta: sh.score_0_10 != null });
+        box.append(titleEl, metaEl, browseHint);
+        box.addEventListener("click", () => inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json, sh.shot_number));
+        sWrap.appendChild(box);
+      }
+      info.appendChild(sWrap);
+      if (item.episode_id) {
+        fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/takes`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((tData) => {
+            if (!tData || !tData.shots) return;
+            for (const [snStr, sInfo] of Object.entries(tData.shots)) {
+              const slot = shotTakeSlotsByNum.get(Number(snStr));
+              if (!slot) continue;
+              const actTk = (sInfo.takes || []).find((t) => t.is_active);
+              if (!slot.hasInlineMeta) {
+                if (actTk && actTk.verdict) slot.titleEl.textContent = `Shot ${snStr} · ${actTk.verdict}`;
+                const scPart = actTk && actTk.score_0_10 != null ? `${Number(actTk.score_0_10).toFixed(1)}/10` : "";
+                const actPart = actTk ? `Active #${actTk.take_number}` : "";
+                slot.metaEl.textContent = [scPart, actPart].filter(Boolean).join(" · ") || `${sInfo.take_count || 0} rendered`;
+              }
+              if (sInfo.take_count) {
+                const triesPart = sInfo.total_tries > 1 ? ` · ${sInfo.total_tries} tries` : "";
+                slot.browseHint.textContent = `Browse ${sInfo.take_count} takes${triesPart} ↑`;
+              }
+            }
+          })
+          .catch(() => {});
       }
 
       if (item.music && item.music.winner_option_key) {
@@ -6621,6 +6887,7 @@
             ? `Denied previous cut — regenerating starting frame + k0–k4 & re-running ${activeEpisodeId || activeTitle} from scratch…`
             : `Running ${activeEpisodeId || activeTitle} — FINAL_GATE approval card will appear below once stitching finishes.`);
         resetProdPipeline(pipeMsg);
+        if (activeEpisodeId) loadAllEpisodeTakes(activeEpisodeId);
         prodStatus.textContent = action === "regen_keyframes"
           ? `Regenerating starting frame (opening.png) & locked keyframes (k0–k4) for ${activeEpisodeId}…`
           : `Running autonomous production loop for ${activeEpisodeId}…`;
@@ -6673,6 +6940,9 @@
                 }
               }
               updateShotTile(ev);
+              if (ev.shot_number && activeEpisodeId && (ev.status === "done" || ev.status === "warn" || (ev.ranking && ev.ranking.length))) {
+                loadAllEpisodeTakes(activeEpisodeId);
+              }
               appendProdLog(ev);
               if (ev.agent) prodActiveAgent.textContent = ev.agent;
               if (ev.progress_pct != null) {
@@ -7078,6 +7348,9 @@
           setProdStageStatus(ev.stage, ev.status, ev);
         }
         updateShotTile(ev);
+        if (!isReplayingRun && ev.shot_number && displayedEpisodeContext?.episode_id && (ev.status === "done" || ev.status === "warn" || (ev.ranking && ev.ranking.length))) {
+          loadAllEpisodeTakes(displayedEpisodeContext.episode_id);
+        }
         appendProdLog(ev);
         if (ev.agent) prodActiveAgent.textContent = ev.agent;
         if (ev.progress_pct != null) {
@@ -7177,6 +7450,7 @@
           }
         : null;
       resetProdPipeline(`Watching live run (${epId || "active"}) — FINAL_GATE approval card will appear below once stitching finishes.`);
+      if (epId) loadAllEpisodeTakes(epId);
       prodActiveAgent.textContent = "LIVE";
       prodProgressLabel.textContent = `Connected to live broadcast (${(chosen && chosen.title) || epId})…`;
       const qs = epKey ? `?episode_id=${encodeURIComponent(epKey)}` : "";
@@ -7237,6 +7511,7 @@
       };
       syncLiveRunBanner();
       resetProdPipeline(`Replaying ${runData.title || runData.episode_id} — FINAL_GATE approval card will appear at the end of replay.`);
+      if (runData.episode_id) loadAllEpisodeTakes(runData.episode_id);
       stopProdTimer();
       prodActiveAgent.textContent = "Replay";
       prodProgressLabel.textContent = `Replaying ${runData.title || runData.episode_id}…`;
