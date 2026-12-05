@@ -1,21 +1,27 @@
-"""YouTube Shorts publisher & Reel Cover Art generator for @shuden.stories.
+"""YouTube Shorts publisher, @shuden.stories channel sync & S1–S5 editorial Reel Cover generator.
 
 Handles:
 1. OAuth 2.0 connection for https://www.youtube.com/@shuden.stories persisted in
    GCP Secret Manager (`shuden-youtube-oauth`) so both local Mac and Cloud Run share it.
-2. Auto-generation of YouTube Shorts title, bilingual description, tags, and
-   9:16 Reel Cover Art (+ 16:9 <2MB YouTube API thumbnail) via Nano Banana 2.1.
-3. Resumable video upload (`videos.insert`) + custom thumbnail upload (`thumbnails.set`)
-   + BigQuery `episodes` persistence (`youtube_video_id`, `youtube_url`, `cover_gcs_uri`).
+2. Pulling down historical @shuden.stories Reel Covers (`shortsAspectRatio` 9:16 + `maxres` 16:9),
+   titles, descriptions, video IDs, and URLs into GCS (`youtube/<season>/...`) and BigQuery
+   (`episodes`, `seasons`, `assets`).
+3. Generating new-season YouTube Shorts titles, 6-block bilingual descriptions, and
+   `1080x1920` 9:16 Reel Covers (+ `1280x720` pillarboxed 16:9 YouTube thumbnails) matching the
+   exact @shuden.stories Seasons 1–5 editorial format.
+4. Resumable video upload (`videos.insert`) + custom thumbnail upload (`thumbnails.set`)
+   + BigQuery `episodes` persistence.
 """
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
+import datetime
 import io
 import json
 import os
 import pathlib
-import tempfile
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,7 +32,7 @@ from google.auth.transport.requests import Request
 from google.cloud import bigquery, storage
 from google import genai
 from google.genai import types
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from services import (
     BQ_DATASET,
@@ -37,6 +43,7 @@ from services import (
     _bq,
     _clean_episode_description,
     _parse_gs_uri,
+    _proxy_media_url,
     _serialize_row,
     _sign_blob_url,
     _table,
@@ -44,6 +51,7 @@ from services import (
 
 DEFAULT_CLIENT_ID = "875244194976-non762e7v5qm957p2jamej008pq8kisi.apps.googleusercontent.com"
 YOUTUBE_SECRET_ID = os.environ.get("YOUTUBE_OAUTH_SECRET_ID", "shuden-youtube-oauth")
+TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
 IMAGE_MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-2.1")
 YOUTUBE_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -52,6 +60,24 @@ YOUTUBE_SCOPES = [
 ]
 CHANNEL_URL = "https://www.youtube.com/@shuden.stories"
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
+
+KNOWN_SEASON_KANJI: dict[str, str] = {
+    "s1": "終電",
+    "s2": "始発",
+    "s3": "終点",
+    "s4": "各駅停車",
+    "s5": "踏切",
+    "s6": "路面電車",
+}
+
+KNOWN_SEASON_TITLES_BY_NAME: dict[str, str] = {
+    "the last train": "s1",
+    "the first train": "s2",
+    "the terminus": "s3",
+    "the local train": "s4",
+    "the crossing": "s5",
+    "the tram": "s6",
+}
 
 
 def _gcp_access_token() -> str:
@@ -259,7 +285,21 @@ def exchange_code_and_save(code: str, redirect_uri: str) -> dict[str, Any]:
     return status
 
 
-def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+# ---------------------------------------------------------------------------
+# Helpers: Episode / Season context & S1–S5 formatting conventions
+# ---------------------------------------------------------------------------
+
+def _extract_short_ep_title(raw_title: str) -> str:
+    """Turn 'The Tram — Ep 1: The Ding Ding' or 'Ep 1: The Ding Ding' into 'The Ding Ding'."""
+    t = str(raw_title or "").strip()
+    if "—" in t:
+        t = t.split("—", 1)[1].strip()
+    t = re.sub(r"^(?:Ep(?:isode)?\s*\d+\s*[:·\-]\s*)", "", t, flags=re.IGNORECASE).strip()
+    return t or str(raw_title or "").strip()
+
+
+def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+    """Return (ep_row, shot_rows, season_row, season_episodes) from BigQuery (with local spec fallback)."""
     bq = _bq()
     stem = pathlib.Path(episode_id).stem
     ep_rows = list(
@@ -280,6 +320,7 @@ def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str
     if ep_rows:
         ep = _serialize_row(ep_rows[0])
         real_id = str(ep["episode_id"])
+        sid = str(ep.get("season_id") or "")
         shot_rows = [
             _serialize_row(r)
             for r in bq.query(
@@ -289,9 +330,24 @@ def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str
                 ),
             ).result()
         ]
-        return ep, shot_rows
+        season_row: dict[str, Any] = {}
+        season_eps: list[dict[str, Any]] = []
+        if sid:
+            s_cfg = bigquery.QueryJobConfig(
+                query_parameters=[bigquery.ScalarQueryParameter("sid", "STRING", sid)]
+            )
+            s_list = list(bq.query(f"SELECT * FROM {_table('seasons')} WHERE season_id = @sid LIMIT 1", job_config=s_cfg).result())
+            if s_list:
+                season_row = _serialize_row(s_list[0])
+            season_eps = [
+                _serialize_row(r)
+                for r in bq.query(
+                    f"SELECT episode_id, episode_number, title, full_title, slug FROM {_table('episodes')} WHERE season_id = @sid ORDER BY episode_number ASC",
+                    job_config=s_cfg,
+                ).result()
+            ]
+        return ep, shot_rows, season_row, season_eps
 
-    # Fallback to local JSON spec if episode has not been inserted into BigQuery yet
     for cand in (
         PIPELINE_DIR / "output" / stem / f"{stem}.json",
         PIPELINE_DIR / "episodes" / f"{stem}.json",
@@ -300,11 +356,16 @@ def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str
             spec = json.loads(cand.read_text(encoding="utf-8"))
             raw_hook = spec.get("hook")
             hook_txt = raw_hook.get("text", "") if isinstance(raw_hook, dict) else str(raw_hook or "")
+            m = re.search(r"(s\d+[a-z]?)e(\d{2})", stem.lower())
+            sid = m.group(1) if m else "s6"
+            ep_num = int(m.group(2)) if m else 1
             return (
                 {
                     "episode_id": stem,
-                    "season_id": stem.split("e")[0].replace("lasttrain_", "") if "e" in stem else "s6",
-                    "title": spec.get("title") or stem,
+                    "season_id": sid,
+                    "season_number": int(re.sub(r"\D", "", sid) or 6),
+                    "episode_number": ep_num,
+                    "title": _extract_short_ep_title(spec.get("title") or stem),
                     "full_title": spec.get("title") or stem,
                     "hook_text": hook_txt,
                     "corner_tag": spec.get("corner_tag") or "",
@@ -313,61 +374,280 @@ def _load_episode_record(episode_id: str) -> tuple[dict[str, Any], list[dict[str
                     "source_json": f"episodes/{stem}.json",
                 },
                 spec.get("shots") or [],
+                {},
+                [],
             )
     raise KeyError(f"Episode not found: {episode_id}")
 
 
-def build_episode_youtube_metadata(episode_id: str) -> dict[str, Any]:
-    """Build default YouTube Shorts title, description, tags, and existing cover preview for an episode."""
-    ep, shots = _load_episode_record(episode_id)
-    sid = str(ep.get("season_id") or "").lower()
+def _resolve_season_identity(ep: dict[str, Any], season_row: dict[str, Any]) -> dict[str, Any]:
+    """Return canonical season_id, season_number, season_title, season_kanji, episode_count, and premise."""
+    sid = str(ep.get("season_id") or season_row.get("season_id") or "s6").lower()
     s_meta = SEASON_SHOWCASE_META.get(sid, {})
-    raw_title = str(ep.get("full_title") or ep.get("title") or episode_id).strip()
+    s_num = int(season_row.get("season_number") or ep.get("season_number") or re.sub(r"\D", "", sid) or 6)
+    s_title = str(season_row.get("title") or "").strip()
+    if not s_title:
+        full_t = str(ep.get("full_title") or "")
+        s_title = full_t.split("—", 1)[0].strip() if "—" in full_t else sid.upper()
 
-    # Keep YouTube title <= 100 chars with #Shorts
-    base_title = f"{raw_title} | 終電 Shuden Stories"
-    yt_title = f"{base_title} #Shorts" if len(base_title) <= 91 else f"{raw_title[:89]} #Shorts"
+    kanji = str(season_row.get("title_ja") or "").strip()
+    if not kanji:
+        tag_lbl = str(season_row.get("tag_label") or ep.get("corner_tag") or "").strip()
+        m_cjk = re.match(r"([\u3040-\u30ff\u3400-\u9fff]+)", tag_lbl)
+        if m_cjk and len(m_cjk.group(1)) <= 6 and "月" not in m_cjk.group(1):
+            kanji = m_cjk.group(1)
+    if not kanji:
+        kanji = KNOWN_SEASON_KANJI.get(sid, "終電")
 
-    hook = str(ep.get("hook_text") or "").strip().replace("\n", " ")
-    synopsis = _clean_episode_description(ep.get("style_text"), hook)
-    season_intro = str(s_meta.get("theme") or "").strip()
+    ep_count = int(season_row.get("episode_count") or 10)
+    raw_theme = str(season_row.get("theme") or s_meta.get("theme") or "").strip()
+    if raw_theme:
+        # Lowercase leading word if turning into "about <premise>"
+        premise = raw_theme[0].lower() + raw_theme[1:] if raw_theme[:2].isalpha() and not raw_theme.startswith(("Tokyo", "Hong Kong", "Hokkaido")) else raw_theme
+        premise = premise.rstrip(".")
+    else:
+        premise = "two strangers whose paths keep crossing in quiet late-night moments"
 
-    dialogue_lines: list[str] = []
-    for sh in shots:
-        jp = str(sh.get("line") or "").strip()
-        en = str(sh.get("caption") or "").strip().replace("\n", " ")
-        if jp:
-            dialogue_lines.append(f"「{jp}」" + (f" — {en}" if en else ""))
+    pascal = re.sub(r"[^A-Za-z0-9]+", "", s_title.title()) or f"Season{s_num}"
+    return {
+        "season_id": sid,
+        "season_number": s_num,
+        "season_title": s_title,
+        "season_kanji": kanji,
+        "episode_count": ep_count,
+        "premise": premise,
+        "pascal_tag": pascal,
+    }
 
-    desc_parts = []
-    if hook:
-        desc_parts.append(f"“{hook}”")
-    if season_intro and season_intro.lower() not in synopsis.lower():
-        desc_parts.append(season_intro)
-    if synopsis and synopsis != hook:
-        desc_parts.append(synopsis)
-    if dialogue_lines:
-        desc_parts.append("\n".join(dialogue_lines[:2]))
-    desc_parts.append(
-        "終電 Shuden Stories — Quiet Japanese romances told in 30 seconds.\n"
-        f"Subscribe: {CHANNEL_URL}"
+
+def _infer_default_cover_subtitle(ep: dict[str, Any]) -> str:
+    """Fallback cover subtitle in `<Location> · <Month/Season> · <Time>` format."""
+    if ep.get("cover_subtitle"):
+        return str(ep["cover_subtitle"]).strip()
+    style = str(ep.get("style_text") or "")
+    loc = "Night Tram"
+    if "LOCATION" in style:
+        loc_part = style.split("LOCATION", 1)[1]
+        if ":" in loc_part:
+            loc_part = loc_part.split(":", 1)[1]
+        if "Hong Kong double-decker tram" in loc_part:
+            loc = "Upper-Deck Tram"
+        else:
+            words = re.sub(r"[^A-Za-z0-9 \-]", " ", loc_part).split()[:3]
+            if words:
+                loc = " ".join(words).title()
+    season_part = str(ep.get("corner_tag") or "").strip()
+    if "SEASON:" in style:
+        sp = style.split("SEASON:", 1)[1].split(".", 1)[0].split(",", 1)[0].strip()
+        if sp:
+            season_part = sp
+    return f"{loc} · {season_part or 'Late Night'} · 23:45"
+
+
+def _generate_youtube_copy_fields(
+    ep: dict[str, Any],
+    shots: list[dict[str, Any]],
+    s_info: dict[str, Any],
+) -> dict[str, str]:
+    """Use Gemini 4 Neon to write @shuden.stories-style hook, EN/JP paragraphs, and cover subtitle."""
+    short_title = _extract_short_ep_title(ep.get("title") or ep.get("full_title") or ep.get("episode_id", ""))
+    hook_raw = str(ep.get("hook_text") or "").strip().replace("\n", " ")
+    style_text = str(ep.get("style_text") or "")[:1800]
+    dialogue_summary = "\n".join(
+        f"- Shot {idx + 1}: speaker={sh.get('speaker','(silent)')} | JP={sh.get('line','')} | EN={str(sh.get('caption','')).replace(chr(10), ' ')}"
+        for idx, sh in enumerate(shots)
     )
-    desc_parts.append("#Shorts #ShudenStories #終電 #JapaneseDrama #MicroDrama #ShortFilm #AI映画")
-    description = "\n\n".join(p for p in desc_parts if p)
 
-    cover_uri = str(ep.get("cover_gcs_uri") or "")
+    prompt = f"""You write YouTube Shorts copy & Reel Cover subtitles for the channel `終電 Last Train Stories` (@shuden.stories).
+Match the EXACT tone, brevity, and structure of Seasons 1–5 on @shuden.stories: understated, cinematic, warm, never cheesy.
+
+GOLD-STANDARD EXAMPLES FROM SEASON 5:
+Example 1:
+- hook_headline: "They only talk while the barrier is down 🚃💛"
+- english_story: "Early July, 4:30 p.m. A small railway crossing in a seaside town. The bell rings, the barrier drops, and a girl running late with a delivery starts arguing with it — while the stranger beside her and his old bicycle just wait."
+- english_tagline: "Every day, the same crossing. The same 60 seconds."
+- japanese_story: "「明日も、この時間？」 遮断機が下りている間だけ、二人は話す。海辺の町の小さな踏切で、配達に遅れた芽衣と、自転車屋の悠人が出会う。"
+- cover_subtitle: "Railway Crossing · Early July · 16:30"
+
+Example 2:
+- hook_headline: "He said melon. She made it twice as big. 🍧💚"
+- english_story: "A bright midsummer afternoon at a tiny shaved-ice stand by the sea road. Yuuto rolls up on his bicycle, and Mei, leaning on the counter, can't hide her delight — he actually came. He quietly orders one melon. She slips away to make it… and comes back with something far bigger than one."
+- english_tagline: "He remembered. So did she."
+- japanese_story: "「…ほんとに来たんだ。」海沿いの小さなかき氷屋。自転車で現れたゆうとは、静かに「メロン、ひとつ」と注文する。昨日の約束を、ちゃんと覚えていてくれた。めいが運んできたのは、どう見ても「ひとつ」じゃない大盛りのメロン味。"
+- cover_subtitle: "Shaved-Ice Stand · Mid July · 15:00"
+
+NOW WRITE FOR THIS EPISODE:
+- Season {s_info['season_number']}: {s_info['season_title']} ({s_info['season_kanji']})
+- Episode {ep.get('episode_number', 1)}: {short_title}
+- Existing Hook Text: {hook_raw}
+- Corner Tag: {ep.get('corner_tag', '')}
+- Setting & Mood: {style_text}
+- 4-Shot Script & Dialogue:
+{dialogue_summary}
+
+RULES:
+1. `hook_headline`: Max 58 characters, punchy scroll-stopping emotional beat + 1 or 2 fitting emojis at the end. Do NOT include `| {s_info['season_title']}` or `#Shorts` (those are appended separately).
+2. `english_story`: 2–3 present-tense sentences describing time/place and what happens across the 4 shots.
+3. `english_tagline`: 1 short lingering sentence (4–12 words).
+4. `japanese_story`: Start with the key spoken Japanese line in 「…」 quotes, followed by 2–3 natural Japanese sentences summarizing the scene.
+5. `cover_subtitle`: Concise 3-part string `<Short Location> · <Month or Season> · <24h Time HH:MM>` (max 42 chars, English only, e.g. `Upper-Deck Tram · Early June · 23:45`).
+
+Reply ONLY with valid JSON matching those 5 keys."""
+
+    try:
+        client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+        resp = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.55,
+                thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+            ),
+        )
+        parsed = json.loads(resp.text)
+        if isinstance(parsed, dict) and parsed.get("hook_headline") and parsed.get("english_story"):
+            return {
+                "hook_headline": str(parsed.get("hook_headline") or "").strip(),
+                "english_story": str(parsed.get("english_story") or "").strip(),
+                "english_tagline": str(parsed.get("english_tagline") or hook_raw or "").strip(),
+                "japanese_story": str(parsed.get("japanese_story") or "").strip(),
+                "cover_subtitle": str(parsed.get("cover_subtitle") or "").strip() or _infer_default_cover_subtitle(ep),
+            }
+    except Exception:
+        pass
+
+    # Deterministic fallback if Vertex AI is unavailable
+    first_jp = next((str(sh.get("line")).strip() for sh in shots if sh.get("line")), "")
+    synopsis = _clean_episode_description(ep.get("style_text"), hook_raw)
+    return {
+        "hook_headline": f"{hook_raw or short_title} 🚃✨",
+        "english_story": synopsis,
+        "english_tagline": hook_raw or f"{s_info['season_title']} · Episode {ep.get('episode_number', 1)}.",
+        "japanese_story": f"「{first_jp}」" if first_jp else f"{s_info['season_kanji']} — 第{ep.get('episode_number', 1)}話。",
+        "cover_subtitle": _infer_default_cover_subtitle(ep),
+    }
+
+
+def build_episode_youtube_metadata(episode_id: str, regenerate: bool = False) -> dict[str, Any]:
+    """Build (or load saved) @shuden.stories YouTube Shorts title, 6-block description, and S1–S5 cover preview."""
+    ep, shots, season_row, season_eps = _load_episode_record(episode_id)
+    real_id = str(ep["episode_id"])
+    s_info = _resolve_season_identity(ep, season_row)
+    ep_num = int(ep.get("episode_number") or 1)
+    total_eps = int(s_info["episode_count"] or len(season_eps) or 10)
+    is_finale = ep_num >= total_eps and total_eps > 1
+
+    saved_title = str(ep.get("youtube_title") or "").strip()
+    saved_desc = str(ep.get("youtube_description") or "").strip()
+    cover_uri = str(ep.get("cover_gcs_uri") or "").strip()
+
+    if not regenerate and saved_title and saved_desc:
+        yt_title = saved_title
+        description = saved_desc
+        cover_sub = str(ep.get("cover_subtitle") or _infer_default_cover_subtitle(ep))
+    else:
+        copy_fields = _generate_youtube_copy_fields(ep, shots, s_info)
+        suffix = f" | {s_info['season_title']} · Ep {ep_num}{' (Finale)' if is_finale else ''}"
+        headline = copy_fields["hook_headline"]
+        max_head = max(20, 100 - len(suffix))
+        if len(headline) > max_head:
+            headline = headline[: max_head - 1].rstrip() + "…"
+        yt_title = f"{headline}{suffix}"
+
+        # Episode navigation lines (matching Season 5 @shuden.stories format)
+        by_num = {int(e.get("episode_number") or 0): e for e in season_eps if e.get("episode_number")}
+        nav_lines: list[str] = []
+        if ep_num > 1 and (ep_num - 1) in by_num:
+            prev_t = _extract_short_ep_title(by_num[ep_num - 1].get("title") or by_num[ep_num - 1].get("full_title") or "")
+            nav_lines.append(f"◀ Previous: Ep {ep_num - 1} · {prev_t}")
+        if (ep_num + 1) in by_num:
+            next_t = _extract_short_ep_title(by_num[ep_num + 1].get("title") or by_num[ep_num + 1].get("full_title") or "")
+            nav_lines.append(f"▶ Next: Ep {ep_num + 1} · {next_t}")
+        elif is_finale and 1 in by_num:
+            first_t = _extract_short_ep_title(by_num[1].get("title") or by_num[1].get("full_title") or "")
+            nav_lines.append(f"▶ Start from the beginning: Ep 1 · {first_t}")
+
+        boilerplate = (
+            f"{s_info['season_title']} is Season {s_info['season_number']} of 終電 Last Train Stories, "
+            f"a {total_eps}-episode Japanese short drama about {s_info['premise']}. "
+            "Japanese with English subtitles. All characters are fictional. Made with AI."
+        )
+        hashtags = (
+            f"#{s_info['pascal_tag']} #{s_info['season_kanji']} #JapaneseDrama #ShortDrama "
+            f"#Jdrama #Season{s_info['season_number']} #Romance #Shorts"
+        )
+
+        blocks = [
+            copy_fields["english_story"],
+            copy_fields["english_tagline"],
+            copy_fields["japanese_story"],
+            "\n".join(nav_lines) if nav_lines else "",
+            boilerplate,
+            hashtags,
+        ]
+        description = "\n\n".join(b for b in blocks if b)
+        cover_sub = copy_fields["cover_subtitle"]
+
+        try:
+            _bq().query(
+                f"""
+                UPDATE {_table('episodes')}
+                SET
+                  youtube_title = @t,
+                  youtube_description = @d,
+                  cover_subtitle = @cs,
+                  updated_at = CURRENT_TIMESTAMP()
+                WHERE episode_id = @id
+                """,
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[
+                        bigquery.ScalarQueryParameter("t", "STRING", yt_title),
+                        bigquery.ScalarQueryParameter("d", "STRING", description),
+                        bigquery.ScalarQueryParameter("cs", "STRING", cover_sub),
+                        bigquery.ScalarQueryParameter("id", "STRING", real_id),
+                    ]
+                ),
+            ).result()
+        except Exception:
+            pass
+
+    # Auto-render deterministic S1–S5 editorial Reel Cover if missing
+    if not cover_uri:
+        try:
+            art = generate_reel_cover_art(real_id, fresh_still=False, subtitle_override=cover_sub)
+            cover_uri = art["cover_gcs_uri"]
+        except Exception:
+            pass
+
     cover_url = ""
     if cover_uri:
         parsed = _parse_gs_uri(cover_uri)
         if parsed:
             bkt, bp = parsed
-            cover_url = _sign_blob_url(storage.Client(project=PROJECT_ID).bucket(bkt).blob(bp))
+            blob = storage.Client(project=PROJECT_ID).bucket(bkt).blob(bp)
+            try:
+                blob.reload()
+                cover_url = f"{_proxy_media_url(bkt, bp)}&v={blob.generation or int(datetime.datetime.now().timestamp())}"
+            except Exception:
+                cover_url = _sign_blob_url(blob)
 
+    tags = [
+        s_info["pascal_tag"],
+        s_info["season_kanji"],
+        "JapaneseDrama",
+        "ShortDrama",
+        "Jdrama",
+        f"Season{s_info['season_number']}",
+        "Romance",
+        "Shorts",
+    ]
     return {
-        "episode_id": ep["episode_id"],
+        "episode_id": real_id,
         "youtube_title": yt_title,
         "youtube_description": description,
-        "tags": ["Shorts", "ShudenStories", "終電", "JapaneseDrama", "MicroDrama", "ShortFilm"],
+        "cover_subtitle": cover_sub,
+        "tags": tags,
         "cover_gcs_uri": cover_uri,
         "cover_url": cover_url,
         "youtube_url": ep.get("youtube_url") or "",
@@ -375,15 +655,45 @@ def build_episode_youtube_metadata(episode_id: str) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# S1–S5 Editorial 9:16 Reel Cover + 16:9 Pillarboxed YouTube Thumbnail
+# ---------------------------------------------------------------------------
+
+def _load_editorial_font(kind: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """Load Hiragino Mincho / Noto Serif CJK for `jp` and Palatino / URW Palladio for `en`."""
+    if kind == "jp":
+        candidates = [
+            "/System/Library/Fonts/ヒラギノ明朝 ProN.ttc",
+            "/System/Library/Fonts/Hiragino Sans GB.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        ]
+    else:
+        candidates = [
+            "/System/Library/Fonts/Palatino.ttc",
+            "/System/Library/Fonts/Supplemental/Georgia.ttf",
+            "/usr/share/fonts/opentype/urw-base35/P052-Roman.otf",
+            "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+        ]
+    for path in candidates:
+        if pathlib.Path(path).exists():
+            try:
+                return ImageFont.truetype(path, size=size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
 def _find_episode_reference_bytes(ep: dict[str, Any]) -> tuple[bytes, str] | None:
-    """Locate opening.png / k0.png bytes from GCS or local pipeline/ to anchor Reel Cover Art."""
+    """Locate clean opening.png / k0.png bytes from GCS or local pipeline/ to anchor Reel Cover Art."""
     gcs = storage.Client(project=PROJECT_ID)
     candidates_gs: list[str] = []
     if ep.get("first_frame_gcs_uri"):
         candidates_gs.append(str(ep["first_frame_gcs_uri"]))
     pfx = str(ep.get("refs_gcs_prefix") or "").rstrip("/")
     if pfx:
-        candidates_gs.extend([f"{pfx}/k0.png", f"{pfx}/opening.png"])
+        candidates_gs.extend([f"{pfx}/opening.png", f"{pfx}/k0.png"])
 
     for uri in candidates_gs:
         parsed = _parse_gs_uri(uri)
@@ -404,7 +714,7 @@ def _find_episode_reference_bytes(ep: dict[str, Any]) -> tuple[bytes, str] | Non
         if local_spec.exists():
             spec = json.loads(local_spec.read_text(encoding="utf-8"))
             refs_dir = str(spec.get("refs") or "")
-            for rel in (f"{refs_dir}/k0.png", f"{refs_dir}/opening.png", str(spec.get("first_frame") or "")):
+            for rel in (f"{refs_dir}/opening.png", f"{refs_dir}/k0.png", str(spec.get("first_frame") or "")):
                 if rel:
                     p = PIPELINE_DIR / rel
                     if p.exists() and p.is_file():
@@ -413,95 +723,208 @@ def _find_episode_reference_bytes(ep: dict[str, Any]) -> tuple[bytes, str] | Non
     return None
 
 
-def generate_reel_cover_art(episode_id: str) -> dict[str, str]:
-    """Generate a 9:16 Reel Cover Art poster + <2MB 16:9 YouTube thumbnail with Nano Banana 2.1."""
-    ep, _ = _load_episode_record(episode_id)
-    real_id = str(ep["episode_id"])
-    src_json = str(ep.get("source_json") or real_id)
-    stem = pathlib.Path(src_json).stem
-    title_text = str(ep.get("full_title") or ep.get("title") or real_id)
-    corner_tag = str(ep.get("corner_tag") or "終電 SHUDEN STORIES")
-    hook_text = str(ep.get("hook_text") or "").replace("\n", " ")
+def _render_editorial_reel_cover_and_thumb(
+    clean_still_bytes: bytes,
+    *,
+    season_kanji: str,
+    season_number: int,
+    ep_number: int,
+    is_finale: bool,
+    short_title: str,
+    subtitle: str,
+) -> tuple[bytes, bytes]:
+    """Composite the exact S1–S5 1080x1920 Reel Cover + 1280x720 pillarboxed YouTube thumbnail."""
+    src_im = Image.open(io.BytesIO(clean_still_bytes)).convert("RGB")
+    clean_9x16 = ImageOps.fit(src_im, (1080, 1920), method=Image.Resampling.LANCZOS)
 
-    ref = _find_episode_reference_bytes(ep)
-    client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    canvas = clean_9x16.convert("RGBA")
+    band = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    bdraw = ImageDraw.Draw(band)
 
-    parts_9x16: list[Any] = []
-    if ref:
-        parts_9x16.append(types.Part.from_bytes(data=ref[0], mime_type=ref[1]))
-    parts_9x16.append(
-        "Create a vertical 9:16 cinematic YouTube Shorts / Reel cover poster in Kodak Portra 400 35mm film style. "
-        + ("Keep the EXACT characters, faces, glasses, wardrobe, lighting, and location from the reference image. " if ref else "")
-        + "Frame an evocative, intimate cinematic moment from this scene with subtle warm halation and film grain. "
-        f"Include clean, minimal, tasteful editorial poster typography at the top/bottom: small header '{corner_tag}', "
-        f"main title '{title_text}'"
-        + (f", and subtle subtitle '{hook_text}'" if hook_text else "")
-        + ". Crisp legible cinema poster typography, uncluttered faces, no watermarks or logos."
-    )
+    # Exact S1–S5 editorial band geometry (y=1270..1610)
+    bdraw.rectangle((0, 1270, 1080, 1610), fill=(8, 6, 4, 153))
+    bdraw.rectangle((90, 1270, 990, 1272), fill=(230, 185, 120, 191))
+    bdraw.rectangle((90, 1608, 990, 1610), fill=(230, 185, 120, 115))
 
-    resp_9x16 = client.models.generate_content(
-        model=IMAGE_MODEL,
-        contents=parts_9x16,
-        config=types.GenerateContentConfig(
-            response_modalities=["IMAGE"],
-            image_config=types.ImageConfig(aspect_ratio="9:16"),
-        ),
-    )
-    bytes_9x16 = next(
-        p.inline_data.data
-        for p in resp_9x16.candidates[0].content.parts
-        if getattr(p, "inline_data", None) and p.inline_data.data
-    )
+    canvas = Image.alpha_composite(canvas, band)
+    draw = ImageDraw.Draw(canvas)
 
-    im_9x16 = Image.open(io.BytesIO(bytes_9x16)).convert("RGB")
+    jp_font = _load_editorial_font("jp", 46)
+    ep_font = _load_editorial_font("en", 28)
+    sub_font = _load_editorial_font("en", 28)
+
+    # Row 1: Season Kanji mark + SEASON N · EPISODE NN
+    draw.text((95, 1305), season_kanji, font=jp_font, fill=(248, 236, 216, 240))
+    kanji_box = draw.textbbox((95, 1305), season_kanji, font=jp_font)
+    ep_x = max(215, kanji_box[2] + 28)
+
+    ep_part = "FINAL EPISODE" if is_finale else f"EPISODE {ep_number:02d}"
+    ep_label = ep_part if season_number == 1 else f"SEASON {season_number} · {ep_part}"
+    draw.text((ep_x, 1318), ep_label, font=ep_font, fill=(230, 185, 120, 242))
+
+    # Row 2: Episode short title (auto-fit font size 62 -> 46 if long)
+    title_fs = 62
+    title_font = _load_editorial_font("en", title_fs)
+    while title_fs > 44:
+        tbox = draw.textbbox((95, 1384), short_title, font=title_font)
+        if (tbox[2] - tbox[0]) <= 890:
+            break
+        title_fs -= 4
+        title_font = _load_editorial_font("en", title_fs)
+
+    draw.text((97, 1387), short_title, font=title_font, fill=(0, 0, 0, 204))
+    draw.text((95, 1384), short_title, font=title_font, fill=(248, 236, 216, 250))
+
+    # Row 3: Location · Month/Season · Time subtitle
+    draw.text((98, 1474), subtitle, font=sub_font, fill=(210, 190, 165, 224))
+
+    cover_rgb = canvas.convert("RGB")
     buf_9x16 = io.BytesIO()
-    im_9x16.save(buf_9x16, format="JPEG", quality=92, optimize=True)
+    cover_rgb.save(buf_9x16, format="JPEG", quality=93, optimize=True)
     jpg_9x16 = buf_9x16.getvalue()
 
-    # Also generate a matching 16:9 <2MB YouTube thumbnail for `thumbnails.set`
-    parts_16x9: list[Any] = [types.Part.from_bytes(data=jpg_9x16, mime_type="image/jpeg")]
-    parts_16x9.append(
-        "Adapt this exact vertical poster into a 16:9 widescreen YouTube thumbnail (1280x720 composition), "
-        "keeping the exact same characters, faces, wardrobe, setting, film colour grade, and clean title typography."
-    )
-    resp_16x9 = client.models.generate_content(
-        model=IMAGE_MODEL,
-        contents=parts_16x9,
-        config=types.GenerateContentConfig(
-            response_modalities=["IMAGE"],
-            image_config=types.ImageConfig(aspect_ratio="16:9"),
-        ),
-    )
-    bytes_16x9 = next(
-        p.inline_data.data
-        for p in resp_16x9.candidates[0].content.parts
-        if getattr(p, "inline_data", None) and p.inline_data.data
-    )
-    im_16x9 = Image.open(io.BytesIO(bytes_16x9)).convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+    # Exact S1–S5 1280x720 pillarboxed YouTube thumbnail (405x720 9:16 cover centered over darkened wings)
+    wings_bg = ImageOps.fit(src_im, (1280, 720), method=Image.Resampling.LANCZOS).convert("RGBA")
+    dark_veil = Image.new("RGBA", (1280, 720), (8, 6, 4, 150))
+    wings_rgb = Image.alpha_composite(wings_bg, dark_veil).convert("RGB")
+    center_9x16 = cover_rgb.resize((405, 720), Image.Resampling.LANCZOS)
+    wings_rgb.paste(center_9x16, ((1280 - 405) // 2, 0))
+
     buf_16x9 = io.BytesIO()
-    im_16x9.save(buf_16x9, format="JPEG", quality=88, optimize=True)
+    wings_rgb.save(buf_16x9, format="JPEG", quality=90, optimize=True)
     jpg_16x9 = buf_16x9.getvalue()
+
+    return jpg_9x16, jpg_16x9
+
+
+def _upsert_bq_asset_row(
+    *,
+    asset_id: str,
+    kind: str,
+    season_id: str,
+    episode_id: str | None,
+    gcs_uri: str,
+    size_bytes: int,
+) -> None:
+    try:
+        _bq().query(
+            f"""
+            MERGE {_table('assets')} T
+            USING (SELECT @asset_id AS asset_id) S
+            ON T.asset_id = S.asset_id
+            WHEN MATCHED THEN
+              UPDATE SET kind = @kind, season_id = @sid, episode_id = @eid, gcs_uri = @uri, bytes = @sz, updated_at = CURRENT_TIMESTAMP()
+            WHEN NOT MATCHED THEN
+              INSERT (asset_id, kind, season_id, episode_id, gcs_uri, bytes, updated_at)
+              VALUES (@asset_id, @kind, @sid, @eid, @uri, @sz, CURRENT_TIMESTAMP())
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("asset_id", "STRING", asset_id),
+                    bigquery.ScalarQueryParameter("kind", "STRING", kind),
+                    bigquery.ScalarQueryParameter("sid", "STRING", season_id),
+                    bigquery.ScalarQueryParameter("eid", "STRING", episode_id),
+                    bigquery.ScalarQueryParameter("uri", "STRING", gcs_uri),
+                    bigquery.ScalarQueryParameter("sz", "INT64", size_bytes),
+                ]
+            ),
+        ).result()
+    except Exception:
+        pass
+
+
+def generate_reel_cover_art(
+    episode_id: str,
+    *,
+    fresh_still: bool = False,
+    subtitle_override: str = "",
+) -> dict[str, str]:
+    """Generate an S1–S5 editorial 9:16 Reel Cover + 16:9 pillarboxed YouTube thumbnail."""
+    ep, _, season_row, season_eps = _load_episode_record(episode_id)
+    real_id = str(ep["episode_id"])
+    s_info = _resolve_season_identity(ep, season_row)
+    sid = s_info["season_id"]
+    ep_num = int(ep.get("episode_number") or 1)
+    total_eps = int(s_info["episode_count"] or len(season_eps) or 10)
+    is_finale = ep_num >= total_eps and total_eps > 1
+
+    src_json = str(ep.get("source_json") or real_id)
+    stem = pathlib.Path(src_json).stem
+    short_title = _extract_short_ep_title(ep.get("title") or ep.get("full_title") or real_id)
+    subtitle = (subtitle_override or str(ep.get("cover_subtitle") or "")).strip() or _infer_default_cover_subtitle(ep)
+
+    ref = _find_episode_reference_bytes(ep)
+    clean_bytes: bytes | None = None
+
+    if fresh_still or not ref:
+        client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+        parts: list[Any] = []
+        if ref:
+            parts.append(types.Part.from_bytes(data=ref[0], mime_type=ref[1]))
+        parts.append(
+            "Photorealistic live-action vertical 9:16 Japanese TV drama film still, shot on 35mm Kodak Portra 400 film, "
+            "warm halation, shallow depth of field. "
+            + (
+                "Keep the EXACT two characters (faces, glasses, hair, wardrobe) and exact location from the reference still, "
+                "capturing a natural, candid, expressive moment between them (a subtle shared glance or warm wry smile). "
+                if ref
+                else f"Scene: {str(ep.get('style_text') or '')[:600]} Characters: {str(ep.get('character_text') or '')[:500]}. "
+            )
+            + "Keep the lower third of the composition clean and uncluttered for typography overlay. "
+            "ZERO text, ZERO titles, ZERO subtitles, ZERO watermarks anywhere in the image."
+        )
+        resp = client.models.generate_content(
+            model=IMAGE_MODEL,
+            contents=parts,
+            config=types.GenerateContentConfig(
+                response_modalities=["IMAGE"],
+                image_config=types.ImageConfig(aspect_ratio="9:16"),
+            ),
+        )
+        clean_bytes = next(
+            p.inline_data.data
+            for p in resp.candidates[0].content.parts
+            if getattr(p, "inline_data", None) and p.inline_data.data
+        )
+    else:
+        clean_bytes = ref[0]
+
+    jpg_9x16, jpg_16x9 = _render_editorial_reel_cover_and_thumb(
+        clean_bytes,
+        season_kanji=s_info["season_kanji"],
+        season_number=s_info["season_number"],
+        ep_number=ep_num,
+        is_finale=is_finale,
+        short_title=short_title,
+        subtitle=subtitle,
+    )
 
     gcs = storage.Client(project=PROJECT_ID)
     bucket = gcs.bucket(GCS_BUCKET)
-    blob_9x16_path = f"output/{stem}/{stem}_cover_9x16.jpg"
-    blob_16x9_path = f"output/{stem}/{stem}_yt_thumb_16x9.jpg"
 
-    b9 = bucket.blob(blob_9x16_path)
+    yt_9x16_path = f"youtube/{sid}/{real_id}_reel_cover_9x16.jpg"
+    yt_16x9_path = f"youtube/{sid}/{real_id}_thumb_16x9.jpg"
+    out_9x16_path = f"output/{stem}/{stem}_cover_9x16.jpg"
+    out_16x9_path = f"output/{stem}/{stem}_yt_thumb_16x9.jpg"
+
+    b9 = bucket.blob(yt_9x16_path)
     b9.upload_from_string(jpg_9x16, content_type="image/jpeg")
-    b16 = bucket.blob(blob_16x9_path)
+    b16 = bucket.blob(yt_16x9_path)
     b16.upload_from_string(jpg_16x9, content_type="image/jpeg")
 
-    cover_uri = f"gs://{GCS_BUCKET}/{blob_9x16_path}"
-    thumb_uri = f"gs://{GCS_BUCKET}/{blob_16x9_path}"
+    bucket.blob(out_9x16_path).upload_from_string(jpg_9x16, content_type="image/jpeg")
+    bucket.blob(out_16x9_path).upload_from_string(jpg_16x9, content_type="image/jpeg")
 
-    # Persist cover_gcs_uri on the episode row if it exists in BigQuery
+    cover_uri = f"gs://{GCS_BUCKET}/{yt_9x16_path}"
+    thumb_uri = f"gs://{GCS_BUCKET}/{yt_16x9_path}"
+
     try:
         _bq().query(
-            f"UPDATE {_table('episodes')} SET cover_gcs_uri = @c, updated_at = CURRENT_TIMESTAMP() WHERE episode_id = @id",
+            f"UPDATE {_table('episodes')} SET cover_gcs_uri = @c, cover_subtitle = COALESCE(@cs, cover_subtitle), updated_at = CURRENT_TIMESTAMP() WHERE episode_id = @id",
             job_config=bigquery.QueryJobConfig(
                 query_parameters=[
                     bigquery.ScalarQueryParameter("c", "STRING", cover_uri),
+                    bigquery.ScalarQueryParameter("cs", "STRING", subtitle),
                     bigquery.ScalarQueryParameter("id", "STRING", real_id),
                 ]
             ),
@@ -509,13 +932,379 @@ def generate_reel_cover_art(episode_id: str) -> dict[str, str]:
     except Exception:
         pass
 
+    _upsert_bq_asset_row(
+        asset_id=f"yt_cover_{real_id}",
+        kind="reel_cover",
+        season_id=sid,
+        episode_id=real_id,
+        gcs_uri=cover_uri,
+        size_bytes=len(jpg_9x16),
+    )
+
+    b9.reload()
+    ts = b9.generation or int(datetime.datetime.now().timestamp())
     return {
         "cover_gcs_uri": cover_uri,
-        "cover_url": _sign_blob_url(b9),
+        "cover_url": f"{_proxy_media_url(GCS_BUCKET, yt_9x16_path)}&v={ts}",
         "thumb_16x9_gcs_uri": thumb_uri,
-        "thumb_16x9_url": _sign_blob_url(b16),
+        "thumb_16x9_url": f"{_proxy_media_url(GCS_BUCKET, yt_16x9_path)}&v={ts}",
     }
 
+
+# ---------------------------------------------------------------------------
+# Sync Historical @shuden.stories Posts -> GCS & BigQuery
+# ---------------------------------------------------------------------------
+
+def _parse_youtube_post_target(title: str, dynamic_season_map: dict[str, str]) -> dict[str, Any] | None:
+    """Match a @shuden.stories video title to either `('season', sid)` or `('episode', sid, ep_num)`."""
+    t = str(title or "").strip()
+    m_full = re.search(r"Full\s+Season\s+(\d+)", t, flags=re.IGNORECASE)
+    if m_full:
+        return {"kind": "season", "season_id": f"s{int(m_full.group(1))}"}
+
+    if "|" in t:
+        rhs = t.rsplit("|", 1)[1].strip()
+        if "·" in rhs:
+            s_part, ep_part = [x.strip() for x in rhs.split("·", 1)]
+            sid = dynamic_season_map.get(s_part.lower()) or KNOWN_SEASON_TITLES_BY_NAME.get(s_part.lower())
+            if sid:
+                m_ep = re.search(r"Ep(?:isode)?\s*(\d+)", ep_part, flags=re.IGNORECASE)
+                if m_ep:
+                    return {"kind": "episode", "season_id": sid, "ep_number": int(m_ep.group(1))}
+                if "final" in ep_part.lower():
+                    return {"kind": "episode", "season_id": sid, "ep_number": 10}
+    return None
+
+
+def sync_youtube_channel_to_gcp() -> dict[str, Any]:
+    """Pull all @shuden.stories videos, Reel Covers, titles & descriptions into GCS and BigQuery."""
+    oauth_cfg = load_youtube_oauth()
+    access_token = _refresh_youtube_access_token(oauth_cfg)
+    headers = {"Authorization": f"Bearer {access_token}"}
+
+    def _yt_get(path: str, params: dict[str, str]) -> dict[str, Any]:
+        url = f"https://www.googleapis.com/youtube/v3/{path}?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    ch_data = _yt_get("channels", {"part": "snippet,contentDetails", "mine": "true"})
+    ch_items = ch_data.get("items") or []
+    if not ch_items:
+        raise RuntimeError("No YouTube channel found on the authenticated Google account.")
+
+    uploads_playlist = ch_items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    video_ids: list[str] = []
+    page_token = ""
+    while True:
+        params: dict[str, str] = {"part": "contentDetails", "playlistId": uploads_playlist, "maxResults": "50"}
+        if page_token:
+            params["pageToken"] = page_token
+        pl = _yt_get("playlistItems", params)
+        for it in pl.get("items") or []:
+            vid = it.get("contentDetails", {}).get("videoId")
+            if vid:
+                video_ids.append(str(vid))
+        page_token = str(pl.get("nextPageToken") or "")
+        if not page_token:
+            break
+
+    yt_videos: list[dict[str, Any]] = []
+    for idx in range(0, len(video_ids), 50):
+        batch = video_ids[idx : idx + 50]
+        res = _yt_get("videos", {"part": "snippet,status", "id": ",".join(batch)})
+        yt_videos.extend(res.get("items") or [])
+
+    bq = _bq()
+    gcs = storage.Client(project=PROJECT_ID)
+    bucket = gcs.bucket(GCS_BUCKET)
+
+    dynamic_season_map = dict(KNOWN_SEASON_TITLES_BY_NAME)
+    for r in bq.query(f"SELECT season_id, title FROM {_table('seasons')}").result():
+        if r["title"] and r["season_id"]:
+            dynamic_season_map[str(r["title"]).strip().lower()] = str(r["season_id"]).strip().lower()
+
+    ep_id_by_pair: dict[tuple[str, int], str] = {}
+    for r in bq.query(f"SELECT episode_id, season_id, episode_number FROM {_table('episodes')}").result():
+        if r["season_id"] and r["episode_number"] is not None:
+            ep_id_by_pair[(str(r["season_id"]).lower(), int(r["episode_number"]))] = str(r["episode_id"])
+
+    def _download_url(url: str) -> bytes | None:
+        try:
+            with urllib.request.urlopen(url, timeout=20) as resp:
+                return resp.read()
+        except Exception:
+            return None
+
+    episode_updates: list[dict[str, Any]] = []
+    season_updates: list[dict[str, Any]] = []
+    asset_rows: list[dict[str, Any]] = []
+    unmatched: list[dict[str, str]] = []
+
+    def _process_video(v: dict[str, Any]) -> None:
+        vid = str(v["id"])
+        snip = v.get("snippet") or {}
+        title = str(snip.get("title") or "")
+        desc = str(snip.get("description") or "")
+        pub_at = str(snip.get("publishedAt") or "")
+        thumbs = snip.get("thumbnails") or {}
+
+        parsed = _parse_youtube_post_target(title, dynamic_season_map)
+        if not parsed:
+            unmatched.append({"video_id": vid, "title": title})
+            return
+
+        sid = parsed["season_id"]
+        if parsed["kind"] == "season":
+            w_url = (
+                (thumbs.get("fhd") or {}).get("url")
+                or (thumbs.get("maxres") or {}).get("url")
+                or (thumbs.get("standard") or {}).get("url")
+                or (thumbs.get("high") or {}).get("url")
+            )
+            cover_uri = ""
+            if w_url:
+                raw = _download_url(w_url)
+                if raw:
+                    bpath = f"youtube/{sid}/season_full_thumb_16x9.jpg"
+                    bucket.blob(bpath).upload_from_string(raw, content_type="image/jpeg")
+                    cover_uri = f"gs://{GCS_BUCKET}/{bpath}"
+                    asset_rows.append(
+                        {
+                            "asset_id": f"yt_season_cover_{sid}",
+                            "kind": "youtube_season_cover",
+                            "season_id": sid,
+                            "episode_id": None,
+                            "gcs_uri": cover_uri,
+                            "bytes": len(raw),
+                        }
+                    )
+            season_updates.append(
+                {
+                    "season_id": sid,
+                    "youtube_video_id": vid,
+                    "youtube_url": f"https://www.youtube.com/watch?v={vid}",
+                    "youtube_title": title,
+                    "youtube_description": desc,
+                    "cover_gcs_uri": cover_uri or None,
+                }
+            )
+            return
+
+        ep_num = int(parsed["ep_number"])
+        ep_id = ep_id_by_pair.get((sid, ep_num), f"{sid}e{ep_num:02d}")
+
+        sar_url = (thumbs.get("shortsAspectRatio") or {}).get("url")
+        wide_url = (
+            (thumbs.get("maxres") or {}).get("url")
+            or (thumbs.get("standard") or {}).get("url")
+            or (thumbs.get("high") or {}).get("url")
+        )
+
+        cover_9x16_uri = ""
+        if sar_url:
+            bpath_9 = f"youtube/{sid}/{ep_id}_reel_cover_9x16.jpg"
+            b9 = bucket.blob(bpath_9)
+            if b9.exists():
+                b9.reload()
+                cover_9x16_uri = f"gs://{GCS_BUCKET}/{bpath_9}"
+                asset_rows.append(
+                    {
+                        "asset_id": f"yt_cover_{ep_id}",
+                        "kind": "reel_cover",
+                        "season_id": sid,
+                        "episode_id": ep_id,
+                        "gcs_uri": cover_9x16_uri,
+                        "bytes": int(b9.size or 0),
+                    }
+                )
+            else:
+                raw_9x16 = _download_url(sar_url)
+                if raw_9x16:
+                    b9.upload_from_string(raw_9x16, content_type="image/jpeg")
+                    cover_9x16_uri = f"gs://{GCS_BUCKET}/{bpath_9}"
+                    asset_rows.append(
+                        {
+                            "asset_id": f"yt_cover_{ep_id}",
+                            "kind": "reel_cover",
+                            "season_id": sid,
+                            "episode_id": ep_id,
+                            "gcs_uri": cover_9x16_uri,
+                            "bytes": len(raw_9x16),
+                        }
+                    )
+
+        if wide_url:
+            bpath_16 = f"youtube/{sid}/{ep_id}_thumb_16x9.jpg"
+            b16 = bucket.blob(bpath_16)
+            if b16.exists():
+                b16.reload()
+                thumb_16x9_uri = f"gs://{GCS_BUCKET}/{bpath_16}"
+                if not cover_9x16_uri:
+                    cover_9x16_uri = thumb_16x9_uri
+                asset_rows.append(
+                    {
+                        "asset_id": f"yt_thumb_{ep_id}",
+                        "kind": "youtube_thumb_16x9",
+                        "season_id": sid,
+                        "episode_id": ep_id,
+                        "gcs_uri": thumb_16x9_uri,
+                        "bytes": int(b16.size or 0),
+                    }
+                )
+            else:
+                raw_16x9 = _download_url(wide_url)
+                if raw_16x9:
+                    b16.upload_from_string(raw_16x9, content_type="image/jpeg")
+                    thumb_16x9_uri = f"gs://{GCS_BUCKET}/{bpath_16}"
+                    if not cover_9x16_uri:
+                        cover_9x16_uri = thumb_16x9_uri
+                    asset_rows.append(
+                        {
+                            "asset_id": f"yt_thumb_{ep_id}",
+                            "kind": "youtube_thumb_16x9",
+                            "season_id": sid,
+                            "episode_id": ep_id,
+                            "gcs_uri": thumb_16x9_uri,
+                            "bytes": len(raw_16x9),
+                        }
+                    )
+
+        episode_updates.append(
+            {
+                "episode_id": ep_id,
+                "youtube_video_id": vid,
+                "youtube_url": f"https://www.youtube.com/shorts/{vid}",
+                "youtube_title": title,
+                "youtube_description": desc,
+                "youtube_published_at": pub_at or None,
+                "cover_gcs_uri": cover_9x16_uri or None,
+            }
+        )
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        list(pool.map(_process_video, yt_videos))
+
+    dedup_eps: dict[str, dict[str, Any]] = {}
+    for item in episode_updates:
+        dedup_eps.setdefault(item["episode_id"], item)
+    dedup_seasons: dict[str, dict[str, Any]] = {}
+    for item in season_updates:
+        dedup_seasons.setdefault(item["season_id"], item)
+    dedup_assets: dict[str, dict[str, Any]] = {}
+    for item in asset_rows:
+        dedup_assets.setdefault(item["asset_id"], item)
+
+    if dedup_eps:
+        bq.query(
+            f"""
+            MERGE {_table('episodes')} T
+            USING (
+              SELECT
+                JSON_VALUE(j, '$.episode_id') AS episode_id,
+                JSON_VALUE(j, '$.youtube_video_id') AS youtube_video_id,
+                JSON_VALUE(j, '$.youtube_url') AS youtube_url,
+                JSON_VALUE(j, '$.youtube_title') AS youtube_title,
+                JSON_VALUE(j, '$.youtube_description') AS youtube_description,
+                SAFE_CAST(JSON_VALUE(j, '$.youtube_published_at') AS TIMESTAMP) AS youtube_published_at,
+                JSON_VALUE(j, '$.cover_gcs_uri') AS cover_gcs_uri
+              FROM UNNEST(JSON_QUERY_ARRAY(@items_json)) AS j
+            ) S
+            ON T.episode_id = S.episode_id
+            WHEN MATCHED THEN
+              UPDATE SET
+                youtube_video_id = S.youtube_video_id,
+                youtube_url = S.youtube_url,
+                youtube_title = S.youtube_title,
+                youtube_description = S.youtube_description,
+                youtube_published_at = S.youtube_published_at,
+                cover_gcs_uri = COALESCE(S.cover_gcs_uri, T.cover_gcs_uri),
+                updated_at = CURRENT_TIMESTAMP()
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("items_json", "STRING", json.dumps(list(dedup_eps.values())))
+                ]
+            ),
+        ).result()
+
+    if dedup_seasons:
+        bq.query(
+            f"""
+            MERGE {_table('seasons')} T
+            USING (
+              SELECT
+                JSON_VALUE(j, '$.season_id') AS season_id,
+                JSON_VALUE(j, '$.youtube_video_id') AS youtube_video_id,
+                JSON_VALUE(j, '$.youtube_url') AS youtube_url,
+                JSON_VALUE(j, '$.youtube_title') AS youtube_title,
+                JSON_VALUE(j, '$.youtube_description') AS youtube_description,
+                JSON_VALUE(j, '$.cover_gcs_uri') AS cover_gcs_uri
+              FROM UNNEST(JSON_QUERY_ARRAY(@items_json)) AS j
+            ) S
+            ON T.season_id = S.season_id
+            WHEN MATCHED THEN
+              UPDATE SET
+                youtube_video_id = S.youtube_video_id,
+                youtube_url = S.youtube_url,
+                youtube_title = S.youtube_title,
+                youtube_description = S.youtube_description,
+                cover_gcs_uri = COALESCE(T.cover_gcs_uri, S.cover_gcs_uri),
+                updated_at = CURRENT_TIMESTAMP()
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("items_json", "STRING", json.dumps(list(dedup_seasons.values())))
+                ]
+            ),
+        ).result()
+
+    if dedup_assets:
+        bq.query(
+            f"""
+            MERGE {_table('assets')} T
+            USING (
+              SELECT
+                JSON_VALUE(j, '$.asset_id') AS asset_id,
+                JSON_VALUE(j, '$.kind') AS kind,
+                JSON_VALUE(j, '$.season_id') AS season_id,
+                JSON_VALUE(j, '$.episode_id') AS episode_id,
+                JSON_VALUE(j, '$.gcs_uri') AS gcs_uri,
+                SAFE_CAST(JSON_VALUE(j, '$.bytes') AS INT64) AS bytes
+              FROM UNNEST(JSON_QUERY_ARRAY(@items_json)) AS j
+            ) S
+            ON T.asset_id = S.asset_id
+            WHEN MATCHED THEN
+              UPDATE SET
+                kind = S.kind,
+                season_id = S.season_id,
+                episode_id = S.episode_id,
+                gcs_uri = S.gcs_uri,
+                bytes = S.bytes,
+                updated_at = CURRENT_TIMESTAMP()
+            WHEN NOT MATCHED THEN
+              INSERT (asset_id, kind, season_id, episode_id, gcs_uri, bytes, updated_at)
+              VALUES (S.asset_id, S.kind, S.season_id, S.episode_id, S.gcs_uri, S.bytes, CURRENT_TIMESTAMP())
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("items_json", "STRING", json.dumps(list(dedup_assets.values())))
+                ]
+            ),
+        ).result()
+
+    return {
+        "total_channel_videos": len(yt_videos),
+        "episodes_synced": len(dedup_eps),
+        "seasons_synced": len(dedup_seasons),
+        "gcs_assets_uploaded": len(dedup_assets),
+        "unmatched": unmatched,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Upload Final Episode Short + Custom Thumbnail to @shuden.stories
+# ---------------------------------------------------------------------------
 
 def _resolve_video_bytes_and_gcs_uri(
     ep: dict[str, Any],
@@ -556,7 +1345,6 @@ def _resolve_video_bytes_and_gcs_uri(
                 bucket.blob(dest_path).upload_from_string(data, content_type="video/mp4")
                 return data, f"gs://{GCS_BUCKET}/{dest_path}"
 
-    # Local output fallback on Mac
     for suffix in ("_hook.mp4", "_captioned.mp4", "_final.mp4"):
         lp = PIPELINE_DIR / "output" / stem / f"{stem}{suffix}"
         if lp.exists():
@@ -577,12 +1365,13 @@ def upload_episode_to_youtube(
     video_uri: str = "",
     cover_gcs_uri: str = "",
 ) -> dict[str, Any]:
-    """Upload the final episode Short + custom cover thumbnail to @shuden.stories on YouTube."""
+    """Upload the final episode Short + custom S1–S5 editorial cover thumbnail to @shuden.stories."""
     oauth_cfg = load_youtube_oauth()
     access_token = _refresh_youtube_access_token(oauth_cfg)
 
-    ep, _ = _load_episode_record(episode_id)
+    ep, _, season_row, _ = _load_episode_record(episode_id)
     real_id = str(ep["episode_id"])
+    sid = _resolve_season_identity(ep, season_row)["season_id"]
     src_json = str(ep.get("source_json") or real_id)
     stem = pathlib.Path(src_json).stem
 
@@ -593,23 +1382,29 @@ def upload_episode_to_youtube(
 
     video_bytes, canonical_video_gcs = _resolve_video_bytes_and_gcs_uri(ep, override_video_uri=video_uri)
 
-    # Ensure Reel Cover Art exists (generate on-the-fly if not yet created)
     active_cover_uri = cover_gcs_uri.strip() or str(ep.get("cover_gcs_uri") or "")
-    thumb_16x9_uri = f"gs://{GCS_BUCKET}/output/{stem}/{stem}_yt_thumb_16x9.jpg"
+    thumb_16x9_candidates = [
+        f"youtube/{sid}/{real_id}_thumb_16x9.jpg",
+        f"output/{stem}/{stem}_yt_thumb_16x9.jpg",
+    ]
     gcs = storage.Client(project=PROJECT_ID)
-    if not active_cover_uri or not gcs.bucket(GCS_BUCKET).blob(f"output/{stem}/{stem}_yt_thumb_16x9.jpg").exists():
-        art = generate_reel_cover_art(episode_id)
-        active_cover_uri = art["cover_gcs_uri"]
-        thumb_16x9_uri = art["thumb_16x9_gcs_uri"]
+    bucket = gcs.bucket(GCS_BUCKET)
+    existing_thumb_blob = next((bucket.blob(p) for p in thumb_16x9_candidates if bucket.blob(p).exists()), None)
 
-    # Step 1: Initiate YouTube Data API v3 resumable upload session
+    if not active_cover_uri or existing_thumb_blob is None:
+        art = generate_reel_cover_art(episode_id, fresh_still=False)
+        active_cover_uri = art["cover_gcs_uri"]
+        parsed_th = _parse_gs_uri(art["thumb_16x9_gcs_uri"])
+        if parsed_th:
+            existing_thumb_blob = gcs.bucket(parsed_th[0]).blob(parsed_th[1])
+
     metadata_body = json.dumps(
         {
             "snippet": {
                 "title": yt_title,
                 "description": yt_desc,
                 "tags": tags,
-                "categoryId": "1",  # Film & Animation
+                "categoryId": "1",
                 "defaultLanguage": "ja",
                 "defaultAudioLanguage": "ja",
             },
@@ -641,7 +1436,6 @@ def upload_episode_to_youtube(
     if not upload_url:
         raise RuntimeError("YouTube resumable upload did not return a Location header.")
 
-    # Step 2: Upload the MP4 video bytes
     put_req = urllib.request.Request(
         upload_url,
         data=video_bytes,
@@ -662,32 +1456,26 @@ def upload_episode_to_youtube(
     video_id = str(yt_res["id"])
     youtube_url = f"https://www.youtube.com/shorts/{video_id}"
 
-    # Step 3: Set custom thumbnail (`thumbnails.set`)
     thumbnail_status = "skipped"
-    parsed_thumb = _parse_gs_uri(thumb_16x9_uri)
-    if parsed_thumb:
-        tbkt, tbp = parsed_thumb
-        tblob = gcs.bucket(tbkt).blob(tbp)
-        if tblob.exists():
-            thumb_bytes = tblob.download_as_bytes()
-            thumb_req = urllib.request.Request(
-                f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={urllib.parse.quote(video_id)}",
-                data=thumb_bytes,
-                method="POST",
-                headers={
-                    "Authorization": f"Bearer {access_token}",
-                    "Content-Type": "image/jpeg",
-                    "Content-Length": str(len(thumb_bytes)),
-                },
-            )
-            try:
-                with urllib.request.urlopen(thumb_req, timeout=45) as _:
-                    thumbnail_status = "uploaded"
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", errors="replace")
-                thumbnail_status = f"warning ({exc.code}): {detail[:180]}"
+    if existing_thumb_blob is not None and existing_thumb_blob.exists():
+        thumb_bytes = existing_thumb_blob.download_as_bytes()
+        thumb_req = urllib.request.Request(
+            f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={urllib.parse.quote(video_id)}",
+            data=thumb_bytes,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "image/jpeg",
+                "Content-Length": str(len(thumb_bytes)),
+            },
+        )
+        try:
+            with urllib.request.urlopen(thumb_req, timeout=45) as _:
+                thumbnail_status = "uploaded"
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            thumbnail_status = f"warning ({exc.code}): {detail[:180]}"
 
-    # Step 4: Persist YouTube URL, cover art URI, and final video URI in BigQuery
     try:
         _bq().query(
             f"""
@@ -698,6 +1486,9 @@ def upload_episode_to_youtube(
               cover_gcs_uri = COALESCE(@cover_uri, cover_gcs_uri),
               youtube_video_id = @vid,
               youtube_url = @yurl,
+              youtube_title = @ytitle,
+              youtube_description = @ydesc,
+              youtube_published_at = CURRENT_TIMESTAMP(),
               updated_at = CURRENT_TIMESTAMP()
             WHERE episode_id = @id
             """,
@@ -707,6 +1498,8 @@ def upload_episode_to_youtube(
                     bigquery.ScalarQueryParameter("cover_uri", "STRING", active_cover_uri),
                     bigquery.ScalarQueryParameter("vid", "STRING", video_id),
                     bigquery.ScalarQueryParameter("yurl", "STRING", youtube_url),
+                    bigquery.ScalarQueryParameter("ytitle", "STRING", yt_title),
+                    bigquery.ScalarQueryParameter("ydesc", "STRING", yt_desc),
                     bigquery.ScalarQueryParameter("id", "STRING", real_id),
                 ]
             ),
