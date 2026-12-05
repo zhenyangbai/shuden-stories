@@ -2130,6 +2130,7 @@
           <select id="prod-replay-picker" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" hidden></select>
           <button id="prod-watch-live-btn" type="button" class="btn primary" hidden>Watch Live Run</button>
           <button id="prod-replay-btn" type="button" class="btn" hidden>Replay Latest Run</button>
+          <button id="prod-purge-btn" type="button" class="btn danger admin-only" hidden title="Delete all ERROR and CANCELLED runs from GCS">Purge Failed</button>
         </div>
       </div>
 
@@ -2400,6 +2401,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span id="yt-channel-badge" class="badge admin-only" hidden>YouTube: checking…</span>
+          <button id="yt-sync-btn" type="button" class="tab admin-only" title="Pull all @shuden.stories covers, titles & descriptions into GCS + BigQuery" hidden>Sync Channel → GCS/BQ</button>
           <button id="yt-connect-btn" type="button" class="tab admin-only" hidden>Connect @shuden.stories</button>
           <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
         </div>
@@ -5376,29 +5378,48 @@
       const ytToggleLabel = el("label", { style: "display:flex;align-items:center;gap:0.45rem;font-weight:600;font-size:12.5px;cursor:pointer;" });
       const ytCheck = el("input", { type: "checkbox", checked: "" });
       ytToggleLabel.append(ytCheck, document.createTextNode("Publish to YouTube (@shuden.stories) on Approve & Lock"));
+      const ytRightControls = el("div", { style: "display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;" });
+      const ytRegenCopyBtn = el("button", { type: "button", class: "btn", style: "padding:0.25rem 0.55rem;font-size:11px;" }, "Regen Copy");
       const ytPrivacy = el("select", { style: "padding:0.25rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" });
       for (const [val, lbl] of [["public", "Public Short"], ["unlisted", "Unlisted"], ["private", "Private"]]) {
         ytPrivacy.appendChild(el("option", { value: val }, lbl));
       }
-      ytTop.append(ytToggleLabel, ytPrivacy);
+      ytRightControls.append(ytRegenCopyBtn, ytPrivacy);
+      ytTop.append(ytToggleLabel, ytRightControls);
       ytPanel.appendChild(ytTop);
 
-      const ytBody = el("div", { style: "display:grid;grid-template-columns:108px 1fr;gap:0.75rem;align-items:start;" });
+      const ytBody = el("div", { style: "display:grid;grid-template-columns:108px 1fr;gap:0.75rem;align-items:stretch;" });
       const coverCol = el("div", { style: "display:flex;flex-direction:column;gap:0.35rem;" });
       const coverHost = el("div", {
-        style: "inline-size:108px;aspect-ratio:9/16;border-radius:6px;border:1px dashed var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:4px;",
-      }, el("span", { class: "meta", style: "font-size:10.5px;" }, "Auto-generates 9:16 Cover Art"));
+        title: "Click to preview full 9:16 Reel Cover",
+        style: "inline-size:108px;aspect-ratio:9/16;border-radius:6px;border:1px dashed var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;padding:4px;cursor:pointer;",
+      }, el("span", { class: "meta", style: "font-size:10.5px;" }, "Loading S1–S5 Reel Cover…"));
       let currentCoverGcsUri = item.cover_gcs_uri || "";
+      let currentCoverUrl = "";
+      coverHost.addEventListener("click", () => {
+        if (!currentCoverUrl) return;
+        openGcsPreview({
+          name: `${item.episode_id}_reel_cover_9x16.jpg`,
+          category: "youtube",
+          media_type: "image",
+          gcs_uri: currentCoverGcsUri || item.episode_id,
+          content_type: "image/jpeg",
+          size_bytes: 0,
+          url: currentCoverUrl,
+        });
+      });
       const genCoverBtn = el("button", { type: "button", class: "btn", style: "padding:0.28rem 0.4rem;font-size:11px;" }, "Generate Cover");
       genCoverBtn.addEventListener("click", async () => {
+        const useFresh = Boolean(currentCoverUrl);
         genCoverBtn.disabled = true;
         genCoverBtn.textContent = "Rendering…";
         try {
-          const r = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-cover`, { method: "POST" });
+          const r = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-cover?fresh_still=${useFresh ? "true" : "false"}`, { method: "POST" });
           const d = await r.json();
           if (!r.ok) throw new Error(d.detail || r.statusText);
           currentCoverGcsUri = d.cover_gcs_uri || "";
-          coverHost.replaceChildren(el("img", { src: d.cover_url, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
+          currentCoverUrl = d.cover_url || "";
+          coverHost.replaceChildren(el("img", { src: currentCoverUrl, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
           genCoverBtn.textContent = "Regen Cover";
         } catch (err) {
           prodStatus.textContent = `Cover art failed: ${err.message}`;
@@ -5409,18 +5430,18 @@
       });
       coverCol.append(coverHost, genCoverBtn);
 
-      const fieldsCol = el("div", { style: "display:flex;flex-direction:column;gap:0.4rem;min-inline-size:0;" });
+      const fieldsCol = el("div", { style: "display:flex;flex-direction:column;gap:0.4rem;min-inline-size:0;block-size:100%;" });
       const ytTitleInput = el("input", {
         type: "text",
         maxlength: "100",
-        value: `${item.title || item.episode_id} | 終電 Shuden Stories #Shorts`,
-        placeholder: "YouTube Shorts Title (max 100 chars)",
+        value: "",
+        placeholder: "Generating @shuden.stories title (Hook 🚃 | Season · Ep N)…",
         style: "inline-size:100%;padding:0.42rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12.5px;",
       });
       const ytDescInput = el("textarea", {
-        rows: "4",
-        placeholder: "YouTube Description, credits & #Shorts hashtags…",
-        style: "inline-size:100%;padding:0.45rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;resize:vertical;font-family:inherit;",
+        rows: "9",
+        placeholder: "Generating 6-block @shuden.stories bilingual EN/JP description & hashtags…",
+        style: "inline-size:100%;flex:1;min-block-size:186px;padding:0.45rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;resize:vertical;font-family:inherit;",
       });
       const ytPublishedSlot = el("div", { class: "meta" });
       fieldsCol.append(ytTitleInput, ytDescInput, ytPublishedSlot);
@@ -5428,15 +5449,20 @@
       ytPanel.appendChild(ytBody);
       info.appendChild(ytPanel);
 
-      // Hydrate default YouTube title, description & existing cover art asynchronously
-      fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-metadata`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((meta) => {
+      const loadYtMeta = async (regen = false) => {
+        if (regen) {
+          ytRegenCopyBtn.disabled = true;
+          ytRegenCopyBtn.textContent = "Writing…";
+        }
+        try {
+          const r = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-metadata${regen ? "?regenerate=true" : ""}`);
+          const meta = r.ok ? await r.json() : null;
           if (!meta) return;
           if (meta.youtube_title) ytTitleInput.value = meta.youtube_title;
           if (meta.youtube_description) ytDescInput.value = meta.youtube_description;
           if (meta.cover_gcs_uri) currentCoverGcsUri = meta.cover_gcs_uri;
           if (meta.cover_url) {
+            currentCoverUrl = meta.cover_url;
             coverHost.replaceChildren(el("img", { src: meta.cover_url, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
             genCoverBtn.textContent = "Regen Cover";
           }
@@ -5445,8 +5471,15 @@
               el("a", { href: meta.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Already live on YouTube: ${meta.youtube_url} ↗`)
             );
           }
-        })
-        .catch(() => {});
+        } catch {} finally {
+          if (regen) {
+            ytRegenCopyBtn.disabled = false;
+            ytRegenCopyBtn.textContent = "Regen Copy";
+          }
+        }
+      };
+      ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
+      loadYtMeta(false);
 
       // Targeted redo note + action buttons (owner-only)
       const noteInput = el("input", {
@@ -5692,6 +5725,7 @@
 
     // YouTube (@shuden.stories) OAuth connection bar & modal
     const ytChannelBadge = document.getElementById("yt-channel-badge");
+    const ytSyncBtn = document.getElementById("yt-sync-btn");
     const ytConnectBtn = document.getElementById("yt-connect-btn");
     const ytOauthModal = document.getElementById("yt-oauth-modal");
     const ytModalClientId = document.getElementById("yt-modal-client-id");
@@ -5716,13 +5750,33 @@
           ytChannelBadge.style.borderColor = "#16a34a";
           ytChannelBadge.style.color = "#16a34a";
           ytConnectBtn.textContent = "Reconnect YouTube";
+          if (ytSyncBtn) ytSyncBtn.hidden = false;
         } else {
           ytChannelBadge.textContent = "YouTube: Not connected";
           ytChannelBadge.style.borderColor = "var(--warn)";
           ytChannelBadge.style.color = "var(--warn)";
           ytConnectBtn.textContent = "Connect @shuden.stories";
+          if (ytSyncBtn) ytSyncBtn.hidden = true;
         }
       } catch {}
+    }
+
+    if (ytSyncBtn) {
+      ytSyncBtn.addEventListener("click", async () => {
+        ytSyncBtn.disabled = true;
+        ytSyncBtn.textContent = "Syncing @shuden.stories…";
+        try {
+          const r = await fetch("/api/youtube/sync-channel", { method: "POST" });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          prodStatus.textContent = `Synced ${d.episodes_synced} episode(s), ${d.seasons_synced} season(s), and ${d.gcs_assets_uploaded} cover image(s) into GCS & BigQuery!`;
+        } catch (err) {
+          prodStatus.textContent = `YouTube sync failed: ${err.message}`;
+        } finally {
+          ytSyncBtn.disabled = false;
+          ytSyncBtn.textContent = "Sync Channel → GCS/BQ";
+        }
+      });
     }
 
     if (ytConnectBtn && ytOauthModal) {
@@ -5772,6 +5826,7 @@
     const prodReplayPicker = document.getElementById("prod-replay-picker");
     const prodWatchLiveBtn = document.getElementById("prod-watch-live-btn");
     const prodReplayBtn = document.getElementById("prod-replay-btn");
+    const prodPurgeBtn = document.getElementById("prod-purge-btn");
     let latestSavedRun = null;
     let liveEventSource = null;
     let replayCancelToken = 0;
@@ -5826,19 +5881,28 @@
 
         if (recent.length) {
           prodReplayPicker.replaceChildren();
+          let failedCount = 0;
           for (const r of recent) {
+            const st = String(r.status || "DONE").toUpperCase();
+            if (st === "ERROR" || st === "CANCELLED" || st === "CANCELED" || st === "FAILED") failedCount++;
             prodReplayPicker.appendChild(
               el("option", { value: r.run_id }, `${r.title || r.episode_id} · ${r.status || "DONE"} (${r.event_count} events)`)
             );
           }
           prodReplayPicker.hidden = false;
           prodReplayBtn.hidden = false;
+          if (prodPurgeBtn) {
+            prodPurgeBtn.hidden = failedCount === 0;
+            prodPurgeBtn.textContent = failedCount > 0 ? `Purge Failed (${failedCount})` : "Purge Failed";
+          }
         } else if (latestSavedRun) {
           prodReplayPicker.hidden = true;
           prodReplayBtn.hidden = false;
+          if (prodPurgeBtn) prodPurgeBtn.hidden = true;
         } else {
           prodReplayPicker.hidden = true;
           prodReplayBtn.hidden = true;
+          if (prodPurgeBtn) prodPurgeBtn.hidden = true;
         }
       } catch {}
     }
@@ -5893,6 +5957,24 @@
 
     prodWatchLiveBtn.addEventListener("click", () => watchLiveProduction());
     prodReplayBtn.addEventListener("click", () => replayProductionRun());
+    if (prodPurgeBtn) {
+      prodPurgeBtn.addEventListener("click", async () => {
+        prodPurgeBtn.disabled = true;
+        prodPurgeBtn.textContent = "Purging…";
+        try {
+          const res = await fetch("/api/production/runs/purge-failed", { method: "POST" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          const mediaNote = data.deleted_media_count ? ` and ${data.deleted_media_count} orphaned GCS file(s)` : "";
+          prodPublicSummary.textContent = `Purged ${data.deleted_count} failed/cancelled run(s)${mediaNote}.`;
+          await loadPublicProductionRuns();
+        } catch (err) {
+          prodPublicSummary.textContent = `Purge failed: ${err.message}`;
+        } finally {
+          prodPurgeBtn.disabled = false;
+        }
+      });
+    }
 
     // -------------------------------------------------------------------------
     // Owner Google Sign-In & Read-Only Public Mode
@@ -6277,9 +6359,9 @@
       }
 
       const PREFERRED_COLS = {
-        seasons: ["season_id", "season_number", "title", "status", "episode_count", "cover_gcs_uri"],
+        seasons: ["season_id", "season_number", "title", "status", "youtube_title", "youtube_url", "cover_gcs_uri"],
         characters: ["character_id", "name", "age", "voice_profile", "portrait_gcs_uri"],
-        episodes: ["episode_id", "episode_number", "title", "status", "shot_count", "final_gcs_uri", "source_json"],
+        episodes: ["episode_id", "episode_number", "title", "status", "youtube_title", "youtube_url", "cover_gcs_uri", "final_gcs_uri"],
         shots: ["episode_id", "shot_number", "speaker", "line", "caption", "mute"],
         assets: ["asset_id", "kind", "episode_id", "character", "bytes", "gcs_uri"],
         qa_runs: ["run_id", "episode_id", "shot_number", "review_type", "decision", "score_out_of_10", "created_at"],

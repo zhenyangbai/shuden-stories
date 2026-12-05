@@ -62,6 +62,7 @@ from youtube_publisher import (
     generate_reel_cover_art,
     get_youtube_status,
     save_youtube_oauth,
+    sync_youtube_channel_to_gcp,
     upload_episode_to_youtube,
 )
 
@@ -422,9 +423,13 @@ def api_youtube_oauth_callback(
 
 
 @app.get("/api/episodes/{episode_id}/youtube-metadata")
-def api_episode_youtube_metadata(episode_id: str, _admin: str = Depends(require_admin)) -> dict:
+def api_episode_youtube_metadata(
+    episode_id: str,
+    regenerate: bool = Query(default=False),
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
-        return build_episode_youtube_metadata(episode_id)
+        return build_episode_youtube_metadata(episode_id, regenerate=regenerate)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
@@ -432,11 +437,24 @@ def api_episode_youtube_metadata(episode_id: str, _admin: str = Depends(require_
 
 
 @app.post("/api/episodes/{episode_id}/youtube-cover")
-def api_episode_youtube_cover(episode_id: str, _admin: str = Depends(require_admin)) -> dict:
+def api_episode_youtube_cover(
+    episode_id: str,
+    fresh_still: bool = Query(default=False),
+    _admin: str = Depends(require_admin),
+) -> dict:
     try:
-        return generate_reel_cover_art(episode_id)
+        return generate_reel_cover_art(episode_id, fresh_still=fresh_still)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/youtube/sync-channel")
+def api_youtube_sync_channel(_admin: str = Depends(require_admin)) -> dict:
+    """Pull all @shuden.stories Reel Covers, titles & descriptions into GCS and BigQuery."""
+    try:
+        return sync_youtube_channel_to_gcp()
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -642,6 +660,15 @@ def api_production_run_detail(run_id: str) -> dict:
     if not run:
         raise HTTPException(status_code=404, detail=f"Production run {run_id!r} not found")
     return {"run": run}
+
+
+@app.post("/api/production/runs/purge-failed")
+def api_production_purge_failed(_admin: str = Depends(require_admin)) -> dict:
+    """Owner-only: delete ERROR and CANCELLED production run archives from GCS."""
+    try:
+        return production_hub.purge_failed_runs()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.get("/api/production/live")

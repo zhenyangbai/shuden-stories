@@ -7,14 +7,15 @@ from __future__ import annotations
 
 import datetime
 import json
+import pathlib
 import queue
 import threading
 import uuid
 from typing import Any, Iterator
 
-from google.cloud import storage
+from google.cloud import bigquery, storage
 
-from services import GCS_BUCKET, PROJECT_ID
+from services import BQ_DATASET, GCP_REGION, GCS_BUCKET, PROJECT_ID
 
 
 class ProductionBroadcastHub:
@@ -157,6 +158,106 @@ class ProductionBroadcastHub:
         except Exception:  # noqa: BLE001
             pass
         return None
+
+    def purge_failed_runs(self) -> dict[str, Any]:
+        """Delete ERROR / CANCELLED / FAILED run logs from GCS and safely remove orphaned output/<stem>/ media.
+
+        Protects any episode that has a remaining good run or is at FINAL_GATE / final / locked in BigQuery.
+        """
+        failed_statuses = {"ERROR", "CANCELLED", "CANCELED", "FAILED"}
+        deleted_ids: list[str] = []
+        failed_stems: set[str] = set()
+        protected_stems: set[str] = set()
+        remaining: list[tuple[str, dict[str, Any]]] = []
+
+        client = storage.Client(project=PROJECT_ID)
+        bucket = client.bucket(GCS_BUCKET)
+        blobs = sorted(
+            (
+                b
+                for b in bucket.list_blobs(prefix="production_runs/prod_")
+                if b.name.endswith(".json")
+            ),
+            key=lambda b: b.name,
+            reverse=True,
+        )
+        for b in blobs:
+            try:
+                data = json.loads(b.download_as_text(encoding="utf-8"))
+                status = str(data.get("status") or "").upper()
+                ep_stem = pathlib.Path(str(data.get("episode_json") or data.get("episode_id") or "")).stem
+                ep_id = str(data.get("episode_id") or "")
+                if status in failed_statuses:
+                    b.delete()
+                    deleted_ids.append(str(data.get("run_id") or b.name))
+                    if ep_stem:
+                        failed_stems.add(ep_stem)
+                else:
+                    remaining.append((b.name, data))
+                    if ep_stem:
+                        protected_stems.add(ep_stem)
+                    if ep_id:
+                        protected_stems.add(ep_id)
+            except Exception:  # noqa: BLE001
+                continue
+
+        # Also protect any episode marked FINAL_GATE / final / locked / shipped in BigQuery
+        try:
+            bq = bigquery.Client(project=PROJECT_ID, location=GCP_REGION)
+            sql = f"""
+                SELECT episode_id, source_json
+                FROM `{PROJECT_ID}.{BQ_DATASET}.episodes`
+                WHERE LOWER(status) IN ('final_gate', 'final', 'locked', 'shipped')
+            """
+            for row in bq.query(sql).result():
+                if row.episode_id:
+                    protected_stems.add(str(row.episode_id))
+                if row.source_json:
+                    protected_stems.add(pathlib.Path(str(row.source_json)).stem)
+        except Exception:  # noqa: BLE001
+            # If BigQuery cannot be queried, skip media deletion to stay safe
+            failed_stems.clear()
+
+        # Delete orphaned GCS output/<stem>/ files only for episodes with NO protected run/status
+        deleted_media_count = 0
+        cleaned_episodes: list[str] = []
+        for stem in sorted(failed_stems - protected_stems):
+            if not stem or "/" in stem or ".." in stem:
+                continue
+            prefix = f"output/{stem}/"
+            removed_here = 0
+            for mblob in bucket.list_blobs(prefix=prefix):
+                try:
+                    mblob.delete()
+                    removed_here += 1
+                    deleted_media_count += 1
+                except Exception:  # noqa: BLE001
+                    continue
+            if removed_here:
+                cleaned_episodes.append(stem)
+
+        # Refresh production_runs/latest.json and in-memory cache
+        latest_blob = bucket.blob("production_runs/latest.json")
+        newest = remaining[0][1] if remaining else None
+        if newest is not None:
+            latest_blob.upload_from_string(
+                json.dumps(newest, ensure_ascii=False),
+                content_type="application/json",
+            )
+        elif latest_blob.exists():
+            latest_blob.delete()
+
+        with self._lock:
+            if self._last_completed and str(self._last_completed.get("status") or "").upper() in failed_statuses:
+                self._last_completed = newest
+
+        return {
+            "deleted_count": len(deleted_ids),
+            "deleted_run_ids": deleted_ids,
+            "deleted_media_count": deleted_media_count,
+            "cleaned_episodes": cleaned_episodes,
+            "remaining_count": len(remaining),
+        }
 
     def subscribe_live(self) -> Iterator[dict[str, Any]]:
         """Yield catch-up events from the active run and then stream live updates until completion."""
