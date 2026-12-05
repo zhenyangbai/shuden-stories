@@ -58,6 +58,7 @@ from services import (
 from youtube_publisher import (
     build_episode_youtube_metadata,
     build_oauth_authorize_url,
+    ensure_season_youtube_playlist,
     exchange_code_and_save,
     generate_reel_cover_art,
     get_youtube_status,
@@ -111,6 +112,16 @@ class ConceptImageRequest(BaseModel):
 
 class SavePitchRequest(BaseModel):
     pitch: dict
+    create_youtube_playlist: bool = Field(default=True)
+    playlist_title: str = Field(default="", max_length=150)
+    playlist_description: str = Field(default="", max_length=5000)
+    playlist_privacy: Literal["public", "unlisted", "private"] = "public"
+
+
+class SeasonPlaylistRequest(BaseModel):
+    title: str = Field(default="", max_length=150)
+    description: str = Field(default="", max_length=5000)
+    privacy_status: Literal["public", "unlisted", "private"] = "public"
 
 
 class VideoEvalSubmitRequest(BaseModel):
@@ -452,9 +463,27 @@ def api_episode_youtube_cover(
 
 @app.post("/api/youtube/sync-channel")
 def api_youtube_sync_channel(_admin: str = Depends(require_admin)) -> dict:
-    """Pull all @shuden.stories Reel Covers, titles & descriptions into GCS and BigQuery."""
+    """Pull all @shuden.stories Reel Covers, titles, descriptions & playlists into GCS and BigQuery."""
     try:
         return sync_youtube_channel_to_gcp()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/seasons/{season_id}/youtube-playlist")
+def api_season_youtube_playlist(
+    season_id: str,
+    payload: SeasonPlaylistRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Create or update a season's YouTube playlist on @shuden.stories/playlists."""
+    try:
+        return ensure_season_youtube_playlist(
+            season_id=season_id,
+            title=payload.title,
+            description=payload.description,
+            privacy_status=payload.privacy_status,
+        )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -510,7 +539,13 @@ def api_ideation_save(
     _admin: str = Depends(require_admin),
 ) -> dict:
     try:
-        return save_pitch_to_bigquery(pitch=payload.pitch)
+        return save_pitch_to_bigquery(
+            pitch=payload.pitch,
+            create_youtube_playlist=payload.create_youtube_playlist,
+            playlist_title=payload.playlist_title,
+            playlist_description=payload.playlist_description,
+            playlist_privacy=payload.playlist_privacy,
+        )
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -625,7 +660,15 @@ def api_ideation_save_stream(
     payload: SavePitchRequest,
     _admin: str = Depends(require_admin),
 ) -> StreamingResponse:
-    return _sse_response(stream_save_pitch(pitch=payload.pitch))
+    return _sse_response(
+        stream_save_pitch(
+            pitch=payload.pitch,
+            create_youtube_playlist=payload.create_youtube_playlist,
+            playlist_title=payload.playlist_title,
+            playlist_description=payload.playlist_description,
+            playlist_privacy=payload.playlist_privacy,
+        )
+    )
 
 
 @app.get("/api/local-media")
@@ -758,11 +801,20 @@ def api_production_run_stream(
         cancel_event = threading.Event()
         with _active_production_lock:
             _active_cancel_events.append(cancel_event)
+        is_redo = payload.action in {"redo_shot", "redo_music"}
+        action_label = (
+            f"Redo Shot {payload.shot_number}"
+            if payload.action == "redo_shot" and payload.shot_number
+            else ("Redo Music" if payload.action == "redo_music" else "")
+        )
         production_hub.start_run(
             episode_id=payload.episode_id or pathlib.Path(payload.episode_json).stem,
             episode_json=payload.episode_json,
             title=payload.title or pathlib.Path(payload.episode_json).stem,
             mode=effective_mode,
+            append_to_existing=is_redo,
+            action_label=action_label,
+            human_note=payload.human_note,
         )
         final_status = "DONE"
         try:
@@ -780,7 +832,7 @@ def api_production_run_stream(
                 config=cfg,
                 cancel_event=cancel_event,
             ):
-                production_hub.publish(ev)
+                ev = production_hub.publish(ev)
                 if ev.get("type") == "result":
                     final_status = str(ev.get("status") or "DONE")
                 yield ev

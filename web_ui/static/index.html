@@ -1693,6 +1693,17 @@
       object-fit: cover;
       background: #000;
     }
+    video:fullscreen,
+    video:-webkit-full-screen {
+      inline-size: 100% !important;
+      block-size: 100% !important;
+      max-inline-size: 100% !important;
+      max-block-size: 100% !important;
+      aspect-ratio: auto !important;
+      object-fit: contain !important;
+      border-radius: 0 !important;
+      background: #000;
+    }
 
     /* Interactive Eval Modal */
     dialog.eval-modal {
@@ -2121,15 +2132,26 @@
         <span class="badge gate">Single Gate: FINAL_GATE</span>
       </div>
 
+      <div id="prod-live-banner" class="status-banner" hidden style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.65rem;border-color:color-mix(in srgb, var(--ok) 45%, var(--border));background:color-mix(in srgb, var(--ok) 8%, var(--subtle));">
+        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+          <span class="badge locked">● LIVE RUN</span>
+          <span id="prod-live-summary" style="font-weight:600;font-size:13px;">Autonomous Agent Factory is running…</span>
+          <span id="prod-live-watch-state" class="meta"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <button id="prod-watch-live-btn" type="button" class="btn primary">Watch Live Run</button>
+          <button id="prod-stop-btn" type="button" class="btn admin-only" style="background:#b91c1c;border-color:#b91c1c;color:#fff;">Stop Active Run</button>
+        </div>
+      </div>
+
       <div id="prod-public-bar" class="status-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;">
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-          <span id="prod-live-pill" class="badge">Showcase Replay</span>
-          <span id="prod-public-summary" class="meta">Watch the autonomous 4-shot + music Agent Factory loop in action.</span>
+          <span id="prod-live-pill" class="badge">Recorded Run Replay</span>
+          <span id="prod-public-summary" class="meta">Watch any archived 4-shot + music Agent Factory run in action.</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <select id="prod-replay-picker" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" hidden></select>
-          <button id="prod-watch-live-btn" type="button" class="btn primary" hidden>Watch Live Run</button>
-          <button id="prod-replay-btn" type="button" class="btn" hidden>Replay Latest Run</button>
+          <button id="prod-replay-btn" type="button" class="btn" hidden>Replay Selected Run</button>
           <button id="prod-purge-btn" type="button" class="btn danger admin-only" hidden title="Delete all ERROR and CANCELLED runs from GCS">Purge Failed</button>
         </div>
       </div>
@@ -2167,7 +2189,6 @@
         </div>
         <div class="actions" style="margin-top:0;">
           <button id="prod-start-btn" type="submit" class="btn primary">Start Autonomous Production Loop</button>
-          <button id="prod-stop-btn" type="button" class="btn" style="background:#b91c1c;border-color:#b91c1c;color:#fff;">Stop Current Run</button>
           <span id="prod-status" class="meta" style="align-self:center;"></span>
         </div>
       </form>
@@ -2401,7 +2422,6 @@
         </div>
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span id="yt-channel-badge" class="badge admin-only" hidden>YouTube: checking…</span>
-          <button id="yt-sync-btn" type="button" class="tab admin-only" title="Pull all @shuden.stories covers, titles & descriptions into GCS + BigQuery" hidden>Sync Channel → GCS/BQ</button>
           <button id="yt-connect-btn" type="button" class="tab admin-only" hidden>Connect @shuden.stories</button>
           <button id="prod-refresh-queue-btn" type="button" class="tab">Reload Queue</button>
         </div>
@@ -2570,8 +2590,8 @@
           <div class="meta">Nano Banana 2.1 + GCS</div>
         </div>
         <div class="agent-node" data-agent="publisher" data-status="idle">
-          <div class="agent-node-head"><span>5. BQ Publisher</span><span class="pulse-dot"></span></div>
-          <div class="meta">SCRIPT_GATE handoff</div>
+          <div class="agent-node-head"><span>5. BQ &amp; YT Publisher</span><span class="pulse-dot"></span></div>
+          <div class="meta">SCRIPT_GATE + YouTube Playlist</div>
         </div>
       </div>
 
@@ -4447,6 +4467,85 @@
       overview.appendChild(el("div", { class: "meta", style: "margin-top:0.35rem;" }, `Mood: ${currentPitch.season_mood || "—"}`));
       overview.appendChild(el("div", { class: "meta", style: "margin-top:0.2rem;" }, `Lyria Score: ${currentPitch.default_music || "—"}`));
 
+      // YouTube Season Playlist (@shuden.stories/playlists) — exact Season 5 format
+      const sNum = Number(currentPitch.season_number || String(currentPitch.season_id || "s6").replace(/\D/g, "") || 6);
+      const epTotal = (currentPitch.episodes || []).length || 10;
+      const defaultPlTitle = currentPitch.title_ja
+        ? `${currentPitch.title || `Season ${sNum}`} (${currentPitch.title_ja}) — Season ${sNum}`
+        : `${currentPitch.title || `Season ${sNum}`} — Season ${sNum}`;
+      const rawPremise = String(currentPitch.theme || currentPitch.arc_summary || "").trim();
+      const firstSentence = rawPremise
+        ? (rawPremise.split(/(?<=[.!?])\s+/)[0] || rawPremise).replace(/[.!?]*$/, ".")
+        : "Two strangers keep crossing paths in quiet late-night moments.";
+      const defaultPlDesc = `${firstSentence} Season ${sNum} of 終電 Last Train Stories: a ${epTotal}-episode Japanese short drama. Japanese with English subtitles. Made with AI.`;
+      if (!currentPitch.playlist_title) currentPitch.playlist_title = defaultPlTitle;
+      if (!currentPitch.playlist_description) currentPitch.playlist_description = defaultPlDesc;
+
+      const ytPlBox = el("div", {
+        style: "margin-top:0.85rem;padding:0.75rem 0.85rem;border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb, var(--surface) 70%, var(--bg));display:flex;flex-direction:column;gap:0.5rem;",
+      });
+      const ytPlHead = el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;" });
+      const ytPlLabel = el("label", { style: "display:inline-flex;align-items:center;gap:0.45rem;font-size:13px;font-weight:600;cursor:pointer;" });
+      const ytPlCheck = el("input", { type: "checkbox" });
+      ytPlCheck.checked = currentPitch._create_yt_playlist !== false;
+      ytPlLabel.append(ytPlCheck, document.createTextNode("Create season playlist on @shuden.stories/playlists when locking concept"));
+
+      const ytPlRight = el("div", { style: "display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;" });
+      if (currentPitch.youtube_playlist_url) {
+        ytPlRight.appendChild(
+          el(
+            "a",
+            {
+              href: currentPitch.youtube_playlist_url,
+              target: "_blank",
+              rel: "noopener",
+              class: "badge locked",
+              style: "text-decoration:none;",
+            },
+            "Playlist Live on @shuden.stories ↗"
+          )
+        );
+      }
+      const ytPlPrivacy = el("select", {
+        style: "padding:0.25rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;",
+        "aria-label": "YouTube playlist privacy",
+      });
+      for (const [val, label] of [["public", "Public Playlist"], ["unlisted", "Unlisted Playlist"], ["private", "Private Playlist"]]) {
+        const opt = el("option", { value: val }, label);
+        if ((currentPitch._playlist_privacy || "public") === val) opt.selected = true;
+        ytPlPrivacy.appendChild(opt);
+      }
+      ytPlPrivacy.addEventListener("change", () => {
+        currentPitch._playlist_privacy = ytPlPrivacy.value;
+      });
+      ytPlRight.appendChild(ytPlPrivacy);
+      ytPlHead.append(ytPlLabel, ytPlRight);
+
+      const ytPlTitleInput = el("input", {
+        type: "text",
+        value: currentPitch.playlist_title,
+        placeholder: "e.g. The Tram (路面電車) — Season 6",
+        "aria-label": "Season YouTube playlist title",
+        style: "width:100%;padding:0.42rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-weight:600;",
+      });
+      ytPlTitleInput.addEventListener("input", () => {
+        currentPitch.playlist_title = ytPlTitleInput.value;
+      });
+
+      const ytPlDescInput = el("textarea", {
+        rows: "2",
+        placeholder: "One-sentence premise + Season N of 終電 Last Train Stories boilerplate…",
+        "aria-label": "Season YouTube playlist description",
+        style: "width:100%;padding:0.45rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;resize:vertical;",
+      });
+      ytPlDescInput.value = currentPitch.playlist_description;
+      ytPlDescInput.addEventListener("input", () => {
+        currentPitch.playlist_description = ytPlDescInput.value;
+      });
+
+      ytPlBox.append(ytPlHead, ytPlTitleInput, ytPlDescInput);
+      overview.appendChild(ytPlBox);
+
       const refineRow = el("div", { style: "display:flex;gap:0.5rem;margin-top:0.85rem;flex-wrap:wrap;" });
       const refineInput = el("input", {
         type: "text",
@@ -4454,7 +4553,15 @@
         style: "flex:1;min-width:260px;padding:0.45rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;",
       });
       const refineBtn = el("button", { type: "button", class: "btn" }, "Refine Pitch (Live)");
-      const saveBtn = el("button", { type: "button", class: "btn primary" }, "Save Season to BigQuery");
+      const saveBtn = el(
+        "button",
+        { type: "button", class: "btn primary" },
+        ytPlCheck.checked ? "Lock Season Concept & Create Playlist" : "Lock Season Concept"
+      );
+      ytPlCheck.addEventListener("change", () => {
+        currentPitch._create_yt_playlist = ytPlCheck.checked;
+        saveBtn.textContent = ytPlCheck.checked ? "Lock Season Concept & Create Playlist" : "Lock Season Concept";
+      });
 
       refineBtn.addEventListener("click", async () => {
         const inst = refineInput.value.trim();
@@ -4496,15 +4603,38 @@
         if (ideaStopBtn) ideaStopBtn.hidden = false;
         ideaAbortController = new AbortController();
         openAgentConsole(false);
-        setIdeaStatus("Publishing season, characters, draft episodes & Production Loop specs to BigQuery…");
+        const wantPlaylist = ytPlCheck.checked;
+        setIdeaStatus(
+          wantPlaylist
+            ? "Locking season concept in BigQuery & creating YouTube playlist on @shuden.stories…"
+            : "Locking season, characters, draft episodes & Production Loop specs in BigQuery…"
+        );
         try {
           const data = await streamPost(
             "/api/ideation/save-to-bigquery/stream",
-            { pitch: currentPitch },
+            {
+              pitch: currentPitch,
+              create_youtube_playlist: wantPlaylist,
+              playlist_title: ytPlTitleInput.value.trim(),
+              playlist_description: ytPlDescInput.value.trim(),
+              playlist_privacy: ytPlPrivacy.value,
+            },
             handleAgentStreamEvent,
             ideaAbortController.signal
           );
-          setIdeaStatus(`Saved ${data.season_id} (${data.characters_saved} characters, ${data.episodes_saved} episodes at SCRIPT_GATE) to BigQuery and exported ${data.specs_exported ?? data.episodes_saved} runnable specs to the Production Loop!`);
+          if (data.youtube_playlist_url) {
+            currentPitch.youtube_playlist_url = data.youtube_playlist_url;
+            currentPitch.youtube_playlist_id = data.youtube_playlist_id;
+            renderPitchWorkspace();
+          }
+          const plNote = data.youtube_playlist_url
+            ? ` · YouTube playlist ready: ${data.youtube_playlist_url}`
+            : data.youtube_playlist_error
+              ? ` · (YouTube playlist warning: ${data.youtube_playlist_error})`
+              : "";
+          setIdeaStatus(
+            `Locked ${data.season_id} (${data.characters_saved} characters, ${data.episodes_saved} episodes at SCRIPT_GATE) in BigQuery, exported ${data.specs_exported ?? data.episodes_saved} runnable specs${plNote}`
+          );
           loadSeasons();
           loadEpisodes();
           loadProductionSpecs();
@@ -5283,9 +5413,8 @@
         const data = await res.json();
         if (prodSpecJsonWrap && data.spec_json) {
           const rawPath = data.spec_path || episodeJson;
-          prodSpecJsonPath.textContent = rawPath.startsWith("bigquery:")
-            ? rawPath
-            : `pipeline/${rawPath}${data.is_working_copy ? " (working copy)" : ""}`;
+          const isCloudOrBqUri = rawPath.startsWith("bigquery:") || rawPath.startsWith("gs://");
+          prodSpecJsonPath.textContent = `${isCloudOrBqUri ? rawPath : `pipeline/${rawPath}`}${data.is_working_copy ? " (working copy)" : ""}`;
           prodSpecJsonCode.textContent = data.spec_json;
           prodSpecJsonWrap.hidden = false;
         }
@@ -5605,9 +5734,13 @@
         return;
       }
       const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
+      const activeEpisodeId = overrides.episode_id || specMeta.episode_id || "";
+      const activeTitle = specMeta.title || episode_json;
       prodStartBtn.disabled = true;
       if (prodStopBtn) prodStopBtn.disabled = false;
       prodAbortController = new AbortController();
+      currentActiveRunMeta = { episode_id: activeEpisodeId, title: activeTitle };
+      syncLiveRunBanner(currentActiveRunMeta);
       resetProdPipeline();
       prodStatus.textContent = "Running autonomous production loop…";
       try {
@@ -5683,25 +5816,32 @@
         prodAbortController = null;
         prodStartBtn.disabled = false;
         if (prodStopBtn) prodStopBtn.disabled = false;
+        loadPublicProductionRuns();
       }
     }
 
     if (prodStopBtn) {
       prodStopBtn.addEventListener("click", async () => {
+        const targetLabel = currentActiveRunMeta?.episode_id || "active run";
         prodStopBtn.disabled = true;
-        prodStatus.textContent = "Stopping current run and terminating active renders…";
+        prodStopBtn.textContent = `Stopping ${targetLabel}…`;
+        prodStatus.textContent = `Stopping ${targetLabel} and terminating active renders…`;
         try {
           const r = await fetch("/api/production/stop", { method: "POST" });
           const data = await r.json().catch(() => ({}));
+          if (liveEventSource) {
+            liveEventSource.close();
+            liveEventSource = null;
+          }
           if (prodAbortController) {
             setTimeout(() => {
               if (prodAbortController) prodAbortController.abort();
-            }, 1500);
+            }, 1200);
           } else {
             prodActiveAgent.textContent = "Stopped";
-            prodProgressLabel.textContent = "Stopped active production processes.";
+            prodProgressLabel.textContent = `Stopped ${targetLabel}.`;
             prodStatus.textContent = data.stopped
-              ? "Stopped active production run."
+              ? `Stopped ${targetLabel}.`
               : "Stop signal sent.";
           }
         } catch (err) {
@@ -5709,6 +5849,7 @@
         } finally {
           setTimeout(() => {
             prodStopBtn.disabled = false;
+            loadPublicProductionRuns();
           }, 1500);
         }
       });
@@ -5725,7 +5866,6 @@
 
     // YouTube (@shuden.stories) OAuth connection bar & modal
     const ytChannelBadge = document.getElementById("yt-channel-badge");
-    const ytSyncBtn = document.getElementById("yt-sync-btn");
     const ytConnectBtn = document.getElementById("yt-connect-btn");
     const ytOauthModal = document.getElementById("yt-oauth-modal");
     const ytModalClientId = document.getElementById("yt-modal-client-id");
@@ -5750,33 +5890,13 @@
           ytChannelBadge.style.borderColor = "#16a34a";
           ytChannelBadge.style.color = "#16a34a";
           ytConnectBtn.textContent = "Reconnect YouTube";
-          if (ytSyncBtn) ytSyncBtn.hidden = false;
         } else {
           ytChannelBadge.textContent = "YouTube: Not connected";
           ytChannelBadge.style.borderColor = "var(--warn)";
           ytChannelBadge.style.color = "var(--warn)";
           ytConnectBtn.textContent = "Connect @shuden.stories";
-          if (ytSyncBtn) ytSyncBtn.hidden = true;
         }
       } catch {}
-    }
-
-    if (ytSyncBtn) {
-      ytSyncBtn.addEventListener("click", async () => {
-        ytSyncBtn.disabled = true;
-        ytSyncBtn.textContent = "Syncing @shuden.stories…";
-        try {
-          const r = await fetch("/api/youtube/sync-channel", { method: "POST" });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.detail || r.statusText);
-          prodStatus.textContent = `Synced ${d.episodes_synced} episode(s), ${d.seasons_synced} season(s), and ${d.gcs_assets_uploaded} cover image(s) into GCS & BigQuery!`;
-        } catch (err) {
-          prodStatus.textContent = `YouTube sync failed: ${err.message}`;
-        } finally {
-          ytSyncBtn.disabled = false;
-          ytSyncBtn.textContent = "Sync Channel → GCS/BQ";
-        }
-      });
     }
 
     if (ytConnectBtn && ytOauthModal) {
@@ -5821,18 +5941,62 @@
     // -------------------------------------------------------------------------
     // Public Read-Only Live / Replay Production Monitor
     // -------------------------------------------------------------------------
+    const prodLiveBanner = document.getElementById("prod-live-banner");
+    const prodLiveSummary = document.getElementById("prod-live-summary");
+    const prodLiveWatchState = document.getElementById("prod-live-watch-state");
     const prodLivePill = document.getElementById("prod-live-pill");
     const prodPublicSummary = document.getElementById("prod-public-summary");
     const prodReplayPicker = document.getElementById("prod-replay-picker");
     const prodWatchLiveBtn = document.getElementById("prod-watch-live-btn");
     const prodReplayBtn = document.getElementById("prod-replay-btn");
     const prodPurgeBtn = document.getElementById("prod-purge-btn");
+    let currentActiveRunMeta = null;
     let latestSavedRun = null;
     let liveEventSource = null;
     let replayCancelToken = 0;
 
+    function syncLiveRunBanner(activeInfo) {
+      if (!prodLiveBanner) return;
+      if (!activeInfo) {
+        prodLiveBanner.hidden = true;
+        return;
+      }
+      prodLiveBanner.hidden = false;
+      const epId = activeInfo.episode_id || "";
+      const title = activeInfo.title || "";
+      const epLabel = epId && title && !title.toLowerCase().startsWith(epId.toLowerCase())
+        ? `${epId} — ${title}`
+        : (title || epId || "Active Episode");
+      if (prodLiveSummary) {
+        prodLiveSummary.textContent = `Running: ${epLabel}`;
+      }
+      if (prodStopBtn && !prodStopBtn.disabled) {
+        prodStopBtn.textContent = epId ? `Stop Run (${epId})` : "Stop Active Run";
+      }
+      const isStreamingHere = Boolean(prodAbortController || liveEventSource);
+      if (prodWatchLiveBtn) {
+        prodWatchLiveBtn.textContent = isStreamingHere ? "Watching Live ●" : "Watch Live Run";
+        prodWatchLiveBtn.disabled = isStreamingHere;
+      }
+      if (prodLiveWatchState) {
+        prodLiveWatchState.textContent = isStreamingHere
+          ? "· Streaming live in console below"
+          : "· Click Watch Live Run to attach console";
+      }
+    }
+
     function applyProductionStreamEvent(ev) {
-      if (ev.type === "production_event") {
+      if (ev.type === "run_meta") {
+        currentActiveRunMeta = {
+          ...(currentActiveRunMeta || {}),
+          run_id: ev.run_id,
+          episode_id: ev.episode_id,
+          title: ev.title || ev.episode_id,
+          mode: ev.mode,
+        };
+        syncLiveRunBanner(currentActiveRunMeta);
+        prodProgressLabel.textContent = `Connected to live broadcast: ${currentActiveRunMeta.title}…`;
+      } else if (ev.type === "production_event") {
         if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
         if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
         setProdStageStatus(ev.stage, ev.status, ev);
@@ -5866,20 +6030,24 @@
         const recent = data.recent_runs || [];
 
         if (data.active) {
-          prodLivePill.className = "badge locked";
-          prodLivePill.textContent = "LIVE NOW";
-          prodPublicSummary.textContent = `Autonomous Agent Factory is running ${latestSavedRun?.title || "an episode"} live!`;
-          prodWatchLiveBtn.hidden = false;
-        } else {
-          prodLivePill.className = "badge";
-          prodLivePill.textContent = latestSavedRun ? "Latest Run Replay" : "Showcase Monitor";
-          prodPublicSummary.textContent = latestSavedRun
-            ? `Latest recorded run: ${latestSavedRun.title || latestSavedRun.episode_id} (${latestSavedRun.status || "DONE"}) — click Replay to watch the agents iterate.`
-            : "No recorded autonomous runs archived yet. When the owner triggers a run, it broadcasts live and archives here for replay.";
-          prodWatchLiveBtn.hidden = true;
+          currentActiveRunMeta = data.active_run || currentActiveRunMeta || {
+            episode_id: latestSavedRun?.episode_id || "",
+            title: latestSavedRun?.title || "Active Episode",
+          };
+          syncLiveRunBanner(currentActiveRunMeta);
+        } else if (!prodAbortController) {
+          currentActiveRunMeta = null;
+          syncLiveRunBanner(null);
         }
 
+        prodLivePill.className = "badge";
+        prodLivePill.textContent = latestSavedRun ? "Recorded Run Replay" : "Showcase Monitor";
+        prodPublicSummary.textContent = latestSavedRun
+          ? `Latest archived run: ${latestSavedRun.title || latestSavedRun.episode_id} (${latestSavedRun.status || "DONE"}) — pick a past run to replay.`
+          : "No recorded autonomous runs archived yet. Completed runs archive here automatically for replay.";
+
         if (recent.length) {
+          const prevVal = prodReplayPicker.value;
           prodReplayPicker.replaceChildren();
           let failedCount = 0;
           for (const r of recent) {
@@ -5889,8 +6057,12 @@
               el("option", { value: r.run_id }, `${r.title || r.episode_id} · ${r.status || "DONE"} (${r.event_count} events)`)
             );
           }
+          if (prevVal && Array.from(prodReplayPicker.options).some((o) => o.value === prevVal)) {
+            prodReplayPicker.value = prevVal;
+          }
           prodReplayPicker.hidden = false;
           prodReplayBtn.hidden = false;
+          prodReplayBtn.textContent = "Replay Selected Run";
           if (prodPurgeBtn) {
             prodPurgeBtn.hidden = failedCount === 0;
             prodPurgeBtn.textContent = failedCount > 0 ? `Purge Failed (${failedCount})` : "Purge Failed";
@@ -5898,6 +6070,7 @@
         } else if (latestSavedRun) {
           prodReplayPicker.hidden = true;
           prodReplayBtn.hidden = false;
+          prodReplayBtn.textContent = "Replay Latest Run";
           if (prodPurgeBtn) prodPurgeBtn.hidden = true;
         } else {
           prodReplayPicker.hidden = true;
@@ -5914,6 +6087,7 @@
       prodActiveAgent.textContent = "LIVE";
       prodProgressLabel.textContent = "Connected to live Agent Factory broadcast…";
       liveEventSource = new EventSource("/api/production/live");
+      syncLiveRunBanner(currentActiveRunMeta || { title: "Live Episode" });
       liveEventSource.onmessage = (msg) => {
         try {
           const ev = JSON.parse(msg.data);
@@ -5922,17 +6096,23 @@
             stopProdTimer();
             liveEventSource.close();
             liveEventSource = null;
+            loadPublicProductionRuns();
           }
         } catch {}
       };
       liveEventSource.onerror = () => {
         stopProdTimer();
         if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+        loadPublicProductionRuns();
       };
     }
 
     async function replayProductionRun() {
-      if (liveEventSource) { liveEventSource.close(); liveEventSource = null; }
+      if (liveEventSource) {
+        liveEventSource.close();
+        liveEventSource = null;
+        syncLiveRunBanner(currentActiveRunMeta);
+      }
       const token = ++replayCancelToken;
       let runData = latestSavedRun;
       if (!prodReplayPicker.hidden && prodReplayPicker.value) {
@@ -5957,6 +6137,11 @@
 
     prodWatchLiveBtn.addEventListener("click", () => watchLiveProduction());
     prodReplayBtn.addEventListener("click", () => replayProductionRun());
+    setInterval(() => {
+      if (!document.hidden && productionView && !productionView.hidden && !prodAbortController) {
+        loadPublicProductionRuns();
+      }
+    }, 8000);
     if (prodPurgeBtn) {
       prodPurgeBtn.addEventListener("click", async () => {
         prodPurgeBtn.disabled = true;
@@ -6359,7 +6544,7 @@
       }
 
       const PREFERRED_COLS = {
-        seasons: ["season_id", "season_number", "title", "status", "youtube_title", "youtube_url", "cover_gcs_uri"],
+        seasons: ["season_id", "season_number", "title", "status", "youtube_playlist_title", "youtube_playlist_url", "youtube_title", "youtube_url", "cover_gcs_uri"],
         characters: ["character_id", "name", "age", "voice_profile", "portrait_gcs_uri"],
         episodes: ["episode_id", "episode_number", "title", "status", "youtube_title", "youtube_url", "cover_gcs_uri", "final_gcs_uri"],
         shots: ["episode_id", "shot_number", "speaker", "line", "caption", "mute"],

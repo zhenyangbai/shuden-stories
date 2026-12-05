@@ -1293,12 +1293,387 @@ def sync_youtube_channel_to_gcp() -> dict[str, Any]:
             ),
         ).result()
 
+    # Also sync all @shuden.stories season playlists ("<Title> (<Kanji>) — Season <N>") into BigQuery seasons
+    yt_playlists = _list_channel_playlists(access_token)
+    playlist_updates: dict[str, dict[str, Any]] = {}
+    for pl in yt_playlists:
+        pl_id = str(pl.get("id") or "").strip()
+        pl_snip = pl.get("snippet") or {}
+        pl_title = str(pl_snip.get("title") or "").strip()
+        pl_desc = str(pl_snip.get("description") or "").strip()
+        if not pl_id or not pl_title:
+            continue
+        m_pl = re.search(r"Season\s+(\d+)\b", pl_title, flags=re.IGNORECASE)
+        if not m_pl:
+            continue
+        sid = f"s{int(m_pl.group(1))}"
+        playlist_updates.setdefault(
+            sid,
+            {
+                "season_id": sid,
+                "youtube_playlist_id": pl_id,
+                "youtube_playlist_url": f"https://www.youtube.com/playlist?list={pl_id}",
+                "youtube_playlist_title": pl_title,
+                "youtube_playlist_description": pl_desc,
+            },
+        )
+
+    if playlist_updates:
+        bq.query(
+            f"""
+            MERGE {_table('seasons')} T
+            USING (
+              SELECT
+                JSON_VALUE(j, '$.season_id') AS season_id,
+                JSON_VALUE(j, '$.youtube_playlist_id') AS youtube_playlist_id,
+                JSON_VALUE(j, '$.youtube_playlist_url') AS youtube_playlist_url,
+                JSON_VALUE(j, '$.youtube_playlist_title') AS youtube_playlist_title,
+                JSON_VALUE(j, '$.youtube_playlist_description') AS youtube_playlist_description
+              FROM UNNEST(JSON_QUERY_ARRAY(@items_json)) AS j
+            ) S
+            ON T.season_id = S.season_id
+            WHEN MATCHED THEN
+              UPDATE SET
+                youtube_playlist_id = S.youtube_playlist_id,
+                youtube_playlist_url = S.youtube_playlist_url,
+                youtube_playlist_title = S.youtube_playlist_title,
+                youtube_playlist_description = S.youtube_playlist_description,
+                updated_at = CURRENT_TIMESTAMP()
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("items_json", "STRING", json.dumps(list(playlist_updates.values())))
+                ]
+            ),
+        ).result()
+
     return {
         "total_channel_videos": len(yt_videos),
         "episodes_synced": len(dedup_eps),
         "seasons_synced": len(dedup_seasons),
+        "playlists_synced": len(playlist_updates),
         "gcs_assets_uploaded": len(dedup_assets),
         "unmatched": unmatched,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Season Playlist Draft, Creation / Update & Auto-Episode Insertion
+# ---------------------------------------------------------------------------
+
+def _list_channel_playlists(access_token: str) -> list[dict[str, Any]]:
+    """Return all playlists owned by the connected @shuden.stories YouTube channel."""
+    headers = {"Authorization": f"Bearer {access_token}"}
+    out: list[dict[str, Any]] = []
+    page_token = ""
+    while True:
+        params: dict[str, str] = {
+            "part": "snippet,status,contentDetails",
+            "mine": "true",
+            "maxResults": "50",
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        url = f"https://www.googleapis.com/youtube/v3/playlists?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        out.extend(data.get("items") or [])
+        page_token = str(data.get("nextPageToken") or "")
+        if not page_token:
+            break
+    return out
+
+
+def build_season_playlist_metadata(source: dict[str, Any]) -> dict[str, str]:
+    """Build Season-5-format YouTube playlist title & description from a pitch or BigQuery season row.
+
+    Format (matching `The Crossing (踏切) — Season 5`):
+      Title:       `<English Title> (<Kanji>) — Season <N>`
+      Description: `<One-sentence premise.> Season <N> of 終電 Last Train Stories: a <K>-episode Japanese short drama. Japanese with English subtitles. Made with AI.`
+    """
+    sid = str(source.get("season_id") or source.get("season_code") or "s6").strip().lower()
+    s_num = int(source.get("season_number") or re.sub(r"\D", "", sid) or 6)
+    s_meta = SEASON_SHOWCASE_META.get(sid, {})
+
+    raw_title = str(source.get("title") or "").strip() or f"Season {s_num}"
+    kanji = str(source.get("title_ja") or "").strip()
+    if not kanji:
+        tag_lbl = str(source.get("tag_label") or "").strip()
+        m_cjk = re.match(r"([\u3040-\u30ff\u3400-\u9fff]+)", tag_lbl)
+        if m_cjk and len(m_cjk.group(1)) <= 8:
+            kanji = m_cjk.group(1)
+    if not kanji:
+        kanji = KNOWN_SEASON_KANJI.get(sid, "")
+
+    explicit_title = str(source.get("playlist_title") or source.get("youtube_playlist_title") or "").strip()
+    if explicit_title:
+        pl_title = explicit_title[:150]
+    elif kanji:
+        pl_title = f"{raw_title} ({kanji}) — Season {s_num}"[:150]
+    else:
+        pl_title = f"{raw_title} — Season {s_num}"[:150]
+
+    explicit_desc = str(source.get("playlist_description") or source.get("youtube_playlist_description") or "").strip()
+    if explicit_desc:
+        return {"playlist_title": pl_title, "playlist_description": explicit_desc}
+
+    eps_list = source.get("episodes")
+    ep_count = int(source.get("episode_count") or (len(eps_list) if isinstance(eps_list, list) and eps_list else 10))
+    suffix = (
+        f"Season {s_num} of 終電 Last Train Stories: a {ep_count}-episode Japanese short drama. "
+        "Japanese with English subtitles. Made with AI."
+    )
+
+    premise = str(
+        source.get("playlist_premise")
+        or source.get("theme")
+        or s_meta.get("theme")
+        or source.get("arc_summary")
+        or source.get("introduction")
+        or ""
+    ).strip()
+    # Keep only the first crisp sentence if a multi-sentence summary was supplied
+    if premise:
+        first_sent = re.split(r"(?<=[.!?])\s+", premise, maxsplit=1)[0].strip()
+        if not first_sent.endswith((".", "!", "?")):
+            first_sent += "."
+        pl_desc = f"{first_sent} {suffix}"
+    else:
+        pl_desc = (
+            f"Two strangers keep crossing paths in quiet late-night moments. {suffix}"
+        )
+
+    return {"playlist_title": pl_title, "playlist_description": pl_desc}
+
+
+def ensure_season_youtube_playlist(
+    season_id: str,
+    *,
+    title: str = "",
+    description: str = "",
+    privacy_status: str = "public",
+    pitch: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Idempotently create or update a season playlist on https://www.youtube.com/@shuden.stories/playlists."""
+    sid = str(season_id or (pitch or {}).get("season_id") or "s6").strip().lower()
+    bq = _bq()
+    season_row: dict[str, Any] = {}
+    try:
+        s_rows = list(
+            bq.query(
+                f"SELECT * FROM {_table('seasons')} WHERE season_id = @sid LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("sid", "STRING", sid)]
+                ),
+            ).result()
+        )
+        if s_rows:
+            season_row = _serialize_row(s_rows[0])
+    except Exception:
+        season_row = {}
+
+    merged: dict[str, Any] = {**season_row, **(pitch or {}), "season_id": sid}
+    s_num = int(merged.get("season_number") or re.sub(r"\D", "", sid) or 6)
+    defaults = build_season_playlist_metadata(merged)
+    final_title = (title.strip() or defaults["playlist_title"])[:150]
+    final_desc = description.strip() or defaults["playlist_description"]
+    privacy = privacy_status if privacy_status in {"public", "unlisted", "private"} else "public"
+
+    oauth_cfg = load_youtube_oauth()
+    access_token = _refresh_youtube_access_token(oauth_cfg)
+
+    existing_id = str(season_row.get("youtube_playlist_id") or "").strip()
+    channel_playlists = _list_channel_playlists(access_token)
+    by_id = {str(p.get("id") or ""): p for p in channel_playlists}
+
+    if existing_id and existing_id not in by_id:
+        existing_id = ""
+
+    if not existing_id:
+        season_pat = re.compile(rf"(?:—|-|\|)\s*Season\s+{s_num}\b|\bSeason\s+{s_num}\b", re.IGNORECASE)
+        for p in channel_playlists:
+            pt = str((p.get("snippet") or {}).get("title") or "")
+            if season_pat.search(pt):
+                existing_id = str(p.get("id") or "")
+                break
+
+    if existing_id:
+        body = json.dumps(
+            {
+                "id": existing_id,
+                "snippet": {
+                    "title": final_title,
+                    "description": final_desc,
+                    "defaultLanguage": "en",
+                },
+                "status": {"privacyStatus": privacy},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://www.googleapis.com/youtube/v3/playlists?part=snippet,status",
+            data=body,
+            method="PUT",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+        )
+        action = "updated"
+    else:
+        body = json.dumps(
+            {
+                "snippet": {
+                    "title": final_title,
+                    "description": final_desc,
+                    "defaultLanguage": "en",
+                },
+                "status": {"privacyStatus": privacy},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://www.googleapis.com/youtube/v3/playlists?part=snippet,status",
+            data=body,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+        )
+        action = "created"
+
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            yt_pl = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"YouTube playlist {action} failed ({exc.code}): {detail}") from exc
+
+    playlist_id = str(yt_pl["id"])
+    playlist_url = f"https://www.youtube.com/playlist?list={playlist_id}"
+
+    try:
+        bq.query(
+            f"""
+            UPDATE {_table('seasons')}
+            SET
+              youtube_playlist_id = @pid,
+              youtube_playlist_url = @purl,
+              youtube_playlist_title = @ptitle,
+              youtube_playlist_description = @pdesc,
+              updated_at = CURRENT_TIMESTAMP()
+            WHERE season_id = @sid
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("pid", "STRING", playlist_id),
+                    bigquery.ScalarQueryParameter("purl", "STRING", playlist_url),
+                    bigquery.ScalarQueryParameter("ptitle", "STRING", final_title),
+                    bigquery.ScalarQueryParameter("pdesc", "STRING", final_desc),
+                    bigquery.ScalarQueryParameter("sid", "STRING", sid),
+                ]
+            ),
+        ).result()
+    except Exception:
+        pass
+
+    return {
+        "season_id": sid,
+        "action": action,
+        "youtube_playlist_id": playlist_id,
+        "youtube_playlist_url": playlist_url,
+        "title": final_title,
+        "description": final_desc,
+        "privacy_status": privacy,
+    }
+
+
+def add_video_to_season_playlist(
+    season_id: str,
+    video_id: str,
+    *,
+    access_token: str = "",
+) -> dict[str, Any]:
+    """Add an uploaded episode video to its season's YouTube playlist if one exists (idempotent)."""
+    sid = str(season_id or "").strip().lower()
+    vid = str(video_id or "").strip()
+    if not sid or not vid:
+        return {"status": "skipped", "reason": "missing_ids"}
+
+    if not access_token:
+        access_token = _refresh_youtube_access_token(load_youtube_oauth())
+
+    bq = _bq()
+    playlist_id = ""
+    s_num = int(re.sub(r"\D", "", sid) or 0)
+    try:
+        rows = list(
+            bq.query(
+                f"SELECT youtube_playlist_id, season_number FROM {_table('seasons')} WHERE season_id = @sid LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("sid", "STRING", sid)]
+                ),
+            ).result()
+        )
+        if rows:
+            playlist_id = str(rows[0]["youtube_playlist_id"] or "").strip()
+            if rows[0]["season_number"]:
+                s_num = int(rows[0]["season_number"])
+    except Exception:
+        pass
+
+    if not playlist_id and s_num > 0:
+        season_pat = re.compile(rf"(?:—|-|\|)\s*Season\s+{s_num}\b|\bSeason\s+{s_num}\b", re.IGNORECASE)
+        for p in _list_channel_playlists(access_token):
+            pt = str((p.get("snippet") or {}).get("title") or "")
+            if season_pat.search(pt):
+                playlist_id = str(p.get("id") or "")
+                break
+
+    if not playlist_id:
+        return {"status": "no_season_playlist"}
+
+    headers = {"Authorization": f"Bearer {access_token}"}
+    chk_url = (
+        "https://www.googleapis.com/youtube/v3/playlistItems?"
+        + urllib.parse.urlencode(
+            {"part": "id", "playlistId": playlist_id, "videoId": vid, "maxResults": "1"}
+        )
+    )
+    req_chk = urllib.request.Request(chk_url, headers=headers)
+    with urllib.request.urlopen(req_chk, timeout=15) as resp:
+        chk_data = json.loads(resp.read().decode("utf-8"))
+    if chk_data.get("items"):
+        return {
+            "status": "already_in_playlist",
+            "youtube_playlist_id": playlist_id,
+            "youtube_playlist_url": f"https://www.youtube.com/playlist?list={playlist_id}",
+        }
+
+    ins_body = json.dumps(
+        {
+            "snippet": {
+                "playlistId": playlist_id,
+                "resourceId": {
+                    "kind": "youtube#video",
+                    "videoId": vid,
+                },
+            }
+        }
+    ).encode("utf-8")
+    req_ins = urllib.request.Request(
+        "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet",
+        data=ins_body,
+        method="POST",
+        headers={**headers, "Content-Type": "application/json; charset=UTF-8"},
+    )
+    with urllib.request.urlopen(req_ins, timeout=20) as resp:
+        _ = resp.read()
+
+    return {
+        "status": "added",
+        "youtube_playlist_id": playlist_id,
+        "youtube_playlist_url": f"https://www.youtube.com/playlist?list={playlist_id}",
     }
 
 
@@ -1383,20 +1758,20 @@ def upload_episode_to_youtube(
     video_bytes, canonical_video_gcs = _resolve_video_bytes_and_gcs_uri(ep, override_video_uri=video_uri)
 
     active_cover_uri = cover_gcs_uri.strip() or str(ep.get("cover_gcs_uri") or "")
-    thumb_16x9_candidates = [
-        f"youtube/{sid}/{real_id}_thumb_16x9.jpg",
-        f"output/{stem}/{stem}_yt_thumb_16x9.jpg",
-    ]
     gcs = storage.Client(project=PROJECT_ID)
-    bucket = gcs.bucket(GCS_BUCKET)
-    existing_thumb_blob = next((bucket.blob(p) for p in thumb_16x9_candidates if bucket.blob(p).exists()), None)
+    cover_blob = None
+    parsed_cover = _parse_gs_uri(active_cover_uri) if active_cover_uri else None
+    if parsed_cover:
+        cand = gcs.bucket(parsed_cover[0]).blob(parsed_cover[1])
+        if cand.exists():
+            cover_blob = cand
 
-    if not active_cover_uri or existing_thumb_blob is None:
+    if cover_blob is None:
         art = generate_reel_cover_art(episode_id, fresh_still=False)
         active_cover_uri = art["cover_gcs_uri"]
-        parsed_th = _parse_gs_uri(art["thumb_16x9_gcs_uri"])
-        if parsed_th:
-            existing_thumb_blob = gcs.bucket(parsed_th[0]).blob(parsed_th[1])
+        parsed_cover = _parse_gs_uri(active_cover_uri)
+        if parsed_cover:
+            cover_blob = gcs.bucket(parsed_cover[0]).blob(parsed_cover[1])
 
     metadata_body = json.dumps(
         {
@@ -1457,15 +1832,26 @@ def upload_episode_to_youtube(
     youtube_url = f"https://www.youtube.com/shorts/{video_id}"
 
     thumbnail_status = "skipped"
-    if existing_thumb_blob is not None and existing_thumb_blob.exists():
-        thumb_bytes = existing_thumb_blob.download_as_bytes()
+    if cover_blob is not None and cover_blob.exists():
+        raw_cover_bytes = cover_blob.download_as_bytes()
+        # Use the 9:16 Reel Cover directly as the YouTube thumbnail (re-encoding to JPEG if >1.9MB or non-JPEG)
+        thumb_bytes = raw_cover_bytes
+        thumb_mime = "image/jpeg"
+        if not active_cover_uri.lower().endswith((".jpg", ".jpeg")) or len(thumb_bytes) > 1_900_000:
+            im = Image.open(io.BytesIO(raw_cover_bytes)).convert("RGB")
+            for q in (90, 82, 74):
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=q, optimize=True)
+                thumb_bytes = buf.getvalue()
+                if len(thumb_bytes) <= 1_900_000:
+                    break
         thumb_req = urllib.request.Request(
             f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={urllib.parse.quote(video_id)}",
             data=thumb_bytes,
             method="POST",
             headers={
                 "Authorization": f"Bearer {access_token}",
-                "Content-Type": "image/jpeg",
+                "Content-Type": thumb_mime,
                 "Content-Length": str(len(thumb_bytes)),
             },
         )
@@ -1507,6 +1893,12 @@ def upload_episode_to_youtube(
     except Exception:
         pass
 
+    playlist_info: dict[str, Any] = {"status": "skipped"}
+    try:
+        playlist_info = add_video_to_season_playlist(sid, video_id, access_token=access_token)
+    except Exception as exc:
+        playlist_info = {"status": f"warning: {str(exc)[:140]}"}
+
     return {
         "episode_id": real_id,
         "youtube_video_id": video_id,
@@ -1515,4 +1907,6 @@ def upload_episode_to_youtube(
         "privacy_status": privacy_status,
         "cover_gcs_uri": active_cover_uri,
         "thumbnail_status": thumbnail_status,
+        "playlist_status": playlist_info.get("status", "skipped"),
+        "youtube_playlist_url": playlist_info.get("youtube_playlist_url", ""),
     }

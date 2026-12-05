@@ -18,6 +18,7 @@ from google.cloud import bigquery, storage
 from google.genai import types
 
 from services import BQ_DATASET, GCS_BUCKET, PROJECT_ID, _bq, _sign_blob_url, _table
+from youtube_publisher import build_season_playlist_metadata, ensure_season_youtube_playlist
 
 TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
 REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
@@ -37,6 +38,41 @@ def _genai_client() -> genai.Client:
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
     return slug[:32] or "item"
+
+
+def _ensure_pitch_playlist_fields(pitch: dict[str, Any]) -> dict[str, Any]:
+    """Ensure `playlist_title` and `playlist_description` follow the @shuden.stories Season 5 format."""
+    if not isinstance(pitch, dict):
+        return pitch
+    sid = str(pitch.get("season_id") or "s6").strip().lower()
+    s_num = int(pitch.get("season_number") or re.sub(r"\D", "", sid) or 6)
+    title = str(pitch.get("title") or "").strip()
+    title_ja = str(pitch.get("title_ja") or "").strip()
+    expected_title = (
+        f"{title} ({title_ja}) — Season {s_num}"
+        if (title and title_ja)
+        else (f"{title} — Season {s_num}" if title else "")
+    )
+
+    defaults = build_season_playlist_metadata({**pitch, "playlist_title": "", "playlist_description": ""})
+    cur_title = str(pitch.get("playlist_title") or "").strip()
+    if not cur_title or (expected_title and title.lower() not in cur_title.lower()):
+        pitch["playlist_title"] = expected_title or defaults["playlist_title"]
+
+    cur_desc = str(pitch.get("playlist_description") or "").strip()
+    boilerplate_marker = f"Season {s_num} of 終電 Last Train Stories:"
+    if not cur_desc:
+        pitch["playlist_description"] = defaults["playlist_description"]
+    elif "終電 Last Train Stories" not in cur_desc:
+        first_sent = cur_desc.rstrip()
+        if not first_sent.endswith((".", "!", "?")):
+            first_sent += "."
+        ep_count = len(pitch.get("episodes") or []) or 10
+        pitch["playlist_description"] = (
+            f"{first_sent} {boilerplate_marker} a {ep_count}-episode Japanese short drama. "
+            "Japanese with English subtitles. Made with AI."
+        )
+    return pitch
 
 
 def _existing_seasons_summary() -> str:
@@ -83,7 +119,9 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
   "title": "English season title (e.g. The Night Ferry)",
   "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
   "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
-  "theme": "One crisp, evocative logline sentence in the style of 'Two strangers trapped side-by-side behind the same summer railway crossing barrier every afternoon.'",
+  "theme": "One crisp, complete present-tense sentence introducing where and how the two strangers/leads keep crossing paths (e.g. 'One summer, two strangers keep meeting at the same railway crossing in a seaside town.')",
+  "playlist_title": "YouTube playlist title in EXACT format '<title> (<title_ja>) — Season {season_number}' (e.g. 'The Crossing (踏切) — Season 5')",
+  "playlist_description": "YouTube playlist description in EXACT 2-sentence format: '<One natural sentence introducing the setting and the two leads crossing paths.> Season {season_number} of 終電 Last Train Stories: a {episode_count}-episode Japanese short drama. Japanese with English subtitles. Made with AI.'",
   "arc_summary": "2-3 warm narrative sentences introducing the setting, both leads by name, and their 10-episode emotional arc",
   "season_mood": "Exactly 3 concise dot-separated evocative phrases matching the card style (e.g. 'Neon-soaked Hong Kong rain · Wooden double-decker tram · 1990s indie jazz-pop')",
   "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
@@ -131,13 +169,13 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
             temperature=0.85,
         ),
     )
-    return json.loads(resp.text)
+    return _ensure_pitch_playlist_fields(json.loads(resp.text))
 
 
 def refine_season_pitch(draft: dict[str, Any], instruction: str) -> dict[str, Any]:
     """Refine an existing season pitch JSON based on showrunner feedback."""
     prompt = f"""You are the Head Showrunner for 終電 Last Train Stories.
-Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them.
+Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them. If `title`, `title_ja`, `season_number`, `theme`, or `episodes` change, also update `playlist_title` ('<title> (<title_ja>) — Season <N>') and `playlist_description` ('<One-sentence premise.> Season <N> of 終電 Last Train Stories: a <K>-episode Japanese short drama. Japanese with English subtitles. Made with AI.') to stay in sync.
 
 CREATOR FEEDBACK:
 {instruction}
@@ -156,7 +194,7 @@ Reply ONLY with the updated JSON."""
             temperature=0.6,
         ),
     )
-    return json.loads(resp.text)
+    return _ensure_pitch_playlist_fields(json.loads(resp.text))
 
 
 def generate_concept_image(
@@ -296,8 +334,17 @@ def generate_season_banner(pitch: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
-    """Persist a brainstormed season, its characters, and draft episodes into BigQuery."""
+def save_pitch_to_bigquery(
+    pitch: dict[str, Any],
+    *,
+    create_youtube_playlist: bool = True,
+    playlist_title: str = "",
+    playlist_description: str = "",
+    playlist_privacy: str = "public",
+    _skip_playlist: bool = False,
+) -> dict[str, Any]:
+    """Persist a brainstormed season, its characters, and draft episodes into BigQuery (and optionally @shuden.stories/playlists)."""
+    _ensure_pitch_playlist_fields(pitch)
     bq = _bq()
     season_id = str(pitch["season_id"]).strip().lower()
     season_number = int(pitch.get("season_number") or re.sub(r"\D", "", season_id) or 6)
@@ -305,6 +352,10 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
     backgrounds = pitch.get("backgrounds") or []
     episodes = pitch.get("episodes") or []
     leads = [str(c.get("name", "")).strip() for c in characters if c.get("name")]
+
+    pl_defaults = build_season_playlist_metadata(pitch)
+    eff_pl_title = (playlist_title.strip() or pl_defaults["playlist_title"])[:150]
+    eff_pl_desc = playlist_description.strip() or pl_defaults["playlist_description"]
 
     bg_by_id = {b.get("location_id"): b for b in backgrounds}
     cover_uri = pitch.get("banner_gcs_uri") or next((b.get("image_gcs_uri") for b in backgrounds if b.get("image_gcs_uri")), None)
@@ -335,10 +386,12 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
         theme = COALESCE(@theme, T.theme),
         introduction = COALESCE(@introduction, T.introduction),
         mood = COALESCE(@mood, T.mood),
+        youtube_playlist_title = @youtube_playlist_title,
+        youtube_playlist_description = @youtube_playlist_description,
         updated_at = CURRENT_TIMESTAMP()
     WHEN NOT MATCHED THEN
-      INSERT (season_id, season_number, pipeline_code, title, title_ja, tag_label, leads, episode_count, final_count, status, cover_gcs_uri, theme, introduction, mood, updated_at)
-      VALUES (@season_id, @season_number, @season_id, @title, @title_ja, @tag_label, @leads, @episode_count, 0, 'IDEATION', @cover_gcs_uri, @theme, @introduction, @mood, CURRENT_TIMESTAMP())
+      INSERT (season_id, season_number, pipeline_code, title, title_ja, tag_label, leads, episode_count, final_count, status, cover_gcs_uri, theme, introduction, mood, youtube_playlist_title, youtube_playlist_description, updated_at)
+      VALUES (@season_id, @season_number, @season_id, @title, @title_ja, @tag_label, @leads, @episode_count, 0, 'IDEATION', @cover_gcs_uri, @theme, @introduction, @mood, @youtube_playlist_title, @youtube_playlist_description, CURRENT_TIMESTAMP())
     """
     bq.query(
         season_sql,
@@ -355,6 +408,8 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
                 bigquery.ScalarQueryParameter("theme", "STRING", pitch.get("theme") or None),
                 bigquery.ScalarQueryParameter("introduction", "STRING", pitch.get("arc_summary") or None),
                 bigquery.ScalarQueryParameter("mood", "STRING", pitch.get("season_mood") or None),
+                bigquery.ScalarQueryParameter("youtube_playlist_title", "STRING", eff_pl_title),
+                bigquery.ScalarQueryParameter("youtube_playlist_description", "STRING", eff_pl_desc),
             ]
         ),
     ).result()
@@ -466,13 +521,30 @@ def save_pitch_to_bigquery(pitch: dict[str, Any]) -> dict[str, Any]:
         )
         _persist_episode_spec(ep_id, ep_spec)
 
-    return {
+    out: dict[str, Any] = {
         "season_id": season_id,
         "characters_saved": len(characters),
         "episodes_saved": len(saved_ep_ids),
         "episode_ids": saved_ep_ids,
         "specs_exported": len(saved_ep_ids),
+        "playlist_title": eff_pl_title,
+        "playlist_description": eff_pl_desc,
     }
+    if create_youtube_playlist and not _skip_playlist:
+        try:
+            pl_res = ensure_season_youtube_playlist(
+                season_id,
+                title=eff_pl_title,
+                description=eff_pl_desc,
+                privacy_status=playlist_privacy,
+                pitch=pitch,
+            )
+            out["youtube_playlist"] = pl_res
+            out["youtube_playlist_id"] = pl_res["youtube_playlist_id"]
+            out["youtube_playlist_url"] = pl_res["youtube_playlist_url"]
+        except Exception as exc:  # noqa: BLE001
+            out["youtube_playlist_error"] = str(exc)
+    return out
 
 
 def _build_production_episode_spec(
@@ -683,7 +755,9 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
   "title": "English season title (e.g. The Night Ferry)",
   "title_ja": "Short Japanese title (e.g. 夜行フェリー)",
   "tag_label": "Japanese + English corner tag (e.g. 夜行 THE NIGHT FERRY)",
-  "theme": "One crisp, evocative logline sentence in the style of 'Two strangers trapped side-by-side behind the same summer railway crossing barrier every afternoon.'",
+  "theme": "One crisp, complete present-tense sentence introducing where and how the two strangers/leads keep crossing paths (e.g. 'One summer, two strangers keep meeting at the same railway crossing in a seaside town.')",
+  "playlist_title": "YouTube playlist title in EXACT format '<title> (<title_ja>) — Season {season_number}' (e.g. 'The Crossing (踏切) — Season 5')",
+  "playlist_description": "YouTube playlist description in EXACT 2-sentence format: '<One natural sentence introducing the setting and the two leads crossing paths.> Season {season_number} of 終電 Last Train Stories: a {episode_count}-episode Japanese short drama. Japanese with English subtitles. Made with AI.'",
   "arc_summary": "2-3 warm narrative sentences introducing the setting, both leads by name, and their 10-episode emotional arc",
   "season_mood": "Exactly 3 concise dot-separated evocative phrases matching the card style (e.g. 'Neon-soaked Hong Kong rain · Wooden double-decker tram · 1990s indie jazz-pop')",
   "default_music": "Lyria instrumental score prompt (no real artist names, warm acoustic/ambient, BPM)",
@@ -790,7 +864,7 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
                 "elapsed_s": round(time.monotonic() - t0, 1),
             }
 
-    pitch = json.loads(joined)
+    pitch = _ensure_pitch_playlist_fields(json.loads(joined))
     yield step(
         "showrunner",
         "done",
@@ -864,7 +938,7 @@ def stream_refine_pitch(draft: dict[str, Any], instruction: str) -> Iterator[dic
     )
 
     prompt = f"""You are the Head Showrunner for 終電 Last Train Stories.
-Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them.
+Update the season pitch JSON below according to the creator's feedback. Preserve the exact JSON schema and keep unchanged fields intact unless the feedback asks to modify them. If `title`, `title_ja`, `season_number`, `theme`, or `episodes` change, also update `playlist_title` ('<title> (<title_ja>) — Season <N>') and `playlist_description` ('<One-sentence premise.> Season <N> of 終電 Last Train Stories: a <K>-episode Japanese short drama. Japanese with English subtitles. Made with AI.') to stay in sync.
 
 CREATOR FEEDBACK:
 {instruction}
@@ -916,7 +990,7 @@ Reply ONLY with the updated JSON."""
             "elapsed_s": round(time.monotonic() - t0, 1),
         }
 
-    pitch = json.loads(joined)
+    pitch = _ensure_pitch_playlist_fields(json.loads(joined))
     yield step(
         "showrunner",
         "done",
@@ -972,9 +1046,17 @@ def stream_concept_image(
     yield {"type": "result", **result, "elapsed_s": round(time.monotonic() - t0, 1)}
 
 
-def stream_save_pitch(pitch: dict[str, Any]) -> Iterator[dict[str, Any]]:
-    """Stream BigQuery Publisher persistence steps for a new season pitch."""
+def stream_save_pitch(
+    pitch: dict[str, Any],
+    *,
+    create_youtube_playlist: bool = True,
+    playlist_title: str = "",
+    playlist_description: str = "",
+    playlist_privacy: str = "public",
+) -> Iterator[dict[str, Any]]:
+    """Stream BigQuery Publisher + @shuden.stories YouTube Playlist creation steps for a locked season pitch."""
     t0 = time.monotonic()
+    _ensure_pitch_playlist_fields(pitch)
 
     def step(status: str, title: str, detail: str = "", tool: str = "") -> dict[str, Any]:
         return {
@@ -1030,11 +1112,54 @@ def stream_save_pitch(pitch: dict[str, Any]) -> Iterator[dict[str, Any]]:
         f"MERGE seasons (1) · characters ({n_chars}) · episodes ({n_eps} at SCRIPT_GATE)",
         tool=f"bq.merge({BQ_DATASET}.seasons/characters/episodes)",
     )
-    res = save_pitch_to_bigquery(pitch=pitch)
+    res = save_pitch_to_bigquery(
+        pitch=pitch,
+        create_youtube_playlist=False,
+        playlist_title=playlist_title,
+        playlist_description=playlist_description,
+        playlist_privacy=playlist_privacy,
+        _skip_playlist=True,
+    )
     yield step(
         "done",
         f"Published {res['season_id']} to BigQuery",
         f"{res['characters_saved']} characters & {res['episodes_saved']} episodes queued at SCRIPT_GATE",
         tool=f"bq.merge({BQ_DATASET})",
     )
+
+    if create_youtube_playlist:
+        eff_title = res["playlist_title"]
+        eff_desc = res["playlist_description"]
+        yield step(
+            "running",
+            f"Creating season playlist on @shuden.stories ({playlist_privacy})",
+            eff_title,
+            tool="youtube.playlists(@shuden.stories)",
+        )
+        try:
+            pl_res = ensure_season_youtube_playlist(
+                res["season_id"],
+                title=eff_title,
+                description=eff_desc,
+                privacy_status=playlist_privacy,
+                pitch=pitch,
+            )
+            res["youtube_playlist"] = pl_res
+            res["youtube_playlist_id"] = pl_res["youtube_playlist_id"]
+            res["youtube_playlist_url"] = pl_res["youtube_playlist_url"]
+            yield step(
+                "done",
+                f"YouTube playlist {pl_res['action']}: {pl_res['title']}",
+                pl_res["youtube_playlist_url"],
+                tool="youtube.playlists(@shuden.stories)",
+            )
+        except Exception as exc:  # noqa: BLE001
+            res["youtube_playlist_error"] = str(exc)
+            yield step(
+                "warn",
+                f"YouTube playlist skipped ({exc})",
+                "Season saved in BigQuery; connect @shuden.stories OAuth or retry playlist creation.",
+                tool="youtube.playlists(@shuden.stories)",
+            )
+
     yield {"type": "result", **res, "elapsed_s": round(time.monotonic() - t0, 1)}

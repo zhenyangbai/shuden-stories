@@ -186,3 +186,70 @@ def test_public_readonly_blocks_all_asset_endpoints(monkeypatch) -> None:
     assert client.get("/api/assets?season_id=s6").status_code == 401
     assert client.post("/api/assets/delete", json={"gcs_uris": ["gs://shuden-stories-media/ideation/s6/bg.png"]}).status_code == 401
     assert client.post("/api/assets/purge", json={"season_id": "s6", "target": "ideation_only", "confirm_text": "s6"}).status_code == 401
+
+
+def test_season_playlist_metadata_and_endpoints(monkeypatch) -> None:
+    import ideation as ideation_mod
+    import youtube_publisher as yp
+
+    meta = yp.build_season_playlist_metadata(
+        {
+            "season_id": "s6",
+            "season_number": 6,
+            "title": "The Tram",
+            "title_ja": "路面電車",
+            "theme": "Far from Tokyo, two Japanese expats keep crossing paths on Hong Kong's late-night double-decker trams and rain-soaked streets.",
+            "episode_count": 10,
+        }
+    )
+    assert meta["playlist_title"] == "The Tram (路面電車) — Season 6"
+    assert meta["playlist_description"] == (
+        "Far from Tokyo, two Japanese expats keep crossing paths on Hong Kong's late-night double-decker trams and rain-soaked streets. "
+        "Season 6 of 終電 Last Train Stories: a 10-episode Japanese short drama. Japanese with English subtitles. Made with AI."
+    )
+
+    # Ideation pitch normalization keeps playlist_title synced when title/title_ja changes
+    pitch = ideation_mod._ensure_pitch_playlist_fields(
+        {
+            "season_id": "s7",
+            "season_number": 7,
+            "title": "The Night Ferry",
+            "title_ja": "夜行フェリー",
+            "playlist_title": "Old Draft (旧題) — Season 7",
+            "theme": "Every Friday night, two passengers share instant noodles on an overnight ferry across the Seto Inland Sea",
+            "episodes": [{}] * 10,
+        }
+    )
+    assert pitch["playlist_title"] == "The Night Ferry (夜行フェリー) — Season 7"
+    assert "Season 7 of 終電 Last Train Stories: a 10-episode Japanese short drama." in pitch["playlist_description"]
+
+    # Admin-only guard in public mode
+    monkeypatch.setenv("PUBLIC_READ_ONLY", "true")
+    assert client.post("/api/seasons/s6/youtube-playlist", json={}).status_code == 401
+    monkeypatch.delenv("PUBLIC_READ_ONLY", raising=False)
+
+    # Save pitch forwards playlist parameters cleanly
+    with patch.object(
+        web_app,
+        "save_pitch_to_bigquery",
+        return_value={"season_id": "s7", "youtube_playlist_url": "https://www.youtube.com/playlist?list=PL123"},
+    ) as mock_save:
+        res = client.post(
+            "/api/ideation/save-to-bigquery",
+            json={
+                "pitch": {"season_id": "s7", "title": "The Night Ferry"},
+                "create_youtube_playlist": True,
+                "playlist_title": "The Night Ferry (夜行フェリー) — Season 7",
+                "playlist_description": "Test desc",
+                "playlist_privacy": "public",
+            },
+        )
+        assert res.status_code == 200
+        assert res.json()["youtube_playlist_url"] == "https://www.youtube.com/playlist?list=PL123"
+        mock_save.assert_called_once_with(
+            pitch={"season_id": "s7", "title": "The Night Ferry"},
+            create_youtube_playlist=True,
+            playlist_title="The Night Ferry (夜行フェリー) — Season 7",
+            playlist_description="Test desc",
+            playlist_privacy="public",
+        )

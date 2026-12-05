@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.seasons` (
   youtube_url STRING,
   youtube_title STRING,
   youtube_description STRING,
+  youtube_playlist_id STRING,
+  youtube_playlist_url STRING,
+  youtube_playlist_title STRING,
+  youtube_playlist_description STRING,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
 );

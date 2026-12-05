@@ -788,6 +788,9 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
                 "music_vibe": meta.get("music_vibe") or (season_eps[0].get("music_prompt") if season_eps else ""),
                 "accent": meta.get("accent") or "linear-gradient(135deg, #1e293b 0%, #3b0764 55%, #2563eb 100%)",
                 "cover_url": cover_url,
+                "youtube_playlist_id": s.get("youtube_playlist_id"),
+                "youtube_playlist_url": s.get("youtube_playlist_url"),
+                "youtube_playlist_title": s.get("youtube_playlist_title"),
                 "characters": merged_chars,
                 "episodes": season_eps,
             }
