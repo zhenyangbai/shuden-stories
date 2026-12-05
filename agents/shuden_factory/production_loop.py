@@ -245,7 +245,7 @@ class ProductionCancelled(Exception):
 
 
 class LocalPipelineBackend:
-    """Runs the unmodified local pipeline/ scripts directly on this machine."""
+    """Runs local `pipeline/` subprocesses on Mac while reading/writing specs & media via BigQuery + GCS."""
 
     def __init__(
         self,
@@ -258,8 +258,80 @@ class LocalPipelineBackend:
         self.cancel_event = cancel_event
         self._lock = threading.Lock()
         self._procs: set[subprocess.Popen[Any]] = set()
+        self._synced_stems: set[str] = set()
         venv_py = self.pipeline_dir / ".venv" / "bin" / "python"
         self.python = str(venv_py) if venv_py.exists() else sys.executable
+
+    def _gcs_bucket(self) -> Any:
+        from google.cloud import storage
+
+        return storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+
+    def _upload_file(self, local_path: pathlib.Path, blob_name: str, content_type: str | None = None) -> str:
+        blob = self._gcs_bucket().blob(blob_name)
+        blob.upload_from_filename(str(local_path), content_type=content_type)
+        return f"gs://{GCS_BUCKET}/{blob_name}"
+
+    def _upload_working_json(self, stem: str, working: pathlib.Path) -> str:
+        return self._upload_file(working, f"output/{stem}/episode_working.json", content_type="application/json")
+
+    def _sync_from_cloud(self, episode_json: str, working: pathlib.Path) -> None:
+        """Hydrate local working JSON and refs/ from GCS + BigQuery so Mac matches Cloud Run storage."""
+        stem = pathlib.Path(episode_json).stem
+        bucket = self._gcs_bucket()
+
+        # 1. Load spec from GCS working copy -> BigQuery -> local fallback
+        wblob = bucket.blob(f"output/{stem}/episode_working.json")
+        spec: dict[str, Any] | None = None
+        if wblob.exists():
+            try:
+                spec = json.loads(wblob.download_as_text(encoding="utf-8"))
+            except Exception:
+                spec = None
+
+        if spec is None:
+            try:
+                spec = CloudRunBackend().load_episode_spec(episode_json)
+            except Exception:
+                src = pathlib.Path(episode_json)
+                if not src.exists():
+                    src = self.pipeline_dir / episode_json
+                if src.exists():
+                    spec = json.loads(src.read_text(encoding="utf-8"))
+
+        if spec is None:
+            raise FileNotFoundError(f"Episode spec not found in GCS, BigQuery, or local disk: {episode_json}")
+
+        # Merge static fields (like ref_prompt/music_options/film) from local episode JSON if missing in BQ
+        local_src = self.pipeline_dir / "episodes" / f"{stem}.json"
+        if local_src.exists():
+            try:
+                local_defaults = json.loads(local_src.read_text(encoding="utf-8"))
+                for k in ("refs", "film", "voice", "captions", "ref_prompt", "music_options"):
+                    if not spec.get(k) and local_defaults.get(k) is not None:
+                        spec[k] = local_defaults[k]
+            except Exception:
+                pass
+
+        working.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        # 2. Sync refs/<refs_dir>/ from GCS (and delete stale local k*.png if deleted from GCS!)
+        refs_dir_name = str(spec.get("refs") or "").strip()
+        if refs_dir_name:
+            local_refs = self.pipeline_dir / refs_dir_name
+            local_refs.mkdir(parents=True, exist_ok=True)
+            gcs_names: set[str] = set()
+            for blob in bucket.list_blobs(prefix=f"refs/{refs_dir_name}/", delimiter="/"):
+                fname = pathlib.Path(blob.name).name
+                if not fname:
+                    continue
+                gcs_names.add(fname)
+                dest = local_refs / fname
+                if not dest.exists():
+                    blob.download_to_filename(str(dest))
+            for kfile in local_refs.glob("k*.png"):
+                if kfile.name not in gcs_names:
+                    kfile.unlink(missing_ok=True)
 
     def terminate_all(self) -> None:
         """Terminate all active child subprocesses spawned by this backend."""
@@ -285,13 +357,10 @@ class LocalPipelineBackend:
         stem = pathlib.Path(episode_json).stem
         out_dir = self.pipeline_dir / "output" / stem
         out_dir.mkdir(parents=True, exist_ok=True)
-        # Preserve exact <stem>.json filename because drama.py uses src.stem as the output folder name
         working = out_dir / f"{stem}.json"
-        if not working.exists():
-            src = pathlib.Path(episode_json)
-            if not src.exists():
-                src = self.pipeline_dir / episode_json
-            shutil.copy2(src, working)
+        if stem not in self._synced_stems or not working.exists():
+            self._sync_from_cloud(episode_json, working)
+            self._synced_stems.add(stem)
         return working
 
     def _run(self, cmd: list[str]) -> None:
@@ -338,13 +407,22 @@ class LocalPipelineBackend:
         return json.loads(self._working_path(episode_json).read_text(encoding="utf-8"))
 
     def prepare_keyframes(self, episode_json: str, force: bool = False) -> dict[str, Any]:
-        """Pre-generate k0..kN first/last keyframes with Nano Banana 2.1 and patch them into working JSON."""
+        """Pre-generate k0..kN first/last keyframes locally, upload to GCS refs/, and sync working JSON."""
         working = self._working_path(episode_json)
+        stem = pathlib.Path(episode_json).stem
         cmd = [self.python, "make_refs.py", "keyframes", str(working)]
         if force:
             cmd.append("--force")
         self._run(cmd)
-        return json.loads(working.read_text(encoding="utf-8"))
+        spec = json.loads(working.read_text(encoding="utf-8"))
+        refs_dir_name = str(spec.get("refs") or "").strip()
+        if refs_dir_name:
+            local_refs = self.pipeline_dir / refs_dir_name
+            if local_refs.exists():
+                for img in sorted(local_refs.glob("*.png")):
+                    self._upload_file(img, f"refs/{refs_dir_name}/{img.name}", content_type="image/png")
+        self._upload_working_json(stem, working)
+        return spec
 
     def render_takes(
         self,
@@ -365,14 +443,28 @@ class LocalPipelineBackend:
             m = re.search(r"_take(\d+)\.mp4$", p.name)
             return int(m.group(1)) if m else 0
         after = sorted(takes_dir.glob(f"shot{shot_number:02d}_take*.mp4"), key=_take_num)
-        new_takes = [str(p) for p in after if p.resolve() not in before]
-        return new_takes or [str(p) for p in after[-takes:]]
+        chosen = [p for p in after if p.resolve() not in before] or after[-takes:]
+        return [
+            self._upload_file(p, f"output/{stem}/takes/{p.name}", content_type="video/mp4")
+            for p in chosen
+        ]
 
     def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
         stem = pathlib.Path(episode_json).stem
         dest = self.pipeline_dir / "output" / stem / f"shot{shot_number:02d}.mp4"
-        shutil.copy2(pathlib.Path(winning_uri), dest)
-        return str(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if winning_uri.startswith("gs://"):
+            local_cand = self.pipeline_dir / "output" / stem / "takes" / pathlib.Path(winning_uri).name
+            if local_cand.exists():
+                shutil.copy2(local_cand, dest)
+            else:
+                bkt, bp = winning_uri[5:].split("/", 1)
+                from google.cloud import storage
+
+                storage.Client(project=PROJECT_ID).bucket(bkt).blob(bp).download_to_filename(str(dest))
+        else:
+            shutil.copy2(pathlib.Path(winning_uri), dest)
+        return self._upload_file(dest, f"output/{stem}/shot{shot_number:02d}.mp4", content_type="video/mp4")
 
     def patch_shot_prompt(
         self,
@@ -384,6 +476,7 @@ class LocalPipelineBackend:
         rules_applied: list[str] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
+            stem = pathlib.Path(episode_json).stem
             working = self._working_path(episode_json)
             ep = json.loads(working.read_text(encoding="utf-8"))
             shot = ep["shots"][shot_number - 1]
@@ -397,7 +490,8 @@ class LocalPipelineBackend:
             if rules_applied:
                 shot["rules_applied"] = list(rules_applied)
             working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
-            return {"status": "PATCHED", "working_path": str(working), "shot_number": shot_number}
+            gcs_uri = self._upload_working_json(stem, working)
+            return {"status": "PATCHED", "working_path": str(working), "episode_working_uri": gcs_uri, "shot_number": shot_number}
 
     def stitch_nomusic(self, episode_json: str) -> str:
         working = self._working_path(episode_json)
@@ -413,20 +507,27 @@ class LocalPipelineBackend:
             f"engine.stitch(clips, pathlib.Path({str(dest)!r}))"
         )
         self._run([self.python, "-c", code])
-        return str(dest)
+        return self._upload_file(dest, f"output/{stem}/{stem}_nomusic.mp4", content_type="video/mp4")
 
     def generate_music_options(self, episode_json: str) -> list[str]:
         working = self._working_path(episode_json)
         self._run([self.python, "make_refs.py", "musicopts", str(working)])
         stem = pathlib.Path(episode_json).stem
         opt_dir = self.pipeline_dir / "output" / stem / "music_options"
-        return [str(p) for p in sorted(opt_dir.glob("preview_*.mp4"))]
+        for mp3 in sorted(opt_dir.glob("opt_*.mp3")):
+            self._upload_file(mp3, f"output/{stem}/music_options/{mp3.name}", content_type="audio/mpeg")
+        return [
+            self._upload_file(p, f"output/{stem}/music_options/{p.name}", content_type="video/mp4")
+            for p in sorted(opt_dir.glob("preview_*.mp4"))
+        ]
 
     def patch_music_options(self, episode_json: str, music_options: dict[str, str]) -> dict[str, Any]:
+        stem = pathlib.Path(episode_json).stem
         working = self._working_path(episode_json)
         ep = json.loads(working.read_text(encoding="utf-8"))
         ep["music_options"] = dict(music_options)
         working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
+        self._upload_working_json(stem, working)
         return {"status": "PATCHED", "option_keys": list(music_options.keys())}
 
     def select_music(self, episode_json: str, option_key: str, music_volume: float | None = None) -> str:
@@ -440,7 +541,8 @@ class LocalPipelineBackend:
             ep = json.loads(working.read_text(encoding="utf-8"))
             ep["music_volume"] = float(music_volume)
             working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
-        return str(dest)
+            self._upload_working_json(stem, working)
+        return self._upload_file(dest, f"output/{stem}/{stem}_music.mp3", content_type="audio/mpeg")
 
     def assemble_and_hook(self, episode_json: str, viewer_runs: int = 3) -> str:
         working = self._working_path(episode_json)
@@ -448,11 +550,15 @@ class LocalPipelineBackend:
         self._run([self.python, "hook.py", str(working)])
         stem = pathlib.Path(episode_json).stem
         out_dir = self.pipeline_dir / "output" / stem
-        for suffix in ("_hook.mp4", "_captioned.mp4", "_final.mp4"):
+        srt = out_dir / f"{stem}.srt"
+        if srt.exists():
+            self._upload_file(srt, f"output/{stem}/{srt.name}", content_type="text/plain")
+        chosen_uri = ""
+        for suffix in ("_final.mp4", "_captioned.mp4", "_hook.mp4"):
             cand = out_dir / f"{stem}{suffix}"
             if cand.exists():
-                return str(cand)
-        return str(out_dir / f"{stem}_hook.mp4")
+                chosen_uri = self._upload_file(cand, f"output/{stem}/{cand.name}", content_type="video/mp4")
+        return chosen_uri or f"gs://{GCS_BUCKET}/output/{stem}/{stem}_hook.mp4"
 
 
 @dataclass
@@ -510,21 +616,19 @@ def _resolve_local_asset(rel_or_abs: str | None) -> str:
         return s if _gcs_blob_exists(s) else ""
     if s.startswith("http://") or s.startswith("https://"):
         return s
+    # Prefer canonical GCS URI on both Mac and Cloud Run so storage is 100% consistent
+    clean = s.lstrip("/")
+    cand = ""
+    if clean.startswith("refs_"):
+        cand = f"gs://{GCS_BUCKET}/refs/{clean}"
+    elif clean.startswith(("refs/", "portraits/", "output/")):
+        cand = f"gs://{GCS_BUCKET}/{clean}"
+    if cand:
+        return cand if _gcs_blob_exists(cand) else ""
     p = pathlib.Path(s)
     if not p.is_absolute():
         p = PIPELINE_DIR / p
-    if p.exists():
-        return str(p)
-    if os.environ.get("K_SERVICE"):
-        clean = s.lstrip("/")
-        cand = ""
-        if clean.startswith("refs_"):
-            cand = f"gs://{GCS_BUCKET}/refs/{clean}"
-        elif clean.startswith(("refs/", "portraits/", "output/")):
-            cand = f"gs://{GCS_BUCKET}/{clean}"
-        if cand and _gcs_blob_exists(cand):
-            return cand
-    return ""
+    return str(p) if p.exists() else ""
 
 
 def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
@@ -560,7 +664,7 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
         if p_path.exists():
             _add_ref(p_path.name, p_path, "portrait")
 
-    # Auto-match cast portraits in pipeline/portraits/final/*_front.png against ep_spec character/cast text
+    # Auto-match cast portraits in pipeline/portraits/final/*_front.png (local) or GCS portraits/final/
     cast_text = (str(ep_spec.get("character") or "") + " " + str(ep_spec.get("cast") or "")).upper()
     portraits_dir = PIPELINE_DIR / "portraits" / "final"
     if portraits_dir.exists() and cast_text.strip():
@@ -568,6 +672,23 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
             cname = pf.stem.replace("_front", "").upper()
             if cname and re.search(rf"\b{re.escape(cname)}\b", cast_text):
                 _add_ref(f"{cname.title()} (portrait)", pf, "portrait")
+    elif cast_text.strip():
+        try:
+            from google.cloud import storage as _gcs
+
+            sc = _gcs.Client()
+            for blob in sc.list_blobs(GCS_BUCKET, prefix="portraits/final/", delimiter="/"):
+                fname = pathlib.Path(blob.name).name
+                if not fname.endswith("_front.png"):
+                    continue
+                cname = fname[: -len("_front.png")].upper()
+                if cname and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+                    uri = f"gs://{GCS_BUCKET}/{blob.name}"
+                    if uri not in seen_uris:
+                        seen_uris.add(uri)
+                        ref_images.append({"name": f"{cname.title()} (portrait)", "uri": uri, "kind": "portrait"})
+        except Exception:
+            pass
 
     shots_preview: list[dict[str, Any]] = []
     for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):

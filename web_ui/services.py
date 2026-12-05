@@ -1209,32 +1209,55 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
                 pass
         shots.append(sh)
 
+    refs_prefix = str(ep_row.get("refs_gcs_prefix") or "")
+    refs_folder = refs_prefix.rstrip("/").split("/")[-1] if refs_prefix.rstrip("/") else ""
+    src_json_rel = str(ep_row.get("source_json") or f"episodes/{ep_id}.json")
+    src_stem = pathlib.Path(src_json_rel).stem
+
     ep_spec: dict[str, Any] = {
         "episode_id": ep_id,
         "season_id": ep_row.get("season_id") or "",
         "title": ep_row.get("full_title") or ep_row.get("title") or ep_id,
         "resolution": ep_row.get("resolution") or "1080p",
+        "voice": True,
+        "captions": True,
+        "refs": refs_folder,
         "music_volume": ep_row.get("music_volume") if ep_row.get("music_volume") is not None else 0.3,
         "music": ep_row.get("music_prompt") or "",
         "character": ep_row.get("character_text") or "",
         "style": ep_row.get("style_text") or "",
         "corner_tag": ep_row.get("corner_tag") or "",
-        "hook": {"text": ep_row.get("hook_text") or ""} if ep_row.get("hook_text") else "",
-        "refs_gcs_prefix": ep_row.get("refs_gcs_prefix") or "",
+        "hook": {"text": ep_row.get("hook_text") or "", "start": 0, "end": 3.6} if ep_row.get("hook_text") else "",
+        "refs_gcs_prefix": refs_prefix,
         "first_frame_gcs_uri": ep_row.get("first_frame_gcs_uri") or "",
-        "source_json": ep_row.get("source_json") or f"episodes/{ep_id}.json",
+        "source_json": src_json_rel,
         "shots": shots,
     }
+
+    # Overlay active GCS working copy (`output/<stem>/episode_working.json`) if present
+    is_working_copy = False
+    spec_path_label = f"bigquery:{PROJECT_ID}.{BQ_DATASET}.episodes/{ep_id}"
+    sc = storage.Client(project=PROJECT_ID)
+    try:
+        wblob = sc.bucket(GCS_BUCKET).blob(f"output/{src_stem}/episode_working.json")
+        if wblob.exists():
+            working_spec = json.loads(wblob.download_as_text(encoding="utf-8"))
+            if isinstance(working_spec, dict) and working_spec.get("shots"):
+                ep_spec.update(working_spec)
+                ep_spec["episode_id"] = ep_id
+                shots = ep_spec.get("shots") or shots
+                is_working_copy = True
+                spec_path_label = f"gs://{GCS_BUCKET}/output/{src_stem}/episode_working.json"
+    except Exception:
+        pass
 
     # List reference images and k0..kN keyframes from GCS if refs_gcs_prefix is set
     ref_images: list[dict[str, str]] = []
     gcs_kfs: dict[str, str] = {}
-    refs_prefix = str(ep_row.get("refs_gcs_prefix") or "")
     parsed_prefix = _parse_gs_uri(refs_prefix)
     if parsed_prefix:
         bkt_name, pfx = parsed_prefix
         try:
-            sc = storage.Client(project=PROJECT_ID)
             for blob in sc.list_blobs(bkt_name, prefix=pfx, delimiter="/"):
                 fname = pathlib.Path(blob.name).name
                 if not fname or not fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
@@ -1246,6 +1269,49 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
                     ref_images.append({"name": fname, "uri": gs_uri, "kind": "scene"})
         except Exception:
             pass
+
+    # Attach character studio portraits from BigQuery characters / GCS portraits/final/*_front.png
+    seen_ref_uris = {r["uri"] for r in ref_images}
+    season_id = str(ep_row.get("season_id") or "")
+    if season_id:
+        try:
+            char_sql = f"""
+                SELECT name, portrait_gcs_uri
+                FROM {_table('characters')}
+                WHERE @season_id IN UNNEST(season_codes)
+                  AND portrait_gcs_uri IS NOT NULL
+                ORDER BY name ASC
+            """
+            for crow in client.query(
+                char_sql,
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("season_id", "STRING", season_id)]
+                ),
+            ).result():
+                puri = str(crow.portrait_gcs_uri or "").strip()
+                cname = str(crow.name or "").strip()
+                if puri and puri not in seen_ref_uris:
+                    seen_ref_uris.add(puri)
+                    ref_images.append({"name": f"{cname} (portrait)", "uri": puri, "kind": "portrait"})
+        except Exception:
+            pass
+    if not any(r.get("kind") == "portrait" for r in ref_images):
+        cast_text = str(ep_spec.get("character") or "").upper()
+        if cast_text.strip():
+            try:
+                import re as _re
+                for blob in sc.list_blobs(GCS_BUCKET, prefix="portraits/final/", delimiter="/"):
+                    fname = pathlib.Path(blob.name).name
+                    if not fname.endswith("_front.png"):
+                        continue
+                    cname = fname[: -len("_front.png")].upper()
+                    if cname and _re.search(rf"\b{_re.escape(cname)}\b", cast_text):
+                        puri = f"gs://{GCS_BUCKET}/{blob.name}"
+                        if puri not in seen_ref_uris:
+                            seen_ref_uris.add(puri)
+                            ref_images.append({"name": f"{cname.title()} (portrait)", "uri": puri, "kind": "portrait"})
+            except Exception:
+                pass
 
     shots_preview: list[dict[str, Any]] = []
     for idx, sh in enumerate(shots, start=1):
@@ -1269,8 +1335,8 @@ def get_bq_episode_spec(episode_key: str) -> dict[str, Any] | None:
     return {
         "episode_id": ep_id,
         "title": ep_spec["title"],
-        "spec_path": f"bigquery:{PROJECT_ID}.{BQ_DATASET}.episodes/{ep_id}",
-        "is_working_copy": False,
+        "spec_path": spec_path_label,
+        "is_working_copy": is_working_copy,
         "spec_json": json.dumps(ep_spec, indent=2, ensure_ascii=False),
         "spec": ep_spec,
         "ref_images": ref_images,
@@ -1300,6 +1366,8 @@ def _categorize_blob(blob_path: str) -> str:
     low = blob_path.lower()
     if low.startswith("ideation/"):
         return "ideation"
+    if low.startswith("youtube/"):
+        return "youtube"
     if low.startswith("branding/"):
         return "branding"
     if low.startswith("portraits/"):
@@ -1613,7 +1681,7 @@ def list_scoped_assets(
         if ch.get("portrait_gcs_uri"):
             direct_uris.add(str(ch["portrait_gcs_uri"]))
     for ep in ep_rows:
-        for fld in ("first_frame_gcs_uri", "final_gcs_uri", "srt_gcs_uri"):
+        for fld in ("first_frame_gcs_uri", "final_gcs_uri", "srt_gcs_uri", "cover_gcs_uri"):
             if ep.get(fld):
                 direct_uris.add(str(ep[fld]))
     for ar in bq_asset_rows:
@@ -1735,11 +1803,13 @@ def list_scoped_assets(
         if sid:
             _queue_prefix(f"finals/{sid}/", assoc_ep_id=episode_id, predicate=_matches_ep)
             _queue_prefix(f"final/{sid}/", assoc_ep_id=episode_id, predicate=_matches_ep)
+            _queue_prefix(f"youtube/{sid}/", assoc_ep_id=episode_id, predicate=_matches_ep)
     else:
         sid = str(season_id or "").lower()
         season_ep_pat = re.compile(rf"(^|[/_\-]){re.escape(sid)}e\d{{2}}", re.IGNORECASE)
 
         _queue_prefix(f"ideation/{sid}/")
+        _queue_prefix(f"youtube/{sid}/")
         _queue_prefix(f"branding/{sid}/")
         _queue_prefix(f"refs/refs_{sid}")
         _queue_prefix(f"finals/{sid}/")

@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fontconfig \
       fonts-noto-cjk \
       fonts-liberation \
+      fonts-urw-base35 \
       fonts-dejavu-core \
       ca-certificates \
     && rm -rf /var/lib/apt/lists/* \

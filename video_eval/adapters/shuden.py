@@ -115,22 +115,19 @@ def _resolve_frame_uri(val: str | None) -> str | None:
         return s if _gcs_blob_exists(s) else None
     if s.startswith(("http://", "https://")):
         return s
+    bucket = os.environ.get("GCS_BUCKET", "shuden-stories-media")
+    clean = s.lstrip("/")
+    cand = None
+    if clean.startswith("refs_"):
+        cand = f"gs://{bucket}/refs/{clean}"
+    elif clean.startswith(("refs/", "portraits/", "output/")):
+        cand = f"gs://{bucket}/{clean}"
+    if cand:
+        return cand if _gcs_blob_exists(cand) else None
     p = pathlib.Path(s)
     if not p.is_absolute():
         p = PIPELINE_DIR / p
-    if p.exists():
-        return str(p)
-    if os.environ.get("K_SERVICE"):
-        bucket = os.environ.get("GCS_BUCKET", "shuden-stories-media")
-        clean = s.lstrip("/")
-        cand = None
-        if clean.startswith("refs_"):
-            cand = f"gs://{bucket}/refs/{clean}"
-        elif clean.startswith(("refs/", "portraits/", "output/")):
-            cand = f"gs://{bucket}/{clean}"
-        if cand and _gcs_blob_exists(cand):
-            return cand
-    return None
+    return str(p) if p.exists() else None
 
 
 def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tuple[dict[str, Any], str]:

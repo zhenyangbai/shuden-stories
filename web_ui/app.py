@@ -652,86 +652,18 @@ def api_production_live_stream() -> StreamingResponse:
 
 @app.get("/api/production/specs")
 def api_list_production_specs() -> dict:
-    """List available episode specs: BigQuery on Cloud Run, local pipeline/episodes/*.json on Mac."""
-    if os.environ.get("K_SERVICE"):
-        return {"specs": list_bq_episode_specs(), "source": "bigquery"}
-
-    ep_dir = pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "episodes"
-    specs = []
-    if ep_dir.exists():
-        for p in sorted(ep_dir.glob("*.json")):
-            if "_vo_" in p.stem or "_fill" in p.stem:
-                continue
-            try:
-                data = json.loads(p.read_text(encoding="utf-8"))
-                specs.append(
-                    {
-                        "episode_json": f"episodes/{p.name}",
-                        "episode_id": p.stem,
-                        "title": data.get("title") or p.stem,
-                        "shot_count": len(data.get("shots") or []),
-                        "hook_text": data.get("hook") or "",
-                        "source": "local",
-                    }
-                )
-            except Exception:  # noqa: BLE001
-                continue
-    if not specs:
-        return {"specs": list_bq_episode_specs(), "source": "bigquery"}
-    return {"specs": specs, "source": "local"}
+    """List available episode specs from BigQuery (consistent across Mac & Cloud Run)."""
+    return {"specs": list_bq_episode_specs(), "source": "bigquery"}
 
 
 @app.get("/api/production/spec-preview")
 def api_production_spec_preview(episode_json: str = Query(..., min_length=2, max_length=400)) -> dict:
-    """Return reference images, per-shot first/last frames + prompts, and formatted spec JSON."""
-    if os.environ.get("K_SERVICE"):
-        bq_preview = get_bq_episode_spec(episode_json)
-        if not bq_preview:
-            raise HTTPException(status_code=404, detail=f"Episode spec not found in BigQuery: {episode_json}")
-        bq_preview.pop("spec", None)
-        return bq_preview
-
-    import sys
-
-    here = pathlib.Path(__file__).resolve().parent
-    repo_root = here.parent
-    pipeline_root = (here / "pipeline" if (here / "pipeline").exists() else repo_root / "pipeline").resolve()
-    for p in (str(here), str(here / "agents"), str(repo_root), str(repo_root / "agents")):
-        if pathlib.Path(p).exists() and p not in sys.path:
-            sys.path.insert(0, p)
-
-    target = pathlib.Path(episode_json)
-    if not target.is_absolute():
-        target = pipeline_root / target
-    resolved = target.resolve()
-    try:
-        resolved.relative_to(pipeline_root)
-    except ValueError as exc:
-        raise HTTPException(status_code=403, detail="Spec must be inside pipeline/") from exc
-    if not resolved.exists():
-        bq_preview = get_bq_episode_spec(episode_json)
-        if bq_preview:
-            bq_preview.pop("spec", None)
-            return bq_preview
-        raise HTTPException(status_code=404, detail=f"Spec not found: {episode_json}")
-
-    # Prefer the working copy in pipeline/output/<stem>/<stem>.json if keyframes were already generated there
-    working = pipeline_root / "output" / resolved.stem / f"{resolved.stem}.json"
-    spec_path = working if working.exists() else resolved
-    ep_spec = json.loads(spec_path.read_text(encoding="utf-8"))
-
-    from shuden_factory.production_loop import collect_episode_visuals
-
-    visuals = collect_episode_visuals(ep_spec)
-    return {
-        "episode_id": resolved.stem,
-        "title": ep_spec.get("title") or resolved.stem,
-        "spec_path": str(spec_path.relative_to(pipeline_root)),
-        "is_working_copy": spec_path == working,
-        "spec_json": json.dumps(ep_spec, indent=2, ensure_ascii=False),
-        "source": "local",
-        **visuals,
-    }
+    """Return reference images, per-shot first/last frames + prompts, and formatted spec JSON from BigQuery & GCS."""
+    bq_preview = get_bq_episode_spec(episode_json)
+    if not bq_preview:
+        raise HTTPException(status_code=404, detail=f"Episode spec not found in BigQuery: {episode_json}")
+    bq_preview.pop("spec", None)
+    return bq_preview
 
 
 _active_production_lock = threading.Lock()

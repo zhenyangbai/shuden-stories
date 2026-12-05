@@ -9,6 +9,11 @@ CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.seasons` (
   arc_summary STRING,
   default_music STRING,
   status STRING NOT NULL,
+  cover_gcs_uri STRING,
+  youtube_video_id STRING,
+  youtube_url STRING,
+  youtube_title STRING,
+  youtube_description STRING,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
 );
@@ -40,6 +45,13 @@ CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.episodes` (
   music_pick STRING,
   music_volume FLOAT64,
   final_gcs_uri STRING,
+  cover_gcs_uri STRING,
+  cover_subtitle STRING,
+  youtube_video_id STRING,
+  youtube_url STRING,
+  youtube_title STRING,
+  youtube_description STRING,
+  youtube_published_at TIMESTAMP,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
 );

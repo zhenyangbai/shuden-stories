@@ -66,12 +66,24 @@ def upsert_episode_state(
     music_pick: str = "",
     music_volume: float | None = None,
 ) -> dict[str, Any]:
-    """Insert or update an episode's production state in BigQuery (aligned with live episodes schema)."""
+    """Insert or update an episode's production state in BigQuery without creating duplicate lasttrain_* rows."""
+    import re
+
     client = _client()
+    raw_id = episode_id.strip()
+    m = re.search(r"(?:^|_)(s(\d+)e(\d+))(?:_|$)", raw_id, flags=re.IGNORECASE)
+    canonical_id = m.group(1).lower() if m else raw_id
+    inferred_season = season_code or (f"s{m.group(2)}" if m else "")
+    inferred_season_num = int(m.group(2)) if m else (int(re.sub(r"\D", "", inferred_season)) if re.sub(r"\D", "", inferred_season) else None)
+    inferred_ep_num = int(m.group(3)) if m else ep_number
+    src_json_guess = f"episodes/{raw_id}.json" if raw_id.startswith("lasttrain_") else ""
+
     sql = f"""
     MERGE {_table('episodes')} T
-    USING (SELECT @episode_id AS episode_id) S
+    USING (SELECT @canonical_id AS episode_id, @raw_id AS raw_id, @src_json AS src_json) S
     ON T.episode_id = S.episode_id
+       OR T.episode_id = S.raw_id
+       OR (S.src_json != '' AND T.source_json = S.src_json)
     WHEN MATCHED THEN
       UPDATE SET
         title = IF(@title != '', @title, T.title),
@@ -83,14 +95,17 @@ def upsert_episode_state(
         music_volume = IF(@music_volume IS NOT NULL, @music_volume, T.music_volume),
         updated_at = CURRENT_TIMESTAMP()
     WHEN NOT MATCHED THEN
-      INSERT (episode_id, season_id, episode_number, slug, title, style_text, hook_text, status, final_gcs_uri, music_prompt, music_volume)
-      VALUES (@episode_id, @season_code, @ep_number, @slug, @title, @synopsis, @hook_text, @state, @final_gcs_uri, @music_pick, @music_volume)
+      INSERT (episode_id, season_id, season_number, episode_number, slug, title, style_text, hook_text, source_json, status, final_gcs_uri, music_prompt, music_volume, updated_at)
+      VALUES (@canonical_id, @season_code, @season_number, @ep_number, @slug, @title, @synopsis, @hook_text, NULLIF(@src_json, ''), @state, @final_gcs_uri, @music_pick, @music_volume, CURRENT_TIMESTAMP())
     """
     cfg = bigquery.QueryJobConfig(
         query_parameters=[
-            bigquery.ScalarQueryParameter("episode_id", "STRING", episode_id),
-            bigquery.ScalarQueryParameter("season_code", "STRING", season_code),
-            bigquery.ScalarQueryParameter("ep_number", "INT64", ep_number),
+            bigquery.ScalarQueryParameter("canonical_id", "STRING", canonical_id),
+            bigquery.ScalarQueryParameter("raw_id", "STRING", raw_id),
+            bigquery.ScalarQueryParameter("src_json", "STRING", src_json_guess),
+            bigquery.ScalarQueryParameter("season_code", "STRING", inferred_season),
+            bigquery.ScalarQueryParameter("season_number", "INT64", inferred_season_num),
+            bigquery.ScalarQueryParameter("ep_number", "INT64", inferred_ep_num),
             bigquery.ScalarQueryParameter("slug", "STRING", slug),
             bigquery.ScalarQueryParameter("title", "STRING", title),
             bigquery.ScalarQueryParameter("synopsis", "STRING", synopsis),
@@ -102,7 +117,7 @@ def upsert_episode_state(
         ]
     )
     client.query(sql, job_config=cfg).result()
-    return {"episode_id": episode_id, "state": state, "final_gcs_uri": final_gcs_uri}
+    return {"episode_id": canonical_id, "state": state, "final_gcs_uri": final_gcs_uri}
 
 
 def log_qa_run(
