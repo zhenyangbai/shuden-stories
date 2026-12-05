@@ -876,8 +876,15 @@ def _stream_episode_production_inner(
             raise holder["error"]
         return holder.get("value")
 
+    # Guard against cross-episode spec mismatch (e.g. episode_id='s6e02' accidentally paired with s6e01's spec)
+    if episode_id:
+        m_id = re.search(r"(s\d+e\d+)", episode_id.lower())
+        m_json = re.search(r"(s\d+e\d+)", episode_json.lower())
+        if m_id and m_json and m_id.group(1) != m_json.group(1):
+            episode_json = f"bigquery:{m_id.group(1)}"
+
     ep_spec = be.load_episode_spec(episode_json)
-    stem = pathlib.Path(episode_json).stem
+    stem = pathlib.Path(episode_json.split(":", 1)[-1]).stem
     ep_id = episode_id or stem
     ep_title = title or str(ep_spec.get("title") or stem)
     total_shots = len(ep_spec.get("shots", [])) or 4
@@ -893,6 +900,9 @@ def _stream_episode_production_inner(
         "running",
         f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'}).",
         agent="Orchestrator",
+        episode_id=ep_id,
+        episode_json=episode_json,
+        title=ep_title,
         ref_images=ref_images,
         refs_dir=refs_dir_name,
         hook_text=visuals["hook_text"],
@@ -1554,6 +1564,7 @@ def _stream_episode_production_inner(
         "type": "result",
         "status": "FINAL_GATE",
         "episode_id": ep_id,
+        "episode_json": episode_json,
         "title": ep_title,
         "final_uri": final_uri,
         "shots": shot_summaries,
