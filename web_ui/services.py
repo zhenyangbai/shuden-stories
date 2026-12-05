@@ -690,12 +690,15 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
     eps_by_season: dict[str, list[dict[str, Any]]] = {}
     for ep in ep_rows:
         sid = str(ep.get("season_id") or "")
+        raw_state = str(ep.get("state") or "DRAFT").strip()
+        is_approved = raw_state.lower() in {"final", "locked", "shipped"}
         refs_pfx = str(ep.get("refs_gcs_prefix") or "").strip().rstrip("/")
         thumb_uri = (
             ep.get("first_frame_gcs_uri")
             or (f"{refs_pfx}/opening.png" if refs_pfx.startswith("gs://") else None)
             or ep.get("cover_gcs_uri")
         )
+        approved_video_uri = ep.get("final_gcs_uri") if is_approved else None
         ep_item = {
             "episode_id": ep["episode_id"],
             "season_id": sid,
@@ -704,16 +707,17 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
             "title": ep.get("title") or ep["episode_id"],
             "hook_text": ep.get("hook_text") or "",
             "description": _clean_episode_description(ep.get("style_text"), ep.get("hook_text")),
-            "state": ep.get("state") or "DRAFT",
-            "duration_s": ep.get("duration_s"),
-            "final_gcs_uri": ep.get("final_gcs_uri"),
-            "video_url": _sign_gs_uri(ep.get("final_gcs_uri"), gcs_client=gcs),
+            "state": raw_state,
+            "is_approved": is_approved,
+            "duration_s": ep.get("duration_s") if is_approved else None,
+            "final_gcs_uri": approved_video_uri,
+            "video_url": _sign_gs_uri(approved_video_uri, gcs_client=gcs) if approved_video_uri else None,
             "thumbnail_url": _sign_gs_uri(thumb_uri, gcs_client=gcs),
-            "hook_avg": ep.get("hook_avg"),
-            "overall_avg": ep.get("overall_avg"),
-            "latest_eval_run_id": ep.get("latest_eval_run_id"),
-            "latest_eval_verdict": ep.get("latest_eval_verdict"),
-            "latest_eval_score": ep.get("latest_eval_score"),
+            "hook_avg": ep.get("hook_avg") if is_approved else None,
+            "overall_avg": ep.get("overall_avg") if is_approved else None,
+            "latest_eval_run_id": ep.get("latest_eval_run_id") if is_approved else None,
+            "latest_eval_verdict": ep.get("latest_eval_verdict") if is_approved else None,
+            "latest_eval_score": ep.get("latest_eval_score") if is_approved else None,
         }
         eps_by_season.setdefault(sid, []).append(ep_item)
 
@@ -791,7 +795,7 @@ def list_seasons_showcase() -> list[dict[str, Any]]:
                 "status": s.get("status") or "complete",
                 "leads": s.get("leads") or [c["name"] for c in merged_chars],
                 "episode_count": s.get("episode_count") or len(season_eps),
-                "final_count": sum(1 for e in season_eps if e.get("final_gcs_uri")),
+                "final_count": sum(1 for e in season_eps if e.get("is_approved")),
                 "theme": meta.get("theme") or s.get("theme") or fallback_intro,
                 "introduction": meta.get("introduction") or s.get("introduction") or fallback_intro,
                 "mood": meta.get("mood") or s.get("mood") or "Photorealistic 9:16 Japanese live-action micro-drama",

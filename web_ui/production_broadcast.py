@@ -9,6 +9,7 @@ import datetime
 import json
 import pathlib
 import queue
+import re
 import threading
 import uuid
 from typing import Any, Iterator
@@ -24,18 +25,21 @@ class ProductionBroadcastHub:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._active_run: dict[str, Any] | None = None
+        self._active_workers: int = 0
         self._prior_result: dict[str, Any] | None = None
         self._last_completed: dict[str, Any] | None = None
         self._subscribers: set[queue.Queue[dict[str, Any] | None]] = set()
 
     def _find_latest_run_for_episode(self, episode_id: str, episode_json: str) -> dict[str, Any] | None:
         """Find the most recent archived run matching this episode (in-memory or GCS)."""
+        want_key = self._canonical_episode_key({"episode_id": episode_id, "episode_json": episode_json})
         target_ids = {x for x in (episode_id, pathlib.Path(episode_json).stem) if x}
         with self._lock:
             lc = dict(self._last_completed) if self._last_completed else None
         if lc:
+            lc_key = self._canonical_episode_key(lc)
             lc_ids = {lc.get("episode_id"), pathlib.Path(str(lc.get("episode_json") or "")).stem}
-            if target_ids & lc_ids:
+            if (want_key and lc_key == want_key) or (target_ids & lc_ids):
                 return lc
         try:
             client = storage.Client(project=PROJECT_ID)
@@ -53,8 +57,9 @@ class ProductionBroadcastHub:
                     d = json.loads(b.download_as_text(encoding="utf-8"))
                 except Exception:  # noqa: BLE001
                     continue
+                d_key = self._canonical_episode_key(d)
                 d_ids = {d.get("episode_id"), pathlib.Path(str(d.get("episode_json") or "")).stem}
-                if target_ids & d_ids:
+                if (want_key and d_key == want_key) or (target_ids & d_ids):
                     return d
         except Exception:  # noqa: BLE001
             pass
@@ -71,6 +76,39 @@ class ProductionBroadcastHub:
         action_label: str = "",
         human_note: str = "",
     ) -> str:
+        want_key = self._canonical_episode_key({"episode_id": episode_id, "episode_json": episode_json, "title": title})
+        director_ev: dict[str, Any] | None = None
+        if action_label:
+            detail = f"{action_label}: {human_note}" if human_note else action_label
+            director_ev = {
+                "type": "production_event",
+                "stage": "final_gate",
+                "status": "running",
+                "agent": "Human Director",
+                "detail": detail,
+                "elapsed_s": 0.0,
+            }
+
+        # 1. Join an already-active run on the same episode (e.g. parallel Redo Shot 1 + Redo Shot 4)
+        if append_to_existing:
+            joined_run_id = ""
+            subs_to_notify: list[queue.Queue[dict[str, Any] | None]] = []
+            with self._lock:
+                if self._active_run is not None and want_key and self._canonical_episode_key(self._active_run) == want_key:
+                    self._active_workers += 1
+                    if director_ev:
+                        self._active_run["events"].append(director_ev)
+                        subs_to_notify = list(self._subscribers)
+                    joined_run_id = str(self._active_run["run_id"])
+            if joined_run_id:
+                if director_ev:
+                    for q in subs_to_notify:
+                        try:
+                            q.put_nowait(director_ev)
+                        except queue.Full:
+                            pass
+                return joined_run_id
+
         existing = (
             self._find_latest_run_for_episode(episode_id, episode_json)
             if append_to_existing
@@ -80,34 +118,42 @@ class ProductionBroadcastHub:
             run_id = str(existing["run_id"])
             prior_events = [e for e in (existing.get("events") or []) if e.get("type") != "result"]
             prior_result = existing.get("result")
-            if action_label:
-                detail = f"{action_label}: {human_note}" if human_note else action_label
-                prior_events.append(
-                    {
-                        "type": "production_event",
-                        "stage": "final_gate",
-                        "status": "running",
-                        "agent": "Human Director",
-                        "detail": detail,
-                        "elapsed_s": 0.0,
-                    }
-                )
+            if director_ev:
+                prior_events.append(director_ev)
+            subs_to_notify = []
             with self._lock:
-                self._prior_result = dict(prior_result) if isinstance(prior_result, dict) else None
-                self._active_run = {
-                    **existing,
-                    "episode_id": existing.get("episode_id") or episode_id,
-                    "episode_json": existing.get("episode_json") or episode_json,
-                    "title": existing.get("title") or title or episode_id,
-                    "mode": mode,
-                    "status": "RUNNING",
-                    "events": prior_events,
-                }
+                # Re-check in case a sibling parallel redo just created _active_run while we read GCS
+                if self._active_run is not None and want_key and self._canonical_episode_key(self._active_run) == want_key:
+                    self._active_workers += 1
+                    if director_ev:
+                        self._active_run["events"].append(director_ev)
+                        subs_to_notify = list(self._subscribers)
+                    run_id = str(self._active_run["run_id"])
+                else:
+                    self._prior_result = dict(prior_result) if isinstance(prior_result, dict) else None
+                    self._active_workers = 1
+                    self._active_run = {
+                        **existing,
+                        "episode_id": existing.get("episode_id") or episode_id,
+                        "episode_json": existing.get("episode_json") or episode_json,
+                        "title": existing.get("title") or title or episode_id,
+                        "mode": mode,
+                        "status": "RUNNING",
+                        "events": prior_events,
+                    }
+            if subs_to_notify and director_ev:
+                for q in subs_to_notify:
+                    try:
+                        q.put_nowait(director_ev)
+                    except queue.Full:
+                        pass
             return run_id
 
         run_id = f"prod_{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
+        initial_events = [director_ev] if (append_to_existing and director_ev) else []
         with self._lock:
             self._prior_result = None
+            self._active_workers = 1
             self._active_run = {
                 "run_id": run_id,
                 "episode_id": episode_id,
@@ -116,13 +162,13 @@ class ProductionBroadcastHub:
                 "mode": mode,
                 "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "status": "RUNNING",
-                "events": [],
+                "events": initial_events,
             }
         return run_id
 
-    def _merge_incremental_result(self, event: dict[str, Any]) -> dict[str, Any]:
+    def _merge_incremental_result(self, event: dict[str, Any], base_prior: dict[str, Any] | None = None) -> dict[str, Any]:
         """When appending a Redo Shot / Redo Music run, preserve unchanged shots & music from the prior result."""
-        prior = self._prior_result
+        prior = base_prior or self._prior_result
         if not prior or event.get("type") != "result":
             return event
         merged = dict(event)
@@ -145,12 +191,23 @@ class ProductionBroadcastHub:
 
     def publish(self, event: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            if event.get("type") == "result" and self._prior_result:
-                event = self._merge_incremental_result(event)
+            active_res = (self._active_run.get("result") if self._active_run else None)
+            base_prior = active_res if isinstance(active_res, dict) else self._prior_result
+
+            # If a parallel shot redo promoted its take early while waiting for sibling redos, merge its shot summary now
+            if event.get("type") == "redo_shot_done" and base_prior:
+                updated_prior = self._merge_incremental_result({**base_prior, "type": "result", "shots": event.get("shots") or []}, base_prior)
+                self._prior_result = updated_prior
+                if self._active_run is not None:
+                    self._active_run["result"] = updated_prior
+
+            if event.get("type") == "result" and base_prior:
+                event = self._merge_incremental_result(event, base_prior)
+                self._prior_result = event
             if self._active_run is not None:
                 # Keep full production_event & result records, cap noisy raw log lines
-                if event.get("type") != "heartbeat":
-                    if event.get("type") != "production_log" or len(self._active_run["events"]) < 400:
+                if event.get("type") not in ("heartbeat", "redo_shot_done"):
+                    if event.get("type") != "production_log" or len(self._active_run["events"]) < 500:
                         self._active_run["events"].append(event)
                 if event.get("type") == "result":
                     self._active_run["status"] = str(event.get("status") or "DONE")
@@ -165,15 +222,21 @@ class ProductionBroadcastHub:
 
     def finish_run(self, status: str = "DONE") -> None:
         run_copy: dict[str, Any] | None = None
+        subs: list[queue.Queue[dict[str, Any] | None]] = []
         with self._lock:
             if self._active_run is not None:
-                self._active_run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                if self._active_run.get("status") == "RUNNING":
-                    self._active_run["status"] = status
-                run_copy = dict(self._active_run)
-                self._last_completed = run_copy
-                self._active_run = None
-            subs = list(self._subscribers)
+                self._active_workers = max(0, self._active_workers - 1)
+                if self._active_workers > 0:
+                    # Another parallel shot redo is still running on this episode — persist snapshot, keep stream open
+                    run_copy = {**self._active_run, "events": list(self._active_run.get("events") or [])}
+                else:
+                    self._active_run["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    if self._active_run.get("status") == "RUNNING":
+                        self._active_run["status"] = status
+                    run_copy = {**self._active_run, "events": list(self._active_run.get("events") or [])}
+                    self._last_completed = run_copy
+                    self._active_run = None
+                    subs = list(self._subscribers)
         for q in subs:
             try:
                 q.put_nowait(None)
@@ -182,17 +245,55 @@ class ProductionBroadcastHub:
         if run_copy:
             self._persist_to_gcs(run_copy)
 
+    @staticmethod
+    def _canonical_episode_key(run_data: dict[str, Any]) -> str:
+        """Normalize episode identifiers (e.g. 's6e01' and 'lasttrain_s6e01_dingding' -> 's6e01')."""
+        for raw in (run_data.get("episode_id"), run_data.get("episode_json"), run_data.get("title")):
+            s = str(raw or "").strip().lower()
+            if not s:
+                continue
+            m = re.search(r"(s\d+[a-z]?e\d+)", s)
+            if m:
+                return m.group(1)
+        ep_id = str(run_data.get("episode_id") or "").strip().lower()
+        if ep_id:
+            return ep_id
+        ep_json = str(run_data.get("episode_json") or "").strip()
+        return pathlib.Path(ep_json.split(":", 1)[-1]).stem.lower() if ep_json else ""
+
     def _persist_to_gcs(self, run_data: dict[str, Any]) -> None:
+        failed_statuses = {"ERROR", "CANCELLED", "CANCELED", "FAILED"}
         try:
             client = storage.Client(project=PROJECT_ID)
             bucket = client.bucket(GCS_BUCKET)
             payload = json.dumps(run_data, ensure_ascii=False)
-            bucket.blob(f"production_runs/{run_data['run_id']}.json").upload_from_string(
+            run_id = str(run_data["run_id"])
+            bucket.blob(f"production_runs/{run_id}.json").upload_from_string(
                 payload, content_type="application/json"
             )
             bucket.blob("production_runs/latest.json").upload_from_string(
                 payload, content_type="application/json"
             )
+
+            # Supersede older completed runs for the same episode so only the latest completed run remains
+            cur_status = str(run_data.get("status") or "DONE").upper()
+            ep_key = self._canonical_episode_key(run_data)
+            if ep_key and cur_status not in failed_statuses:
+                for blob in bucket.list_blobs(prefix="production_runs/prod_"):
+                    if not blob.name.endswith(".json") or blob.name == f"production_runs/{run_id}.json":
+                        continue
+                    try:
+                        other = json.loads(blob.download_as_text(encoding="utf-8"))
+                    except Exception:  # noqa: BLE001
+                        continue
+                    other_status = str(other.get("status") or "DONE").upper()
+                    if other_status in failed_statuses:
+                        continue
+                    if self._canonical_episode_key(other) == ep_key:
+                        try:
+                            blob.delete()
+                        except Exception:  # noqa: BLE001
+                            pass
         except Exception:  # noqa: BLE001
             pass
 
@@ -233,6 +334,8 @@ class ProductionBroadcastHub:
         )
         latest = self.get_latest_completed_run()
         recent: list[dict[str, Any]] = []
+        failed_statuses = {"ERROR", "CANCELLED", "CANCELED", "FAILED"}
+        seen_completed_episodes: set[str] = set()
         try:
             client = storage.Client(project=PROJECT_ID)
             blobs = sorted(
@@ -243,10 +346,16 @@ class ProductionBroadcastHub:
                 ),
                 key=lambda b: b.name,
                 reverse=True,
-            )[:limit]
+            )[: max(limit * 3, 25)]
             for b in blobs:
                 try:
                     d = json.loads(b.download_as_text(encoding="utf-8"))
+                    st = str(d.get("status") or "DONE").upper()
+                    ep_key = self._canonical_episode_key(d)
+                    if ep_key and st not in failed_statuses:
+                        if ep_key in seen_completed_episodes:
+                            continue
+                        seen_completed_episodes.add(ep_key)
                     recent.append(
                         {
                             "run_id": d.get("run_id"),
@@ -257,6 +366,8 @@ class ProductionBroadcastHub:
                             "event_count": len(d.get("events") or []),
                         }
                     )
+                    if len(recent) >= limit:
+                        break
                 except Exception:  # noqa: BLE001
                     continue
         except Exception:  # noqa: BLE001

@@ -253,3 +253,142 @@ def test_season_playlist_metadata_and_endpoints(monkeypatch) -> None:
             playlist_description="Test desc",
             playlist_privacy="public",
         )
+
+
+def test_production_broadcast_deduplicates_completed_runs_per_episode() -> None:
+    from production_broadcast import ProductionBroadcastHub
+
+    assert ProductionBroadcastHub._canonical_episode_key({"episode_id": "lasttrain_s6e01_dingding"}) == "s6e01"
+    assert ProductionBroadcastHub._canonical_episode_key({"episode_json": "bigquery:s6e01"}) == "s6e01"
+
+    class _FakeBlob:
+        def __init__(self, name: str, payload: dict) -> None:
+            self.name = name
+            self._payload = payload
+            self.deleted = False
+
+        def download_as_text(self, encoding: str = "utf-8") -> str:
+            import json
+            return json.dumps(self._payload)
+
+        def upload_from_string(self, data: str, content_type: str = "") -> None:
+            import json
+            self._payload = json.loads(data)
+
+        def delete(self) -> None:
+            self.deleted = True
+
+    old_ep1 = _FakeBlob(
+        "production_runs/prod_20261204_155109_d9038b.json",
+        {"run_id": "prod_20261204_155109_d9038b", "episode_id": "s6e01", "status": "FINAL_GATE", "events": [{}] * 51},
+    )
+    new_ep1 = _FakeBlob(
+        "production_runs/prod_20261205_022837_426603.json",
+        {"run_id": "prod_20261205_022837_426603", "episode_id": "lasttrain_s6e01_dingding", "status": "FINAL_GATE", "events": [{}] * 68},
+    )
+    failed_ep1 = _FakeBlob(
+        "production_runs/prod_20261205_010000_aaaaaa.json",
+        {"run_id": "prod_20261205_010000_aaaaaa", "episode_id": "s6e01", "status": "CANCELLED", "events": [{}] * 5},
+    )
+
+    class _FakeBucket:
+        def list_blobs(self, prefix: str = ""):
+            return [new_ep1, failed_ep1, old_ep1]
+
+        def blob(self, path: str):
+            return new_ep1 if "426603" in path else _FakeBlob(path, {})
+
+    class _FakeStorageClient:
+        def __init__(self, *a, **kw) -> None:
+            pass
+
+        def bucket(self, name: str):
+            return _FakeBucket()
+
+    hub = ProductionBroadcastHub()
+    with patch("production_broadcast.storage.Client", _FakeStorageClient):
+        listed = hub.list_recent_runs()
+        run_ids = [r["run_id"] for r in listed["recent_runs"]]
+        # Keeps newest completed s6e01 (68 events) + cancelled run (for Purge Failed), drops older 51-event s6e01
+        assert run_ids == ["prod_20261205_022837_426603", "prod_20261205_010000_aaaaaa"]
+
+        hub._persist_to_gcs(new_ep1._payload)
+        assert old_ep1.deleted is True
+        assert failed_ep1.deleted is False
+
+
+def test_production_broadcast_concurrent_parallel_redo_workers() -> None:
+    from production_broadcast import ProductionBroadcastHub
+
+    hub = ProductionBroadcastHub()
+    hub._last_completed = {
+        "run_id": "prod_20261205_034034_82c28c",
+        "episode_id": "s6e02",
+        "episode_json": "episodes/lasttrain_s6e02_lemontea.json",
+        "title": "The Tram — Ep 2: Iced Lemon Tea",
+        "status": "FINAL_GATE",
+        "events": [{"type": "production_event", "stage": "init", "detail": "Original run"}],
+        "result": {
+            "type": "result",
+            "status": "FINAL_GATE",
+            "episode_id": "s6e02",
+            "shots": [
+                {"shot_number": 1, "score_0_10": 7.2, "flagged_warning": False},
+                {"shot_number": 2, "score_0_10": 7.1, "flagged_warning": False},
+                {"shot_number": 3, "score_0_10": 7.1, "flagged_warning": False},
+                {"shot_number": 4, "score_0_10": 6.9, "flagged_warning": True},
+            ],
+            "flagged_shots": [4],
+            "music": {"winner_option_key": "R2_refined", "score_0_10": 7.2},
+        },
+    }
+
+    with patch.object(hub, "_persist_to_gcs"):
+        r1 = hub.start_run(
+            episode_id="s6e02",
+            episode_json="bigquery:s6e02",
+            title="The Tram — Ep 2",
+            mode="cloud",
+            append_to_existing=True,
+            action_label="Redo Shot 1",
+            human_note="drink from cup",
+        )
+        r4 = hub.start_run(
+            episode_id="s6e02",
+            episode_json="bigquery:s6e02",
+            title="The Tram — Ep 2",
+            mode="cloud",
+            append_to_existing=True,
+            action_label="Redo Shot 4",
+            human_note="fix ending pose",
+        )
+        # Both parallel redos join the exact same active run_id
+        assert r1 == "prod_20261205_034034_82c28c"
+        assert r4 == "prod_20261205_034034_82c28c"
+
+        # Worker 1 finishes Shot 1 early and calls finish_run -> run stays active for Worker 4
+        hub.publish({"type": "redo_shot_done", "shots": [{"shot_number": 1, "score_0_10": 8.1, "flagged_warning": False}]})
+        hub.finish_run("SHOT_PROMOTED")
+        assert hub._active_run is not None
+
+        # Worker 4 finishes Shot 4 + stitch -> final result preserves Shot 2, 3, updated Shot 1, updated Shot 4, and music
+        final_ev = hub.publish(
+            {
+                "type": "result",
+                "status": "FINAL_GATE",
+                "episode_id": "s6e02",
+                "shots": [
+                    {"shot_number": 1, "score_0_10": 8.1, "flagged_warning": False},
+                    {"shot_number": 4, "score_0_10": 7.6, "flagged_warning": False},
+                ],
+            }
+        )
+        hub.finish_run("FINAL_GATE")
+        assert hub._active_run is None
+        assert [s["score_0_10"] for s in final_ev["shots"]] == [8.1, 7.1, 7.1, 7.6]
+        assert final_ev["flagged_shots"] == []
+        assert final_ev["music"]["winner_option_key"] == "R2_refined"
+        # Both Human Director notes were appended to the same run log
+        details = [e.get("detail", "") for e in hub._last_completed["events"]]
+        assert "Redo Shot 1: drink from cup" in details
+        assert "Redo Shot 4: fix ending pose" in details

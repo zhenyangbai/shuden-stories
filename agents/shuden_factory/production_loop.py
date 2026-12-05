@@ -51,6 +51,53 @@ from .tools.video_eval_tools import (
 
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
 
+_LOCAL_SPEC_LOCK = threading.Lock()
+_PARALLEL_REDO_LOCK = threading.Lock()
+_ACTIVE_SHOT_REDOS: dict[str, int] = {}
+_ACCUMULATED_REDO_SHOTS: dict[str, dict[int, dict[str, Any]]] = {}
+_EPISODE_STITCH_LOCKS: dict[str, threading.Lock] = {}
+
+
+class _ParallelShotRedoSlot:
+    """Tracks concurrent per-shot redo workers on the same episode so only the final worker runs post-stitch."""
+
+    def __init__(self, ep_key: str, enabled: bool) -> None:
+        self.ep_key = ep_key
+        self.enabled = bool(enabled and ep_key)
+        self._released = False
+        if self.enabled:
+            with _PARALLEL_REDO_LOCK:
+                _ACTIVE_SHOT_REDOS[self.ep_key] = _ACTIVE_SHOT_REDOS.get(self.ep_key, 0) + 1
+                _EPISODE_STITCH_LOCKS.setdefault(self.ep_key, threading.Lock())
+
+    def complete_shots(self, summaries: list[dict[str, Any]]) -> tuple[int, list[dict[str, Any]]]:
+        """Record completed shot summaries, release this worker's slot, and return (remaining_workers, merged_summaries)."""
+        if not self.enabled:
+            return 0, summaries
+        with _PARALLEL_REDO_LOCK:
+            bucket = _ACCUMULATED_REDO_SHOTS.setdefault(self.ep_key, {})
+            for s in summaries:
+                if s.get("shot_number") is not None:
+                    bucket[int(s["shot_number"])] = s
+            if not self._released:
+                self._released = True
+                _ACTIVE_SHOT_REDOS[self.ep_key] = max(0, _ACTIVE_SHOT_REDOS.get(self.ep_key, 1) - 1)
+            remaining = _ACTIVE_SHOT_REDOS.get(self.ep_key, 0)
+            if remaining == 0:
+                acc = _ACCUMULATED_REDO_SHOTS.pop(self.ep_key, {})
+                return 0, [acc[k] for k in sorted(acc)]
+            return remaining, summaries
+
+    def release_aborted(self) -> None:
+        if not self.enabled:
+            return
+        with _PARALLEL_REDO_LOCK:
+            if not self._released:
+                self._released = True
+                _ACTIVE_SHOT_REDOS[self.ep_key] = max(0, _ACTIVE_SHOT_REDOS.get(self.ep_key, 1) - 1)
+                if _ACTIVE_SHOT_REDOS.get(self.ep_key, 0) == 0:
+                    _ACCUMULATED_REDO_SHOTS.pop(self.ep_key, None)
+
 
 class ProductionBackend(Protocol):
     """Execution backend for rendering, patching, stitching, and music promotion."""
@@ -358,9 +405,10 @@ class LocalPipelineBackend:
         out_dir = self.pipeline_dir / "output" / stem
         out_dir.mkdir(parents=True, exist_ok=True)
         working = out_dir / f"{stem}.json"
-        if stem not in self._synced_stems or not working.exists():
-            self._sync_from_cloud(episode_json, working)
-            self._synced_stems.add(stem)
+        with _LOCAL_SPEC_LOCK:
+            if stem not in self._synced_stems or not working.exists():
+                self._sync_from_cloud(episode_json, working)
+                self._synced_stems.add(stem)
         return working
 
     def _run(self, cmd: list[str]) -> None:
@@ -475,9 +523,9 @@ class LocalPipelineBackend:
         mute: bool | None = None,
         rules_applied: list[str] | None = None,
     ) -> dict[str, Any]:
-        with self._lock:
+        working = self._working_path(episode_json)
+        with _LOCAL_SPEC_LOCK:
             stem = pathlib.Path(episode_json).stem
-            working = self._working_path(episode_json)
             ep = json.loads(working.read_text(encoding="utf-8"))
             shot = ep["shots"][shot_number - 1]
             if revised_prompt:
@@ -783,6 +831,10 @@ def stream_episode_production(
         if cfg.mode == "local"
         else CloudRunBackend(log_callback=log_q.put)
     )
+    is_shot_redo = bool(target_shots and skip_music and not skip_shots)
+    m_canon = re.search(r"(s\d+[a-z]?e\d+)", f"{ep_id} {episode_json}".lower())
+    canon_ep_key = m_canon.group(1) if m_canon else pathlib.Path(episode_json.split(":", 1)[-1]).stem.lower()
+    redo_slot = _ParallelShotRedoSlot(canon_ep_key, enabled=is_shot_redo)
     try:
         yield from _stream_episode_production_inner(
             episode_json,
@@ -800,6 +852,7 @@ def stream_episode_production(
             log_q=log_q,
             t0=t0,
             cancel_event=cancel_event,
+            redo_slot=redo_slot,
             eval_takes_fn=eval_takes_fn,
             rewrite_shot_fn=rewrite_shot_fn,
             eval_music_fn=eval_music_fn,
@@ -824,6 +877,8 @@ def stream_episode_production(
             "episode_id": ep_id,
             "elapsed_s": round(time.monotonic() - t0, 1),
         }
+    finally:
+        redo_slot.release_aborted()
 
 
 def _stream_episode_production_inner(
@@ -843,6 +898,7 @@ def _stream_episode_production_inner(
     log_q: queue.Queue[str],
     t0: float,
     cancel_event: threading.Event | None,
+    redo_slot: _ParallelShotRedoSlot | None = None,
     eval_takes_fn: Callable[..., dict[str, Any]],
     rewrite_shot_fn: Callable[..., Any],
     eval_music_fn: Callable[..., dict[str, Any]],
@@ -922,15 +978,29 @@ def _stream_episode_production_inner(
     total_shots = len(ep_spec.get("shots", [])) or 4
     shots_to_run = target_shots if target_shots is not None else list(range(1, total_shots + 1))
 
+    is_shot_redo = bool(target_shots and skip_music and not skip_shots)
+    is_incremental = bool(target_shots or skip_shots)
+    m_canon = re.search(r"(s\d+[a-z]?e\d+)", (ep_id or stem).lower())
+    canon_ep_key = m_canon.group(1) if m_canon else (ep_id or stem).lower()
+
     visuals = collect_episode_visuals(ep_spec)
     ref_images = visuals["ref_images"]
     refs_dir_name = visuals["refs_dir"]
     shots_preview = visuals["shots_preview"]
 
+    init_detail = (
+        f"Redoing Shot {', '.join(str(s) for s in shots_to_run)} in isolation for {ep_title} (mode={cfg.mode})…"
+        if is_shot_redo
+        else (
+            f"Redoing music selection & final mix for {ep_title} (mode={cfg.mode})…"
+            if skip_shots
+            else f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'})."
+        )
+    )
     yield ev(
         "init",
         "running",
-        f"Starting autonomous production for {ep_title} ({len(shots_to_run)} shot(s), mode={cfg.mode}, {'parallel keyframes' if cfg.parallel_shots else 'sequential'}).",
+        init_detail,
         agent="Orchestrator",
         episode_id=ep_id,
         episode_json=episode_json,
@@ -940,6 +1010,8 @@ def _stream_episode_production_inner(
         hook_text=visuals["hook_text"],
         shots_preview=shots_preview,
         parallel_shots=cfg.parallel_shots,
+        incremental=is_incremental,
+        target_shots=shots_to_run,
         progress_pct=3,
     )
 
@@ -1277,7 +1349,7 @@ def _stream_episode_production_inner(
                 )
                 take_uris = yield from run_with_live_logs(
                     f"shot_{shot_num}",
-                    lambda sn=shot_num: _call_render_takes(sn, isolated=bool(cfg.parallel_shots)),
+                    lambda sn=shot_num: _call_render_takes(sn, isolated=bool(cfg.parallel_shots or target_shots)),
                 )
                 if not take_uris:
                     raise RuntimeError(f"No take videos produced for shot {shot_num} on attempt {attempt}")
@@ -1461,117 +1533,148 @@ def _stream_episode_production_inner(
                 ).__dict__
             )
 
-    # 2. Stitch 4 Shots (No Music)
-    yield ev("stitch_nomusic", "running", "Stitching all 4 selected shots into silent cut (<ep>_nomusic.mp4)…", agent="Post & Stitch", progress_pct=72)
-    nomusic_uri = yield from run_with_live_logs("stitch_nomusic", lambda: be.stitch_nomusic(episode_json))
-    yield ev("stitch_nomusic", "done", "Silent 4-shot cut stitched.", agent="Post & Stitch", nomusic_uri=nomusic_uri, progress_pct=76)
-
-    # 3. Autonomous Music Loop (Lyria Options -> Gemini 4 Neon Music Critic -> Promote)
-    music_summary: dict[str, Any] = {}
-    if not skip_music:
-        for music_round in range(1, cfg.max_music_rounds + 1):
+    # Coordinate parallel single-shot redos: defer stitching until all in-flight shot redos for this episode finish
+    if redo_slot is not None and redo_slot.enabled:
+        remaining_redos, merged_summaries = redo_slot.complete_shots(shot_summaries)
+        if remaining_redos > 0:
             yield ev(
-                "music",
-                "running",
-                f"Music Round {music_round}/{cfg.max_music_rounds}: generating Lyria score previews…",
-                agent="Music Critic",
-                round=music_round,
-                progress_pct=80,
+                "stitch_nomusic",
+                "idle",
+                f"Shot {', '.join(str(s) for s in shots_to_run)} promoted — waiting for {remaining_redos} parallel shot redo(s) to finish before stitching…",
+                agent="Orchestrator",
+                incremental=True,
             )
-            preview_uris = yield from run_with_live_logs("music", lambda: be.generate_music_options(episode_json))
-            if not preview_uris:
-                raise RuntimeError("No music preview MP4s were generated.")
+            yield {
+                "type": "redo_shot_done",
+                "status": "SHOT_PROMOTED",
+                "episode_id": ep_id,
+                "episode_json": episode_json,
+                "title": ep_title,
+                "shots": shot_summaries,
+                "remaining_parallel_redos": remaining_redos,
+                "elapsed_s": round(time.monotonic() - t0, 1),
+            }
+            return
+        shot_summaries = merged_summaries
+        flagged_shots = [int(s["shot_number"]) for s in shot_summaries if s.get("flagged_warning")]
 
-            yield ev(
-                "music",
-                "running",
-                f"Music Round {music_round}: Gemini 4 Neon Music Critic evaluating {len(preview_uris)} score option(s)…",
-                agent="Music Critic",
-                round=music_round,
-                progress_pct=85,
-            )
-            music_res = yield from run_with_live_logs(
-                "music",
-                lambda uris=preview_uris: eval_music_fn(
-                    episode_json=episode_json,
-                    preview_gcs_uris=uris,
-                    episode_id=ep_id,
-                    human_note=human_note if skip_shots else "",
-                    persist_gcp=cfg.persist_gcp,
-                ),
-            )
-            winner_key = str(music_res.get("winner_option_key") or "")
-            rec_vol = float(music_res.get("recommended_volume") or 0.28)
-            m_verdict = str(music_res.get("verdict") or "PASS").upper()
-            m_score = float(music_res.get("overall_score_0_10") or 0.0)
+    with _PARALLEL_REDO_LOCK:
+        stitch_lock = _EPISODE_STITCH_LOCKS.setdefault(canon_ep_key, threading.Lock())
+    stitch_lock.acquire()
+    try:
+        # 2. Stitch 4 Shots (No Music)
+        yield ev("stitch_nomusic", "running", "Stitching all 4 selected shots into silent cut (<ep>_nomusic.mp4)…", agent="Post & Stitch", progress_pct=72)
+        nomusic_uri = yield from run_with_live_logs("stitch_nomusic", lambda: be.stitch_nomusic(episode_json))
+        yield ev("stitch_nomusic", "done", "Silent 4-shot cut stitched.", agent="Post & Stitch", nomusic_uri=nomusic_uri, progress_pct=76)
 
-            if m_verdict == "PASS" or music_round >= cfg.max_music_rounds:
-                promoted_music = be.select_music(episode_json, winner_key, music_volume=rec_vol)
-                music_summary = {
-                    "round": music_round,
-                    "verdict": m_verdict,
-                    "winner_option_key": winner_key,
-                    "recommended_volume": rec_vol,
-                    "score_0_10": m_score,
-                    "rationale": music_res.get("rationale", ""),
-                    "music_uri": promoted_music,
-                    "ranking": music_res.get("ranking", []),
-                }
-                yield ev(
-                    "music",
-                    "done",
-                    f"Selected music track `{winner_key}` ({m_score:.1f}/10, vol={rec_vol:.2f}).",
-                    agent="Music Critic",
-                    music=music_summary,
-                    progress_pct=90,
-                )
-                break
-
-            refined_prompt = str(music_res.get("refined_lyria_prompt") or "").strip()
-            if refined_prompt:
+        # 3. Autonomous Music Loop (Lyria Options -> Gemini 4 Neon Music Critic -> Promote)
+        music_summary: dict[str, Any] = {}
+        if not skip_music:
+            for music_round in range(1, cfg.max_music_rounds + 1):
                 yield ev(
                     "music",
                     "running",
-                    f"Music Round {music_round} scored {m_score:.1f}/10 — refining Lyria prompt for Round {music_round + 1}…",
+                    f"Music Round {music_round}/{cfg.max_music_rounds}: generating Lyria score previews…",
                     agent="Music Critic",
+                    round=music_round,
+                    progress_pct=80,
                 )
-                be.patch_music_options(
-                    episode_json,
-                    {
-                        f"R{music_round + 1}_refined": refined_prompt,
-                        f"R{music_round + 1}_minimal": f"{refined_prompt} Ultra-sparse acoustic instrumentation, quiet space for dialogue.",
-                    },
+                preview_uris = yield from run_with_live_logs("music", lambda: be.generate_music_options(episode_json))
+                if not preview_uris:
+                    raise RuntimeError("No music preview MP4s were generated.")
+
+                yield ev(
+                    "music",
+                    "running",
+                    f"Music Round {music_round}: Gemini 4 Neon Music Critic evaluating {len(preview_uris)} score option(s)…",
+                    agent="Music Critic",
+                    round=music_round,
+                    progress_pct=85,
                 )
+                music_res = yield from run_with_live_logs(
+                    "music",
+                    lambda uris=preview_uris: eval_music_fn(
+                        episode_json=episode_json,
+                        preview_gcs_uris=uris,
+                        episode_id=ep_id,
+                        human_note=human_note if skip_shots else "",
+                        persist_gcp=cfg.persist_gcp,
+                    ),
+                )
+                winner_key = str(music_res.get("winner_option_key") or "")
+                rec_vol = float(music_res.get("recommended_volume") or 0.28)
+                m_verdict = str(music_res.get("verdict") or "PASS").upper()
+                m_score = float(music_res.get("overall_score_0_10") or 0.0)
 
-    # 4. Final Stitch + Voice-Overs + Captions + Opening Hook
-    yield ev("assemble_and_hook", "running", "Mixing winning music, voice-overs, English captions, and opening hook…", agent="Post & Stitch", progress_pct=93)
-    final_uri = yield from run_with_live_logs(
-        "assemble_and_hook",
-        lambda: be.assemble_and_hook(episode_json, viewer_runs=cfg.viewer_runs),
-    )
-    yield ev("assemble_and_hook", "done", "Final stitched Short rendered with music & hook.", agent="Post & Stitch", final_uri=final_uri, progress_pct=96)
+                if m_verdict == "PASS" or music_round >= cfg.max_music_rounds:
+                    promoted_music = be.select_music(episode_json, winner_key, music_volume=rec_vol)
+                    music_summary = {
+                        "round": music_round,
+                        "verdict": m_verdict,
+                        "winner_option_key": winner_key,
+                        "recommended_volume": rec_vol,
+                        "score_0_10": m_score,
+                        "rationale": music_res.get("rationale", ""),
+                        "music_uri": promoted_music,
+                        "ranking": music_res.get("ranking", []),
+                    }
+                    yield ev(
+                        "music",
+                        "done",
+                        f"Selected music track `{winner_key}` ({m_score:.1f}/10, vol={rec_vol:.2f}).",
+                        agent="Music Critic",
+                        music=music_summary,
+                        progress_pct=90,
+                    )
+                    break
 
-    # 5. Full-Episode 4-Stage Video Eval
-    yield ev("final_eval", "running", "Running full-episode 4-stage video_eval (technical + rubric + blind viewers)…", agent="QA Critic", progress_pct=98)
-    final_eval = yield from run_with_live_logs(
-        "final_eval",
-        lambda: eval_episode_fn(
-            episode_json=episode_json,
-            video_gcs_uri=final_uri,
-            viewer_runs=cfg.viewer_runs,
-            episode_id=ep_id,
-            persist_gcp=cfg.persist_gcp,
-        ),
-    )
-    yield ev(
-        "final_eval",
-        "done",
-        f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
-        agent="QA Critic",
-        verdict=final_eval.get("verdict"),
-        score=final_eval.get("overall_score_0_10"),
-        progress_pct=99,
-    )
+                refined_prompt = str(music_res.get("refined_lyria_prompt") or "").strip()
+                if refined_prompt:
+                    yield ev(
+                        "music",
+                        "running",
+                        f"Music Round {music_round} scored {m_score:.1f}/10 — refining Lyria prompt for Round {music_round + 1}…",
+                        agent="Music Critic",
+                    )
+                    be.patch_music_options(
+                        episode_json,
+                        {
+                            f"R{music_round + 1}_refined": refined_prompt,
+                            f"R{music_round + 1}_minimal": f"{refined_prompt} Ultra-sparse acoustic instrumentation, quiet space for dialogue.",
+                        },
+                    )
+
+        # 4. Final Stitch + Voice-Overs + Captions + Opening Hook
+        yield ev("assemble_and_hook", "running", "Mixing winning music, voice-overs, English captions, and opening hook…", agent="Post & Stitch", progress_pct=93)
+        final_uri = yield from run_with_live_logs(
+            "assemble_and_hook",
+            lambda: be.assemble_and_hook(episode_json, viewer_runs=cfg.viewer_runs),
+        )
+        yield ev("assemble_and_hook", "done", "Final stitched Short rendered with music & hook.", agent="Post & Stitch", final_uri=final_uri, progress_pct=96)
+
+        # 5. Full-Episode 4-Stage Video Eval
+        yield ev("final_eval", "running", "Running full-episode 4-stage video_eval (technical + rubric + blind viewers)…", agent="QA Critic", progress_pct=98)
+        final_eval = yield from run_with_live_logs(
+            "final_eval",
+            lambda: eval_episode_fn(
+                episode_json=episode_json,
+                video_gcs_uri=final_uri,
+                viewer_runs=cfg.viewer_runs,
+                episode_id=ep_id,
+                persist_gcp=cfg.persist_gcp,
+            ),
+        )
+        yield ev(
+            "final_eval",
+            "done",
+            f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
+            agent="QA Critic",
+            verdict=final_eval.get("verdict"),
+            score=final_eval.get("overall_score_0_10"),
+            progress_pct=99,
+        )
+    finally:
+        stitch_lock.release()
 
     # 6. Hand off to FINAL_GATE for Human Approval
     if cfg.persist_gcp:

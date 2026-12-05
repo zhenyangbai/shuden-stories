@@ -281,3 +281,65 @@ def test_music_retry_and_targeted_redos() -> None:
     assert music_eval_calls == 2
     assert res["music"]["winner_option_key"] == "R2_refined"
     assert any(c[0] == "patch_music_options" for c in be.calls)
+
+
+def test_parallel_shot_redos_defer_stitch_to_last_worker() -> None:
+    import threading
+    import time
+
+    be = FakeBackend(num_shots=4)
+    shot1_done_rendering = threading.Event()
+    allow_shot4_finish = threading.Event()
+
+    orig_render = be.render_takes
+
+    def controlled_render(episode_json: str, shot_number: int, takes: int):
+        uris = orig_render(episode_json, shot_number, takes)
+        if shot_number == 1:
+            shot1_done_rendering.set()
+        elif shot_number == 4:
+            # Hold Shot 4 until Shot 1 has finished and deferred its stitch
+            allow_shot4_finish.wait(timeout=3.0)
+        return uris
+
+    be.render_takes = controlled_render  # type: ignore[method-assign]
+
+    results: dict[int, dict] = {}
+
+    def run_redo(sn: int) -> None:
+        evs = list(
+            stream_episode_production(
+                "episodes/lasttrain_s6e02_lemontea.json",
+                episode_id="s6e02",
+                target_shots=[sn],
+                skip_music=True,
+                human_note=f"Note for shot {sn}",
+                config=ProductionConfig(persist_gcp=False),
+                backend=be,
+                eval_takes_fn=lambda episode_json, shot_number, take_gcs_uris, **kw: {
+                    "winner_verdict": "PASS",
+                    "winner_video_uri": take_gcs_uris[0],
+                    "ranking": [{"video_uri": take_gcs_uris[0], "overall_score_0_10": 8.0 + 0.1 * shot_number}],
+                },
+                rewrite_shot_fn=lambda **kw: ShotRewritePatch(revised_prompt=f"patched {kw['shot_number']}", change_summary="ok"),
+                eval_episode_fn=lambda **kw: {"verdict": "PASS", "overall_score_0_10": 8.6},
+            )
+        )
+        results[sn] = next(e for e in reversed(evs) if e.get("type") in ("result", "redo_shot_done"))
+        if sn == 1:
+            allow_shot4_finish.set()
+
+    t1 = threading.Thread(target=run_redo, args=(1,))
+    t4 = threading.Thread(target=run_redo, args=(4,))
+    t4.start()
+    time.sleep(0.05)
+    t1.start()
+    t1.join(timeout=5.0)
+    t4.join(timeout=5.0)
+
+    # Shot 1 finished first and deferred stitching; Shot 4 ran stitch ONCE and returned merged summaries [1, 4]
+    assert results[1]["status"] == "SHOT_PROMOTED"
+    assert results[4]["status"] == "FINAL_GATE"
+    assert [s["shot_number"] for s in results[4]["shots"]] == [1, 4]
+    assert sum(1 for c in be.calls if c[0] == "stitch_nomusic") == 1
+    assert sum(1 for c in be.calls if c[0] == "assemble_and_hook") == 1

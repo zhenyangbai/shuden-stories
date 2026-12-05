@@ -3392,7 +3392,7 @@
       if (mode === "eval") loadEvalRuns();
       if (mode === "assets") loadAssetScopes();
       if (mode === "production") {
-        const isIdle = !prodAbortController && !liveEventSource && !isReplayingRun;
+        const isIdle = !hasActiveLocalStream() && !liveEventSource && !isReplayingRun;
         loadProductionSpecs({ keepEmpty: isIdle });
         loadPublicProductionRuns();
         if (isIdle) {
@@ -3789,23 +3789,26 @@
       const galleryVideos = [];
       for (const ep of (season.episodes || [])) {
         const card = el("article", { class: "video-ep-card" });
+        const isApproved = Boolean(
+          ep.is_approved ?? ["final", "locked", "shipped"].includes(String(ep.state || "").toLowerCase())
+        );
 
-        // 9:16 Media slot (video or thumbnail) + floating top pills
+        // 9:16 Media slot (video only when approved/published; static preview + gate badge otherwise)
         const mediaWrap = el("div", { class: "video-ep-media" });
         const overlay = el("div", { class: "video-ep-overlay" });
         overlay.appendChild(el("span", { class: "video-ep-pill" }, `Ep ${ep.ep_number || "?"}`));
-        if (ep.latest_eval_score != null) {
+        if (isApproved && ep.latest_eval_score != null) {
           const vColor = verdictBadgeColor(ep.latest_eval_verdict);
           overlay.appendChild(el("span", {
             class: "video-ep-pill",
             style: `border-color:${vColor};color:${vColor};`,
           }, `${ep.latest_eval_verdict || "EVAL"} ${Number(ep.latest_eval_score).toFixed(1)}/10`));
         } else if (ep.state) {
-          overlay.appendChild(el("span", { class: "video-ep-pill" }, ep.state));
+          overlay.appendChild(el("span", { class: "video-ep-pill" }, String(ep.state).toUpperCase()));
         }
         mediaWrap.appendChild(overlay);
 
-        if (ep.video_url) {
+        if (isApproved && ep.video_url) {
           const vidAttrs = { controls: "", playsinline: "", preload: "metadata", src: ep.video_url };
           if (ep.thumbnail_url) vidAttrs.poster = ep.thumbnail_url;
           const vidEl = el("video", vidAttrs);
@@ -3837,15 +3840,17 @@
           body.appendChild(el("p", { class: "video-ep-desc", title: ep.description }, ep.description));
         }
 
-        const metaBits = [];
-        if (ep.duration_s) metaBits.push(`${Number(ep.duration_s).toFixed(1)}s`);
-        if (ep.hook_avg != null) metaBits.push(`Hook ${Number(ep.hook_avg).toFixed(1)}/10`);
-        if (metaBits.length) body.appendChild(el("div", { class: "video-ep-meta" }, metaBits.join(" · ")));
+        if (isApproved) {
+          const metaBits = [];
+          if (ep.duration_s) metaBits.push(`${Number(ep.duration_s).toFixed(1)}s`);
+          if (ep.hook_avg != null) metaBits.push(`Hook ${Number(ep.hook_avg).toFixed(1)}/10`);
+          if (metaBits.length) body.appendChild(el("div", { class: "video-ep-meta" }, metaBits.join(" · ")));
+        }
         infoWrap.appendChild(body);
 
-        // Action footer
+        // Action footer (only once episode is approved/published)
         const foot = el("footer", { class: "video-ep-footer admin-only" });
-        if (ep.final_gcs_uri) {
+        if (isApproved && ep.final_gcs_uri) {
           const evalBtn = el("button", { type: "button", class: "btn" }, "Evaluate & Score");
           evalBtn.addEventListener("click", () => openEvalModal({
             videoUri: ep.final_gcs_uri,
@@ -4887,6 +4892,10 @@
     const prodStartBtn = document.getElementById("prod-start-btn");
     const prodStopBtn = document.getElementById("prod-stop-btn");
     let prodAbortController = null;
+    const activeRedoControllers = new Map();
+    function hasActiveLocalStream() {
+      return Boolean(prodAbortController) || activeRedoControllers.size > 0;
+    }
     const prodStatus = document.getElementById("prod-status");
     const prodProgressWrap = document.getElementById("prod-progress-wrap");
     const prodActiveAgent = document.getElementById("prod-active-agent");
@@ -5092,6 +5101,112 @@
         const secs = ((Date.now() - prodStartTs) / 1000).toFixed(1);
         prodTimer.textContent = `${secs}s · ${prodCurrentPct}%`;
       }, 500);
+    }
+
+    function setRedoButtonBusy(shotNum, busy) {
+      const btn = document.querySelector(`[data-redo-toggle="${shotNum}"]`);
+      if (!btn) return;
+      btn.disabled = Boolean(busy);
+      btn.textContent = busy ? "↻ Redoing…" : "↻ Redo";
+    }
+
+    function prepareSingleShotForRedo(shotNum, humanNote = "") {
+      setWorkflowVisible(true);
+      prodProgressWrap.hidden = false;
+      prodShotStrip.hidden = false;
+      prodConsoleGrid.hidden = false;
+
+      // Keep all OTHER shot cards (videos, scores, takes, rankings) 100% intact; reset ONLY shotNum
+      const prev = prodShotState[shotNum] || emptyShotState();
+      prodShotState[shotNum] = {
+        ...emptyShotState(),
+        firstFrameUri: prev.firstFrameUri || "",
+        lastFrameUri: prev.lastFrameUri || "",
+        prompt: prev.prompt || "",
+        line: prev.line || "",
+        caption: prev.caption || "",
+        audio: prev.audio || "",
+        status: "running",
+        substep: humanNote ? "rewrite" : "render",
+        attempt: 1,
+        liveDetail: humanNote ? `Human Director: ${humanNote}` : `Redoing Shot ${shotNum}…`,
+      };
+      const tile = document.querySelector(`[data-shot-tile="${shotNum}"]`);
+      if (tile) {
+        const media = tile.querySelector(".prod-shot-media");
+        if (media) {
+          media.replaceChildren(
+            el("div", { class: "prod-shot-placeholder-state" }, `Shot ${shotNum} · Redoing…`)
+          );
+        }
+        const takeBar = tile.querySelector(".prod-take-bar");
+        if (takeBar) {
+          takeBar.replaceChildren();
+          takeBar.hidden = true;
+        }
+      }
+      updateShotTile({ shot_number: shotNum, status: "running" });
+      setShotEdgesStatus(shotNum, "running", "idle");
+
+      // Mark downstream post-stitch nodes idle while waiting for active shot redo(s)
+      for (const stKey of ["stitch_nomusic", "assemble_and_hook", "final_eval", "final_gate"]) {
+        const n = document.querySelector(`#prod-pipeline [data-prod-stage="${stKey}"]`);
+        if (n) n.setAttribute("data-status", "idle");
+        const subEl = document.querySelector(`[data-stage-sub="${stKey}"]`);
+        if (subEl && DEFAULT_STAGE_SUBS[stKey]) subEl.textContent = DEFAULT_STAGE_SUBS[stKey];
+      }
+    }
+
+    function prepareMusicForRedo() {
+      setWorkflowVisible(true);
+      prodProgressWrap.hidden = false;
+      prodShotStrip.hidden = false;
+      prodConsoleGrid.hidden = false;
+      for (const stKey of ["music", "assemble_and_hook", "final_eval", "final_gate"]) {
+        const n = document.querySelector(`#prod-pipeline [data-prod-stage="${stKey}"]`);
+        if (n) n.setAttribute("data-status", stKey === "music" ? "running" : "idle");
+      }
+    }
+
+    async function ensurePriorRunHydratedForIncremental(episodeId) {
+      if (!episodeId) return;
+      const canonWant = (episodeId.match(/(s\d+[a-z]?e\d+)/i) || [])[1]?.toLowerCase() || episodeId.toLowerCase();
+      const canonDisp = (String(displayedEpisodeContext?.episode_id || "").match(/(s\d+[a-z]?e\d+)/i) || [])[1]?.toLowerCase()
+        || String(displayedEpisodeContext?.episode_id || "").toLowerCase();
+
+      // If an episode is already displayed on the workflow canvas with rendered shots, keep it as-is
+      const hasAnyRenderedVideo = [1, 2, 3, 4].some((i) => Boolean(prodShotState[i]?.promotedUri || prodShotState[i]?.takeUris?.length));
+      if (!prodPipeline.hidden && canonDisp === canonWant && hasAnyRenderedVideo && !isReplayingRun) {
+        return;
+      }
+
+      // Cancel any slow animated replay and hydrate the saved run events synchronously so all 4 shots appear immediately
+      replayCancelToken++;
+      isReplayingRun = false;
+      try {
+        const listRes = await fetch("/api/production/runs");
+        if (!listRes.ok) return;
+        const listData = await listRes.json();
+        const match = (listData.recent_runs || []).find((r) => {
+          const rk = (String(r.episode_id || r.title || "").match(/(s\d+[a-z]?e\d+)/i) || [])[1]?.toLowerCase()
+            || String(r.episode_id || "").toLowerCase();
+          return rk === canonWant;
+        });
+        if (!match || !match.run_id) return;
+        const runRes = await fetch(`/api/production/runs/${encodeURIComponent(match.run_id)}`);
+        if (!runRes.ok) return;
+        const runData = (await runRes.json()).run;
+        if (!runData || !(runData.events || []).length) return;
+        setWorkflowVisible(true);
+        prodConsoleGrid.hidden = false;
+        prodLog.replaceChildren();
+        prodStreamBuf = "";
+        prodStream.textContent = "";
+        for (const ev of runData.events) {
+          if (ev.type === "result") continue;
+          applyProductionStreamEvent(ev);
+        }
+      } catch {}
     }
 
     function stopProdTimer() {
@@ -5569,7 +5684,7 @@
       info.appendChild(head);
 
       if (item.flagged_shots && item.flagged_shots.length) {
-        info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review carefully or click Redo Shot below.`));
+        info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review carefully (use ↻ Redo on the individual shot card above if needed).`));
       }
 
       if (item.shots && item.shots.length) {
@@ -5702,11 +5817,11 @@
       ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
       loadYtMeta(false);
 
-      // Targeted redo note + action buttons (owner-only)
+      // Targeted music redo note + action buttons (owner-only)
       const noteInput = el("input", {
         type: "text",
         class: "admin-only",
-        placeholder: "Optional Director note for Redo Shot or Redo Music (e.g. 'warmer piano score' or 'keep lips closed in shot 3')…",
+        placeholder: "Optional Director note for Redo Music (e.g. 'warmer piano score' or 'quieter ambient guitar')…",
         style: "inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;",
       });
       info.appendChild(noteInput);
@@ -5758,21 +5873,6 @@
         }
       });
 
-      const shotSel = el("select", { style: "padding:0.45rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;" });
-      for (let i = 1; i <= 4; i++) shotSel.appendChild(el("option", { value: String(i) }, `Shot ${i}`));
-      const redoShotBtn = el("button", { type: "button", class: "btn" }, "Redo Shot");
-      redoShotBtn.addEventListener("click", () => {
-        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
-        if (!spec) return;
-        triggerProductionStream({
-          episode_json: spec,
-          episode_id: item.episode_id,
-          action: "redo_shot",
-          shot_number: Number(shotSel.value),
-          human_note: noteInput.value.trim(),
-        });
-      });
-
       const redoMusicBtn = el("button", { type: "button", class: "btn" }, "Redo Music");
       redoMusicBtn.addEventListener("click", () => {
         const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
@@ -5785,7 +5885,7 @@
         });
       });
 
-      actRow.append(approveBtn, shotSel, redoShotBtn, redoMusicBtn);
+      actRow.append(approveBtn, redoMusicBtn);
       info.appendChild(actRow);
 
       grid.appendChild(info);
@@ -5830,17 +5930,38 @@
     }
 
     async function triggerProductionStream(overrides = {}) {
+      const action = overrides.action || "full";
+      const isIncremental = action === "redo_shot" || action === "redo_music";
+      const shotNum = overrides.shot_number ? Number(overrides.shot_number) : null;
+      const redoKey = action === "redo_shot" && shotNum ? `shot_${shotNum}` : (action === "redo_music" ? "music" : "");
+
       const episode_json = overrides.episode_json || prodSpecPicker.value;
       if (!episode_json) {
         prodStatus.textContent = "Select an episode spec first.";
         return;
       }
+      if (isIncremental && redoKey && activeRedoControllers.has(redoKey)) {
+        return;
+      }
+
       const specMeta = prodSpecsCache.find((s) => s.episode_json === episode_json) || {};
       const activeEpisodeId = overrides.episode_id || specMeta.episode_id || "";
-      const activeTitle = specMeta.title || episode_json;
-      prodStartBtn.disabled = true;
+      const activeTitle = specMeta.title || displayedEpisodeContext?.title || episode_json;
+
+      const controller = new AbortController();
+      if (isIncremental && redoKey) {
+        activeRedoControllers.set(redoKey, controller);
+        if (action === "redo_shot" && shotNum) setRedoButtonBusy(shotNum, true);
+      } else {
+        prodStartBtn.disabled = true;
+        prodAbortController = controller;
+      }
       if (prodStopBtn) prodStopBtn.disabled = false;
-      prodAbortController = new AbortController();
+
+      if (isIncremental) {
+        await ensurePriorRunHydratedForIncremental(activeEpisodeId);
+      }
+
       currentActiveRunMeta = { episode_id: activeEpisodeId, title: activeTitle };
       displayedEpisodeContext = {
         episode_id: activeEpisodeId,
@@ -5848,17 +5969,58 @@
         title: activeTitle,
       };
       syncLiveRunBanner(currentActiveRunMeta);
-      resetProdPipeline(`Running ${activeEpisodeId || activeTitle} — FINAL_GATE approval card will appear here once stitching finishes.`);
-      prodStatus.textContent = "Running autonomous production loop…";
+
+      if (isIncremental) {
+        const humanNote = overrides.human_note || "";
+        if (action === "redo_shot" && shotNum) {
+          prepareSingleShotForRedo(shotNum, humanNote);
+          appendProdLog({
+            stage: `shot_${shotNum}`,
+            status: "running",
+            agent: "Human Director",
+            detail: humanNote ? `Redo Shot ${shotNum}: ${humanNote}` : `Redo Shot ${shotNum}`,
+            elapsed_s: 0,
+          });
+        } else {
+          prepareMusicForRedo();
+          appendProdLog({
+            stage: "music",
+            status: "running",
+            agent: "Human Director",
+            detail: humanNote ? `Redo Music: ${humanNote}` : "Redo Music",
+            elapsed_s: 0,
+          });
+        }
+        const activeShotsLabel = Array.from(activeRedoControllers.keys())
+          .filter((k) => k.startsWith("shot_"))
+          .map((k) => `Shot ${k.split("_")[1]}`)
+          .join(" + ");
+        prodActiveAgent.textContent = activeShotsLabel ? `Redoing ${activeShotsLabel}` : "Music Critic";
+        prodProgressLabel.textContent = activeShotsLabel
+          ? `Running ${activeShotsLabel} in parallel (other shots remain intact)…`
+          : "Redoing music score & remixing episode…";
+        prodStatus.textContent = prodProgressLabel.textContent;
+        if (!prodTimerHandle) {
+          prodStartTs = Date.now();
+          prodTimerHandle = setInterval(() => {
+            const secs = ((Date.now() - prodStartTs) / 1000).toFixed(1);
+            prodTimer.textContent = `${secs}s · ${prodCurrentPct}%`;
+          }, 500);
+        }
+      } else {
+        resetProdPipeline(`Running ${activeEpisodeId || activeTitle} — FINAL_GATE approval card will appear below once stitching finishes.`);
+        prodStatus.textContent = "Running autonomous production loop…";
+      }
+
       try {
         const res = await streamPost(
           "/api/production/run/stream",
           {
             episode_json,
-            episode_id: overrides.episode_id || specMeta.episode_id || "",
+            episode_id: activeEpisodeId,
             title: specMeta.title || "",
-            action: overrides.action || "full",
-            shot_number: overrides.shot_number || null,
+            action,
+            shot_number: shotNum,
             human_note: overrides.human_note || "",
             takes_per_attempt: Number(prodTakes.value) || 2,
             max_retries_per_shot: Number(prodRetries.value) || 3,
@@ -5867,14 +6029,28 @@
           },
           (ev) => {
             if (ev.type === "production_event") {
-              if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
-              if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
-              setProdStageStatus(ev.stage, ev.status, ev);
+              if (ev.incremental) {
+                if ((ev.stage === "init" || ev.ref_images) && prodRefsBar.hidden) {
+                  renderProdRefs(ev);
+                }
+                if (ev.shots_preview && Array.isArray(ev.target_shots)) {
+                  const targetSet = new Set(ev.target_shots.map(Number));
+                  const filtered = ev.shots_preview.filter((sp) => targetSet.has(Number(sp.shot_number)) && !prodShotState[sp.shot_number]?.firstFrameUri);
+                  if (filtered.length) hydrateShotsPreview(filtered);
+                }
+                if (ev.stage !== "init") {
+                  setProdStageStatus(ev.stage, ev.status, ev);
+                }
+              } else {
+                if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
+                if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
+                setProdStageStatus(ev.stage, ev.status, ev);
+              }
               updateShotTile(ev);
               appendProdLog(ev);
               if (ev.agent) prodActiveAgent.textContent = ev.agent;
               if (ev.progress_pct != null) {
-                prodCurrentPct = Math.max(prodCurrentPct, Number(ev.progress_pct));
+                prodCurrentPct = isIncremental ? Number(ev.progress_pct) : Math.max(prodCurrentPct, Number(ev.progress_pct));
                 prodProgressFill.style.inlineSize = `${prodCurrentPct}%`;
               }
               prodProgressLabel.textContent = ev.detail || "";
@@ -5885,7 +6061,7 @@
               prodTimer.textContent = `${ev.elapsed_s ?? 0}s · ${prodCurrentPct}%`;
             }
           },
-          prodAbortController.signal
+          controller.signal
         );
         if (res && res.status === "FINAL_GATE") {
           prodCurrentPct = 100;
@@ -5895,6 +6071,9 @@
           prodStatus.textContent = `Finished in ${res.elapsed_s ?? ""}s — ready at FINAL_GATE for your approval!`;
           loadFinalGateQueue({ ...res, episode_json });
           loadSeasons();
+        } else if (res && res.status === "SHOT_PROMOTED") {
+          prodStatus.textContent = `Shot ${shotNum} promoted — waiting for ${res.remaining_parallel_redos} parallel shot redo(s) to finish before stitching…`;
+          prodProgressLabel.textContent = prodStatus.textContent;
         } else if (res && res.status === "CANCELLED") {
           prodActiveAgent.textContent = "Stopped";
           prodProgressLabel.textContent = "Production run stopped by user.";
@@ -5919,10 +6098,17 @@
           prodStatus.textContent = `Production loop failed: ${err.message}`;
         }
       } finally {
-        stopProdTimer();
-        prodAbortController = null;
-        prodStartBtn.disabled = false;
-        if (prodStopBtn) prodStopBtn.disabled = false;
+        if (isIncremental && redoKey) {
+          activeRedoControllers.delete(redoKey);
+          if (action === "redo_shot" && shotNum) setRedoButtonBusy(shotNum, false);
+        } else {
+          prodAbortController = null;
+          prodStartBtn.disabled = false;
+        }
+        if (!hasActiveLocalStream()) {
+          stopProdTimer();
+          if (prodStopBtn) prodStopBtn.disabled = false;
+        }
         loadPublicProductionRuns();
       }
     }
@@ -5940,9 +6126,10 @@
             liveEventSource.close();
             liveEventSource = null;
           }
-          if (prodAbortController) {
+          if (hasActiveLocalStream()) {
             setTimeout(() => {
               if (prodAbortController) prodAbortController.abort();
+              for (const c of activeRedoControllers.values()) c.abort();
             }, 1200);
           } else {
             prodActiveAgent.textContent = "Stopped";
@@ -6122,7 +6309,7 @@
       if (prodStopBtn && !prodStopBtn.disabled) {
         prodStopBtn.textContent = epId ? `Stop Run (${epId})` : "Stop Active Run";
       }
-      const isStreamingHere = Boolean(prodAbortController || liveEventSource);
+      const isStreamingHere = hasActiveLocalStream() || Boolean(liveEventSource);
       if (prodWatchLiveBtn) {
         prodWatchLiveBtn.textContent = isStreamingHere ? "Watching Live ●" : "Watch Live Run";
         prodWatchLiveBtn.disabled = isStreamingHere;
@@ -6158,9 +6345,23 @@
             title: ev.title || displayedEpisodeContext?.title || "",
           };
         }
-        if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
-        if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
-        setProdStageStatus(ev.stage, ev.status, ev);
+        if (ev.incremental) {
+          if ((ev.stage === "init" || ev.ref_images) && prodRefsBar.hidden) {
+            renderProdRefs(ev);
+          }
+          if (ev.shots_preview && Array.isArray(ev.target_shots)) {
+            const targetSet = new Set(ev.target_shots.map(Number));
+            const filtered = ev.shots_preview.filter((sp) => targetSet.has(Number(sp.shot_number)) && !prodShotState[sp.shot_number]?.firstFrameUri);
+            if (filtered.length) hydrateShotsPreview(filtered);
+          }
+          if (ev.stage !== "init") {
+            setProdStageStatus(ev.stage, ev.status, ev);
+          }
+        } else {
+          if (ev.stage === "init" || ev.ref_images) renderProdRefs(ev);
+          if (ev.shots_preview) hydrateShotsPreview(ev.shots_preview);
+          setProdStageStatus(ev.stage, ev.status, ev);
+        }
         updateShotTile(ev);
         appendProdLog(ev);
         if (ev.agent) prodActiveAgent.textContent = ev.agent;
@@ -6197,7 +6398,7 @@
             title: latestSavedRun?.title || "Active Episode",
           };
           syncLiveRunBanner(currentActiveRunMeta);
-        } else if (!prodAbortController) {
+        } else if (!hasActiveLocalStream()) {
           currentActiveRunMeta = null;
           syncLiveRunBanner(null);
         }
@@ -6320,7 +6521,7 @@
     prodWatchLiveBtn.addEventListener("click", () => watchLiveProduction());
     prodReplayBtn.addEventListener("click", () => replayProductionRun());
     setInterval(() => {
-      if (!document.hidden && productionView && !productionView.hidden && !prodAbortController) {
+      if (!document.hidden && productionView && !productionView.hidden && !hasActiveLocalStream()) {
         loadPublicProductionRuns();
       }
     }, 8000);
