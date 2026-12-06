@@ -73,6 +73,17 @@ def test_heuristic_router_sends_voiceover_and_omni_to_post_process() -> None:
     r2 = _heuristic_final_gate_route("regenerate shot 1 inner voice with gemini omni")
     assert r2["action"] == "post_process"
 
+    r3 = _heuristic_final_gate_route("regenerate starting frame and k0-k4 keyframes")
+    assert r3["action"] == "regen_keyframes"
+    assert r3["update_spec_first"] is False
+
+    r4 = _heuristic_final_gate_route("change the starting frame to a stopped late-night escalator and regenerate k0-k4")
+    assert r4["action"] == "regen_keyframes"
+    assert r4["update_spec_first"] is True
+
+    r5 = _heuristic_final_gate_route("update story spec: make shot 3 silent")
+    assert r5["action"] == "update_story_spec"
+
 
 def test_synth_voiceover_omni_extracts_audio_wav(tmp_path: pathlib.Path) -> None:
     ff = _find_ffmpeg()

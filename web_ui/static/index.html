@@ -2442,10 +2442,63 @@
         </div>
         <div class="actions" style="margin-top:0;">
           <button id="prod-start-btn" type="submit" class="btn primary">Start Autonomous Production Loop</button>
-          <button id="prod-regen-kf-btn" type="button" class="btn" title="Regenerate starting frame (opening.png) and locked continuity keyframes (k0–k4) with Nano Banana 2.1">↻ Regenerate Starting Frame &amp; k0–k4</button>
           <span id="prod-status" class="meta" style="align-self:center;"></span>
         </div>
       </form>
+
+      <div id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.75rem 0.9rem;display:flex;flex-direction:column;gap:0.55rem;" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:12.5px;font-weight:600;">
+            <span>Director &amp; Showrunner Prompt · Story Spec</span>
+            <code id="prod-spec-json-path" style="font-size:11px;font-weight:500;padding:0.15rem 0.45rem;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);"></code>
+          </span>
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn locked-admin-btn public-only" style="padding:0.22rem 0.6rem;font-size:11.5px;" data-open-admin-signin>🔒 Sign in as Admin to Prompt</button>
+            <button id="prod-spec-json-toggle" type="button" class="btn" style="padding:0.22rem 0.6rem;font-size:11.5px;">View / Edit JSON ▾</button>
+            <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.22rem 0.55rem;font-size:11.5px;">Copy JSON</button>
+          </div>
+        </div>
+
+        <form id="prod-unified-prompt-form" class="admin-only" style="display:flex;flex-direction:column;gap:0.45rem;">
+          <label for="prod-spec-prompt-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">Director and Showrunner prompt</label>
+          <div style="display:flex;gap:0.5rem;align-items:stretch;flex-wrap:wrap;">
+            <textarea
+              id="prod-spec-prompt-input"
+              rows="2"
+              placeholder="Prompt Director / Showrunner — update story spec, change or regenerate starting frames (k0–k4), redo a shot, update inner voice (TTS or Gemini Omni), or tweak audio/music…"
+              style="flex:1 1 360px;padding:0.5rem 0.68rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;resize:vertical;min-block-size:50px;"
+            ></textarea>
+            <button id="prod-unified-prompt-btn" type="submit" class="btn primary" style="white-space:nowrap;align-self:flex-end;padding:0.52rem 0.9rem;">✦ Apply Prompt</button>
+          </div>
+          <div id="prod-unified-chips" style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+            <span class="meta" style="font-size:11px;">Quick actions:</span>
+            <button type="button" class="tab" data-prompt-chip="update story spec: " data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">✦ Update Story Spec</button>
+            <button type="button" class="tab" data-prompt-chip="regenerate starting frame and k0-k4 keyframes" data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">↻ Regenerate Starting Frames (k0–k4)</button>
+            <button type="button" class="tab" data-prompt-chip="change the starting frame to " data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">✎ Change Starting Frame</button>
+            <button type="button" class="tab" data-prompt-chip="change the inner voice to " data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">🎙 Update Inner Voice</button>
+            <button type="button" class="tab" data-prompt-chip="reduce background ambient sound while keeping spoken dialogue clear" data-chip-mode="append" style="padding:0.15rem 0.55rem;font-size:11px;">+ Quieter Background</button>
+            <button type="button" class="tab" data-prompt-chip="increase the sound of the music" data-chip-mode="append" style="padding:0.15rem 0.55rem;font-size:11px;">+ Louder Music</button>
+            <button type="button" class="tab" data-prompt-chip="generate a new Lyria music score with warmer understated instrumentation" data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">+ New Music Score</button>
+            <button type="button" class="tab" data-prompt-chip="deny this cut and redo all from scratch including starting frame and k0-k4" data-chip-mode="replace" style="padding:0.15rem 0.55rem;font-size:11px;">↻ Redo All (incl. k0–k4)</button>
+          </div>
+        </form>
+
+        <div id="prod-spec-update-note" class="meta" style="font-size:12px;" hidden></div>
+
+        <div id="prod-spec-json-drawer" style="display:flex;flex-direction:column;gap:0.45rem;" hidden>
+          <textarea
+            id="prod-spec-json-code"
+            rows="16"
+            spellcheck="false"
+            aria-label="Episode Story Spec JSON"
+            style="margin:0;inline-size:100%;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.45;max-block-size:420px;resize:vertical;"
+          ></textarea>
+          <div class="admin-only" style="display:flex;align-items:center;justify-content:flex-end;gap:0.45rem;flex-wrap:wrap;">
+            <button id="prod-spec-format-btn" type="button" class="btn" style="padding:0.28rem 0.65rem;font-size:11.5px;">Format JSON</button>
+            <button id="prod-spec-save-btn" type="button" class="btn primary" style="padding:0.28rem 0.75rem;font-size:11.5px;">Save JSON Edits</button>
+          </div>
+        </div>
+      </div>
 
       <details id="prod-season-queue-drawer" class="admin-only" style="margin-top:0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.6rem 0.85rem;">
         <summary style="cursor:pointer;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
@@ -2487,46 +2540,6 @@
         <div class="prod-progress-track"><div id="prod-progress-fill" class="prod-progress-fill"></div></div>
       </div>
 
-      <div id="prod-spec-json-wrap" style="margin-top:0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.65rem 0.85rem;display:flex;flex-direction:column;gap:0.55rem;" hidden>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
-          <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:12.5px;font-weight:600;">
-            <span>Story Spec · Prompt &amp; JSON</span>
-            <code id="prod-spec-json-path" style="font-size:11px;font-weight:500;padding:0.15rem 0.45rem;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);"></code>
-          </span>
-          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-            <button type="button" class="btn locked-admin-btn public-only" style="padding:0.22rem 0.6rem;font-size:11.5px;" data-open-admin-signin>🔒 Sign in as Admin to Edit Spec</button>
-            <button id="prod-spec-json-toggle" type="button" class="btn" style="padding:0.22rem 0.6rem;font-size:11.5px;">View / Edit JSON ▾</button>
-            <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.22rem 0.55rem;font-size:11.5px;">Copy JSON</button>
-          </div>
-        </div>
-
-        <div class="admin-only" style="display:flex;gap:0.5rem;align-items:stretch;flex-wrap:wrap;">
-          <textarea
-            id="prod-spec-prompt-input"
-            rows="2"
-            placeholder="Prompt Showrunner (Gemini 4 Neon) to update this episode's JSON story spec — e.g. 'In Shot 2 have Aoi hand Kohei a warm egg tart, make Shot 3 silent with a soft smile, and tighten the hook text'…"
-            style="flex:1 1 360px;padding:0.48rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;resize:vertical;min-block-size:48px;"
-          ></textarea>
-          <button id="prod-spec-prompt-btn" type="button" class="btn primary" style="white-space:nowrap;align-self:flex-end;padding:0.5rem 0.85rem;">✦ Update Story Spec</button>
-        </div>
-
-        <div id="prod-spec-update-note" class="meta" style="font-size:12px;" hidden></div>
-
-        <div id="prod-spec-json-drawer" style="display:flex;flex-direction:column;gap:0.45rem;" hidden>
-          <textarea
-            id="prod-spec-json-code"
-            rows="16"
-            spellcheck="false"
-            aria-label="Episode Story Spec JSON"
-            style="margin:0;inline-size:100%;padding:0.75rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11.5px;line-height:1.45;max-block-size:420px;resize:vertical;"
-          ></textarea>
-          <div class="admin-only" style="display:flex;align-items:center;justify-content:flex-end;gap:0.45rem;flex-wrap:wrap;">
-            <button id="prod-spec-format-btn" type="button" class="btn" style="padding:0.28rem 0.65rem;font-size:11.5px;">Format JSON</button>
-            <button id="prod-spec-save-btn" type="button" class="btn primary" style="padding:0.28rem 0.75rem;font-size:11.5px;">Save JSON Edits</button>
-          </div>
-        </div>
-      </div>
-
       <!-- Locked & Published to YouTube cleanup banner (shown when inspecting a locked + YouTube-pushed episode) -->
       <div id="prod-locked-yt-banner" class="status-banner" style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;border-color:var(--ok);" hidden></div>
 
@@ -2546,7 +2559,6 @@
               <span>Art Director · Keyframes &amp; Continuity (k0–k4)</span>
             </div>
             <div style="display:inline-flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-              <button id="prod-dag-regen-kf-btn" type="button" class="prod-inline-redo-btn admin-only" title="Regenerate starting frame (opening.png) and k0–k4 with Nano Banana 2.1">↻ Regen Starting Frame &amp; k0–k4</button>
               <span id="prod-flow-mode-badge" class="badge">Parallel Fan-Out 1 → 4</span>
             </div>
           </div>
@@ -6863,7 +6875,9 @@
     const prodSpecJsonToggle = document.getElementById("prod-spec-json-toggle");
     const prodSpecJsonDrawer = document.getElementById("prod-spec-json-drawer");
     const prodSpecPromptInput = document.getElementById("prod-spec-prompt-input");
-    const prodSpecPromptBtn = document.getElementById("prod-spec-prompt-btn");
+    const prodUnifiedPromptForm = document.getElementById("prod-unified-prompt-form");
+    const prodUnifiedPromptBtn = document.getElementById("prod-unified-prompt-btn");
+    const prodUnifiedChips = document.getElementById("prod-unified-chips");
     const prodSpecFormatBtn = document.getElementById("prod-spec-format-btn");
     const prodSpecSaveBtn = document.getElementById("prod-spec-save-btn");
     const prodSpecUpdateNote = document.getElementById("prod-spec-update-note");
@@ -6943,7 +6957,7 @@
       });
     }
 
-    async function submitStorySpecUpdate({ usePrompt = false } = {}) {
+    async function submitStorySpecUpdate({ usePrompt = false, instructionOverride = "" } = {}) {
       const epId = displayedEpisodeContext?.episode_id || canonicalEpKey(prodSpecPicker.value);
       if (!epId) {
         if (prodSpecUpdateNote) {
@@ -6951,17 +6965,17 @@
           prodSpecUpdateNote.style.color = "var(--warn)";
           prodSpecUpdateNote.textContent = "Select an episode spec above first.";
         }
-        return;
+        return false;
       }
-      const instruction = usePrompt ? (prodSpecPromptInput?.value || "").trim() : "";
+      const instruction = usePrompt ? (instructionOverride || prodSpecPromptInput?.value || "").trim() : "";
       if (usePrompt && !instruction) {
         prodSpecPromptInput?.focus();
         if (prodSpecUpdateNote) {
           prodSpecUpdateNote.hidden = false;
           prodSpecUpdateNote.style.color = "var(--warn)";
-          prodSpecUpdateNote.textContent = "Enter an instruction for the Showrunner first (e.g. 'Make Shot 3 silent and rewrite Shot 2 dialogue').";
+          prodSpecUpdateNote.textContent = "Enter a prompt first (e.g. 'update story spec: make Shot 3 silent' or 'regenerate starting frames').";
         }
-        return;
+        return false;
       }
 
       const payload = {};
@@ -6970,9 +6984,9 @@
         payload.spec_json = prodSpecJsonCode?.value || "";
       }
 
-      if (prodSpecPromptBtn) prodSpecPromptBtn.disabled = true;
+      if (prodUnifiedPromptBtn) prodUnifiedPromptBtn.disabled = true;
       if (prodSpecSaveBtn) prodSpecSaveBtn.disabled = true;
-      if (usePrompt && prodSpecPromptBtn) prodSpecPromptBtn.textContent = "✦ Updating Spec…";
+      if (usePrompt && prodUnifiedPromptBtn) prodUnifiedPromptBtn.textContent = "✦ Updating Spec…";
       if (!usePrompt && prodSpecSaveBtn) prodSpecSaveBtn.textContent = "Saving…";
       if (prodSpecUpdateNote) {
         prodSpecUpdateNote.hidden = false;
@@ -7000,7 +7014,7 @@
         if (Array.isArray(updated.shots_preview)) {
           hydrateShotsPreview(updated.shots_preview);
         }
-        if (usePrompt && prodSpecPromptInput) {
+        if (usePrompt && prodSpecPromptInput && !instructionOverride) {
           prodSpecPromptInput.value = "";
         }
         if (prodSpecUpdateNote) {
@@ -7018,16 +7032,18 @@
           const opt = Array.from(prodSpecPicker.options).find((o) => o.value === matchingSpec.episode_json);
           if (opt) opt.textContent = `${matchingSpec.episode_id} — ${updated.title} (${(updated.shots_preview || []).length || matchingSpec.shot_count} shots)`;
         }
+        return true;
       } catch (err) {
         if (prodSpecUpdateNote) {
           prodSpecUpdateNote.hidden = false;
           prodSpecUpdateNote.style.color = "var(--danger)";
           prodSpecUpdateNote.textContent = `Update failed: ${err.message}`;
         }
+        return false;
       } finally {
-        if (prodSpecPromptBtn) {
-          prodSpecPromptBtn.disabled = false;
-          prodSpecPromptBtn.textContent = "✦ Update Story Spec";
+        if (prodUnifiedPromptBtn) {
+          prodUnifiedPromptBtn.disabled = false;
+          prodUnifiedPromptBtn.textContent = "✦ Apply Prompt";
         }
         if (prodSpecSaveBtn) {
           prodSpecSaveBtn.disabled = false;
@@ -7036,14 +7052,135 @@
       }
     }
 
-    if (prodSpecPromptBtn) {
-      prodSpecPromptBtn.addEventListener("click", () => submitStorySpecUpdate({ usePrompt: true }));
+    async function runUnifiedTopPrompt() {
+      const note = (prodSpecPromptInput?.value || "").trim();
+      const epId = displayedEpisodeContext?.episode_id || canonicalEpKey(prodSpecPicker.value);
+      const spec = prodSpecPicker.value || resolveEpisodeSpecForId(epId, displayedEpisodeContext?.episode_json);
+      if (!epId || !spec) {
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--warn)";
+          prodSpecUpdateNote.textContent = "Select an episode spec above first.";
+        }
+        return;
+      }
+      if (!note) {
+        prodSpecPromptInput?.focus();
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--warn)";
+          prodSpecUpdateNote.textContent = "Enter a prompt or pick a quick action chip below.";
+        }
+        return;
+      }
+
+      if (prodUnifiedPromptBtn) {
+        prodUnifiedPromptBtn.disabled = true;
+        prodUnifiedPromptBtn.textContent = "✦ Routing…";
+      }
+      if (prodSpecUpdateNote) {
+        prodSpecUpdateNote.hidden = false;
+        prodSpecUpdateNote.style.color = "var(--muted)";
+        prodSpecUpdateNote.textContent = "Routing prompt to Showrunner, Art Director (k0–k4), or Production Pipeline…";
+      }
+
+      try {
+        const routeRes = await fetch("/api/production/route-feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ note }),
+        });
+        const routeData = await routeRes.json().catch(() => ({}));
+        if (!routeRes.ok) throw new Error(routeData.detail || routeRes.statusText || `HTTP ${routeRes.status}`);
+
+        const act = routeData.action || "update_story_spec";
+        const shotNum = routeData.shot_number || undefined;
+        const updateSpecFirst = Boolean(routeData.update_spec_first);
+
+        if (act === "update_story_spec") {
+          await submitStorySpecUpdate({ usePrompt: true });
+          return;
+        }
+
+        if (act === "regen_keyframes" && updateSpecFirst) {
+          if (prodSpecUpdateNote) {
+            prodSpecUpdateNote.style.color = "var(--brand)";
+            prodSpecUpdateNote.textContent = "✦ Step 1/2: Updating story spec for starting frame changes…";
+          }
+          const ok = await submitStorySpecUpdate({ usePrompt: true, instructionOverride: note });
+          if (!ok) return;
+        }
+
+        const labelMap = {
+          regen_keyframes: "Regenerate Starting Frame & k0–k4",
+          post_process: "Post-Process Final Mix",
+          redo_music: "Redo Music (Lyria)",
+          redo_shot: `Redo Shot ${shotNum || ""}`.trim(),
+          redo_all: "Deny & Redo All (incl. k0–k4)",
+        };
+        const chosenLabel = labelMap[act] || act;
+        if (prodUnifiedPromptBtn) {
+          prodUnifiedPromptBtn.disabled = true;
+          prodUnifiedPromptBtn.textContent = `Running: ${chosenLabel}…`;
+        }
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--brand)";
+          prodSpecUpdateNote.textContent = `✦ ${chosenLabel}${routeData.reason ? ` — ${routeData.reason}` : ""}`;
+        }
+        if (prodSpecPromptInput) prodSpecPromptInput.value = "";
+
+        await triggerProductionStream({
+          episode_json: spec,
+          episode_id: epId,
+          action: act,
+          shot_number: shotNum,
+          human_note: note,
+        });
+      } catch (err) {
+        if (prodSpecUpdateNote) {
+          prodSpecUpdateNote.hidden = false;
+          prodSpecUpdateNote.style.color = "var(--danger)";
+          prodSpecUpdateNote.textContent = `Prompt failed: ${err.message}`;
+        }
+      } finally {
+        if (prodUnifiedPromptBtn) {
+          prodUnifiedPromptBtn.disabled = false;
+          prodUnifiedPromptBtn.textContent = "✦ Apply Prompt";
+        }
+      }
+    }
+
+    if (prodUnifiedChips && prodSpecPromptInput) {
+      prodUnifiedChips.querySelectorAll("[data-prompt-chip]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const preset = chip.getAttribute("data-prompt-chip") || "";
+          const mode = chip.getAttribute("data-chip-mode") || "replace";
+          if (mode === "replace" || !prodSpecPromptInput.value.trim()) {
+            prodSpecPromptInput.value = preset;
+          } else if (!prodSpecPromptInput.value.toLowerCase().includes(preset.toLowerCase())) {
+            prodSpecPromptInput.value = `${prodSpecPromptInput.value.trim()}, ${preset}`;
+          }
+          prodSpecPromptInput.focus();
+          prodSpecPromptInput.setSelectionRange(prodSpecPromptInput.value.length, prodSpecPromptInput.value.length);
+        });
+      });
+    }
+    if (prodUnifiedPromptForm) {
+      prodUnifiedPromptForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runUnifiedTopPrompt();
+      });
     }
     if (prodSpecPromptInput) {
       prodSpecPromptInput.addEventListener("keydown", (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
-          submitStorySpecUpdate({ usePrompt: true });
+          prodUnifiedPromptForm?.requestSubmit();
+        } else if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          if (e.isComposing || e.keyCode === 229) return;
+          prodUnifiedPromptForm?.requestSubmit();
         }
       });
     }
@@ -7451,7 +7588,21 @@
 
           const act = routeData.action || "post_process";
           const shotNum = routeData.shot_number || undefined;
+          const updateSpecFirst = Boolean(routeData.update_spec_first);
+          if (act === "update_story_spec") {
+            const ok = await submitStorySpecUpdate({ usePrompt: true, instructionOverride: note });
+            if (ok) {
+              feedbackRouteNote.style.color = "var(--ok)";
+              feedbackRouteNote.textContent = "✓ Updated story spec and synced to BigQuery + GCS.";
+            }
+            return;
+          }
+          if (act === "regen_keyframes" && updateSpecFirst) {
+            const ok = await submitStorySpecUpdate({ usePrompt: true, instructionOverride: note });
+            if (!ok) return;
+          }
           const labelMap = {
+            regen_keyframes: "Regenerate Starting Frame & k0–k4",
             post_process: "Post-Process Final Mix",
             redo_music: "Redo Music (Lyria)",
             redo_shot: `Redo Shot ${shotNum || ""}`.trim(),
@@ -7490,6 +7641,7 @@
       noteInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
+          if (e.isComposing || e.keyCode === 229) return;
           runUnifiedDirectorFeedback();
         }
       });

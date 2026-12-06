@@ -3173,7 +3173,7 @@ def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
     if not low:
         raise ValueError("Enter a note in the comment box describing what to adjust, re-score, or redo.")
 
-    # 1. Explicit full episode denial / keyframe+all-shots regeneration
+    # 1. Explicit full episode denial / all-shots regeneration
     full_redo_phrases = (
         "redo all",
         "redo everything",
@@ -3183,10 +3183,6 @@ def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
         "deny & redo",
         "start over",
         "from scratch",
-        "regenerate keyframes",
-        "regen keyframes",
-        "k0-k4",
-        "k0–k4",
         "all 4 shots",
         "all shots",
         "every shot",
@@ -3198,7 +3194,51 @@ def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
             "reason": "Full episode redo requested (regenerating starting frame, k0–k4, all shots & music).",
         }
 
-    # 1b. Inner voiceover regeneration / TTS / Gemini Omni voice extraction -> fast post_process
+    # 1a. Starting frame / keyframe (k0-k4) edits or regeneration
+    kf_phrases = (
+        "starting frame",
+        "start frame",
+        "opening.png",
+        "opening frame",
+        "keyframe",
+        "k0-k4",
+        "k0–k4",
+        "k0 to k4",
+    )
+    if any(p in low for p in kf_phrases) and "redo all" not in low and "deny" not in low:
+        spec_change_words = ("change", "update", "make ", "wear", "add ", "remove ", "replace", "set ", "move ", "instead", "different", "switch", "stationary", "stopped")
+        needs_spec = any(w in low for w in spec_change_words)
+        return {
+            "action": "regen_keyframes",
+            "shot_number": None,
+            "update_spec_first": needs_spec,
+            "reason": (
+                "Updating story spec for the starting frame, then regenerating opening.png & k0–k4 keyframes."
+                if needs_spec
+                else "Regenerating starting frame (opening.png) and k0–k4 continuity keyframes."
+            ),
+        }
+
+    # 1b. Explicit Story Spec edits (dialogue, prompts, wardrobe, setting, script) without rendering yet
+    spec_phrases = (
+        "story spec",
+        "update spec",
+        "edit spec",
+        "json spec",
+        "script",
+        "rewrite shot",
+        "change the story",
+        "update the story",
+    )
+    if any(p in low for p in spec_phrases):
+        return {
+            "action": "update_story_spec",
+            "shot_number": None,
+            "update_spec_first": False,
+            "reason": "Updating episode JSON story spec via Showrunner (Gemini 4 Neon) and syncing to BigQuery + GCS.",
+        }
+
+    # 1c. Inner voiceover regeneration / TTS / Gemini Omni voice extraction -> fast post_process
     vo_phrases = ("inner voice", "voiceover", "voice-over", "inner thought", "monologue")
     if any(p in low for p in vo_phrases):
         return {
@@ -3273,18 +3313,19 @@ _EXACT_PRESET_FRAGMENTS = (
     "reset all post-processing and audio mix levels to default",
     "generate a new lyria music score",
     "deny this cut and redo all from scratch",
+    "regenerate starting frame and k0-k4 keyframes",
 )
 
 
 def classify_final_gate_feedback(note: str) -> dict[str, Any]:
-    """Route a FINAL_GATE natural-language Director note to post_process, redo_music, redo_shot, or redo_all."""
+    """Route a natural-language Director/Showrunner prompt to the best pipeline action."""
     clean = str(note or "").strip()
     if not clean:
-        raise ValueError("Please enter a Director note in the comment box first.")
+        raise ValueError("Please enter a Director or Showrunner prompt first.")
 
     low = clean.lower()
     # Instant zero-latency fast path for unambiguous quick-preset chips or explicit commands
-    if any(frag in low for frag in _EXACT_PRESET_FRAGMENTS) or low in {"redo music", "redo all", "reset mix"}:
+    if any(frag in low for frag in _EXACT_PRESET_FRAGMENTS) or low in {"redo music", "redo all", "reset mix", "regenerate starting frames", "regen keyframes"}:
         return _heuristic_final_gate_route(clean)
 
     try:
@@ -3292,25 +3333,31 @@ def classify_final_gate_feedback(note: str) -> dict[str, Any]:
         from google.genai import types
 
         model_name = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
-        prompt = f"""You are the Executive Post-Production & Pipeline Router for 終電 Last Train Stories at FINAL_GATE.
-Read the Human Director's feedback note on the finished ~32-second 4-shot episode and choose the single best pipeline action:
+        prompt = f"""You are the Executive Showrunner & Pipeline Router for 終電 Last Train Stories.
+Read the Director's prompt for this 4-shot episode and choose the single best pipeline action:
 
-1. "post_process" — Fast stem remix / finishing pass (NO new video shot re-render or music generation):
-   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, changing the hook text overlay, OR changing/adding/removing/regenerating an inner voiceover / inner thought (via Gemini TTS or Gemini Omni audio extraction, e.g. "change the inner voice to ...", "extract inner voice from gemini omni").
-2. "redo_music" — Generate fresh Lyria music tracks & remix (keeps all 4 video shots):
+1. "update_story_spec" — Update the episode's JSON story spec (Showrunner Gemini 4 Neon) & sync to BigQuery/GCS (NO video/image render yet):
+   - Use for: editing the episode story spec, rewriting shot prompts/dialogue/captions/wardrobe/setting/hook text in the spec, or any note starting with "update story spec:".
+2. "regen_keyframes" — Regenerate `opening.png` starting frame and `k0–k4` continuity keyframes with Nano Banana 2.1:
+   - Use for: regenerating starting frames / keyframes (`k0–k4`), OR changing the look/staging/wardrobe/lighting/background of the starting frame(s).
+   - Set `"update_spec_first": true` whenever the Director asks to CHANGE something in the starting frame/keyframes (so the spec is updated before Nano Banana renders the new frames); set `"update_spec_first": false` if they only ask to re-roll/regenerate keyframes as-is.
+3. "post_process" — Fast stem remix / finishing pass (NO new video shot re-render or music generation):
+   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, changing the hook text overlay, OR changing/adding/removing/regenerating an inner voiceover / inner thought (via Gemini TTS or Gemini Omni audio extraction).
+4. "redo_music" — Generate fresh Lyria music tracks & remix (keeps all 4 video shots):
    - Use for: requests for a new/different music track, instrument (e.g. piano, guitar, strings), tempo/BPM, musical genre, or score mood (NOT simple volume adjustments).
-3. "redo_shot" — Re-render a single specific video shot (set `shot_number` 1..4, keeps the other 3 shots + music):
-   - Use for: visual, acting, lip-sync, prop, or camera fixes targeting one specific shot (e.g. "in shot 3 keep them facing the harbour").
-4. "redo_all" — Deny the entire cut and regenerate `opening.png` + `k0–k4` keyframes + all 4 shots + music from scratch:
-   - Use ONLY when the Director explicitly rejects/denies the whole episode, asks to redo all shots / keyframes, or describes a scene-wide visual change across the whole episode (wrong characters, wrong outfits, wrong setting/time-of-day everywhere).
+5. "redo_shot" — Re-render a single specific video shot (set `shot_number` 1..4, keeps the other 3 shots + music):
+   - Use for: visual, acting, lip-sync, prop, or camera fixes targeting one specific rendered shot (e.g. "in shot 3 keep them facing the harbour").
+6. "redo_all" — Deny the entire cut and regenerate `opening.png` + `k0–k4` keyframes + all 4 shots + music from scratch:
+   - Use ONLY when the Director explicitly rejects/denies the whole episode, asks to redo all shots from scratch, or requests a full episode re-render.
 
-DIRECTOR NOTE:
+DIRECTOR PROMPT:
 {clean}
 
 Reply ONLY with valid JSON:
 {{
-  "action": "post_process" | "redo_music" | "redo_shot" | "redo_all",
+  "action": "update_story_spec" | "regen_keyframes" | "post_process" | "redo_music" | "redo_shot" | "redo_all",
   "shot_number": null or integer (1..4, required only when action == "redo_shot"),
+  "update_spec_first": false or true (only true when action == "regen_keyframes" and the prompt asks to modify the starting frame/spec before regenerating),
   "reason": "One short crisp sentence explaining what will run"
 }}"""
 
@@ -3325,7 +3372,7 @@ Reply ONLY with valid JSON:
         )
         parsed = json.loads(resp.text or "{}")
         act = str(parsed.get("action") or "").strip().lower()
-        if act in {"post_process", "redo_music", "redo_shot", "redo_all"}:
+        if act in {"update_story_spec", "regen_keyframes", "post_process", "redo_music", "redo_shot", "redo_all"}:
             sn_raw = parsed.get("shot_number")
             sn = int(sn_raw) if act == "redo_shot" and sn_raw is not None else None
             if act == "redo_shot" and not sn:
@@ -3334,6 +3381,7 @@ Reply ONLY with valid JSON:
             return {
                 "action": act,
                 "shot_number": sn,
+                "update_spec_first": bool(parsed.get("update_spec_first")) if act == "regen_keyframes" else False,
                 "reason": str(parsed.get("reason") or "").strip() or f"Routed to {act}.",
             }
     except Exception:
