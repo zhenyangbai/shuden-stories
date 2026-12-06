@@ -216,7 +216,14 @@
       margin: 0 0 0.75rem;
     }
     .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-    button.btn {
+    button.btn,
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      box-sizing: border-box;
+      text-decoration: none;
       border: 1px solid var(--border);
       background: var(--subtle);
       color: var(--text);
@@ -228,21 +235,48 @@
       cursor: pointer;
       transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
     }
-    button.btn:hover {
+    button.btn:hover,
+    a.btn:hover {
       border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
     }
-    button.btn.primary {
+    button.btn.primary,
+    a.btn.primary {
       background: var(--brand);
       color: var(--brand-fg);
       border-color: var(--brand);
     }
-    button.btn.primary:hover {
+    button.btn.primary:hover,
+    a.btn.primary:hover {
       background: color-mix(in srgb, var(--brand) 88%, #ffffff);
       border-color: color-mix(in srgb, var(--brand) 88%, #ffffff);
     }
-    button.btn.danger {
+    button.btn.danger,
+    a.btn.danger {
       border-color: var(--danger);
       color: var(--danger);
+    }
+    a.btn.btn-youtube {
+      background: color-mix(in srgb, #ff0033 6%, var(--surface));
+      border-color: color-mix(in srgb, #ff0033 26%, var(--border));
+      color: var(--text);
+      font-weight: 600;
+    }
+    a.btn.btn-youtube:hover {
+      background: color-mix(in srgb, #ff0033 13%, var(--surface));
+      border-color: color-mix(in srgb, #ff0033 52%, var(--border));
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .yt-play-badge {
+      inline-size: 18px;
+      block-size: 13px;
+      flex: 0 0 auto;
+      display: inline-block;
+    }
+    .yt-ext-arrow {
+      font-size: 11px;
+      opacity: 0.65;
+      margin-inline-start: 1px;
     }
 
     .media-grid {
@@ -1684,6 +1718,27 @@
       border-color: color-mix(in srgb, var(--brand) 60%, var(--border));
       color: var(--brand);
     }
+    .video-ep-footer a.btn.btn-youtube {
+      background: color-mix(in srgb, #ff0033 6%, var(--surface));
+      border-color: color-mix(in srgb, #ff0033 26%, var(--border));
+      color: var(--text);
+      font-weight: 600;
+    }
+    .video-ep-footer a.btn.btn-youtube:hover {
+      background: color-mix(in srgb, #ff0033 13%, var(--surface));
+      border-color: color-mix(in srgb, #ff0033 52%, var(--border));
+      color: var(--text);
+    }
+    .video-ep-footer .btn.danger {
+      border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+      color: var(--danger);
+      background: transparent;
+    }
+    .video-ep-footer .btn.danger:hover {
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+      border-color: var(--danger);
+      color: var(--danger);
+    }
 
     /* Vertical Shorts Feed Mode */
     .video-gallery[data-layout="feed"] {
@@ -2207,9 +2262,14 @@
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
           <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
             <span id="prod-live-count-badge" class="badge locked">● LIVE RUN</span>
-            <span id="prod-live-summary" style="font-size:12.5px;color:var(--muted);">Select any parallel live episode below to watch its workflow in real time.</span>
+            <span id="prod-live-summary" style="font-size:12.5px;color:var(--muted);">Pick a live episode from the dropdown or list below to watch in real time.</span>
           </div>
-          <button id="prod-stop-all-btn" type="button" class="btn danger admin-only" style="padding:0.24rem 0.6rem;font-size:11.5px;" hidden>Stop All Runs</button>
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <select id="prod-live-picker" aria-label="Select active live production run" style="padding:0.32rem 0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;max-inline-size:360px;"></select>
+            <button id="prod-watch-live-btn" type="button" class="btn primary" style="padding:0.26rem 0.65rem;font-size:11.5px;">Watch Selected</button>
+            <button id="prod-stop-selected-btn" type="button" class="btn danger admin-only" style="padding:0.26rem 0.6rem;font-size:11.5px;">Stop Selected</button>
+            <button id="prod-stop-all-btn" type="button" class="btn danger admin-only" style="padding:0.26rem 0.6rem;font-size:11.5px;" hidden>Stop All Runs</button>
+          </div>
         </div>
         <div id="prod-live-runs-list" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
       </div>
@@ -3804,6 +3864,33 @@
       }
     }
 
+    function makeYoutubeLinkBtn(url, label = "Watch on YouTube", compact = false) {
+      const a = el("a", {
+        href: url,
+        target: "_blank",
+        rel: "noopener",
+        class: "btn btn-youtube",
+        style: compact ? "padding:0.26rem 0.65rem;font-size:11.5px;" : "",
+        title: `Open on YouTube: ${url}`,
+      });
+      const svgNs = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNs, "svg");
+      svg.setAttribute("viewBox", "0 0 24 17");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("class", "yt-play-badge");
+      const rect = document.createElementNS(svgNs, "rect");
+      rect.setAttribute("width", "24");
+      rect.setAttribute("height", "17");
+      rect.setAttribute("rx", "4");
+      rect.setAttribute("fill", "#FF0033");
+      const poly = document.createElementNS(svgNs, "polygon");
+      poly.setAttribute("points", "9.6,4.6 9.6,12.4 16.4,8.5");
+      poly.setAttribute("fill", "#FFFFFF");
+      svg.append(rect, poly);
+      a.append(svg, document.createTextNode(label), el("span", { class: "yt-ext-arrow", "aria-hidden": "true" }, "↗"));
+      return a;
+    }
+
     function openSeasonDetail(seasonId, updateHash = true) {
       const season = seasonsCache.find((s) => s.season_id === seasonId);
       if (!season) return;
@@ -3915,15 +4002,27 @@
         const mediaWrap = el("div", { class: "video-ep-media" });
         const overlay = el("div", { class: "video-ep-overlay" });
         overlay.appendChild(el("span", { class: "video-ep-pill" }, `Ep ${ep.ep_number || "?"}`));
-        if (isApproved && ep.latest_eval_score != null) {
-          const vColor = verdictBadgeColor(ep.latest_eval_verdict);
-          overlay.appendChild(el("span", {
-            class: "video-ep-pill",
-            style: `border-color:${vColor};color:${vColor};`,
-          }, `${ep.latest_eval_verdict || "EVAL"} ${Number(ep.latest_eval_score).toFixed(1)}/10`));
+        const rightBadges = el("div", { style: "display:inline-flex;align-items:center;gap:0.28rem;flex-wrap:wrap;justify-content:flex-end;" });
+        if (isApproved) {
+          rightBadges.appendChild(
+            el("span", { class: "video-ep-pill", style: "font-size:10.5px;padding:2px 7px;" }, "FINAL")
+          );
+          if (ep.latest_eval_score != null) {
+            rightBadges.appendChild(
+              el(
+                "span",
+                {
+                  class: "video-ep-pill",
+                  style: "font-size:10.5px;padding:2px 7px;border-color:rgb(251 191 36 / 55%);color:#fde68a;",
+                },
+                `SCORE ${Number(ep.latest_eval_score).toFixed(1)}/10`
+              )
+            );
+          }
         } else if (ep.state) {
-          overlay.appendChild(el("span", { class: "video-ep-pill" }, String(ep.state).toUpperCase()));
+          rightBadges.appendChild(el("span", { class: "video-ep-pill" }, String(ep.state).toUpperCase()));
         }
+        if (rightBadges.childElementCount) overlay.appendChild(rightBadges);
         mediaWrap.appendChild(overlay);
 
         if (isApproved && ep.video_url) {
@@ -3969,19 +4068,7 @@
         // Action footer (only once episode is approved/published)
         const foot = el("footer", { class: "video-ep-footer" });
         if (isApproved && ep.youtube_url) {
-          foot.appendChild(
-            el(
-              "a",
-              {
-                href: ep.youtube_url,
-                target: "_blank",
-                rel: "noopener",
-                class: "btn",
-                style: "text-decoration:none;",
-              },
-              "YouTube ↗"
-            )
-          );
+          foot.appendChild(makeYoutubeLinkBtn(ep.youtube_url, "Watch on YouTube"));
         }
         if (isApproved && ep.final_gcs_uri && authState.is_admin) {
           const evalBtn = el("button", { type: "button", class: "btn admin-only" }, "Evaluate & Score");
@@ -5046,6 +5133,9 @@
     const prodRegenKfBtn = document.getElementById("prod-regen-kf-btn");
     const prodDagRegenKfBtn = document.getElementById("prod-dag-regen-kf-btn");
     const prodStopAllBtn = document.getElementById("prod-stop-all-btn");
+    const prodLivePicker = document.getElementById("prod-live-picker");
+    const prodWatchLiveBtn = document.getElementById("prod-watch-live-btn");
+    const prodStopSelectedBtn = document.getElementById("prod-stop-selected-btn");
 
     // Multi-episode client stream registry: epKey -> { episode_id, episode_json, title, controllers: Map<slotKey, AbortController> }
     const localEpisodeStreams = new Map();
@@ -5455,13 +5545,7 @@
       left.appendChild(el("span", { class: "badge locked" }, "LOCKED · LIVE ON YOUTUBE"));
       left.appendChild(el("strong", { style: "font-size:12.5px;" }, takesData.title || takesData.episode_id));
       if (takesData.youtube_url) {
-        left.appendChild(
-          el(
-            "a",
-            { href: takesData.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;font-size:12px;" },
-            "Open YouTube Short ↗"
-          )
-        );
+        left.appendChild(makeYoutubeLinkBtn(takesData.youtube_url, "Watch on YouTube", true));
       }
       banner.appendChild(left);
 
@@ -7202,11 +7286,6 @@
         });
       });
 
-      const inspectTakesBtn = el("button", { type: "button", class: "btn" }, "Inspect Shots & Takes ↑");
-      inspectTakesBtn.addEventListener("click", () => {
-        inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json);
-      });
-
       const denyRedoAllBtn = el("button", {
         type: "button",
         class: "btn danger",
@@ -7227,7 +7306,7 @@
         });
       });
 
-      actRow.append(approveBtn, purgeOldTakesBtn, postProcessBtn, redoMusicBtn, inspectTakesBtn, denyRedoAllBtn);
+      actRow.append(approveBtn, purgeOldTakesBtn, postProcessBtn, redoMusicBtn, denyRedoAllBtn);
       info.appendChild(actRow);
 
       grid.appendChild(info);
@@ -7796,11 +7875,50 @@
       }
       if (prodLiveSummary) {
         prodLiveSummary.textContent = runs.length > 1
-          ? `${runs.length} episodes running in parallel — click Watch Live on any episode to switch your live canvas.`
+          ? `${runs.length} episodes running in parallel — switch via the dropdown or Watch Live buttons.`
           : "Autonomous Agent Factory is running live.";
       }
       if (prodStopAllBtn) {
         prodStopAllBtn.hidden = runs.length < 2;
+      }
+
+      if (prodLivePicker) {
+        const prevSelected = prodLivePicker.value;
+        prodLivePicker.replaceChildren();
+        for (const r of runs) {
+          const epId = r.episode_id || r.epKey;
+          const rawTitle = r.title || "";
+          const baseLabel = epId && rawTitle && !rawTitle.toLowerCase().startsWith(epId.toLowerCase())
+            ? `${epId} — ${rawTitle}`
+            : (rawTitle || epId);
+          const isWatchingThis = watchedEpisodeKey === r.epKey && (
+            (liveEventSource && liveWatchedEpKey === r.epKey)
+            || (!liveEventSource && hasActiveLocalStream(r.epKey))
+          );
+          const detailSnippet = r.latest_detail ? ` · ${r.latest_detail.slice(0, 42)}${r.latest_detail.length > 42 ? "…" : ""}` : "";
+          const prefix = isWatchingThis ? "● Watching: " : "";
+          prodLivePicker.appendChild(
+            el("option", { value: r.epKey }, `${prefix}${baseLabel}${detailSnippet}`)
+          );
+        }
+        const preferred = (watchedEpisodeKey && runs.some((r) => r.epKey === watchedEpisodeKey))
+          ? watchedEpisodeKey
+          : (prevSelected && runs.some((r) => r.epKey === prevSelected) ? prevSelected : runs[0].epKey);
+        prodLivePicker.value = preferred;
+
+        const selRun = runs.find((r) => r.epKey === prodLivePicker.value) || runs[0];
+        const selWatching = selRun && watchedEpisodeKey === selRun.epKey && (
+          (liveEventSource && liveWatchedEpKey === selRun.epKey)
+          || (!liveEventSource && hasActiveLocalStream(selRun.epKey))
+        );
+        if (prodWatchLiveBtn) {
+          prodWatchLiveBtn.textContent = selWatching ? "● Watching" : "Watch Selected";
+          prodWatchLiveBtn.disabled = Boolean(selWatching);
+        }
+        if (prodStopSelectedBtn) {
+          prodStopSelectedBtn.hidden = !authState.is_admin;
+          prodStopSelectedBtn.textContent = selRun ? `Stop ${selRun.episode_id || selRun.epKey}` : "Stop Selected";
+        }
       }
 
       prodLiveRunsList.replaceChildren();
@@ -7865,6 +7983,33 @@
         row.append(left, right);
         prodLiveRunsList.appendChild(row);
       }
+    }
+
+    if (prodLivePicker) {
+      prodLivePicker.addEventListener("change", () => {
+        const runs = getMergedActiveRuns();
+        const sel = runs.find((r) => r.epKey === prodLivePicker.value);
+        if (sel) {
+          watchLiveProduction(sel.epKey, sel);
+          syncLiveRunBanner();
+        }
+      });
+    }
+    if (prodWatchLiveBtn) {
+      prodWatchLiveBtn.addEventListener("click", () => {
+        const runs = getMergedActiveRuns();
+        const sel = runs.find((r) => r.epKey === (prodLivePicker ? prodLivePicker.value : "")) || runs[0];
+        if (sel) {
+          watchLiveProduction(sel.epKey, sel);
+          syncLiveRunBanner();
+        }
+      });
+    }
+    if (prodStopSelectedBtn) {
+      prodStopSelectedBtn.addEventListener("click", () => {
+        const targetKey = prodLivePicker ? prodLivePicker.value : "";
+        if (targetKey) stopEpisodeRun(targetKey);
+      });
     }
 
     function applyProductionStreamEvent(ev) {
