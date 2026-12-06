@@ -3198,6 +3198,15 @@ def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
             "reason": "Full episode redo requested (regenerating starting frame, k0–k4, all shots & music).",
         }
 
+    # 1b. Inner voiceover regeneration / TTS / Gemini Omni voice extraction -> fast post_process
+    vo_phrases = ("inner voice", "voiceover", "voice-over", "inner thought", "monologue")
+    if any(p in low for p in vo_phrases):
+        return {
+            "action": "post_process",
+            "shot_number": None,
+            "reason": "Updating inner voiceover stem (Gemini TTS or Gemini Omni audio extraction) and remixing.",
+        }
+
     # 2. Targeted single-shot visual redo (unless purely an audio/volume tweak on that shot)
     shot_m = re.search(r"\bshot\s*#?([1-9]\d?)\b", low)
     audio_only_words = ("volume", "louder", "quieter", "mute ambient", "background sound", "background noise", "denoise", "duck")
@@ -3286,8 +3295,8 @@ def classify_final_gate_feedback(note: str) -> dict[str, Any]:
         prompt = f"""You are the Executive Post-Production & Pipeline Router for 終電 Last Train Stories at FINAL_GATE.
 Read the Human Director's feedback note on the finished ~32-second 4-shot episode and choose the single best pipeline action:
 
-1. "post_process" — Fast ffmpeg stem remix / finishing pass (NO new video or music generation):
-   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, or changing the hook text overlay.
+1. "post_process" — Fast stem remix / finishing pass (NO new video shot re-render or music generation):
+   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, changing the hook text overlay, OR changing/adding/removing/regenerating an inner voiceover / inner thought (via Gemini TTS or Gemini Omni audio extraction, e.g. "change the inner voice to ...", "extract inner voice from gemini omni").
 2. "redo_music" — Generate fresh Lyria music tracks & remix (keeps all 4 video shots):
    - Use for: requests for a new/different music track, instrument (e.g. piano, guitar, strings), tempo/BPM, musical genre, or score mood (NOT simple volume adjustments).
 3. "redo_shot" — Re-render a single specific video shot (set `shot_number` 1..4, keeps the other 3 shots + music):

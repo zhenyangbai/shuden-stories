@@ -1,0 +1,116 @@
+"""Unit tests for Post-Prod Engineer inner-voiceover TTS & Gemini Omni audio extraction."""
+from __future__ import annotations
+
+import base64
+import pathlib
+import subprocess
+import sys
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+for p in (str(ROOT / "agents"), str(ROOT)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+from shuden_factory.post_processor import (  # noqa: E402
+    PostProcessPlan,
+    VoiceoverUpdate,
+    _fallback_plan,
+    _find_ffmpeg,
+    _synth_voiceover_omni,
+    _voiceover_stem_name,
+)
+from web_ui.services import _heuristic_final_gate_route  # noqa: E402
+
+
+def test_voiceover_stem_name_tts_and_omni() -> None:
+    assert _voiceover_stem_name(0, {"voice": "Puck", "engine": "tts"}) == "vo_shot01_Puck.wav"
+    assert _voiceover_stem_name(0, {"voice": "Puck"}) == "vo_shot01_Puck.wav"
+    assert _voiceover_stem_name(2, {"voice": "Puck", "engine": "omni"}) == "vo_shot03_omni.wav"
+
+
+def test_fallback_plan_voiceover_tts_and_omni() -> None:
+    base = PostProcessPlan()
+
+    p_tts = _fallback_plan(
+        "change the inner voice to きょう、英語も広東語も、全部ダメだった。",
+        base,
+        silent_shots=[1, 3],
+        available_music_keys=[],
+    )
+    assert len(p_tts.voiceover_updates) == 1
+    assert p_tts.voiceover_updates[0].shot_number == 1
+    assert p_tts.voiceover_updates[0].engine == "tts"
+    assert p_tts.voiceover_updates[0].text == "きょう、英語も広東語も、全部ダメだった。"
+
+    p_omni = _fallback_plan(
+        "extract shot 2 inner voice from gemini omni",
+        base,
+        silent_shots=[1, 3],
+        available_music_keys=[],
+    )
+    assert len(p_omni.voiceover_updates) == 1
+    assert p_omni.voiceover_updates[0].shot_number == 2
+    assert p_omni.voiceover_updates[0].engine == "omni"
+
+    p_rm = _fallback_plan(
+        "remove the inner voiceover on shot 1",
+        base,
+        silent_shots=[1, 3],
+        available_music_keys=[],
+    )
+    assert len(p_rm.voiceover_updates) == 1
+    assert p_rm.voiceover_updates[0].remove is True
+
+
+def test_heuristic_router_sends_voiceover_and_omni_to_post_process() -> None:
+    r1 = _heuristic_final_gate_route("change the inner voice to きょう、英語も広東語も、全部ダメだった。")
+    assert r1["action"] == "post_process"
+
+    r2 = _heuristic_final_gate_route("regenerate shot 1 inner voice with gemini omni")
+    assert r2["action"] == "post_process"
+
+
+def test_synth_voiceover_omni_extracts_audio_wav(tmp_path: pathlib.Path) -> None:
+    ff = _find_ffmpeg()
+    src_mp4 = tmp_path / "dummy_omni.mp4"
+    subprocess.run(
+        [
+            ff, "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "color=c=black:s=360x640:d=1.5",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=1.5",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000",
+            str(src_mp4),
+        ],
+        check=True,
+    )
+    b64_mp4 = base64.b64encode(src_mp4.read_bytes()).decode("ascii")
+
+    mock_client = MagicMock()
+    mock_client.interactions.create.return_value = SimpleNamespace(
+        output_video=SimpleNamespace(data=b64_mp4, uri=None)
+    )
+
+    dest = tmp_path / "vo_shot01_omni.wav"
+    logs: list[str] = []
+    with patch("shuden_factory.post_processor.genai.Client", return_value=mock_client):
+        out = _synth_voiceover_omni(
+            text="きょう、英語も広東語も、全部ダメだった。",
+            style="softly whispering, tired young man",
+            character_desc="KOHEI: Japanese man, 30, soft dry voice",
+            dest=dest,
+            ffmpeg_bin=ff,
+            log=logs.append,
+        )
+
+    assert out == dest
+    assert dest.exists()
+    assert dest.stat().st_size > 1000
+    assert any("Extracted Gemini Omni inner voiceover audio" in m for m in logs)
+    assert mock_client.interactions.create.call_count == 1
+    call_kwargs = mock_client.interactions.create.call_args.kwargs
+    assert call_kwargs["response_format"]["resolution"] == "360p"

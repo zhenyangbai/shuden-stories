@@ -22,7 +22,7 @@ The **Shuden Stories Agent Factory** autonomously writes, art-directs, renders, 
 3. **Durable Checkpointing & Unattended Season Queue.**  
    Every run streams incremental checkpoints + heartbeats to GCS (`production_runs/<run_id>.json`, `production_runs/active/<ep>.json`) and BigQuery (`production_tasks`). `SeasonQueueSupervisor` runs whole seasons overnight with bounded concurrency and automatic promoted-shot resume, parking finished cuts at `FINAL_GATE`.
 4. **Closed-Loop Continuity, Director Taste & Audience Memory.**  
-   Approving an episode at `FINAL_GATE` updates `seasons/<sN>/continuity_bible.json`; manual `use_take`, `post_process`, and `redo_*` actions record structured rules into `taste_preferences`; and `youtube_publisher.py` syncs `@shuden.stories` Shorts views/retention into `youtube_analytics` + `memory/youtube_insights.json` to steer future Writers' Room pitches and QA rubrics.
+   Approving an episode at `FINAL_GATE` updates `seasons/<sN>/continuity_guide.json`; manual `use_take`, `post_process`, and `redo_*` actions record structured rules into `taste_preferences`; and `youtube_publisher.py` syncs `@shuden.stories` Shorts views/retention into `youtube_analytics` + `memory/youtube_insights.json` to steer future Writers' Room pitches and QA rubrics.
 
 ---
 
@@ -63,7 +63,7 @@ flowchart TB
 
   subgraph Data["GitOps, 10-Table BigQuery Warehouse & GCS Lake"]
     BQ["BigQuery: shuden-stories.shuden_stories (10 Tables)<br/>seasons · characters · episodes · shots · qa_runs · video_eval_* ·<br/>production_tasks · taste_preferences · youtube_analytics"]
-    GCS["GCS: gs://shuden-stories-media (asia-southeast1)<br/>portraits/ · refs/ (+ sets/v*) · output/ · final/ ·<br/>production_runs/ · seasons/*/continuity_bible.json · memory/"]
+    GCS["GCS: gs://shuden-stories-media (asia-southeast1)<br/>portraits/ · refs/ (+ sets/v*) · output/ · final/ ·<br/>production_runs/ · seasons/*/continuity_guide.json · memory/"]
     GH["GitHub (zhenyangbai/shuden-stories)"] -->|"WIF Mirror"| SSM["Secure Source Manager (shuden-ssm)"]
     CM["Code Mender (Security Agent)"] -->|"SARIF Scan & Patch PRs"| SSM
     SSM -->|"Cloud Build"| WebUI & Jobs
@@ -81,7 +81,7 @@ flowchart TB
 ```mermaid
 stateDiagram-v2
   [*] --> QUEUED: SeasonQueueSupervisor / Live Studio Start
-  QUEUED --> KEYFRAME_GATE: Load Season Continuity Bible + Taste Notes
+  QUEUED --> KEYFRAME_GATE: Load Season Continuity Guide + Taste Notes
   KEYFRAME_GATE --> KEYFRAME_REPAIR: keyframe_critic flags cast/wardrobe/bg bleed
   KEYFRAME_REPAIR --> KEYFRAME_GATE: make_refs.py --only-kf first_bad..k4 (<=2 rounds)
   KEYFRAME_GATE --> PARALLEL_SHOTS: k0–k4 PASS (cached in critic_pass.json)
@@ -97,7 +97,7 @@ stateDiagram-v2
   EPISODE_EVAL --> FINAL_GATE: Cut passes or best backup restored
 
   FINAL_GATE --> PUBLISHED: Human approves -> YouTube Shorts + 9:16 Reel Cover
-  PUBLISHED --> MEMORY_SYNC: Update Continuity Bible + Taste Rules + YT Analytics
+  PUBLISHED --> MEMORY_SYNC: Update Continuity Guide + Taste Rules + YT Analytics
   MEMORY_SYNC --> [*]
 ```
 
@@ -109,10 +109,10 @@ stateDiagram-v2
 |---|---|---|---|
 | **Unified ADK Orchestrator** | `agents/shuden_factory/agent.py` | `gemini-4-neon` (ADK `SequentialAgent`) | Coordinates `art_director_agent` → `shot_production_loop` → `finishing_director_agent` with 15 cloud/eval/memory tools. |
 | **Season Queue Supervisor** | `agents/shuden_factory/season_supervisor.py` | Async Background Supervisor (`shuden-web-ui`) | Runs multi-episode batches overnight with bounded `asyncio.Semaphore` concurrency, BigQuery `production_tasks` persistence, and GCS checkpoint resume. |
-| **Art Director & Keyframe Critic** | `agents/shuden_factory/keyframe_critic.py` | `gemini-4-neon` Multimodal | Audits `k0`–`k4` against cast portraits and `continuity_bible.json`; computes SHA-256 `critic_pass.json` cache; chains surgical `--only-kf` repairs. |
+| **Art Director & Keyframe Critic** | `agents/shuden_factory/keyframe_critic.py` | `gemini-4-neon` Multimodal | Audits `k0`–`k4` against cast portraits and `continuity_guide.json`; computes SHA-256 `critic_pass.json` cache; chains surgical `--only-kf` repairs. |
 | **Diagnostic Shot Repair Agent** | `agents/shuden_factory/shot_repair_agent.py` | `gemini-4-neon` | Inspects `video_eval` dimensions/issues and selects `revoice_take`, `vedit_take`, `trim_extend_take`, or `rewrite_and_rerender` with graceful render fallback. |
 | **Self-Healing Finishing Director** | `agents/shuden_factory/finishing_director.py` | `gemini-4-neon` | Diagnoses full-episode `eval_episode` verdicts to trigger `post_process_mix`, `redo_music`, or `repair_single_shot`, backed by GCS monotonic score rollback. |
-| **Continuity Bible Agent** | `agents/shuden_factory/continuity_agent.py` | `gemini-4-neon` + GCS/BQ | Maintains `seasons/<sN>/continuity_bible.json` (cast invariants, wardrobe timeline, prop ledger, emotional state) as episodes lock at `FINAL_GATE`. |
+| **Continuity Guide Agent** | `agents/shuden_factory/continuity_agent.py` | `gemini-4-neon` + GCS/BQ | Maintains `seasons/<sN>/continuity_guide.json` (cast invariants, wardrobe timeline, prop ledger, emotional state) as episodes lock at `FINAL_GATE`. |
 | **Director Taste Memory** | `agents/shuden_factory/taste_memory.py` | `gemini-4-neon` + BigQuery | Distills implicit/explicit human overrides (`use_take`, `post_process`, `redo_shot`, `redo_music`) into `taste_preferences` injected into QA & Writers' Room. |
 | **4-Stage Video Eval Engine** | `video_eval/` | `ffmpeg` + `gemini-3.5-transcribe` + `gemini-4-neon` / `hydrogen` + `gemini-decision-1` | Evidence-grounded scoring, mouth-crop strips, verbatim Japanese ASR, multimodal specialist critics, and calibrated hard-gate probabilities. |
 | **Writers' Room & Showrunner** | `web_ui/ideation.py` + `antigravity-preview-09-2026` | `gemini-4-neon` + `gemini-nano-banana-2.1` | Streams season pitches informed by Continuity, Taste, and YouTube Audience retention; authors `seasons/*.py` & PRs. |
@@ -124,8 +124,8 @@ stateDiagram-v2
 
 | Table | Purpose | Key Columns |
 |---|---|---|
-| `seasons` | Season-level bible & arc | `season_code`, `title`, `tag_label`, `theme`, `arc_summary`, `default_music`, `youtube_playlist_id`, `status` |
-| `characters` | Cast continuity bible | `character_id`, `name`, `season_codes`, `visual_description`, `voice_profile`, `portrait_gcs_uri` |
+| `seasons` | Season-level canon & arc | `season_code`, `title`, `tag_label`, `theme`, `arc_summary`, `default_music`, `youtube_playlist_id`, `status` |
+| `characters` | Cast continuity guide | `character_id`, `name`, `season_codes`, `visual_description`, `voice_profile`, `portrait_gcs_uri` |
 | `episodes` | Episode storyline, gate state & YouTube link | `episode_id`, `season_code`, `ep_number`, `title`, `state`, `music_pick`, `final_gcs_uri`, `youtube_video_id`, `youtube_url` |
 | `shots` | Per-shot script & winning take lineage | `episode_id`, `shot_number`, `action_prompt`, `speaker`, `japanese_line`, `english_caption`, `retry_count`, `winning_take_gcs_uri` |
 | `qa_runs` | Take & episode QA telemetry | `run_id`, `episode_id`, `shot_number`, `review_type`, `score_out_of_10`, `decision`, `issues_json` |
@@ -163,7 +163,7 @@ gs://shuden-stories-media/
 ├── branding/                        # 16:9 season banners & series artwork
 ├── portraits/final/                 # Canonical studio cast portraits (S1–S6+)
 ├── seasons/
-│   └── s6/continuity_bible.json     # Living cast, wardrobe, prop & emotional arc ledger
+│   └── s6/continuity_guide.json     # Living cast, wardrobe, prop & emotional arc ledger
 ├── memory/
 │   └── youtube_insights.json        # Synced @shuden.stories Shorts views & retention hooks
 ├── production_runs/

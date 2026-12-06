@@ -86,6 +86,52 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body[data-readonly="true"] .admin-only { display: none !important; }
+    body:not([data-readonly="true"]) .public-only { display: none !important; }
+    .locked-admin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--border));
+      background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+    }
+    .locked-admin-btn:hover {
+      border-style: solid;
+      border-color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+      transform: translateY(-1px);
+    }
+    .locked-admin-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .admin-locked-callout {
+      border: 1px dashed color-mix(in srgb, var(--brand) 45%, var(--border));
+      border-radius: 10px;
+      padding-block: 0.8rem;
+      padding-inline: 0.95rem;
+      background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .admin-locked-page-card {
+      border: 1px dashed color-mix(in srgb, var(--brand) 48%, var(--border));
+      background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 92%, var(--brand) 8%), var(--surface));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1.5rem;
+    }
+    .tab[data-locked-tab="true"] {
+      opacity: 0.88;
+    }
     .auth-controls {
       display: inline-flex;
       flex-wrap: wrap;
@@ -2263,20 +2309,20 @@
       <button id="view-seasons-btn" type="button" class="tab" aria-pressed="true">Seasons</button>
       <button id="view-production-btn" type="button" class="tab" aria-pressed="false">Production</button>
       <button id="view-eval-btn" type="button" class="tab" aria-pressed="false">Video Evaluator</button>
-      <button id="view-ideation-btn" type="button" class="tab admin-only" aria-pressed="false">Writers' Room</button>
-      <button id="view-assets-btn" type="button" class="tab admin-only" aria-pressed="false" hidden>Assets</button>
+      <button id="view-ideation-btn" type="button" class="tab" aria-pressed="false">Writers' Room</button>
+      <button id="view-assets-btn" type="button" class="tab" aria-pressed="false">Assets</button>
       <button id="view-arch-btn" type="button" class="tab" aria-pressed="false">Architecture</button>
       <span id="auth-controls" class="auth-controls" hidden>
-        <button id="owner-signin-btn" type="button" class="tab" title="Owner sign-in to unlock agent triggers">Owner Sign In</button>
+        <button id="owner-signin-btn" type="button" class="tab locked-admin-btn" title="Sign in as Admin to unlock production, Writers' Room, Assets &amp; FINAL_GATE">🔒 Sign in as Admin</button>
         <span id="owner-badge" class="badge locked" hidden></span>
         <button id="owner-signout-btn" type="button" class="tab" hidden>Sign Out</button>
       </span>
     </div>
   </header>
 
-  <dialog id="owner-auth-modal" closedby="any">
-    <h1>Owner Sign In</h1>
-    <div class="meta">Sign in with your authorized Google account to unlock agent triggers, Writers' Room ideation, Video Evaluator runs, and FINAL_GATE approvals.</div>
+  <dialog id="owner-auth-modal" aria-labelledby="owner-auth-title" closedby="any">
+    <h1 id="owner-auth-title">Admin Sign In Required</h1>
+    <div class="meta">Sign in with your authorized Admin Google account to launch episodes &amp; Season Queues, access Writers' Room &amp; Assets Manager, run live Video Evaluations, and approve cuts at FINAL_GATE.</div>
     <div id="google-signin-slot" style="display:flex;justify-content:center;padding:0.5rem 0;"></div>
     <div id="owner-auth-msg" class="meta" hidden></div>
     <div class="dialog-actions">
@@ -2298,6 +2344,7 @@
           </div>
           <div class="hero-actions">
             <button id="hero-ideate-btn" type="button" class="btn primary admin-only">Ideate New Season</button>
+            <button type="button" class="btn locked-admin-btn public-only" data-open-admin-signin>🔒 Sign in as Admin to Ideate Season</button>
             <button id="hero-eval-btn" type="button" class="btn ghost">Video Evaluator</button>
           </div>
         </div>
@@ -2352,6 +2399,14 @@
           <button id="prod-replay-btn" type="button" class="btn" hidden>Replay Selected Run</button>
           <button id="prod-purge-btn" type="button" class="btn danger admin-only" hidden title="Delete all ERROR and CANCELLED runs from GCS">Purge Failed</button>
         </div>
+      </div>
+
+      <div class="admin-locked-callout public-only" style="margin-block-end:0.75rem;">
+        <div style="flex:1;min-inline-size:220px;">
+          <div style="font-weight:650;font-size:13px;">🔒 Episode Launcher &amp; Autonomous Season Queue</div>
+          <div class="meta" style="margin-block-start:2px;">You have to sign in as Admin to select an Episode Spec, start autonomous 4-shot production, or run the overnight Season Queue. External visitors can replay any archived run above.</div>
+        </div>
+        <button type="button" class="btn locked-admin-btn" data-open-admin-signin>🔒 Sign in as Admin to Launch Runs</button>
       </div>
 
       <form id="prod-run-form" class="admin-only" style="display:flex;flex-direction:column;gap:0.75rem;">
@@ -2439,6 +2494,7 @@
             <code id="prod-spec-json-path" style="font-size:11px;font-weight:500;padding:0.15rem 0.45rem;border-radius:4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);"></code>
           </span>
           <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn locked-admin-btn public-only" style="padding:0.22rem 0.6rem;font-size:11.5px;" data-open-admin-signin>🔒 Sign in as Admin to Edit Spec</button>
             <button id="prod-spec-json-toggle" type="button" class="btn" style="padding:0.22rem 0.6rem;font-size:11.5px;">View / Edit JSON ▾</button>
             <button id="prod-spec-json-copy" type="button" class="btn" style="padding:0.22rem 0.55rem;font-size:11.5px;">Copy JSON</button>
           </div>
@@ -2475,7 +2531,10 @@
       <div id="prod-locked-yt-banner" class="status-banner" style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;border-color:var(--ok);" hidden></div>
 
       <!-- Empty state when no episode spec / live run / replay is active -->
-      <div id="prod-workflow-empty" class="empty" style="margin-top:0.85rem;">No episode selected — choose an <strong>Episode Spec</strong> above (or click <strong>Watch Live Run</strong> / <strong>Replay Selected Run</strong>) to open the fan-out production workflow.</div>
+      <div id="prod-workflow-empty" class="empty" style="margin-top:0.85rem;">
+        <span class="admin-only">No episode selected — choose an <strong>Episode Spec</strong> above (or click <strong>Watch Selected</strong> / <strong>Replay Selected Run</strong>) to open the fan-out production workflow.</span>
+        <span class="public-only">No run currently open — pick an archived run above and click <strong>Replay Selected Run</strong> (or <strong>Watch Selected</strong> during a live run) to inspect the 4-shot autonomous workflow.</span>
+      </div>
 
       <!-- Autonomous Workflow DAG: Keyframes -> 4 [Agent Loop + 9:16 Video] Shot Lanes -> Post-Production & FINAL_GATE -->
       <div id="prod-pipeline" class="prod-dag-canvas" aria-label="Autonomous Production Workflow Graph" hidden>
@@ -2734,6 +2793,12 @@
   <section id="eval-view" hidden aria-label="Video Evaluator" style="padding:1.25rem;max-width:1400px;margin:0 auto;">
     <div style="display:grid;grid-template-columns:360px 1fr;gap:1.25rem;align-items:start;">
       <div>
+        <div id="eval-locked-panel" class="panel public-only" style="margin-bottom:1rem;display:flex;flex-direction:column;gap:0.6rem;">
+          <h2 style="margin:0;font-size:1rem;">🔒 Evaluate &amp; Score Video</h2>
+          <div class="meta">Browse any completed 4-stage evaluation run below. You have to sign in as Admin to trigger new live Gemini 4 + Decision-1 evaluations on GCS videos.</div>
+          <button type="button" class="btn locked-admin-btn" style="inline-size:100%;justify-content:center;" data-open-admin-signin>🔒 Sign in as Admin to Run Evaluation</button>
+        </div>
+
         <div id="eval-submit-panel" class="panel admin-only" style="margin-bottom:1rem;">
           <h2 style="margin:0 0 0.6rem;font-size:1rem;">Evaluate &amp; Score Video</h2>
           <form id="eval-submit-form" style="display:grid;gap:0.6rem;">
@@ -2784,11 +2849,19 @@
   </section>
 
   <section id="ideation-view" hidden aria-label="Writers' Room Ideation Studio">
+    <div class="panel admin-locked-page-card public-only">
+      <span class="badge locked">Admin Access Only</span>
+      <h2 style="margin:0;font-size:18px;">🔒 Writers' Room — Sign in as Admin to Access</h2>
+      <div class="meta" style="max-inline-size:68ch;font-size:13.5px;">This live multi-agent ideation studio queries the BigQuery Continuity Guide, Director Taste preferences, and YouTube Shorts retention insights, streams a 10-episode season blueprint from <code>gemini-4-neon</code>, and renders 16:9 key art &amp; cast portraits with <code>gemini-nano-banana-2.1</code>. You have to sign in as Admin to access Writers' Room.</div>
+      <button type="button" class="btn locked-admin-btn" data-open-admin-signin>🔒 Sign in as Admin to Access Writers' Room</button>
+    </div>
+
+    <div class="admin-only" style="display:flex;flex-direction:column;gap:1rem;">
     <div class="panel">
       <div class="ep-row" style="margin-bottom:0.65rem;">
         <div>
           <h2 style="margin:0;font-size:16px;">Writers' Room — Season Ideation &amp; Live Agent Factory Demo</h2>
-          <div class="meta">Watch the agents query BigQuery continuity, stream a new season bible from Vertex AI (<code>gemini-4-neon</code>), validate canon, render visuals (<code>gemini-nano-banana-2.1</code>), and publish to BigQuery live.</div>
+          <div class="meta">Watch the agents query BigQuery continuity, stream a new season blueprint from Vertex AI (<code>gemini-4-neon</code>), validate canon, render visuals (<code>gemini-nano-banana-2.1</code>), and publish to BigQuery live.</div>
         </div>
         <span class="badge gate">Live Agent Stream</span>
       </div>
@@ -2877,9 +2950,18 @@
     </section>
 
     <div id="idea-workspace" hidden style="display:flex;flex-direction:column;gap:1rem;"></div>
+    </div>
   </section>
 
   <section id="assets-view" hidden aria-label="Season & Episode Assets Manager">
+    <div class="panel admin-locked-page-card public-only">
+      <span class="badge locked">Admin Access Only</span>
+      <h2 style="margin:0;font-size:18px;">🔒 Assets Manager — Sign in as Admin to Access</h2>
+      <div class="meta" style="max-inline-size:68ch;font-size:13.5px;">Direct browser and management console for private Cloud Storage media (<code>gs://shuden-stories-media</code>) and the 10-table BigQuery warehouse (<code>shuden_stories</code>)—including portraits, versioned <code>k0</code>–<code>k4</code> keyframe sets, candidate takes, and QA telemetry. You have to sign in as Admin to access Assets Manager.</div>
+      <button type="button" class="btn locked-admin-btn" data-open-admin-signin>🔒 Sign in as Admin to Access Assets Manager</button>
+    </div>
+
+    <div class="admin-only" style="display:flex;flex-direction:column;gap:1rem;">
     <div class="panel">
       <div class="ep-row" style="margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
         <div>
@@ -2941,6 +3023,7 @@
       <div id="assets-bq-container">
         <div class="empty">Select a season or episode to inspect BigQuery records.</div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -3043,14 +3126,6 @@
         </span>
       </div>
 
-      <div class="arch-loop-card">
-        <div class="arch-layer-head">
-          <h3 style="margin:0;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;">Autonomous Episode Lifecycle &amp; Closed-Loop Memory</h3>
-          <span class="meta">Unattended queue from k0–k4 critic → multi-tool shot repair → self-healing finish → human FINAL_GATE</span>
-        </div>
-        <div class="arch-loop-grid" id="arch-loop-grid"></div>
-      </div>
-
       <div class="arch-canvas">
         <div class="arch-layer" data-tier="control">
           <div class="arch-layer-head">
@@ -3094,7 +3169,7 @@
 
         <div class="arch-connector" aria-hidden="true">
           <div class="arch-connector-pills">
-            <span class="arch-flow-pill">↓ GCS Media, Checkpoints &amp; Continuity Bible</span>
+            <span class="arch-flow-pill">↓ GCS Media, Checkpoints &amp; Continuity Guide</span>
             <span class="arch-flow-pill">↓ 10 BigQuery Narrative, Queue, Taste &amp; YT Tables</span>
             <span class="arch-flow-pill">↓ GitHub WIF → SSM CI/CD + Code Mender</span>
           </div>
@@ -3485,45 +3560,6 @@
       git_ssm: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2" fill="none" stroke="#FBBC04" stroke-width="1.9"/><circle cx="7" cy="18" r="2.2" fill="none" stroke="#FBBC04" stroke-width="1.9"/><circle cx="17" cy="12" r="2.2" fill="none" stroke="#4285F4" stroke-width="1.9"/><path stroke="#FBBC04" stroke-width="1.8" stroke-linecap="round" d="M7 8.2v7.6"/><path fill="none" stroke="#4285F4" stroke-width="1.8" stroke-linecap="round" d="M9.2 6.8c3.5.8 5.6 1.8 6.4 3.4"/></svg>`,
     };
 
-    const ARCH_LOOP_STAGES = [
-      {
-        step: "Stage 1 · Ideation & Queue",
-        title: "Writers' Room & Season Queue",
-        sub: "Bounded concurrency + checkpoint resume",
-        targetId: "agent_engine",
-      },
-      {
-        step: "Stage 2 · Pre-Render Gate",
-        title: "Art Director k0–k4 Critic",
-        sub: "SHA-256 pass cache + surgical --only-kf",
-        targetId: "art_shot_repair",
-      },
-      {
-        step: "Stage 3 · Parallel 4-Shot Loop",
-        title: "Multi-Tool Shot Repair (≤5)",
-        sub: "revoice · vedit · trim+extend · rewrite",
-        targetId: "art_shot_repair",
-      },
-      {
-        step: "Stage 4 · Episode Self-Heal",
-        title: "Finishing Director (≤2 Passes)",
-        sub: "FFmpeg mix / music / shot + monotonic guard",
-        targetId: "finishing_eval",
-      },
-      {
-        step: "Stage 5 · Human Gate → YT",
-        title: "FINAL_GATE & YouTube Shorts",
-        sub: "Strict sign-off + custom 9:16 Reel Cover",
-        targetId: "final_gate_yt",
-      },
-      {
-        step: "Stage 6 · Closed-Loop Memory",
-        title: "Continuity, Taste & Retention",
-        sub: "↻ Feeds Bible, Taste & YT views back in",
-        targetId: "closed_loop_memory",
-      },
-    ];
-
     const ARCH_SERVICES = [
       {
         id: "web_ui",
@@ -3567,7 +3603,7 @@
         runtime: "keyframe_critic.py + shot_repair_agent.py (LoopAgent ≤ 5)",
         region: "Vertex AI (global/gemini-4-neon)",
         short: "Surgical k0–k4 continuity gate + multi-tool shot repair routing",
-        purpose: "Before Veo rendering, keyframe_critic audits k0–k4 against cast portraits and continuity_bible.json (caching SHA-256 critic_pass.json and regenerating only first_bad..k4 via --only-kf). During the parallel 4-shot loop, shot_repair_agent routes failures to revoice_take, vedit_take, trim_extend_take, or rewrite_and_rerender.",
+        purpose: "Before Veo rendering, keyframe_critic audits k0–k4 against cast portraits and continuity_guide.json (caching SHA-256 critic_pass.json and regenerating only first_bad..k4 via --only-kf). During the parallel 4-shot loop, shot_repair_agent routes failures to revoice_take, vedit_take, trim_extend_take, or rewrite_and_rerender.",
       },
       {
         id: "finishing_eval",
@@ -3584,12 +3620,12 @@
         id: "closed_loop_memory",
         layer: "agents",
         icon: "bigquery",
-        tags: ["Continuity Bible", "Director Taste", "YT Retention", "Closed-Loop"],
+        tags: ["Continuity Guide", "Director Taste", "YT Retention", "Closed-Loop"],
         name: "Continuity, Taste & Audience Memory",
         runtime: "continuity_agent.py + taste_memory.py + youtube_insights.json",
         region: "GCS + BigQuery + Gemini 4 Neon",
         short: "Living season canon, learned human taste & @shuden.stories retention",
-        purpose: "Closes the autonomous factory loop: FINAL_GATE approvals update seasons/<sN>/continuity_bible.json; human use_take, post_process, and redo_* actions distill structured rules into taste_preferences; and synced YouTube Shorts views/retention feed back into Writers' Room ideation and video_eval rubrics.",
+        purpose: "Closes the autonomous factory loop: FINAL_GATE approvals update seasons/<sN>/continuity_guide.json; human use_take, post_process, and redo_* actions distill structured rules into taste_preferences; and synced YouTube Shorts views/retention feed back into Writers' Room ideation and video_eval rubrics.",
       },
       {
         id: "showrunner",
@@ -3661,12 +3697,12 @@
         id: "gcs",
         layer: "data",
         icon: "gcs",
-        tags: ["Cloud Storage", "Checkpoints", "Continuity Bible", "Signed URLs"],
+        tags: ["Cloud Storage", "Checkpoints", "Continuity Guide", "Signed URLs"],
         name: "GCS Media & Durable Checkpoint Lake",
         runtime: "gs://shuden-stories-media",
         region: "asia-southeast1",
         short: "portraits/, refs/sets/, output/, final/, production_runs/, seasons/*, memory/",
-        purpose: "Private media and state lake storing cast portraits, versioned k0–k4 keyframe sets + critic_pass.json caches, candidate/repaired takes, monotonic finishing backups, cross-instance run heartbeats (production_runs/active/), living Season Continuity Bibles, YouTube insights, and shipped Shorts.",
+        purpose: "Private media and state lake storing cast portraits, versioned k0–k4 keyframe sets + critic_pass.json caches, candidate/repaired takes, monotonic finishing backups, cross-instance run heartbeats (production_runs/active/), living Season Continuity Guides, YouTube insights, and shipped Shorts.",
       },
     ];
 
@@ -3677,19 +3713,12 @@
         compute: document.getElementById("arch-layer-compute"),
         data: document.getElementById("arch-layer-data"),
       };
-      const loopGrid = document.getElementById("arch-loop-grid");
       const inspector = document.getElementById("arch-inspector");
       Object.values(layers).forEach((l) => l && l.replaceChildren());
-      if (loopGrid) loopGrid.replaceChildren();
 
       const buttons = [];
-      const loopButtons = [];
-      function selectService(svc, activeStageIdx = null) {
+      function selectService(svc) {
         buttons.forEach(({ id, btn }) => btn.setAttribute("aria-pressed", id === svc.id ? "true" : "false"));
-        loopButtons.forEach(({ idx, targetId, btn }) => {
-          const pressed = activeStageIdx !== null ? idx === activeStageIdx : targetId === svc.id;
-          btn.setAttribute("aria-pressed", pressed ? "true" : "false");
-        });
         inspector.replaceChildren();
         const iconBox = el("div", { class: "arch-icon" });
         iconBox.innerHTML = GCP_ICONS[svc.icon] || GCP_ICONS.vertex_ai;
@@ -3706,21 +3735,6 @@
           body.appendChild(tags);
         }
         inspector.append(iconBox, body);
-      }
-
-      if (loopGrid) {
-        ARCH_LOOP_STAGES.forEach((st, idx) => {
-          const stepBtn = el("button", { type: "button", class: "arch-loop-step", "aria-pressed": "false" });
-          stepBtn.appendChild(el("span", { class: "arch-loop-kicker" }, st.step));
-          stepBtn.appendChild(el("span", { class: "arch-loop-title" }, st.title));
-          stepBtn.appendChild(el("span", { class: "arch-loop-sub" }, st.sub));
-          stepBtn.addEventListener("click", () => {
-            const target = ARCH_SERVICES.find((s) => s.id === st.targetId) || ARCH_SERVICES[0];
-            selectService(target, idx);
-          });
-          loopGrid.appendChild(stepBtn);
-          loopButtons.push({ idx, targetId: st.targetId, btn: stepBtn });
-        });
       }
 
       for (const svc of ARCH_SERVICES) {
@@ -3748,9 +3762,6 @@
     }
 
     function setView(mode) {
-      if ((mode === "assets" || mode === "ideation") && !authState.is_admin) {
-        mode = "seasons";
-      }
       seasonsView.hidden = mode !== "seasons";
       if (productionView) productionView.hidden = mode !== "production";
       episodesView.hidden = mode !== "episodes";
@@ -3767,7 +3778,7 @@
       if (viewAssetsBtn) viewAssetsBtn.setAttribute("aria-pressed", mode === "assets" ? "true" : "false");
       viewArchBtn.setAttribute("aria-pressed", mode === "arch" ? "true" : "false");
       if (mode === "eval") loadEvalRuns();
-      if (mode === "assets") loadAssetScopes();
+      if (mode === "assets" && authState.is_admin) loadAssetScopes();
       if (mode === "production") {
         const isIdle = !hasActiveLocalStream() && !liveEventSource && !isReplayingRun;
         loadProductionSpecs({ keepEmpty: isIdle });
@@ -6482,7 +6493,7 @@
         useRow.appendChild(
           el("div", { style: "font-size:10.5px;color:#cbd5e1;" }, `Previewing ${previewMeta}${activeOpt.reason ? ` — ${activeOpt.reason}` : ""}`)
         );
-        if (authState.is_admin) {
+        {
           const scNote = activeOpt.score != null ? ` (${activeOpt.score.toFixed(1)}/10)` : "";
           const curEpKey = canonicalEpKey(displayedEpisodeContext?.episode_id || prodSpecPicker.value);
           const isBusy = hasLocalStreamSlot(curEpKey, `shot_${shotNum}`);
@@ -6512,6 +6523,18 @@
             });
           });
           useRow.appendChild(useBtn);
+
+          const lockedUseBtn = el(
+            "button",
+            {
+              type: "button",
+              class: "btn locked-admin-btn public-only",
+              "data-open-admin-signin": "",
+              style: "font-size:11px;padding:0.25rem 0.55rem;justify-content:center;",
+            },
+            "🔒 Sign in as Admin to Promote Take & Restitch"
+          );
+          useRow.appendChild(lockedUseBtn);
         }
         takeBar.appendChild(useRow);
       }
@@ -6882,7 +6905,8 @@
         const nextHidden = !prodSpecJsonDrawer.hidden;
         prodSpecJsonDrawer.hidden = nextHidden;
         prodSpecJsonDrawer.style.display = nextHidden ? "none" : "flex";
-        prodSpecJsonToggle.textContent = nextHidden ? "View / Edit JSON ▾" : "Hide JSON ▲";
+        const closedLabel = authState.is_admin ? "View / Edit JSON ▾" : "View JSON ▾";
+        prodSpecJsonToggle.textContent = nextHidden ? closedLabel : "Hide JSON ▲";
       });
       prodSpecJsonDrawer.style.display = "none";
     }
@@ -7329,7 +7353,7 @@
         }
       };
       ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
-      loadYtMeta(false);
+      if (authState.is_admin) loadYtMeta(false);
 
       // Unified Director Feedback note + quick presets + action buttons (owner-only)
       const noteWrap = el("div", { class: "admin-only", style: "display:flex;flex-direction:column;gap:0.35rem;" });
@@ -7533,6 +7557,26 @@
 
       actRow.append(approveBtn, purgeOldTakesBtn, applyFeedbackBtn);
       info.appendChild(actRow);
+
+      const publicGateLock = el("div", { class: "admin-locked-callout public-only" });
+      const publicGateCopy = el("div", { style: "flex:1;min-inline-size:200px;" });
+      publicGateCopy.appendChild(
+        el("div", { style: "font-weight:650;font-size:13px;" }, "🔒 FINAL_GATE Approval, Audio Mix & YouTube Publishing")
+      );
+      publicGateCopy.appendChild(
+        el(
+          "div",
+          { class: "meta", style: "margin-block-start:2px;" },
+          "You have to sign in as Admin to apply Director feedback (audio ducking/music mix, Lyria re-score, surgical shot redo) or Approve, Lock & Post this Short to @shuden.stories."
+        )
+      );
+      const publicGateBtn = el(
+        "button",
+        { type: "button", class: "btn locked-admin-btn", "data-open-admin-signin": "" },
+        "🔒 Sign in as Admin to Approve or Edit Cut"
+      );
+      publicGateLock.append(publicGateCopy, publicGateBtn);
+      info.appendChild(publicGateLock);
 
       grid.appendChild(info);
       card.appendChild(grid);
@@ -8671,9 +8715,36 @@
     const ownerAuthMsg = document.getElementById("owner-auth-msg");
     let authState = { is_admin: true, email: null, public_mode: false, google_client_id: "" };
 
+    function openAdminSignInModal() {
+      ownerAuthMsg.hidden = true;
+      ownerAuthModal.showModal();
+      renderGoogleSignInButton();
+    }
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target && e.target.closest ? e.target.closest("[data-open-admin-signin]") : null;
+      if (trigger) {
+        e.preventDefault();
+        openAdminSignInModal();
+      }
+    });
+
     function applyAuthUI() {
       document.body.dataset.readonly = authState.is_admin ? "false" : "true";
-      if (viewAssetsBtn) viewAssetsBtn.hidden = !authState.is_admin;
+      if (viewIdeationBtn) {
+        viewIdeationBtn.textContent = authState.is_admin ? "Writers' Room" : "🔒 Writers' Room";
+        viewIdeationBtn.dataset.lockedTab = authState.is_admin ? "false" : "true";
+        viewIdeationBtn.title = authState.is_admin ? "" : "Sign in as Admin to access Writers' Room";
+      }
+      if (viewAssetsBtn) {
+        viewAssetsBtn.hidden = false;
+        viewAssetsBtn.textContent = authState.is_admin ? "Assets" : "🔒 Assets";
+        viewAssetsBtn.dataset.lockedTab = authState.is_admin ? "false" : "true";
+        viewAssetsBtn.title = authState.is_admin ? "" : "Sign in as Admin to access Assets Manager";
+      }
+      if (prodSpecJsonToggle && prodSpecJsonDrawer && prodSpecJsonDrawer.hidden) {
+        prodSpecJsonToggle.textContent = authState.is_admin ? "View / Edit JSON ▾" : "View JSON ▾";
+      }
       if (!authState.public_mode) {
         authControls.hidden = true;
         return;
@@ -8684,9 +8755,8 @@
       ownerSignOutBtn.hidden = !authState.is_admin;
       if (authState.is_admin) {
         ownerBadge.textContent = authState.email || "Owner";
-      }
-      if (!authState.is_admin && (!ideationView.hidden || (assetsView && !assetsView.hidden))) {
-        setView("seasons");
+        if (assetsView && !assetsView.hidden) loadAssetScopes();
+        if (productionView && !productionView.hidden) loadFinalGateQueue();
       }
     }
 
@@ -9397,11 +9467,7 @@
       }
     }
 
-    ownerSignInBtn.addEventListener("click", () => {
-      ownerAuthMsg.hidden = true;
-      ownerAuthModal.showModal();
-      renderGoogleSignInButton();
-    });
+    ownerSignInBtn.addEventListener("click", openAdminSignInModal);
     document.getElementById("owner-auth-close-btn").addEventListener("click", () => ownerAuthModal.close());
     ownerSignOutBtn.addEventListener("click", async () => {
       await fetch("/api/auth/logout", { method: "POST" });

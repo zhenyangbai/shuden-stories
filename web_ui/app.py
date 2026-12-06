@@ -549,8 +549,8 @@ def api_youtube_sync_analytics(_admin: str = Depends(require_admin)) -> dict:
 
 @app.get("/api/memory/summary")
 def api_memory_summary(season_id: str = Query(default="s6")) -> dict:
-    """Return active Season Continuity Bible, learned House Taste Rules, and Top YouTube Insights."""
-    from shuden_factory.continuity_agent import load_season_continuity_bible
+    """Return active Season Continuity Guide, learned House Taste Rules, and Top YouTube Insights."""
+    from shuden_factory.continuity_agent import load_season_continuity_guide
     from shuden_factory.taste_memory import list_taste_rules
 
     yt_top: list[dict[str, Any]] = []
@@ -565,7 +565,7 @@ def api_memory_summary(season_id: str = Query(default="s6")) -> dict:
 
     return {
         "season_id": season_id,
-        "continuity_bible": load_season_continuity_bible(season_id),
+        "continuity_guide": load_season_continuity_guide(season_id),
         "taste_rules": list_taste_rules(limit=10),
         "youtube_top_episodes": yt_top,
     }

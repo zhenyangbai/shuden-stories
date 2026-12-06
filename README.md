@@ -40,7 +40,7 @@ flowchart TB
     Loop["Parallel 4-Shot Loop + Diagnostic Shot Repair Agent<br/>revoice · vedit · trim+extend · rewrite_and_rerender (5-Retry Cap)"]
     Fin["Self-Healing Finishing Director<br/>post_process_mix · redo_music · repair_single_shot · Monotonic Score Guard"]
     VE["4-Stage Video Evaluation Engine (video_eval)<br/>ffmpeg Signals · ASR · Gemini 4 Critics · Decision-1"]
-    Mem["Closed-Loop Continuity, Taste & YT Memory<br/>Season Continuity Bible · Implicit/Explicit Taste Rules · Audience Retention"]
+    Mem["Closed-Loop Continuity, Taste & YT Memory<br/>Season Continuity Guide · Implicit/Explicit Taste Rules · Audience Retention"]
     SR["Writers' Room & Antigravity Showrunner<br/>antigravity-preview-09-2026 + Gemini 4 Neon"]
   end
 
@@ -51,7 +51,7 @@ flowchart TB
 
   subgraph Data["Tier 4 · GitOps, 10-Table Warehouse & Durable Lake"]
     BQ["BigQuery (shuden_stories · 10 Tables)<br/>seasons, characters, episodes, shots, qa_runs, video_eval_*,<br/>production_tasks, taste_preferences, youtube_analytics"]
-    GCS["Cloud Storage (gs://shuden-stories-media)<br/>portraits, refs/sets, takes, finals, production_runs/,<br/>seasons/*/continuity_bible.json, memory/youtube_insights.json"]
+    GCS["Cloud Storage (gs://shuden-stories-media)<br/>portraits, refs/sets, takes, finals, production_runs/,<br/>seasons/*/continuity_guide.json, memory/youtube_insights.json"]
     Git["GitHub → Secure Source Manager + Cloud Build + CodeMender"]
   end
 
@@ -61,7 +61,7 @@ flowchart TB
   Art & Loop & Fin --> Job
   Job --> Models
   Gate -->|"Lock Canon, Taste & YT Views"| Mem
-  Mem -->|"Inject Bible, Taste & Retention"| SR & Art & VE
+  Mem -->|"Inject Guide, Taste & Retention"| SR & Art & VE
   Web --> SR
   SR --> Git
   Sup & VE & Mem <--> BQ
@@ -92,4 +92,4 @@ See [`docs/architecture.md`](docs/architecture.md) for the full technical design
 - **Autonomous end-to-end production with a strict human `FINAL_GATE`:** The factory autonomously validates keyframes, renders and repairs 4 shots in parallel, mixes music, self-heals the stitched cut, and queues episodes overnight—stopping strictly at `FINAL_GATE` before publishing to YouTube Shorts.
 - **Diagnostic surgical repair over blind re-rendering:** Failed keyframes regenerate only `first_bad..k4`, failed shots route to `revoice_take`, `vedit_take`, `trim_extend_take`, or `rewrite_and_rerender` (`max_iterations=5`), and episode-level audio/pacing issues self-heal via `finishing_director` with automatic GCS rollback if score regresses.
 - **Evidence-grounded QA:** `video_eval` grounds every verdict in deterministic frame/audio telemetry, high-FPS mouth-crop strips, verbatim transcription, and calibrated `gemini-decision-1` hard gates.
-- **Closed-loop continuity, taste & audience memory:** Approved cuts automatically update the Season Continuity Bible, capture implicit/explicit Director Taste preferences (`use_take`, `post_process`, `redo_*`), and feed live `@shuden.stories` YouTube retention insights back into Writers' Room ideation and QA rubrics.
+- **Closed-loop continuity, taste & audience memory:** Approved cuts automatically update the Season Continuity Guide, capture implicit/explicit Director Taste preferences (`use_take`, `post_process`, `redo_*`), and feed live `@shuden.stories` YouTube retention insights back into Writers' Room ideation and QA rubrics.

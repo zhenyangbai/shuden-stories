@@ -1,4 +1,4 @@
-"""BigQuery tools for reading/writing the Shuden Stories storyline bible and QA telemetry."""
+"""BigQuery tools for reading/writing the Shuden Stories storyline guide and QA telemetry."""
 from __future__ import annotations
 
 import json

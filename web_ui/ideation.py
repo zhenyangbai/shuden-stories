@@ -789,7 +789,7 @@ def stream_season_pitch(
     yield step(
         "archivist",
         "running",
-        "Querying BigQuery Storyline Bible",
+        "Querying BigQuery Storyline Guide",
         f"Loading shipped seasons & character roster from {PROJECT_ID}.{BQ_DATASET}",
         tool="bq.query(seasons, characters)",
     )
@@ -866,7 +866,7 @@ Design a fresh, emotionally resonant season. Reply ONLY with valid JSON matching
     yield step(
         "showrunner",
         "running",
-        f"Drafting Season {season_number} bible ({episode_count} episodes)",
+        f"Drafting Season {season_number} blueprint ({episode_count} episodes)",
         f"Streaming structured JSON from Vertex AI {TEXT_MODEL} (global)",
         tool=f"vertex.generate_content_stream({TEXT_MODEL})",
     )

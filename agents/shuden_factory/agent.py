@@ -2,7 +2,7 @@
 
 Unifies the ADK multi-agent hierarchy with the exact same specialist agents and
 surgical pipeline tools used by the Web UI and Season Supervisor:
-1. `art_director_agent`: Generates & audits `k0`–`k4` keyframes (`keyframe_critic`) with Season Continuity Bible.
+1. `art_director_agent`: Generates & audits `k0`–`k4` keyframes (`keyframe_critic`) with Season Continuity Guide.
 2. `director_agent`: Renders shots and executes multi-tool diagnostic repairs (`revoice_take`, `vedit_take`, `trim_extend_take`, `prepare_keyframes`, `patch_shot_prompt`).
 3. `qa_critic_agent`: Runs 4-stage `video_eval` with active high-FPS zoom strips and taste calibration.
 4. `finishing_director_agent`: Self-heals assembled episodes (`post_processor`, `redo_music`, single-shot repair) before `FINAL_GATE`.
@@ -16,7 +16,7 @@ from google.adk.agents import LlmAgent, LoopAgent
 from google.adk.tools import ToolContext
 
 from .config import DIRECTOR_MODEL, MAX_RETRY_CAP, QA_MODEL
-from .continuity_agent import load_season_continuity_bible, record_locked_episode_continuity
+from .continuity_agent import load_season_continuity_guide, record_locked_episode_continuity
 from .finishing_director import plan_finishing_action
 from .keyframe_critic import evaluate_keyframes
 from .post_processor import run_post_process
@@ -134,14 +134,14 @@ art_director_agent = LlmAgent(
     ),
     instruction=(
         "You are the Lead Art Director for 終電 Shuden Stories.\n"
-        "1. Load season visual rules via `load_season_continuity_bible`.\n"
+        "1. Load season visual rules via `load_season_continuity_guide`.\n"
         "2. Generate episode keyframes with `prepare_keyframes`.\n"
         "3. Always verify `k0..k4` with `audit_episode_keyframes` BEFORE allowing shot video rendering.\n"
         "4. If `verdict == 'REPAIR'`, pass `only_keyframes=chained_regen_indices` and `kf_notes=per_frame_notes` "
         "to `prepare_keyframes` so upstream clean frames stay untouched."
     ),
     tools=[
-        load_season_continuity_bible,
+        load_season_continuity_guide,
         make_refs,
         prepare_keyframes,
         audit_episode_keyframes,
@@ -157,7 +157,7 @@ director_agent = LlmAgent(
     ),
     instruction=(
         "You are the Director & Multi-Tool Repair Lead for 終電 Last Train Stories.\n"
-        "1. Read season/character continuity (`get_season_context`, `load_season_continuity_bible`).\n"
+        "1. Read season/character continuity (`get_season_context`, `load_season_continuity_guide`).\n"
         "2. Render candidate takes using `render_takes`.\n"
         "3. When QA rejects an attempt, call `diagnose_shot_failure` to select the optimal surgical tool:\n"
         "   - `revoice_take` when visual acting passed and only spoken Japanese line clarity failed.\n"
@@ -168,7 +168,7 @@ director_agent = LlmAgent(
     ),
     tools=[
         get_season_context,
-        load_season_continuity_bible,
+        load_season_continuity_guide,
         render_takes,
         diagnose_shot_failure,
         revoice_take,
@@ -249,7 +249,7 @@ root_agent = LlmAgent(
     description=(
         "Top-level Autonomous Agent Factory orchestrator for Shuden Stories. Coordinates "
         "Art Director Keyframe Critic, Multi-Tool Shot Repair, Music Critic, Self-Healing "
-        "Finishing Director, Season Continuity Bible, and FINAL_GATE handoff."
+        "Finishing Director, Season Continuity Guide, and FINAL_GATE handoff."
     ),
     instruction=(
         "You are the Shuden Stories Agent Factory Orchestrator (GCP project: shuden-stories).\n"
@@ -262,7 +262,7 @@ root_agent = LlmAgent(
     tools=[
         run_episode_production,
         get_season_context,
-        load_season_continuity_bible,
+        load_season_continuity_guide,
         record_locked_episode_continuity,
         get_top_hooks,
         upsert_episode_state,

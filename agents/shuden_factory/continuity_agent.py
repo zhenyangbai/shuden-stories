@@ -1,6 +1,6 @@
-"""Season Continuity Bible & Cross-Episode Memory Agent (Phase 4).
+"""Season Continuity Guide & Cross-Episode Memory Agent (Phase 4).
 
-Maintains a living `continuity_bible.json` per season in GCS (`seasons/<sid>/continuity_bible.json`)
+Maintains a living `continuity_guide.json` per season in GCS (`seasons/<sid>/continuity_guide.json`)
 bootstrapped from BigQuery (`seasons`, `characters`, and locked `episodes`), and automatically
 updates it whenever a new episode is approved & locked at `FINAL_GATE`.
 
@@ -31,14 +31,14 @@ def _norm_season_id(season_code: str) -> str:
     return s or "s6"
 
 
-def _bible_blob_path(season_id: str) -> str:
-    return f"seasons/{_norm_season_id(season_id)}/continuity_bible.json"
+def _guide_blob_path(season_id: str) -> str:
+    return f"seasons/{_norm_season_id(season_id)}/continuity_guide.json"
 
 
-def bootstrap_season_continuity_bible(season_code: str) -> dict[str, Any]:
-    """Build or refresh a season's Continuity Bible from BigQuery seasons, characters, and locked episodes."""
+def bootstrap_season_continuity_guide(season_code: str) -> dict[str, Any]:
+    """Build or refresh a season's Continuity Guide from BigQuery seasons, characters, and locked episodes."""
     sid = _norm_season_id(season_code)
-    bible: dict[str, Any] = {
+    guide: dict[str, Any] = {
         "season_id": sid,
         "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "title": "",
@@ -63,8 +63,8 @@ def bootstrap_season_continuity_bible(season_code: str) -> dict[str, Any]:
         )
         if s_rows:
             sr = dict(s_rows[0])
-            bible["title"] = str(sr.get("title") or "")
-            bible["theme"] = str(sr.get("arc_summary") or sr.get("subtitle") or "")
+            guide["title"] = str(sr.get("title") or "")
+            guide["theme"] = str(sr.get("arc_summary") or sr.get("subtitle") or "")
 
         # 2. Cast portraits & invariants
         c_rows = list(
@@ -84,7 +84,7 @@ def bootstrap_season_continuity_bible(season_code: str) -> dict[str, Any]:
             ).result()
         )
         for cr in c_rows:
-            bible["cast_invariants"].append(
+            guide["cast_invariants"].append(
                 {
                     "name": str(cr.name or ""),
                     "visual_description": str(cr.visual_description or ""),
@@ -112,10 +112,10 @@ def bootstrap_season_continuity_bible(season_code: str) -> dict[str, Any]:
             ep_id = str(er_d.get("episode_id") or "")
             ff_uri = str(er_d.get("first_frame_gcs_uri") or f"gs://{GCS_BUCKET}/refs/refs_{ep_id}/opening.png")
             loc = str(er_d.get("location") or "").strip()
-            if loc and ff_uri and loc not in bible["location_anchors"]:
-                bible["location_anchors"][loc] = ff_uri
+            if loc and ff_uri and loc not in guide["location_anchors"]:
+                guide["location_anchors"][loc] = ff_uri
             if st in {"final", "locked", "shipped"}:
-                bible["locked_episodes"].append(
+                guide["locked_episodes"].append(
                     {
                         "episode_id": ep_id,
                         "episode_number": int(er_d.get("episode_number") or 0),
@@ -130,41 +130,41 @@ def bootstrap_season_continuity_bible(season_code: str) -> dict[str, Any]:
         pass
 
     try:
-        storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_bible_blob_path(sid)).upload_from_string(
-            json.dumps(bible, indent=2, ensure_ascii=False),
+        storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_guide_blob_path(sid)).upload_from_string(
+            json.dumps(guide, indent=2, ensure_ascii=False),
             content_type="application/json",
         )
     except Exception:
         pass
-    return bible
+    return guide
 
 
-def load_season_continuity_bible(season_code: str) -> dict[str, Any]:
-    """Load `seasons/<sid>/continuity_bible.json` from GCS, bootstrapping from BigQuery if absent."""
+def load_season_continuity_guide(season_code: str) -> dict[str, Any]:
+    """Load `seasons/<sid>/continuity_guide.json` from GCS, bootstrapping from BigQuery if absent."""
     sid = _norm_season_id(season_code)
     try:
-        blob = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_bible_blob_path(sid))
+        blob = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_guide_blob_path(sid))
         if blob.exists():
             return json.loads(blob.download_as_text(encoding="utf-8"))
     except Exception:
         pass
-    return bootstrap_season_continuity_bible(sid)
+    return bootstrap_season_continuity_guide(sid)
 
 
 def load_season_continuity_prompt(season_code: str) -> str:
     """Format a compact, high-signal continuity prompt snippet for downstream agents."""
     if not season_code:
         return ""
-    bible = load_season_continuity_bible(season_code)
+    guide = load_season_continuity_guide(season_code)
     lines: list[str] = []
-    if bible.get("title"):
-        lines.append(f"Season: {bible['season_id'].upper()} — {bible['title']}")
-    for ci in bible.get("cast_invariants") or []:
+    if guide.get("title"):
+        lines.append(f"Season: {guide['season_id'].upper()} — {guide['title']}")
+    for ci in guide.get("cast_invariants") or []:
         if ci.get("name") and ci.get("visual_description"):
             lines.append(f"- Cast Lock ({ci['name']}): {ci['visual_description'][:220]}")
-    for rule in (bible.get("visual_rules") or [])[:4]:
+    for rule in (guide.get("visual_rules") or [])[:4]:
         lines.append(f"- House Rule: {rule}")
-    locked = bible.get("locked_episodes") or []
+    locked = guide.get("locked_episodes") or []
     if locked:
         prev_titles = ", ".join(f"{e['episode_id']} ({e['title']})" for e in locked[-4:])
         lines.append(f"- Previously Locked Episodes in Arc: {prev_titles}")
@@ -172,10 +172,10 @@ def load_season_continuity_prompt(season_code: str) -> str:
 
 
 def record_locked_episode_continuity(episode_id: str, director_note: str = "") -> dict[str, Any]:
-    """Refresh the Season Continuity Bible when an episode is approved & locked at FINAL_GATE."""
+    """Refresh the Season Continuity Guide when an episode is approved & locked at FINAL_GATE."""
     m = re.match(r"^(s\d+)", str(episode_id or "").strip().lower())
     sid = m.group(1) if m else "s6"
-    bible = bootstrap_season_continuity_bible(sid)
+    guide = bootstrap_season_continuity_guide(sid)
     if director_note.strip():
         try:
             from google import genai
@@ -192,12 +192,12 @@ def record_locked_episode_continuity(episode_id: str, director_note: str = "") -
                 config=types.GenerateContentConfig(temperature=0.1, response_mime_type="application/json"),
             )
             rule = str(json.loads(resp.text or "{}").get("reusable_rule") or "").strip()
-            if rule and rule not in bible["visual_rules"]:
-                bible["visual_rules"].append(rule)
-                storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_bible_blob_path(sid)).upload_from_string(
-                    json.dumps(bible, indent=2, ensure_ascii=False),
+            if rule and rule not in guide["visual_rules"]:
+                guide["visual_rules"].append(rule)
+                storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(_guide_blob_path(sid)).upload_from_string(
+                    json.dumps(guide, indent=2, ensure_ascii=False),
                     content_type="application/json",
                 )
         except Exception:
             pass
-    return bible
+    return guide
