@@ -202,15 +202,48 @@ def main():
                     env_rule = (
                         "Edit this film still (Image 1). Keep EVERYTHING else in Image 1 IDENTICAL — the exact locked-off camera position, wide/medium two-shot framing (do NOT cut to a solo close-up unless the prompt explicitly removes someone), background set, lighting, colour grade, film grain, and both people's exact faces, hair, and episode outfits — and "
                     )
+                shot_text = str(sh.get("prompt", ""))
+                # Extract the final time-coded beat (e.g. "[4.5-8s] ...") so Nano Banana targets the 8s end state, not 0s!
+                beats = re.findall(r"\[[^\]]*8s[^\]]*\][^\[]*", shot_text, re.IGNORECASE)
+                end_beat = beats[-1].strip() if beats else shot_text
                 prompt = (
                     f"Image 1 is the EXACT STARTING FRAME (0s) of Shot {idx} of a live-action vertical 9:16 TV drama.{face_note}\n\n"
                     f"Create the EXACT ENDING FRAME (8s) of Shot {idx}, immediately after all the actions described below finish. "
                     f"{env_rule}"
-                    f"update ONLY the characters' poses, head angles, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
-                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}{note_suffix}{frame_repair_suffix}\n\n"
+                    f"DO NOT return a near-duplicate copy of Image 1! You MUST visibly advance the characters from 0s to 8s: "
+                    f"clearly update their head angles, gaze direction, facial expressions, posture, hand/prop positions, and any stepping/movement "
+                    f"so Image 1 (0s) and this output (8s) are clearly distinct story beats.\n\n"
+                    f"TARGET 8s END POSE (MUST MATCH THIS FINAL BEAT):\n{end_beat}\n\n"
+                    f"FULL SHOT {idx} ACTION:\n{shot_text}{note_suffix}{frame_repair_suffix}\n\n"
                     f"All characters have natural, closed or relaxed mouths at the end of the shot. {no_text}"
                 )
                 gen(client, parts + [prompt], "9:16", dest_kf)
+                # Guard against Nano Banana returning a near-identical copy of prev_kf: measure center-crop pixel diff
+                try:
+                    import subprocess as _sp
+                    _diff_out = _sp.run(
+                        [
+                            "ffmpeg", "-v", "info", "-i", str(prev_kf), "-i", str(dest_kf),
+                            "-filter_complex",
+                            "[0:v]scale=180:320,crop=140:200:20:60,format=gray[a];"
+                            "[1:v]scale=180:320,crop=140:200:20:60,format=gray[b];"
+                            "[a][b]blend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                            "-f", "null", "-",
+                        ],
+                        capture_output=True, text=True, check=False,
+                    ).stderr
+                    _vals = [float(l.split("=")[-1]) for l in _diff_out.splitlines() if "lavfi.signalstats.YAVG" in l]
+                    if _vals and _vals[-1] < 3.5:
+                        print(f"  ↻ {dest_kf.name} was too similar to {prev_kf.name} (diff={_vals[-1]:.2f}); regenerating with stronger pose/expression delta…", flush=True)
+                        dest_kf.unlink(missing_ok=True)
+                        retry_prompt = (
+                            prompt
+                            + "\n\nCRITICAL RETRY: Your previous attempt looked almost identical to Image 1. "
+                            "Make a CLEAR, UNMISTAKABLE change in the characters' head angles, eye gaze, facial expressions, and hand/body posture for the 8s ending beat while keeping the locked background and outfits identical."
+                        )
+                        gen(client, parts + [retry_prompt], "9:16", dest_kf)
+                except Exception:
+                    pass
             sh["first_frame"] = str(prev_kf.relative_to(ROOT))
             sh["last_frame"] = str(dest_kf.relative_to(ROOT))
             print(f"KEYFRAME_READY {idx} {dest_kf.relative_to(ROOT)}", flush=True)

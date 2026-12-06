@@ -5982,17 +5982,40 @@
       prodKfSetsBar.replaceChildren();
       prodKfSetsBar.hidden = false;
 
-      const selectedSet = sets.find((s) => s.set_id === previewingKfSetId)
-        || sets.find((s) => s.is_active)
-        || sets[0];
-      previewingKfSetId = selectedSet.set_id;
+      const isCustomMix = !d.active_set_id && Object.keys(d.per_frame_active_set || {}).length > 0;
+      const isViewingCustomMix = previewingKfSetId === "__active__" || (!previewingKfSetId && isCustomMix);
+      const selectedSet = isViewingCustomMix
+        ? null
+        : (sets.find((s) => s.set_id === previewingKfSetId)
+          || sets.find((s) => s.is_active)
+          || sets[0]);
+      previewingKfSetId = isViewingCustomMix ? "__active__" : selectedSet.set_id;
 
       // Row 1: Set Switcher pills + one-click "Use Keyframe Set #N" button
       const topRow = el("div", { style: "display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;" });
       topRow.appendChild(el("strong", { style: "font-size:11.5px;margin-inline-end:0.15rem;" }, `Saved Keyframe Sets (${sets.length}):`));
 
+      if (isCustomMix) {
+        const mixPill = el(
+          "button",
+          {
+            type: "button",
+            class: "prod-take-pill",
+            "aria-pressed": isViewingCustomMix ? "true" : "false",
+            title: "View your current mixed-and-matched active keyframes across sets",
+          },
+          "★ Custom Mix · Active"
+        );
+        mixPill.addEventListener("click", () => {
+          previewingKfSetId = "__active__";
+          applyKeyframeFramesToPreview(d.active_frames, prodMediaBust);
+          renderKeyframeSetsUI();
+        });
+        topRow.appendChild(mixPill);
+      }
+
       for (const s of sets) {
-        const isSelected = s.set_id === selectedSet.set_id;
+        const isSelected = !isViewingCustomMix && selectedSet && s.set_id === selectedSet.set_id;
         const suffix = s.is_active ? " · ★ Active" : (s.label && s.label !== `Set #${s.set_number}` ? ` · ${s.label}` : "");
         const pill = el(
           "button",
@@ -6012,7 +6035,7 @@
         topRow.appendChild(pill);
       }
 
-      if (!selectedSet.is_active && authState.is_admin) {
+      if (!isViewingCustomMix && selectedSet && !selectedSet.is_active && authState.is_admin) {
         const useSetBtn = el(
           "button",
           {
@@ -6048,8 +6071,6 @@
           }
         });
         topRow.appendChild(useSetBtn);
-      } else if (!d.active_set_id && sets.length > 1) {
-        topRow.appendChild(el("span", { class: "badge gate", style: "font-size:10.5px;" }, "★ Custom Mix Active"));
       }
       prodKfSetsBar.appendChild(topRow);
 
@@ -6062,15 +6083,19 @@
       };
       for (let i = 0; i <= shotCount; i++) {
         const fk = `k${i}`;
-        const uri = selectedSet.frames[fk] || (i === 0 ? selectedSet.frames.opening : "") || d.active_frames?.[fk] || "";
+        const activeOrigin = d.per_frame_active_set?.[fk] || d.active_set_id || "";
+        const uri = isViewingCustomMix
+          ? (d.active_frames?.[fk] || (i === 0 ? d.active_frames?.opening : "") || "")
+          : (selectedSet.frames[fk] || (i === 0 ? selectedSet.frames.opening : "") || d.active_frames?.[fk] || "");
         if (!uri) continue;
         const card = el("div", { class: "prod-ref-thumb", style: "cursor:pointer;" });
-        const imgUrl = mediaUrlForUri(uri, `${selectedSet.set_id}_${prodMediaBust}`);
+        const cacheTag = isViewingCustomMix ? `${activeOrigin || "mix"}_${prodMediaBust}` : `${selectedSet.set_id}_${prodMediaBust}`;
+        const imgUrl = mediaUrlForUri(uri, cacheTag);
         const imgEl = el("img", { src: imgUrl, alt: fk, loading: "lazy", title: "Click to inspect full-size 9:16 keyframe" });
         imgEl.addEventListener("click", () => {
           if (typeof openGcsPreview === "function") {
             openGcsPreview({
-              name: `${d.episode_id}_${selectedSet.set_id}_${fk}.png`,
+              name: `${d.episode_id}_${isViewingCustomMix ? (activeOrigin || "active") : selectedSet.set_id}_${fk}.png`,
               category: "refs",
               media_type: "image",
               gcs_uri: uri,
@@ -6086,7 +6111,6 @@
         );
 
         if (sets.length > 1 && authState.is_admin) {
-          const activeOrigin = d.per_frame_active_set?.[fk] || d.active_set_id || "";
           const fSel = el("select", {
             class: "admin-only",
             title: `Choose which version to use for ${fk}`,
@@ -6113,7 +6137,7 @@
               const updated = await res.json().catch(() => ({}));
               if (!res.ok) throw new Error(updated.detail || res.statusText);
               currentKfSetsData = updated;
-              previewingKfSetId = updated.active_set_id || chosenSet;
+              previewingKfSetId = updated.active_set_id || "__active__";
               prodMediaBust = String(Date.now());
               applyKeyframeFramesToPreview(updated.active_frames, prodMediaBust);
               renderKeyframeSetsUI();
@@ -6141,7 +6165,8 @@
         if (!res.ok) return;
         const data = await res.json();
         currentKfSetsData = data;
-        previewingKfSetId = preferredSetId || data.active_set_id || (data.sets?.[0]?.set_id || "");
+        const hasCustomMix = !data.active_set_id && Object.keys(data.per_frame_active_set || {}).length > 0;
+        previewingKfSetId = preferredSetId || data.active_set_id || (hasCustomMix ? "__active__" : (data.sets?.[0]?.set_id || ""));
         renderKeyframeSetsUI();
       } catch {}
     }
@@ -7304,21 +7329,23 @@
         : [1, 2, 3, 4].map((sn) => ({ shot_number: sn, verdict: "", score_0_10: null, attempts: null }));
       for (const sh of shotItems) {
         const box = el("div", {
-          title: `Click to browse all rendered takes across tries for Shot ${sh.shot_number}`,
-          style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);cursor:pointer;`,
+          style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);`,
         });
         const titleEl = el("div", { style: "font-weight:600;font-size:12.5px;" }, sh.verdict ? `Shot ${sh.shot_number} · ${sh.verdict}` : `Shot ${sh.shot_number}`);
         const metaEl = el(
           "div",
           { class: "meta" },
-          sh.score_0_10 != null || sh.attempts != null
-            ? `${Number(sh.score_0_10 || 0).toFixed(1)}/10 · ${sh.attempts || 1} attempt(s)`
-            : "Loading takes…"
+          sh.score_0_10 != null
+            ? `${Number(sh.score_0_10).toFixed(1)}/10`
+            : "Loading…"
         );
-        const browseHint = el("div", { style: "font-size:11px;color:var(--brand);font-weight:600;margin-top:2px;" }, "Browse all takes ↑");
-        shotTakeSlotsByNum.set(Number(sh.shot_number), { titleEl, metaEl, browseHint, hasInlineMeta: sh.score_0_10 != null });
-        box.append(titleEl, metaEl, browseHint);
-        box.addEventListener("click", () => inspectEpisodeShotsAndTakes(item.episode_id, item.episode_json, sh.shot_number));
+        const statsEl = el(
+          "div",
+          { class: "meta", style: "font-size:11px;margin-top:2px;" },
+          sh.attempts != null ? `${sh.attempts} ${sh.attempts === 1 ? "try" : "tries"}` : ""
+        );
+        shotTakeSlotsByNum.set(Number(sh.shot_number), { titleEl, metaEl, statsEl, hasInlineScore: sh.score_0_10 != null, inlineScore: sh.score_0_10 });
+        box.append(titleEl, metaEl, statsEl);
         sWrap.appendChild(box);
       }
       info.appendChild(sWrap);
@@ -7331,15 +7358,18 @@
               const slot = shotTakeSlotsByNum.get(Number(snStr));
               if (!slot) continue;
               const actTk = (sInfo.takes || []).find((t) => t.is_active);
-              if (!slot.hasInlineMeta) {
-                if (actTk && actTk.verdict) slot.titleEl.textContent = `Shot ${snStr} · ${actTk.verdict}`;
-                const scPart = actTk && actTk.score_0_10 != null ? `${Number(actTk.score_0_10).toFixed(1)}/10` : "";
-                const actPart = actTk ? `Active #${actTk.take_number}` : "";
-                slot.metaEl.textContent = [scPart, actPart].filter(Boolean).join(" · ") || `${sInfo.take_count || 0} rendered`;
+              if (!slot.hasInlineScore && actTk && actTk.verdict) {
+                slot.titleEl.textContent = `Shot ${snStr} · ${actTk.verdict}`;
               }
+              const scoreVal = slot.hasInlineScore ? slot.inlineScore : actTk?.score_0_10;
+              const scPart = scoreVal != null ? `${Number(scoreVal).toFixed(1)}/10` : "";
+              const usedPart = actTk ? `Used #${actTk.take_number}` : "";
+              slot.metaEl.textContent = [scPart, usedPart].filter(Boolean).join(" · ") || "—";
               if (sInfo.take_count) {
-                const triesPart = sInfo.total_tries > 1 ? ` · ${sInfo.total_tries} tries` : "";
-                slot.browseHint.textContent = `Browse ${sInfo.take_count} takes${triesPart} ↑`;
+                const tries = Number(sInfo.total_tries || 1);
+                const takesLbl = `${sInfo.take_count} ${sInfo.take_count === 1 ? "take" : "takes"}`;
+                const triesLbl = `${tries} ${tries === 1 ? "try" : "tries"}`;
+                slot.statsEl.textContent = `${takesLbl} · ${triesLbl}`;
               }
             }
           })
