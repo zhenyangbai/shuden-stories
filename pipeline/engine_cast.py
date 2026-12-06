@@ -241,6 +241,13 @@ def _ass_font(mac_font: str = "Arial", linux_font: str = "Noto Sans CJK JP") -> 
     return mac_font
 
 
+def _ass_escape_newlines(txt: str) -> str:
+    import re
+    cleaned = str(txt).replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
+    cleaned = re.sub(r"\\+\n", "\n", cleaned).replace(r"\\N", r"\N")
+    return cleaned.replace("\n", r"\N")
+
+
 def burn_captions(ep, name):
     out_dir = engine.ROOT / "output" / name
     final = out_dir / f"{name}_final.mp4"
@@ -263,7 +270,7 @@ def burn_captions(ep, name):
         f"Style: Line,{line_font},46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,50,50,250,1\n"
         f"Style: Fact,{line_font},40,&H00FFFFFF,&H00FFFFFF,&H00000000,&HB4000000,-1,0,0,0,100,100,0,0,3,14,0,2,50,50,250,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        + "".join(f"Dialogue: 0,{_ts_ass(a)},{_ts_ass(b)},{st},,0,0,0,,{txt.replace(chr(10), r'\N')}\n"
+        + "".join(f"Dialogue: 0,{_ts_ass(a)},{_ts_ass(b)},{st},,0,0,0,,{_ass_escape_newlines(txt)}\n"
                   for a, b, txt, st in cues))
     captioned = out_dir / f"{name}_captioned.mp4"
     ff = _caption_ffmpeg()

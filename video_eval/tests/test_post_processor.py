@@ -20,6 +20,7 @@ from shuden_factory.post_processor import (  # noqa: E402
     VoiceoverUpdate,
     _fallback_plan,
     _find_ffmpeg,
+    _format_ass_text,
     _synth_voiceover_omni,
     _voiceover_stem_name,
 )
@@ -125,3 +126,13 @@ def test_synth_voiceover_omni_extracts_audio_wav(tmp_path: pathlib.Path) -> None
     assert mock_client.interactions.create.call_count == 1
     call_kwargs = mock_client.interactions.create.call_args.kwargs
     assert call_kwargs["response_format"]["resolution"] == "360p"
+
+
+def test_format_ass_text_never_emits_double_backslash_before_newline() -> None:
+    s1 = _format_ass_text("THE TRAM\nEp 5 · The Escalator")
+    assert s1 == r"THE TRAM\NEp 5 · The Escalator"
+    assert r"\\N" not in s1
+
+    s2 = _format_ass_text('"…Oh, the view\'s pretty nice\\\nfrom up here."')
+    assert s2 == r'''"…Oh, the view's pretty nice\Nfrom up here."'''
+    assert r"\\N" not in s2

@@ -29,7 +29,7 @@ def main(ep_path):
         # small countdown tag in the top-right corner for the whole episode ("corner_tag")
         f"Style: Corner,{corner_font},26,&H00F0F0F0,&H00F0F0F0,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,2,1,9,40,40,48,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-        + (f"Dialogue: 0,{ts(h.get('start', 0))},{ts(h['end'])},Hook,,0,0,0,,{{\\fad(0,300)}}{h['text'].replace(chr(10), r'\N')}\n" if h else "")
+        + (f"Dialogue: 0,{ts(h.get('start', 0))},{ts(h['end'])},Hook,,0,0,0,,{{\\fad(0,300)}}{engine_cast._ass_escape_newlines(h['text'])}\n" if h else "")
         + (f"Dialogue: 0,{ts(0)},{ts(600)},Corner,,0,0,0,,{corner}\n" if corner else ""))
     ff = engine_cast._caption_ffmpeg()
     captioned = d / f"{name}_captioned.mp4"

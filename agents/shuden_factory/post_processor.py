@@ -555,6 +555,14 @@ def _ts_hook(s: float) -> str:
     return f"0:{int(s // 60):02d}:{s % 60:05.2f}"
 
 
+def _format_ass_text(txt: str) -> str:
+    """Convert multiline caption/hook text into clean ASS '\\N' line breaks with zero stray backslashes."""
+    cleaned = str(txt).replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
+    cleaned = re.sub(r"\\+\n", "\n", cleaned)
+    cleaned = cleaned.replace(r"\\N", r"\N")
+    return cleaned.replace("\n", r"\N")
+
+
 def _build_caption_cues(ep: dict[str, Any], shot_durations: list[float]) -> list[tuple[float, float, str, str]]:
     cues: list[tuple[float, float, str, str]] = []
     t = 0.0
@@ -980,7 +988,7 @@ def run_post_process(
             f"Style: Line,{line_font},46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,50,50,250,1\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
             + "".join(
-                f"Dialogue: 0,{_ts_ass(a)},{_ts_ass(b)},{st},,0,0,0,,{txt.replace(chr(10), r'\\N')}\n"
+                f"Dialogue: 0,{_ts_ass(a)},{_ts_ass(b)},{st},,0,0,0,,{_format_ass_text(txt)}\n"
                 for a, b, txt, st in cues
             ),
             encoding="utf-8",
@@ -1024,7 +1032,7 @@ def run_post_process(
             hook_ass = tmp / f"{src_stem}_hook.ass"
             h_line = ""
             if hook_dict and hook_dict.get("text"):
-                htxt = str(hook_dict["text"]).replace("\n", r"\N")
+                htxt = _format_ass_text(str(hook_dict["text"]))
                 h_line = f"Dialogue: 0,{_ts_hook(hook_dict.get('start', 0))},{_ts_hook(hook_dict.get('end', 3.6))},Hook,,0,0,0,,{{\\fad(0,300)}}{htxt}\n"
             c_line = f"Dialogue: 0,{_ts_hook(0)},{_ts_hook(600)},Corner,,0,0,0,,{corner}\n" if corner else ""
             hook_ass.write_text(
@@ -1066,6 +1074,7 @@ def run_post_process(
         _log("[Post-Prod Engineer] Uploading post-processed MP4s & mix settings to GCS…")
         for fpath, ctype in (
             (srt_path, "text/plain"),
+            (ass_path, "text/plain"),
             (final_path, "video/mp4"),
             (captioned_path, "video/mp4"),
             (hook_path, "video/mp4"),
