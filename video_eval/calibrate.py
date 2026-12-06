@@ -141,6 +141,34 @@ def _summarize_evidence_for_calibration(
     return "EVIDENCE SUMMARY:\n" + json.dumps(payload, ensure_ascii=False, indent=1)
 
 
+def _dedup_gate_hits(hits: list[Any]) -> list[Any]:
+    """Collapse cross-specialist duplicate hits covering the same ~1.5s window so one flaw is not double-counted."""
+    sev_rank = {"critical": 4, "high": 3, "medium": 2, "low": 1}
+    ordered = sorted(hits, key=lambda i: (-sev_rank.get(i.severity, 1), i.start_s))
+    unique: list[Any] = []
+    for iss in ordered:
+        if any(abs(u.start_s - iss.start_s) <= 1.5 and abs(u.end_s - iss.end_s) <= 2.0 for u in unique):
+            continue
+        unique.append(iss)
+    return unique
+
+
+def _calibrate_specialist_norm(rep: SpecialistReport | None) -> float:
+    """Calibrate specialist raw score against reported issue severities so clean takes are not compressed to ~7.0."""
+    if rep is None:
+        return 0.78
+    raw_norm = max(0.0, min(1.0, rep.raw_score_0_10 / 10.0))
+    crit = sum(1 for i in rep.issues if i.severity == "critical")
+    high = sum(1 for i in rep.issues if i.severity == "high")
+    med = sum(1 for i in rep.issues if i.severity == "medium")
+    low = sum(1 for i in rep.issues if i.severity == "low")
+    if crit == 0 and high == 0:
+        # Enforce SCORING_ANCHOR: 0 critical + 0 high issues belongs in the shippable 7.6–9.0 band
+        anchor_floor = max(0.76, 0.85 - 0.025 * med - 0.01 * low)
+        return round(min(1.0, max(raw_norm, anchor_floor)), 3)
+    return round(raw_norm, 3)
+
+
 def _fallback_calibrate(
     request: EvalRequest,
     signals: MediaSignals,
@@ -198,9 +226,11 @@ def _fallback_calibrate(
             else:
                 hits = []
 
-            crit_hits = sum(1 for i in hits if i.severity == "critical")
-            high_hits = sum(1 for i in hits if i.severity == "high")
-            prob_defect = min(0.95, 0.08 + 0.55 * crit_hits + 0.30 * high_hits)
+            deduped_hits = _dedup_gate_hits(hits)
+            crit_hits = sum(1 for i in deduped_hits if i.severity == "critical")
+            high_hits = sum(1 for i in deduped_hits if i.severity == "high")
+            # Single non-critical high pose/gaze blemish lowers score but shouldn't trip a binary hard gate alone
+            prob_defect = min(0.95, 0.08 + 0.55 * crit_hits + 0.22 * high_hits)
             prob = prob_defect if fail_on_true else (1.0 - prob_defect)
             passed = (prob < cfg.hard_gate_fail_prob) if fail_on_true else (prob >= cfg.hard_gate_fail_prob)
             confidence = round(min(0.92, max(0.72, abs(prob - 0.5) * 1.8)), 3)
@@ -218,13 +248,13 @@ def _fallback_calibrate(
             dim: DimensionName = m["dimension"]
             max_level = int(m["max_level"])
             rep = by_dim.get(dim)
-            raw_norm = (rep.raw_score_0_10 / 10.0) if rep else 0.7
-            expected_lvl = round(raw_norm * max_level, 3)
+            cal_norm = _calibrate_specialist_norm(rep)
+            expected_lvl = round(cal_norm * max_level, 3)
             scores.append(
                 CalibratedScore(
                     id=qid,
                     dimension=dim,
-                    score_normalized=round(raw_norm, 3),
+                    score_normalized=cal_norm,
                     expected_level=expected_lvl,
                     max_level=max_level,
                     confidence=0.78,

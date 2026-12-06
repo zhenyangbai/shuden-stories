@@ -37,6 +37,7 @@ class ShotRewritePatch(BaseModel):
     revised_audio: str = ""
     mute: bool | None = None
     rules_applied: list[str] = Field(default_factory=list)
+    rewrite_focus: str = ""
     change_summary: str = ""
 
 
@@ -82,7 +83,8 @@ Shot {shot_number} failed QA on attempt {attempt}. Produce a CONCISE, NATURAL, T
 
 STYLE & ANTI-BLOAT RULES:
 - Keep `revised_prompt` crisp and natural (60–120 words max, matching ORIGINAL AUTHORED PROMPT's concise [0-2s] / [2-5s] / [5-8s] beat style). NEVER output a 200+ word wall of repetitive negative clauses or robotic acting directions ('statue-still', 'jaw clenched').
-- Rewrite starting from the ORIGINAL AUTHORED PROMPT so previous failed rewrites do not accumulate bloat, adding ONLY the specific clarifications needed to solve the QA issues.{endpoint_note}
+- Rewrite starting from the ORIGINAL AUTHORED PROMPT so previous failed rewrites do not accumulate bloat, adding ONLY the specific clarifications needed to solve the QA issues.
+- Also provide `rewrite_focus`: a single imperative 1–2 sentence command (max 35 words) stating the #1 physical/framing/dialogue fix that will be placed at the VERY TOP of the video model prompt so it cannot be ignored.{endpoint_note}
 
 ORIGINAL AUTHORED PROMPT:
 {original_prompt}
@@ -108,6 +110,7 @@ AVAILABLE HOUSE GUARDRAILS (include their exact rule key in rules_applied if rel
 Return ONLY valid JSON:
 {{
   "revised_prompt": "Updated full shot visual prompt preserving characters, wardrobe, and story beat while fixing the QA issues.",
+  "rewrite_focus": "1-2 short imperative sentences naming the exact defect to prevent on this retry (placed at top of model prompt).",
   "revised_audio": "Updated audio/ambience direction (or empty string to keep current audio).",
   "mute": null or true or false,
   "rules_applied": ["FIXED_CAMERA", "NOBODY_ELSE"],
@@ -133,10 +136,16 @@ Return ONLY valid JSON:
         if key.replace("_", " ").lower() not in revised_prompt.lower() and snippet[:24].lower() not in revised_prompt.lower():
             revised_prompt = f"{revised_prompt.rstrip()} {snippet}"
 
+    change_summary = str(data.get("change_summary") or "Applied QA rewrite instructions.")
+    rewrite_focus = str(data.get("rewrite_focus") or "").strip()
+    if not rewrite_focus and (instructions or human_note):
+        rewrite_focus = str(human_note.strip() or instructions[0])[:220]
+
     return ShotRewritePatch(
         revised_prompt=revised_prompt,
         revised_audio=str(data.get("revised_audio") or ""),
         mute=data.get("mute") if isinstance(data.get("mute"), bool) else None,
         rules_applied=rules,
-        change_summary=str(data.get("change_summary") or "Applied QA rewrite instructions."),
+        rewrite_focus=rewrite_focus,
+        change_summary=change_summary,
     )

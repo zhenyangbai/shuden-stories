@@ -327,6 +327,7 @@ class CloudRunBackend:
         revised_audio: str = "",
         mute: bool | None = None,
         rules_applied: list[str] | None = None,
+        rewrite_focus: str = "",
     ) -> dict[str, Any]:
         return patch_shot_prompt(
             episode_json=episode_json,
@@ -335,6 +336,7 @@ class CloudRunBackend:
             revised_audio=revised_audio,
             mute=mute,
             rules_applied=rules_applied,
+            rewrite_focus=rewrite_focus,
         )
 
     def stitch_nomusic(self, episode_json: str) -> str:
@@ -428,12 +430,20 @@ class LocalPipelineBackend:
         if spec is None:
             raise FileNotFoundError(f"Episode spec not found in GCS, BigQuery, or local disk: {episode_json}")
 
-        # Merge static fields (like ref_prompt/music_options/film) from local episode JSON if missing in BQ
+        # Merge static fields (like ref_prompt/music_options/film/portraits) from local or GCS episode JSON if missing in BQ
         local_src = self.pipeline_dir / "episodes" / f"{stem}.json"
+        if not local_src.exists():
+            try:
+                eblob = bucket.blob(f"episodes/{stem}.json")
+                if eblob.exists():
+                    local_src.parent.mkdir(parents=True, exist_ok=True)
+                    local_src.write_text(eblob.download_as_text(encoding="utf-8"), encoding="utf-8")
+            except Exception:
+                pass
         if local_src.exists():
             try:
                 local_defaults = json.loads(local_src.read_text(encoding="utf-8"))
-                for k in ("refs", "film", "voice", "captions", "ref_prompt", "music_options"):
+                for k in ("refs", "film", "voice", "captions", "ref_prompt", "music_options", "portraits", "first_frame_gcs_uri"):
                     if not spec.get(k) and local_defaults.get(k) is not None:
                         spec[k] = local_defaults[k]
             except Exception:
@@ -441,7 +451,47 @@ class LocalPipelineBackend:
 
         working.write_text(json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        # 2. Sync refs/<refs_dir>/ from GCS (and delete stale local k*.png if deleted from GCS!)
+        # 1b. Sync cast studio portraits from GCS portraits/final/ & BigQuery characters so make_refs.py / engine.py find new seasons (e.g. s7+)
+        local_portraits_dir = self.pipeline_dir / "portraits" / "final"
+        local_portraits_dir.mkdir(parents=True, exist_ok=True)
+        cast_text = (str(spec.get("character") or "") + " " + str(spec.get("cast") or "")).strip()
+        try:
+            for pblob in bucket.list_blobs(prefix="portraits/final/", delimiter="/"):
+                fname = pathlib.Path(pblob.name).name
+                if not fname.endswith("_front.png"):
+                    continue
+                cname = fname[: -len("_front.png")]
+                dest_pf = local_portraits_dir / fname
+                if not dest_pf.exists() and (not cast_text or re.search(rf"\b{re.escape(cname)}\b", cast_text, re.IGNORECASE)):
+                    pblob.download_to_filename(str(dest_pf))
+        except Exception:
+            pass
+        m_sid = re.search(r"(s\d+)", (str(spec.get("episode_id") or "") + " " + stem).lower())
+        if m_sid:
+            sid = m_sid.group(1)
+            try:
+                from google.cloud import bigquery
+
+                bq = bigquery.Client(project=PROJECT_ID)
+                ds = os.environ.get("BQ_DATASET", "shuden_stories")
+                for crow in bq.query(
+                    f"SELECT name, portrait_gcs_uri FROM `{PROJECT_ID}.{ds}.characters` WHERE @sid IN UNNEST(season_codes) AND portrait_gcs_uri IS NOT NULL",
+                    job_config=bigquery.QueryJobConfig(query_parameters=[bigquery.ScalarQueryParameter("sid", "STRING", sid)]),
+                ).result():
+                    cname_slug = re.sub(r"[^a-z0-9]+", "_", str(crow.name or "").strip().lower()).strip("_")
+                    puri = str(crow.portrait_gcs_uri or "").strip()
+                    if not cname_slug or not puri.startswith("gs://") or "/" not in puri[5:]:
+                        continue
+                    dest_pf = local_portraits_dir / f"{cname_slug}_front.png"
+                    if not dest_pf.exists():
+                        pb_name, pblob_name = puri[5:].split("/", 1)
+                        pblob = bucket.client.bucket(pb_name).blob(pblob_name)
+                        if pblob.exists():
+                            pblob.download_to_filename(str(dest_pf))
+            except Exception:
+                pass
+
+        # 2. Sync refs/<refs_dir>/ from GCS (and seed opening.png from first_frame_gcs_uri if refs_dir has none yet!)
         refs_dir_name = str(spec.get("refs") or "").strip()
         if refs_dir_name:
             local_refs = self.pipeline_dir / refs_dir_name
@@ -458,6 +508,17 @@ class LocalPipelineBackend:
             for kfile in local_refs.glob("k*.png"):
                 if kfile.name not in gcs_names:
                     kfile.unlink(missing_ok=True)
+            opening_local = local_refs / "opening.png"
+            ff_seed = str(spec.get("first_frame_gcs_uri") or "").strip()
+            if "opening.png" not in gcs_names and not opening_local.exists() and ff_seed.startswith("gs://") and "/" in ff_seed[5:]:
+                try:
+                    sb_name, sblob_name = ff_seed[5:].split("/", 1)
+                    sblob = bucket.client.bucket(sb_name).blob(sblob_name)
+                    if sblob.exists():
+                        sblob.download_to_filename(str(opening_local))
+                        bucket.blob(f"refs/{refs_dir_name}/opening.png").upload_from_filename(str(opening_local), content_type="image/png")
+                except Exception:
+                    pass
 
     def terminate_all(self) -> None:
         """Terminate all active child subprocesses spawned by this backend."""
@@ -686,6 +747,7 @@ class LocalPipelineBackend:
         revised_audio: str = "",
         mute: bool | None = None,
         rules_applied: list[str] | None = None,
+        rewrite_focus: str = "",
     ) -> dict[str, Any]:
         working = self._working_path(episode_json)
         with _LOCAL_SPEC_LOCK:
@@ -695,6 +757,8 @@ class LocalPipelineBackend:
             if revised_prompt:
                 shot.setdefault("_original_prompt", shot.get("prompt", ""))
                 shot["prompt"] = revised_prompt
+            if rewrite_focus:
+                shot["rewrite_focus"] = rewrite_focus
             if revised_audio:
                 shot["audio"] = revised_audio
             if mute is not None:
@@ -906,37 +970,71 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
                     if not (img.stem.startswith("k") and img.stem[1:].isdigit()):
                         _add_ref(img.name, img, "scene")
 
-    for p_entry in (ep_spec.get("portraits") or []):
-        p_str = str(p_entry)
-        p_path = pathlib.Path(p_str)
-        if not p_path.exists():
-            p_path = PIPELINE_DIR / p_str
-        if p_path.exists():
-            _add_ref(p_path.name, p_path, "portrait")
+    # If no scene reference was in refs/ yet, surface first_frame_gcs_uri (e.g. Writers' Room starting frame)
+    if opening_uri and not any(r.get("kind") == "scene" for r in ref_images):
+        resolved_open = _resolve_local_asset(opening_uri) or opening_uri
+        if resolved_open:
+            _add_ref_uri("opening.png", resolved_open, "scene")
 
-    # Auto-match cast portraits in pipeline/portraits/final/*_front.png (local) or GCS portraits/final/
+    matched_cast_names: set[str] = set()
+    for p_entry in (ep_spec.get("portraits") or []):
+        p_str = str(p_entry).strip()
+        if not p_str:
+            continue
+        resolved_p = _resolve_local_asset(p_str)
+        if resolved_p:
+            base_stem = pathlib.Path(p_str).stem.replace("_front", "")
+            matched_cast_names.add(base_stem.upper())
+            _add_ref_uri(f"{base_stem.title()} (portrait)", resolved_p, "portrait")
+
+    # Auto-match cast portraits across local pipeline/portraits/final/, GCS portraits/final/, AND BigQuery characters
     cast_text = (str(ep_spec.get("character") or "") + " " + str(ep_spec.get("cast") or "")).upper()
     portraits_dir = PIPELINE_DIR / "portraits" / "final"
     if portraits_dir.exists() and cast_text.strip():
         for pf in sorted(portraits_dir.glob("*_front.png")):
             cname = pf.stem.replace("_front", "").upper()
-            if cname and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+            if cname and cname not in matched_cast_names and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+                matched_cast_names.add(cname)
                 _add_ref(f"{cname.title()} (portrait)", pf, "portrait")
-    elif cast_text.strip():
+    if cast_text.strip():
         try:
             from google.cloud import storage as _gcs
 
-            sc = _gcs.Client()
+            sc = _gcs.Client(project=PROJECT_ID)
             for blob in sc.list_blobs(GCS_BUCKET, prefix="portraits/final/", delimiter="/"):
                 fname = pathlib.Path(blob.name).name
                 if not fname.endswith("_front.png"):
                     continue
                 cname = fname[: -len("_front.png")].upper()
-                if cname and re.search(rf"\b{re.escape(cname)}\b", cast_text):
-                    uri = f"gs://{GCS_BUCKET}/{blob.name}"
-                    if uri not in seen_uris:
-                        seen_uris.add(uri)
-                        ref_images.append({"name": f"{cname.title()} (portrait)", "uri": uri, "kind": "portrait"})
+                if cname and cname not in matched_cast_names and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+                    matched_cast_names.add(cname)
+                    _add_ref_uri(f"{cname.title()} (portrait)", f"gs://{GCS_BUCKET}/{blob.name}", "portrait")
+        except Exception:
+            pass
+
+    # Fallback to BigQuery characters table for any season cast portrait not yet in portraits/final/
+    ep_ident = f"{ep_spec.get('episode_id') or ''} {refs_dir_name} {ep_spec.get('source_json') or ''}".lower()
+    m_season = re.search(r"(s\d+)", ep_ident)
+    if m_season:
+        sid = m_season.group(1)
+        try:
+            from google.cloud import bigquery as _bq
+
+            bq_client = _bq.Client(project=PROJECT_ID)
+            ds = os.environ.get("BQ_DATASET", "shuden_stories")
+            for crow in bq_client.query(
+                f"SELECT name, portrait_gcs_uri FROM `{PROJECT_ID}.{ds}.characters` WHERE @sid IN UNNEST(season_codes) AND portrait_gcs_uri IS NOT NULL ORDER BY name ASC",
+                job_config=_bq.QueryJobConfig(query_parameters=[_bq.ScalarQueryParameter("sid", "STRING", sid)]),
+            ).result():
+                cname_raw = str(crow.name or "").strip()
+                cname_up = cname_raw.upper()
+                puri = str(crow.portrait_gcs_uri or "").strip()
+                if not cname_raw or not puri or cname_up in matched_cast_names:
+                    continue
+                if cast_text.strip() and not re.search(rf"\b{re.escape(cname_up)}\b", cast_text):
+                    continue
+                matched_cast_names.add(cname_up)
+                _add_ref_uri(f"{cname_raw} (portrait)", puri, "portrait")
         except Exception:
             pass
 
@@ -1733,6 +1831,22 @@ def _stream_episode_production_inner(
             taste_notes=taste_ctx,
         )
 
+    def _apply_rewrite_patch(sn: int, patch: Any) -> None:
+        focus = str(getattr(patch, "rewrite_focus", "") or "")
+        kwargs: dict[str, Any] = {
+            "revised_prompt": patch.revised_prompt,
+            "revised_audio": patch.revised_audio,
+            "mute": patch.mute,
+            "rules_applied": patch.rules_applied,
+        }
+        if focus:
+            try:
+                be.patch_shot_prompt(episode_json, sn, rewrite_focus=focus, **kwargs)  # type: ignore[call-arg]
+                return
+            except TypeError:
+                pass
+        be.patch_shot_prompt(episode_json, sn, **kwargs)
+
     def _execute_surgical_or_render(sn: int, pending_plan: Any, isolated: bool) -> list[str]:
         """Run surgical single-take tool (`revoice_take` / `vedit_take` / `trim_extend_take`) with automatic render fallback."""
         if pending_plan is not None and pending_plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"} and pending_plan.source_take_uri:
@@ -1749,10 +1863,7 @@ def _stream_episode_production_inner(
                 log_q.put(f"[Repair Agent] {pending_plan.tool} failed on Shot {sn} ({exc}); falling back to prompt rewrite + render.")
                 cs = be.load_episode_spec(episode_json)["shots"][sn - 1]
                 patch = rewrite_shot_fn(shot_number=sn, current_shot=cs, eval_result=None, human_note=pending_plan.instruction or human_note, attempt=1)
-                be.patch_shot_prompt(
-                    episode_json, sn, revised_prompt=patch.revised_prompt,
-                    revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
-                )
+                _apply_rewrite_patch(sn, patch)
         return _call_render_takes(sn, isolated=isolated)
 
     # 1. Autonomous Shot Loop (or Instant Human Take Promotion, Parallel Keyframe Mode, or Sequential Chaining)
@@ -1877,7 +1988,8 @@ def _stream_episode_production_inner(
             par_q: queue.Queue[dict[str, Any]] = queue.Queue()
             par_results: dict[int, tuple[dict[str, Any], bool, bool]] = {}
             par_errors: list[Exception] = []
-            eval_sem = threading.Semaphore(2)
+            # Serialize multi-take video_eval across parallel shots to avoid Vertex AI 429 TPM quota bursts
+            eval_sem = threading.Semaphore(1)
 
             def _worker(sn: int) -> None:
                 best_uri = ""
@@ -1894,10 +2006,7 @@ def _stream_episode_production_inner(
                         patch = rewrite_shot_fn(
                             shot_number=sn, current_shot=cs, eval_result=None, human_note=human_note, attempt=0
                         )
-                        be.patch_shot_prompt(
-                            episode_json, sn, revised_prompt=patch.revised_prompt,
-                            revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
-                        )
+                        _apply_rewrite_patch(sn, patch)
                         rewrites.append(patch.change_summary)
 
                     pending_plan: Any = None
@@ -1994,13 +2103,7 @@ def _stream_episode_production_inner(
                                 )
                                 ff_uri, lf_uri = _shot_frames_for(be.load_episode_spec(episode_json), sn)
                             if plan.rewrite_patch is not None:
-                                be.patch_shot_prompt(
-                                    episode_json, sn,
-                                    revised_prompt=plan.rewrite_patch.revised_prompt,
-                                    revised_audio=plan.rewrite_patch.revised_audio,
-                                    mute=plan.rewrite_patch.mute,
-                                    rules_applied=plan.rewrite_patch.rules_applied,
-                                )
+                                _apply_rewrite_patch(sn, plan.rewrite_patch)
                             if plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"}:
                                 pending_plan = plan
                             summary_line = f"[{plan.badge}] {plan.rationale}"
@@ -2117,14 +2220,7 @@ def _stream_episode_production_inner(
                     human_note=human_note,
                     attempt=0,
                 )
-                be.patch_shot_prompt(
-                    episode_json,
-                    shot_num,
-                    revised_prompt=patch.revised_prompt,
-                    revised_audio=patch.revised_audio,
-                    mute=patch.mute,
-                    rules_applied=patch.rules_applied,
-                )
+                _apply_rewrite_patch(shot_num, patch)
                 rewrites.append(patch.change_summary)
 
             pending_plan: Any = None
@@ -2278,14 +2374,7 @@ def _stream_episode_production_inner(
                         )
                         ff_uri, lf_uri = _shot_frames_for(be.load_episode_spec(episode_json), shot_num)
                     if plan.rewrite_patch is not None:
-                        be.patch_shot_prompt(
-                            episode_json,
-                            shot_num,
-                            revised_prompt=plan.rewrite_patch.revised_prompt,
-                            revised_audio=plan.rewrite_patch.revised_audio,
-                            mute=plan.rewrite_patch.mute,
-                            rules_applied=plan.rewrite_patch.rules_applied,
-                        )
+                        _apply_rewrite_patch(shot_num, plan.rewrite_patch)
                     if plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"}:
                         pending_plan = plan
                     summary_line = plan.rationale if plan.tool == "rewrite_prompt_and_render" else f"[{plan.badge}] {plan.rationale}"

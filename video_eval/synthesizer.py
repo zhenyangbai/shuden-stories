@@ -211,7 +211,17 @@ def synthesize_report(
     # 2. Compute per-dimension scores (0–10) blending calibrated scores & specialist raw scores
     dim_scores: dict[str, float] = {}
     for rep in specialist_reports:
-        dim_scores[rep.specialist] = round(rep.raw_score_0_10, 2)
+        raw_s = float(rep.raw_score_0_10)
+        # Enforce SCORING_ANCHOR consistency on non-viewer critics: 0 critical/high issues cannot score in the 6.x retry band
+        if rep.specialist != "viewer_engagement" and raw_s < 7.6:
+            dim_crit_high = sum(
+                1 for i in issues if i.dimension == rep.specialist and i.severity in {"critical", "high"}
+            )
+            if dim_crit_high == 0:
+                med_cnt = sum(1 for i in issues if i.dimension == rep.specialist and i.severity == "medium")
+                low_cnt = sum(1 for i in issues if i.dimension == rep.specialist and i.severity == "low")
+                raw_s = max(raw_s, max(7.6, 8.3 - 0.2 * med_cnt - 0.08 * low_cnt))
+        dim_scores[rep.specialist] = round(raw_s, 2)
 
     for cscore in calibrated_scores:
         cal_10 = round(cscore.score_normalized * 10.0, 2)

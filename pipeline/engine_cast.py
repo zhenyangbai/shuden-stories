@@ -69,6 +69,19 @@ def _args():
     return pathlib.Path(ep_arg), argv
 
 
+def _clean_speaker_label(who: str) -> tuple[str, str]:
+    """Split a verbose speaker field ('Kohei only (...). Aoi never speaks.') into (short_name, rule_note)."""
+    import re
+    raw = (who or "The character").strip()
+    m = re.match(r"^([A-Za-z0-9_À-ÿ\u3040-\u30ff\u4e00-\u9fff]+)\s*(?:only\b|\()", raw)
+    if m:
+        return m.group(1), raw
+    if len(raw) <= 28 and "(" not in raw and "." not in raw:
+        return raw, ""
+    first_tok = raw.split()[0].rstrip(",.:;()") if raw.split() else "The character"
+    return first_tok, raw
+
+
 def _build_episode(ep, src):
     """Write the expanded episode (lines folded into prompts) to episodes/.build/<same name>."""
     voice = bool(ep.get("voice"))
@@ -76,8 +89,12 @@ def _build_episode(ep, src):
     for shot in out["shots"]:
         line, who = shot.get("line"), shot.get("speaker", "The character")
         if line:
-            shot["prompt"] += (f' {who} says: "{line}"' if voice
-                               else f' {who} babbles furiously, as if saying: "{line}"')
+            short_who, speaker_rule = _clean_speaker_label(who)
+            if voice:
+                rule_suffix = f" ({speaker_rule})" if speaker_rule else ""
+                shot["prompt"] += f' {short_who} speaks aloud: "{line}"{rule_suffix}'
+            else:
+                shot["prompt"] += f' {short_who} babbles furiously, as if saying: "{line}"'
     build = src.parent / ".build" / src.name
     build.parent.mkdir(exist_ok=True)
     build.write_text(json.dumps(out, indent=2, ensure_ascii=False))
@@ -95,7 +112,11 @@ def _patch_engine(ep):
     refs_dir = engine.ROOT / ep["refs"] if ep.get("refs") else None
     imgs = []
     if refs_dir and refs_dir.is_dir():
-        imgs = [p for p in refs_dir.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"}]
+        imgs = [
+            p for p in refs_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}
+            and not (len(p.stem) >= 2 and p.stem[0].lower() == "k" and p.stem[1:].isdigit())
+        ]
     if imgs:
         engine.REFS = refs_dir
     else:

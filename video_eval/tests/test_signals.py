@@ -96,3 +96,24 @@ def test_probe_anomalies_and_evidence_sheets(tmp_path: pathlib.Path) -> None:
     # Verify on-demand zoom strip extraction
     zoom_out = extract_frame_strip(vid, 1.5, 2.5, ev_dir / "zoom.jpg", fps=8.0, crop_box=(60, 100, 200, 200))
     assert zoom_out and zoom_out.exists()
+
+
+def test_probe_ebur128_parses_summary_not_leading_silence(tmp_path: pathlib.Path) -> None:
+    """Video starting with 0.6s of silence followed by speech-level tone must report Summary LUFS, not -70.0 LUFS."""
+    vid = tmp_path / "leading_silence.mp4"
+    subprocess.run(
+        [
+            "ffmpeg", "-v", "error", "-y",
+            "-f", "lavfi", "-i", "color=c=black:s=360x640:r=24:d=2.6",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=0.6",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=2.0",
+            "-filter_complex", "[1:a][2:a]concat=n=2:v=0:a=1[a]",
+            "-map", "0:v", "-map", "[a]",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+            str(vid),
+        ],
+        check=True,
+    )
+    probe = probe_video(vid)
+    assert probe["loudness_lufs"] is not None
+    assert probe["loudness_lufs"] > -35.0

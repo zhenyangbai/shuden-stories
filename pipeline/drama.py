@@ -16,12 +16,11 @@ import engine
 JP_VOICE_RULE = ("Characters speak their quoted lines aloud in soft, natural, quiet Japanese, "
                  "exactly as written, word for word, with no added words or sentence-ending suffixes, and say nothing else. When a line is marked as an INNER VOICE, it is heard only "
                  "as a clearly audible, close voice-over (as loud as normal dialogue) while the character's lips stay closed. All characters are "
-                 "fictional adults and must not resemble any real person. No text, captions, "
-                 "subtitles, signs or writing anywhere in the picture. No watermarks.")
+                 "fictional adults and must not resemble any real person. No burned-in subtitles, captions, title cards, UI overlays, or watermarks.")
 SILENT_VOICE_RULE = ("SILENT NON-SPEAKING SHOT: No character speaks, whispers, mouths words, or makes any vocal sound in this shot. "
                      "Every character's mouth and lips stay 100% firmly CLOSED and completely motionless from the first frame to the last frame — "
                      "zero lip movement, zero mouth opening. All characters are fictional adults and must not resemble any real person. "
-                     "No text, captions, subtitles, signs or writing anywhere in the picture. No watermarks.")
+                     "No burned-in subtitles, captions, title cards, UI overlays, or watermarks.")
 SILENT_AUDIO_RULE = ("SOUND: quiet environmental ambience and foley ONLY. Absolutely NO human voices, NO speech, "
                      "NO whispering, NO mumbling, NO sighing, NO music, no soundtrack, no instruments.")
 DRAMA_SHOT_RULE = ("One unbroken take of about 8 seconds, filmed like a quiet Japanese live-action TV "

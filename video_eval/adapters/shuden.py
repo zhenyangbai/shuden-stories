@@ -145,7 +145,14 @@ def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tup
     raise FileNotFoundError(f"Episode spec not found: {episode_spec} (searched {[str(c) for c in candidates]})")
 
 
-def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, duration_s: float = 8.0) -> ScriptBeat:
+def _shot_to_beat(
+    shot: dict[str, Any],
+    shot_number: int,
+    start_s: float,
+    duration_s: float = 8.0,
+    *,
+    include_voiceover: bool = True,
+) -> ScriptBeat:
     prompt_text = str(shot.get("prompt") or "")
     line = shot.get("line")
 
@@ -154,13 +161,14 @@ def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, durati
         constraints.append("DOORS_SHUT")
 
     vo_text = shot.get("voiceover", {}).get("text") if isinstance(shot.get("voiceover"), dict) else None
+    expected_dlg = line or (vo_text if include_voiceover else None)
     return ScriptBeat(
         shot_number=shot_number,
         start_s=start_s,
         end_s=start_s + duration_s,
         action=prompt_text,
         speaker=shot.get("speaker"),
-        expected_dialogue=line or vo_text,
+        expected_dialogue=expected_dlg,
         language="ja",
         expected_caption=shot.get("caption"),
         sound_cue=shot.get("audio"),
@@ -203,7 +211,13 @@ def build_take_eval_request(
         raise ValueError(f"shot_number={shot_number} out of range for episode with {len(shots)} shots.")
 
     shot = shots[shot_number - 1]
-    beat = _shot_to_beat(shot, shot_number=shot_number, start_s=0.0, duration_s=8.0)
+    beat = _shot_to_beat(
+        shot,
+        shot_number=shot_number,
+        start_s=0.0,
+        duration_s=8.0,
+        include_voiceover=not bool(shot.get("mute")),
+    )
 
     ff_uri = _resolve_frame_uri(first_frame_uri) or _resolve_frame_uri(shot.get("first_frame"))
     if not ff_uri and shot_number == 1:

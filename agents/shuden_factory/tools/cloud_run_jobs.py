@@ -52,6 +52,7 @@ def patch_shot_prompt(
     revised_audio: str = "",
     mute: bool | None = None,
     rules_applied: list[str] | None = None,
+    rewrite_focus: str = "",
 ) -> dict[str, Any]:
     """Patch a single shot's prompt/audio in GCS output/<ep>/episode_working.json for in-loop retries."""
     stem = _ep_stem(episode_json)
@@ -77,6 +78,8 @@ def patch_shot_prompt(
         if revised_prompt:
             shot.setdefault("_original_prompt", shot.get("prompt", ""))
             shot["prompt"] = revised_prompt
+        if rewrite_focus:
+            shot["rewrite_focus"] = rewrite_focus
         if revised_audio:
             shot["audio"] = revised_audio
         if mute is not None:

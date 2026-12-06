@@ -434,9 +434,34 @@ def save_pitch_to_bigquery(
         ),
     ).result()
 
-    # 2. Upsert characters
+    # 2. Upsert characters (and promote ideation portraits to canonical portraits/final/<slug>_front.png)
+    sc = storage.Client(project=PROJECT_ID)
+    bkt = sc.bucket(GCS_BUCKET)
+    local_pdir = pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "portraits" / "final"
+    canonical_portrait_rels: list[str] = []
     for ch in characters:
         cid = _slugify(ch.get("character_id") or ch.get("name") or "char")
+        # Strip leading sN_ prefix if present so e.g. 's7_yuna' -> 'yuna_front.png' matching make_refs.py FACES
+        face_slug = re.sub(rf"^{re.escape(season_id)}_", "", cid) or cid
+        raw_portrait_uri = str(ch.get("image_gcs_uri") or ch.get("portrait_gcs_uri") or "").strip()
+        effective_portrait_uri = raw_portrait_uri or None
+        if raw_portrait_uri.startswith("gs://") and "/" in raw_portrait_uri[5:]:
+            try:
+                src_bkt_name, src_blob_name = raw_portrait_uri[5:].split("/", 1)
+                src_blob = sc.bucket(src_bkt_name).blob(src_blob_name)
+                if src_blob.exists():
+                    dst_blob_name = f"portraits/final/{face_slug}_front.png"
+                    if f"{src_bkt_name}/{src_blob_name}" != f"{GCS_BUCKET}/{dst_blob_name}":
+                        sc.bucket(src_bkt_name).copy_blob(src_blob, bkt, dst_blob_name)
+                    effective_portrait_uri = f"gs://{GCS_BUCKET}/{dst_blob_name}"
+                    canonical_portrait_rels.append(dst_blob_name)
+                    try:
+                        local_pdir.mkdir(parents=True, exist_ok=True)
+                        (local_pdir / f"{face_slug}_front.png").write_bytes(src_blob.download_as_bytes())
+                    except Exception:
+                        pass
+            except Exception:
+                pass
         full_desc = f"{ch.get('visual_description', '')} Wardrobe: {ch.get('wardrobe', '')}".strip()
         ch_sql = f"""
         MERGE {_table('characters')} T
@@ -459,13 +484,13 @@ def save_pitch_to_bigquery(
             ch_sql,
             job_config=bigquery.QueryJobConfig(
                 query_parameters=[
-                    bigquery.ScalarQueryParameter("character_id", "STRING", f"{season_id}_{cid}"),
-                    bigquery.ScalarQueryParameter("name", "STRING", ch.get("name", cid)),
+                    bigquery.ScalarQueryParameter("character_id", "STRING", f"{season_id}_{face_slug}"),
+                    bigquery.ScalarQueryParameter("name", "STRING", ch.get("name", face_slug)),
                     bigquery.ArrayQueryParameter("season_codes", "STRING", [season_id]),
                     bigquery.ScalarQueryParameter("age", "INT64", int(ch.get("age") or 26)),
                     bigquery.ScalarQueryParameter("visual_description", "STRING", full_desc),
                     bigquery.ScalarQueryParameter("voice_profile", "STRING", ch.get("voice_profile", "")),
-                    bigquery.ScalarQueryParameter("portrait_gcs_uri", "STRING", ch.get("image_gcs_uri")),
+                    bigquery.ScalarQueryParameter("portrait_gcs_uri", "STRING", effective_portrait_uri),
                 ]
             ),
         ).result()
@@ -554,6 +579,18 @@ def save_pitch_to_bigquery(
         ).result()
         saved_ep_ids.append(ep_id)
 
+        # Seed refs/refs_<season>e<NN>/opening.png from Writers' Room starting frame if not already present
+        ff_seed_uri = str(ep.get("first_frame_gcs_uri") or "").strip()
+        if ff_seed_uri.startswith("gs://") and "/" in ff_seed_uri[5:]:
+            try:
+                sb_name, sblob_name = ff_seed_uri[5:].split("/", 1)
+                sblob = sc.bucket(sb_name).blob(sblob_name)
+                target_opening_blob = bkt.blob(f"refs/refs_{season_id}e{ep_num:02d}/opening.png")
+                if sblob.exists() and not target_opening_blob.exists():
+                    sc.bucket(sb_name).copy_blob(sblob, bkt, target_opening_blob.name)
+            except Exception:
+                pass
+
         # Also export a runnable 4-shot episode JSON spec for the Autonomous Production Loop
         ep_spec = _build_production_episode_spec(
             ep_id=ep_id,
@@ -564,6 +601,7 @@ def save_pitch_to_bigquery(
             characters=characters,
             bg=bg,
             char_blob=char_blob,
+            portrait_rels=canonical_portrait_rels,
         )
         _persist_episode_spec(spec_stem, ep_spec)
 
@@ -587,6 +625,13 @@ def save_pitch_to_bigquery(
 
     if shot_rows:
         bq.insert_rows_json(f"{PROJECT_ID}.{BQ_DATASET}.shots", shot_rows)
+
+    try:
+        from shuden_factory.continuity_agent import bootstrap_season_continuity_guide
+
+        bootstrap_season_continuity_guide(season_id)
+    except Exception:
+        pass
 
     out: dict[str, Any] = {
         "season_id": season_id,
@@ -624,6 +669,7 @@ def _build_production_episode_spec(
     characters: list[dict[str, Any]],
     bg: dict[str, Any],
     char_blob: str,
+    portrait_rels: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build a 4-shot pipeline/episodes/<ep_id>.json spec ready for the Production Loop."""
     lead_a = characters[0]["name"] if len(characters) > 0 and characters[0].get("name") else "Lead A"
@@ -662,7 +708,7 @@ def _build_production_episode_spec(
             "mute": True,
         },
     ]
-    return {
+    spec_out: dict[str, Any] = {
         "title": f"{pitch.get('title', season_id)} — Ep {ep_num}: {ep.get('title', ep_id)}",
         "hook": str(ep.get("hook_text") or ""),
         "corner_tag": str(pitch.get("tag_label") or ""),
@@ -674,6 +720,12 @@ def _build_production_episode_spec(
         "synopsis": synopsis,
         "shots": shots,
     }
+    if portrait_rels:
+        spec_out["portraits"] = list(portrait_rels)
+    ff_uri = str(ep.get("first_frame_gcs_uri") or bg.get("image_gcs_uri") or "").strip()
+    if ff_uri:
+        spec_out["first_frame_gcs_uri"] = ff_uri
+    return spec_out
 
 
 def _persist_episode_spec(ep_id: str, ep_spec: dict[str, Any]) -> None:

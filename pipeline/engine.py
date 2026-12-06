@@ -98,10 +98,18 @@ def img_item(data: bytes, mime=None):
     return {"type": "image", "mime_type": mime, "data": base64.b64encode(data).decode()}
 
 
+def _is_generated_keyframe(path: pathlib.Path) -> bool:
+    stem = path.stem.lower()
+    return len(stem) >= 2 and stem[0] == "k" and stem[1:].isdigit()
+
+
 def load_refs():
-    imgs = sorted(p for p in REFS.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"})
+    imgs = sorted(
+        p for p in REFS.iterdir()
+        if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"} and not _is_generated_keyframe(p)
+    )
     if not imgs:
-        sys.exit(f"No reference images found in {REFS}")
+        return []
     print(f"Using {len(imgs)} reference image(s): {', '.join(p.name for p in imgs)}")
     return [img_item(p.read_bytes(), "image/png" if p.suffix.lower() == ".png" else "image/jpeg")
             for p in imgs]
@@ -304,19 +312,6 @@ def generate_shot(client, refs, ep, i, res, dest, prev_frame=None, next_frame=No
     shot = ep["shots"][i]
     if next_frame and not prev_frame:
         next_frame = None  # Omni requires LAST_FRAME to be paired with FIRST_FRAME
-    parts = [CHARACTER, backpack_note(shot.get("backpack")),
-             f"OTHER CHARACTERS (keep identical in every shot): {ep['cast']}" if ep.get("cast") else "",
-             f"SETTING & STYLE: {ep['style']}"]
-    parts = [p for p in parts if p]
-    if i > 0:
-        parts.append(f"PREVIOUS SHOT (for context): {ep['shots'][i - 1]['prompt']}")
-    parts.append(f"THIS SHOT: {shot['prompt']}")
-    if next_frame and i + 1 < len(ep["shots"]):
-        parts.append(f"NEXT SHOT (for context): {ep['shots'][i + 1]['prompt']}")
-    parts.append(SHOT_RULE)
-    if shot.get("audio"):
-        parts.append(f"SOUNDS IN THIS SHOT: {shot['audio']}")
-    parts.append(AUDIO_RULE)
 
     frames = []
     frame_notes = []
@@ -324,25 +319,62 @@ def generate_shot(client, refs, ep, i, res, dest, prev_frame=None, next_frame=No
         frames.append(img_item(prev_frame.read_bytes()))
         frames.append(img_item(next_frame.read_bytes()))
         frame_notes.append(
-            "KEYFRAMES: Use the first image as the exact starting frame (0s) and the second image "
-            "as the exact final frame (8s), smoothly bridging the motion, expressions, and camera "
-            "between them with zero jump cuts."
+            "Use the first image as the exact starting frame (0s) and the second image as the exact "
+            "final frame (8s), smoothly bridging the motion, expressions, and locked camera framing "
+            "between them in one continuous unbroken shot with zero jump cuts."
         )
     elif prev_frame:
         frames.append(img_item(prev_frame.read_bytes()))
         frame_notes.append(
-            "STARTING FRAME: Use the first image as the exact starting frame (0s) — same set, "
-            "lighting, characters, positions and camera — and continue the action smoothly from there."
+            "Use this image as the exact starting frame (0s) — same set, lighting, characters, "
+            "positions, and camera framing — and continue the action smoothly from there."
         )
-    if refs:
+
+    # When prev_frame (or prev_frame + next_frame) already locks the exact scene, wardrobe, and cast faces,
+    # do NOT append extra reference images unless explicitly requested — extra images switch Gemini Omni
+    # out of strict keyframe interpolation into R2V mode and bleed poses/props from other moments.
+    active_refs = list(refs) if (not prev_frame or shot.get("use_refs_with_keyframes")) else []
+    if active_refs:
         start_idx = len(frames) + 1
-        end_idx = len(frames) + len(refs)
+        end_idx = len(frames) + len(active_refs)
         ref_range = f"image {start_idx}" if start_idx == end_idx else f"images {start_idx}–{end_idx}"
         frame_notes.append(
             f"REFERENCES: Use {ref_range} as character, wardrobe, and environment references to keep "
             "faces, outfits, and lighting consistent (not as literal starting frames)."
         )
-    inputs = frames + list(refs)
+
+    parts = []
+    if shot.get("rewrite_focus"):
+        parts.append(f"CRITICAL DIRECTOR FIX FOR THIS TAKE (MUST FOLLOW): {shot['rewrite_focus']}")
+    parts.append(f"THIS SHOT (0–8s): {shot['prompt']}")
+    if shot.get("audio"):
+        parts.append(f"SOUNDS IN THIS SHOT: {shot['audio']}")
+    parts.append(SHOT_RULE)
+    parts.append(AUDIO_RULE)
+
+    # Only include adjacent-shot text prompts when NOT already anchored by keyframe images
+    if not prev_frame and i > 0:
+        parts.append(f"PREVIOUS SHOT (for context): {ep['shots'][i - 1]['prompt']}")
+    if not next_frame and not prev_frame and i + 1 < len(ep["shots"]):
+        parts.append(f"NEXT SHOT (for context): {ep['shots'][i + 1]['prompt']}")
+
+    style_note = (
+        f"SETTING & STYLE (if initial positions in style differ from THIS SHOT or the keyframe images, "
+        f"follow THIS SHOT and the keyframe images): {ep['style']}"
+        if prev_frame
+        else f"SETTING & STYLE: {ep['style']}"
+    )
+    parts.extend(
+        p for p in [
+            CHARACTER,
+            backpack_note(shot.get("backpack")),
+            f"OTHER CHARACTERS (keep identical in every shot): {ep['cast']}" if ep.get("cast") else "",
+            style_note,
+        ]
+        if p
+    )
+
+    inputs = frames + active_refs
     prompt = "\n\n".join(frame_notes + parts)
     inputs.append({"type": "text", "text": prompt})
 

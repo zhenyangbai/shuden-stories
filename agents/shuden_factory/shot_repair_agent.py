@@ -120,12 +120,12 @@ Shot {shot_number} of {total_shots} scored {candidate_score:.1f}/10 on attempt {
 Instead of blindly throwing away a good visual take, diagnose the exact root cause and select the single best repair tool from:
 {json.dumps(allowed_tools)}
 
-TOOL SELECTION GUIDE:
-1. `revoice_take`: Choose ONLY when `has_spoken_line` is true, visual acting/camera are already good (`candidate_score >= 6.2` and zero high/critical visual_physics issues), and the failure is isolated to mispronounced/garbled spoken Japanese words or voice clarity while lips already moved at the right moment.
-2. `trim_extend_take`: Choose when `0.0s` through `~5.2s+` of the take is strong and clean, and ALL high/critical defects occur near the tail (`start_s >= 5.0`, e.g., sudden jump cut, snap-back, extra walking in at 6.5s, mouth opening at 7.2s). Set `trim_s` (`4.5`–`6.8`) ~0.3s before the defect starts!
-3. `vedit_take`: Choose when camera framing, timing, and character performance are already good (`candidate_score >= 6.0`), and the defect is a localized visual issue that Gemini Omni video-to-video edit can fix cleanly (e.g., erase a background pedestrian, keep a silent character's mouth closed, fix a small prop/hand artifact). Provide a crisp 1–2 sentence edit command in `instruction`.
-4. `regen_keyframe_and_render`: Choose ONLY when an issue explicitly stems from a flawed locked starting/ending keyframe (`k{shot_number - 1}` or `k{shot_number}`, e.g. wrong pose/prop/framing baked into the endpoint image itself). Set `target_keyframe` (`{shot_number - 1}` or `{shot_number}`) and describe the keyframe fix in `instruction`.
-5. `rewrite_prompt_and_render`: Choose when overall acting, camera stability, staging, or multi-second motion failed (`candidate_score < 6.0` or broad visual+audio defects across the whole clip).
+TOOL SELECTION GUIDE (PREFER SURGICAL TOOLS OVER FULL RE-RENDERS WHENEVER VISUAL STAGING WORKS):
+1. `revoice_take`: Choose when `has_spoken_line` is true, camera/visuals have ZERO critical/high `visual_physics` defects (`candidate_score >= 5.5`), and the failure is mispronounced/wrong spoken Japanese words (e.g., wrong kanji reading, muffled syllable, extra particle) while lips already moved at the right window.
+2. `trim_extend_take`: Choose when `0.0s` through `~5.0s+` of the take is clean, and ALL high/critical defects occur near the tail (`start_s >= 4.8`, e.g., sudden jump cut, snap-back, extra walking in at 6.5s, mouth opening at 7.2s, or ending pose drift). Set `trim_s` (`4.5`–`6.8`) ~0.3s before the defect starts!
+3. `vedit_take`: Choose when camera framing and core character blocking work (`candidate_score >= 5.5`, no mid-shot jump cut), and the defect is a localized visual issue that Gemini Omni video-to-video edit can fix cleanly while keeping everything else identical (e.g., remove an unscripted prop/can in someone's hand, erase a background extra, keep a silent character's mouth closed, fix a gaze direction). Keep `instruction` short and direct, ending with "Keep everything else the same."
+4. `regen_keyframe_and_render`: Choose when an issue stems from a flawed or physically awkward starting/ending keyframe (`k{shot_number - 1}` or `k{shot_number}`), OR on `attempt >= 2` if `shuden_frame_endpoints` failed because the ending keyframe pose/scenery cannot be smoothly reached in 8 seconds. Set `target_keyframe` (`{shot_number - 1}` or `{shot_number}`) and describe the keyframe fix in `instruction`.
+5. `rewrite_prompt_and_render`: Choose ONLY when broad multi-second acting, camera stability, or whole-clip blocking failed across `0–5s` and cannot be fixed surgically.
 
 CONTEXT:
 - has_spoken_line: {has_spoken_line}

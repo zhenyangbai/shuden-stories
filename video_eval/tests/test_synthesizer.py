@@ -138,3 +138,155 @@ def test_compare_takes_selects_best_passing_take() -> None:
     assert comp.winner_verdict == "PASS"
     assert comp.ranking[0].video_uri == "gs://bucket/take2.mp4"
     assert comp.ranking[0].rank == 1
+
+
+def test_fallback_calibration_anchors_zero_high_scores_and_dedups_cross_critic_gates() -> None:
+    from video_eval.adapters.shuden import SHUDEN_FRAME_ENDPOINT_GATE, build_take_eval_request, build_episode_eval_request
+    from video_eval.calibrate import calibrate_evaluation
+
+    cfg = EvalConfig(gemini_api_key="")  # force Vertex specialist_fallback
+    req = _base_request("take")
+    req.rubric = [SHUDEN_FRAME_ENDPOINT_GATE]
+    sig = MediaSignals(duration_s=8.0, fps=24.0, frame_count=192)
+
+    # 1. Zero critical/high issues with compressed 6.8 raw LLM scores -> anchored into >= 7.8 PASS band
+    clean_reps = [
+        SpecialistReport(
+            specialist="visual_physics",
+            raw_score_0_10=6.8,
+            issues=[TimestampedIssue(start_s=3.0, end_s=4.0, dimension="visual_physics", severity="low", title="Soft distant bokeh")],
+        ),
+        SpecialistReport(
+            specialist="audio_lipsync",
+            raw_score_0_10=6.9,
+            issues=[TimestampedIssue(start_s=0.0, end_s=8.0, dimension="audio_lipsync", severity="low", title="Quiet ambience")],
+        ),
+        SpecialistReport(specialist="rubric_script", raw_score_0_10=7.0, issues=[]),
+    ]
+    gates, scores, backend = calibrate_evaluation(req, sig, clean_reps, cfg=cfg)
+    assert backend == "specialist_fallback"
+    assert all(g.passed for g in gates)
+    rep = synthesize_report(req, sig, None, clean_reps, gates, scores, calibration_backend=backend, cfg=cfg)
+    assert rep.verdict == "PASS"
+    assert rep.overall_score_0_10 >= 7.8
+
+    # 2. Duplicate overlapping high endpoint issue reported by two critics at [7.2s-8.0s] collapses to 1 hit (does not trip hard gate)
+    dup_reps = [
+        SpecialistReport(
+            specialist="visual_physics",
+            raw_score_0_10=6.6,
+            issues=[TimestampedIssue(start_s=7.2, end_s=8.0, dimension="visual_physics", severity="high", title="Ending keyframe gaze drift")],
+        ),
+        SpecialistReport(
+            specialist="rubric_script",
+            raw_score_0_10=6.7,
+            issues=[TimestampedIssue(start_s=7.3, end_s=8.0, dimension="rubric_script", severity="high", title="Ending keyframe gaze mismatch")],
+        ),
+    ]
+    dup_gates, _, _ = calibrate_evaluation(req, sig, dup_reps, cfg=cfg)
+    ep_gate = next(g for g in dup_gates if g.id == "shuden_frame_endpoints")
+    assert ep_gate.passed is True
+
+    # 3. Inner-voiceover muted shot does not expect VO audio in raw single-take ASR, but does in full episode mode
+    ep_spec = {
+        "episode_id": "s6e05",
+        "title": "Ep 5",
+        "style": "Stationary escalator in Hong Kong",
+        "shots": [
+            {
+                "prompt": "Nobody speaks on camera.",
+                "mute": True,
+                "voiceover": {"text": "…でも、これくらいの高さのほうが落ち着く。", "at": 4.0, "voice": "Aoede"},
+            }
+        ],
+    }
+    take_req = build_take_eval_request(ep_spec, shot_number=1, take_uri="gs://b/t1.mp4")
+    assert take_req.script_beats[0].expected_dialogue is None
+    assert take_req.script_beats[0].silent_lips is False
+    ep_req = build_episode_eval_request(ep_spec, video_uri="gs://b/final.mp4")
+    assert ep_req.script_beats[0].expected_dialogue == "…でも、これくらいの高さのほうが落ち着く。"
+
+
+def test_pipeline_keyframe_isolation_and_top_of_prompt_rewrite_focus(tmp_path) -> None:
+    import json as _json
+    import sys as _sys
+    import pathlib as _pathlib
+
+    pipe_dir = _pathlib.Path(__file__).resolve().parents[2] / "pipeline"
+    if str(pipe_dir) not in _sys.path:
+        _sys.path.insert(0, str(pipe_dir))
+    import engine as _engine
+    import engine_cast as _engine_cast
+
+    # Verify k0..k4 are excluded from load_refs
+    refs_dir = tmp_path / "refs_test"
+    refs_dir.mkdir()
+    tiny_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+    (refs_dir / "opening.png").write_bytes(tiny_png)
+    (refs_dir / "k0.png").write_bytes(tiny_png)
+    (refs_dir / "k1.png").write_bytes(tiny_png)
+    old_refs = _engine.REFS
+    try:
+        _engine.REFS = refs_dir
+        loaded = _engine.load_refs()
+        assert len(loaded) == 1  # opening.png only, never k0/k1
+    finally:
+        _engine.REFS = old_refs
+
+    # Verify generate_shot with prev_frame + next_frame sends ONLY 2 images (no R2V ref bleed) and puts rewrite_focus on top
+    captured: dict = {}
+
+    class _FakeInteractions:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+
+            class _Out:
+                output_video = type("V", (), {"data": __import__("base64").b64encode(b"fake").decode()})()
+
+            return _Out()
+
+    fake_client = type("C", (), {"interactions": _FakeInteractions()})()
+    f1 = tmp_path / "k1.png"
+    f2 = tmp_path / "k2.png"
+    f1.write_bytes(tiny_png)
+    f2.write_bytes(tiny_png)
+    ep = {
+        "style": "HK night escalator",
+        "shots": [
+            {"prompt": "Shot 1 secret text"},
+            {
+                "prompt": "Aoi teases Kohei.",
+                "rewrite_focus": "Keep both characters facing each other with empty hands.",
+                "audio": "Night ambience",
+            },
+            {"prompt": "Shot 3 secret text"},
+        ],
+    }
+    dest = tmp_path / "shot02.mp4"
+    _engine.generate_shot(fake_client, [{"type": "image", "mime_type": "image/png", "data": "AAA"}], ep, 1, "1080p", dest, f1, f2)
+    inp = captured["input"]
+    img_parts = [p for p in inp if p["type"] == "image"]
+    txt_part = next(p["text"] for p in inp if p["type"] == "text")
+    assert len(img_parts) == 2  # strictly [prev_frame, next_frame], extra refs suppressed!
+    assert "CRITICAL DIRECTOR FIX FOR THIS TAKE (MUST FOLLOW): Keep both characters facing each other" in txt_part
+    assert txt_part.index("CRITICAL DIRECTOR FIX") < txt_part.index("SETTING & STYLE")
+    assert "Shot 1 secret text" not in txt_part
+    assert "Shot 3 secret text" not in txt_part
+
+    # Verify verbose speaker parenthetical is formatted cleanly without '. says:'
+    src_json = tmp_path / "ep.json"
+    ep_voice = {
+        "voice": True,
+        "shots": [
+            {
+                "prompt": "Kohei smiles.",
+                "speaker": "Kohei only (speaking aloud with clearly visible lip movement). Aoi never speaks.",
+                "line": "…あ、景色がいいですね。",
+            }
+        ],
+    }
+    src_json.write_text(_json.dumps(ep_voice), encoding="utf-8")
+    built_path = _engine_cast._build_episode(ep_voice, src_json)
+    built = _json.loads(built_path.read_text(encoding="utf-8"))
+    assert 'Kohei speaks aloud: "…あ、景色がいいですね。"' in built["shots"][0]["prompt"]
+    assert ". says:" not in built["shots"][0]["prompt"]

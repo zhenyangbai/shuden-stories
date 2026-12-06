@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import pathlib
+import random
 import statistics
+import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -24,14 +26,17 @@ from .signals import extract_frame_strip
 SCORING_ANCHOR = (
     "SCORING ANCHOR (calibrate 0–10 realistically for AI-generated vertical micro-dramas):\n"
     "- 9.0–10.0: Exceptional, cinema-grade, virtually flawless.\n"
-    "- 7.5–8.9: Shippable (PASS) — natural acting/physics/audio that works on a phone screen; may have minor/low/medium "
-    "generative quirks (slight rain/bokeh variation, soft distant signage, subtle loudness variance, minor hand/prop softness).\n"
-    "- 6.0–6.9: Needs retry — has at least ONE genuine HIGH-severity flaw a normal viewer clearly notices.\n"
-    "- 4.0–5.9: Clear failure — broken lip-sync, wrong/missing spoken line, unwanted jump cut, obvious anatomy warp, or distracting extra.\n"
+    "- 7.8–8.9: Shippable (PASS) — natural acting/physics/audio that works on a phone screen; may have minor `low`/`medium` "
+    "generative quirks (subtle acting variation like omitting a small shrug, slight end-of-shot gaze/arm posture difference "
+    "while scene & framing match, soft distant bokeh signage, quiet raw-take ambient LUFS, minor hand/prop softness).\n"
+    "- 6.0–6.9: Needs retry — has at least ONE genuine HIGH-severity deal-breaker a normal viewer immediately notices.\n"
+    "- 4.0–5.9: Clear failure — broken lip-sync, wrong/missing spoken Japanese words, unwanted jump cut, obvious anatomy/prop teleportation, or distracting extra.\n"
     "- 0.0–3.9: Severe failure / unusable.\n"
-    "CRITICAL CALIBRATION RULE: If you report ZERO `critical` and ZERO `high` issues, your `raw_score_0_10` MUST be >= 7.5 "
-    "(typically 7.6–8.8). NEVER give a 6.x score when all issues are `medium` or `low`! Reserve `high`/`critical` ONLY for "
-    "unmistakable deal-breakers visible at normal playback speed on a phone.\n"
+    "CRITICAL CALIBRATION RULE: Reserve `critical` and `high` STRICTLY for unmistakable deal-breakers visible at normal "
+    "playback speed on a phone (unintended jump cut, wrong scene/camera angle, wrong spoken word, visible talking on a silent "
+    "beat, hallucinated/vanishing prop, or unscripted stranger). Subtle performance nuances, minor posture/gaze differences "
+    "at endpoints when camera framing and positions match, or quiet room-tone audio MUST be `low` or `medium`, NEVER `high`. "
+    "If you report ZERO `critical` and ZERO `high` issues, your `raw_score_0_10` MUST be in 7.8–8.9.\n"
 )
 
 PERSONA_PROMPTS: dict[str, str] = {
@@ -133,15 +138,26 @@ def _call_json_model(
     temperature: float = 0.15,
 ) -> dict[str, Any]:
     client = get_genai_client(cfg)
-    resp = client.models.generate_content(
-        model=model,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=temperature,
-        ),
-    )
-    return json.loads(resp.text or "{}")
+    last_exc: Exception | None = None
+    for attempt in range(4):
+        try:
+            resp = client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=temperature,
+                ),
+            )
+            return json.loads(resp.text or "{}")
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            msg = str(exc).lower()
+            if attempt < 3 and ("429" in msg or "resource_exhausted" in msg or "503" in msg or "unavailable" in msg):
+                time.sleep((2 ** attempt) * 4.0 + random.uniform(0.5, 2.5))
+                continue
+            raise
+    raise last_exc or RuntimeError("Model call failed")
 
 
 def run_visual_physics_critic(
@@ -205,9 +221,10 @@ def run_visual_physics_critic(
             targets.append("the PROVIDED ENDING KEYFRAME at the final second")
         endpoint_clause = (
             f"5. KEYFRAME ENDPOINT ADHERENCE: Compare the video's opening/closing frames against {' and '.join(targets)}. "
-            "Verify that the video genuinely starts on the provided starting frame (if given) and lands cleanly on the "
-            "provided ending frame (if given) in framing, character placement, poses, and setting. Flag a HIGH/CRITICAL "
-            "issue if the model ignored either locked endpoint or snapped abruptly to/from an unrelated frame.\n"
+            "Verify that the video matches the camera framing, setting, and core character positions/orientations. "
+            "Mark `critical` ONLY if the model completely ignored an endpoint (e.g., wrong camera angle, characters facing "
+            "front instead of turned away, or unrelated background). Mark `medium` or `low` (NOT `high`) for minor hand, "
+            "arm, or subtle gaze variations when framing and character positions match.\n"
         )
 
     transition_clause = ""
@@ -346,8 +363,9 @@ def run_audio_lipsync_critic(
     }
 
     take_note = (
-        "NOTE: This is a raw single-shot TAKE — burned-in captions, inner-voice TTS, and background music are added later "
-        "during assembly. Do NOT penalize missing captions, missing voice-over, or missing music.\n"
+        "NOTE: This is a raw single-shot TAKE — burned-in captions, inner-voice TTS, loudness normalization, and background "
+        "music are added later during assembly. Do NOT penalize missing captions, missing voice-over, missing music, or quiet "
+        "ambient LUFS (-24 to -45 LUFS) as long as any spoken on-camera dialogue is intelligible.\n"
         if request.mode == "take"
         else ""
     )

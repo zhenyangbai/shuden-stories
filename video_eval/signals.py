@@ -89,12 +89,13 @@ def probe_video(video_path: pathlib.Path) -> dict[str, Any]:
             check=False,
         )
         stderr = ebur.stderr or ""
-        m_i = re.search(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", stderr)
-        m_tp = re.search(r"Peak:\s+(-?\d+(?:\.\d+)?)\s+dBFS", stderr)
-        if m_i:
-            loudness_lufs = float(m_i.group(1))
-        if m_tp:
-            true_peak_db = float(m_tp.group(1))
+        summary_block = stderr.split("Summary:")[-1] if "Summary:" in stderr else stderr
+        m_i_all = re.findall(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", summary_block)
+        m_tp_all = re.findall(r"Peak:\s+(-?\d+(?:\.\d+)?)\s+dBFS", summary_block)
+        if m_i_all:
+            loudness_lufs = float(m_i_all[-1])
+        if m_tp_all:
+            true_peak_db = float(m_tp_all[-1])
 
     return {
         "duration_s": round(duration_s, 3),

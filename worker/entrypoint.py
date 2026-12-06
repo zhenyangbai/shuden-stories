@@ -63,8 +63,37 @@ def _run(cmd: list[str]) -> None:
 
 
 def _sync_common_inputs(bucket: storage.Bucket, ep_stem: str | None = None, refs_dir: str | None = None) -> None:
-    n_portraits = _download_prefix(bucket, "portraits/final/", PIPELINE_DIR / "portraits" / "final")
+    local_pdir = PIPELINE_DIR / "portraits" / "final"
+    n_portraits = _download_prefix(bucket, "portraits/final/", local_pdir)
     print(f"Synced {n_portraits} portrait files from GCS", flush=True)
+    if ep_stem:
+        import re as _re
+
+        m_sid = _re.search(r"(s\d+)", ep_stem.lower())
+        if m_sid:
+            sid = m_sid.group(1)
+            try:
+                from google.cloud import bigquery
+
+                project = _env("GOOGLE_CLOUD_PROJECT", "shuden-stories")
+                ds = _env("BQ_DATASET", "shuden_stories")
+                bq = bigquery.Client(project=project)
+                for crow in bq.query(
+                    f"SELECT name, portrait_gcs_uri FROM `{project}.{ds}.characters` WHERE @sid IN UNNEST(season_codes) AND portrait_gcs_uri IS NOT NULL",
+                    job_config=bigquery.QueryJobConfig(query_parameters=[bigquery.ScalarQueryParameter("sid", "STRING", sid)]),
+                ).result():
+                    cslug = _re.sub(r"[^a-z0-9]+", "_", str(crow.name or "").strip().lower()).strip("_")
+                    puri = str(crow.portrait_gcs_uri or "").strip()
+                    dest_pf = local_pdir / f"{cslug}_front.png"
+                    if cslug and not dest_pf.exists() and puri.startswith("gs://") and "/" in puri[5:]:
+                        pb_name, pblob_name = puri[5:].split("/", 1)
+                        pblob = bucket.client.bucket(pb_name).blob(pblob_name)
+                        if pblob.exists():
+                            local_pdir.mkdir(parents=True, exist_ok=True)
+                            pblob.download_to_filename(str(dest_pf))
+                            print(f"Synced BigQuery portrait for {crow.name} -> {dest_pf.name}", flush=True)
+            except Exception as exc:
+                print(f"BigQuery portrait fallback skipped: {exc}", flush=True)
     if refs_dir:
         n_refs = _download_prefix(bucket, f"refs/{refs_dir}/", PIPELINE_DIR / refs_dir)
         print(f"Synced {n_refs} ref files for {refs_dir}", flush=True)
@@ -73,8 +102,24 @@ def _sync_common_inputs(bucket: storage.Bucket, ep_stem: str | None = None, refs
         print(f"Synced {n_out} existing output files for {ep_stem}", flush=True)
 
 
-def _load_episode(ep_rel: str) -> tuple[pathlib.Path, dict]:
+def _load_episode(ep_rel: str, bucket: storage.Bucket | None = None) -> tuple[pathlib.Path, dict]:
     ep_path = PIPELINE_DIR / ep_rel
+    if not ep_path.exists():
+        # Dynamic seasons created in Writers' Room store specs in GCS episodes/<stem>.json
+        try:
+            bkt = bucket or storage.Client(project=_env("GOOGLE_CLOUD_PROJECT", "shuden-stories")).bucket(
+                _env("GCS_BUCKET", "shuden-stories-media")
+            )
+            stem = pathlib.Path(ep_rel).stem
+            for cand_blob_name in (ep_rel.lstrip("/"), f"episodes/{stem}.json", f"output/{stem}/episode_working.json"):
+                b = bkt.blob(cand_blob_name)
+                if b.exists():
+                    ep_path.parent.mkdir(parents=True, exist_ok=True)
+                    ep_path.write_text(b.download_as_text(encoding="utf-8"), encoding="utf-8")
+                    print(f"Downloaded dynamic episode spec from gs://{bkt.name}/{cand_blob_name} -> {ep_path}", flush=True)
+                    break
+        except Exception as exc:
+            print(f"GCS episode spec lookup failed for {ep_rel}: {exc}", flush=True)
     if not ep_path.exists():
         raise FileNotFoundError(f"Episode JSON not found: {ep_path}")
     return ep_path, json.loads(ep_path.read_text(encoding="utf-8"))
