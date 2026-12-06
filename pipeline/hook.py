@@ -9,6 +9,12 @@ ROOT = pathlib.Path(__file__).parent
 def main(ep_path):
     ep = json.loads((ROOT / ep_path).read_text()); name = pathlib.Path(ep_path).stem
     h, corner = ep.get("hook"), ep.get("corner_tag")
+    if isinstance(h, str) and h.strip():
+        h = {"text": h.strip(), "start": 0, "end": 3.6}
+    elif isinstance(h, dict) and h.get("text"):
+        h = {"start": 0, "end": 3.6, **h}
+    else:
+        h = None
     if not h and not corner: print("no hook in", name); return
     d = ROOT / "output" / name
     ts = lambda s: f"0:{int(s // 60):02d}:{s % 60:05.2f}"
