@@ -447,6 +447,7 @@
     }
     /* Beautified GCP Architecture Diagram */
     .arch-canvas {
+      container: arch-canvas / inline-size;
       border-radius: 14px;
       padding: 1.25rem;
       border: 1px solid var(--border);
@@ -457,12 +458,75 @@
       flex-direction: column;
       gap: 0.35rem;
     }
+    .arch-loop-card {
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      margin-block-end: 0.95rem;
+      border: 1px solid color-mix(in srgb, #9b72cb 36%, var(--border));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--surface) 92%, #9b72cb 8%), color-mix(in srgb, var(--surface) 95%, #4285f4 5%));
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .arch-loop-grid {
+      display: grid;
+      gap: 0.6rem;
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    }
+    .arch-loop-step {
+      text-align: start;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding-block: 0.65rem;
+      padding-inline: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      min-inline-size: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .arch-loop-step:hover {
+      transform: translateY(-2px);
+      border-color: #9b72cb;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+    }
+    .arch-loop-step:focus-visible,
+    .arch-node:focus-visible {
+      outline: 2px solid var(--tier-accent, var(--brand));
+      outline-offset: 2px;
+    }
+    .arch-loop-step[aria-pressed="true"] {
+      border-color: #9b72cb;
+      box-shadow: 0 0 0 1.5px #9b72cb, 0 6px 18px rgb(0 0 0 / 15%);
+      background: color-mix(in srgb, var(--surface) 88%, #9b72cb 12%);
+    }
+    .arch-loop-kicker {
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .arch-loop-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .arch-loop-sub {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
     .arch-layer {
       border: 1px solid var(--border);
-      border-left: 4px solid var(--tier-accent, #4285f4);
+      border-inline-start: 4px solid var(--tier-accent, #4285f4);
       border-radius: 12px;
       background: color-mix(in srgb, var(--surface) 92%, var(--tier-accent, #4285f4) 4%);
-      padding: 0.85rem 1rem 1rem;
+      padding-block: 0.85rem 1rem;
+      padding-inline: 1rem;
       display: flex;
       flex-direction: column;
       gap: 0.65rem;
@@ -473,7 +537,7 @@
     .arch-layer[data-tier="data"]    { --tier-accent: #fbbc04; }
     .arch-layer-head {
       display: flex;
-      align-items: center;
+      align-items: safe center;
       justify-content: space-between;
       gap: 0.5rem;
       flex-wrap: wrap;
@@ -501,16 +565,18 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     }
     .arch-node {
-      text-align: left;
+      text-align: start;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       border-radius: 10px;
-      padding: 0.8rem 0.85rem;
+      padding-block: 0.8rem;
+      padding-inline: 0.85rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
+      min-inline-size: 0;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .arch-node:hover {
@@ -551,8 +617,9 @@
     .arch-node-tags {
       display: flex;
       flex-wrap: wrap;
+      flex-wrap: balance;
       gap: 0.3rem;
-      margin-top: auto;
+      margin-block-start: auto;
     }
     .arch-tag {
       font-size: 10.5px;
@@ -568,11 +635,12 @@
       flex-direction: column;
       align-items: center;
       gap: 0.25rem;
-      padding: 0.2rem 0;
+      padding-block: 0.2rem;
     }
     .arch-connector-pills {
       display: flex;
       flex-wrap: wrap;
+      flex-wrap: balance;
       justify-content: center;
       gap: 0.35rem;
     }
@@ -2252,8 +2320,8 @@
     <div class="panel">
       <div class="ep-row" style="margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
         <div>
-          <h2 style="margin:0;">Autonomous Production Loop — Shots 1–4 + Music → Final Approval</h2>
-          <div class="meta">Agents render, evaluate with 4-stage <code>video_eval</code>, rewrite prompts on retry (Gemini 4 Neon), pick the best Lyria score, stitch all 4 shots with captions &amp; hook, and present the finished Short below for your approval.</div>
+          <h2 style="margin:0;">Autonomous Agent Factory — Keyframe Critic · Multi-Tool Repair · Self-Healing Finish → Final Gate</h2>
+          <div class="meta">Art Director verifies <code>k0–k4</code> continuity, Repair Agent diagnoses shot failures across <code>revoice</code> / <code>vedit</code> / <code>trim+extend</code> / <code>make_refs</code> / prompt rewrites, Music Critic scores Lyria tracks, and Finishing Director self-heals the episode before <code>FINAL_GATE</code>.</div>
         </div>
         <span class="badge gate">Single Gate: FINAL_GATE</span>
       </div>
@@ -2323,6 +2391,35 @@
           <span id="prod-status" class="meta" style="align-self:center;"></span>
         </div>
       </form>
+
+      <details id="prod-season-queue-drawer" class="admin-only" style="margin-top:0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2, var(--bg));padding:0.6rem 0.85rem;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+          <span>🚀 Autonomous Season Queue (Overnight Multi-Episode Batch · Survives Tab Close)</span>
+          <span id="prod-queue-badge" class="badge">Idle</span>
+        </summary>
+        <div style="margin-top:0.65rem;display:flex;flex-direction:column;gap:0.6rem;">
+          <div class="meta">Select unshipped episodes below to run hands-free in a detached background supervisor with bounded concurrency and automatic GCS shot-checkpoint resume.</div>
+          <div id="prod-queue-episodes-grid" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <label style="font-size:12px;display:flex;align-items:center;gap:0.35rem;">
+              <span>Max Parallel Episodes:</span>
+              <select id="prod-queue-concurrency" style="padding:0.28rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;">
+                <option value="1">1 episode at a time</option>
+                <option value="2" selected>2 episodes (Recommended)</option>
+                <option value="3">3 episodes</option>
+              </select>
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+              <input id="prod-queue-resume" type="checkbox" checked />
+              <span>Resume promoted GCS shot checkpoints</span>
+            </label>
+            <button id="prod-queue-start-btn" type="button" class="btn primary" style="padding:0.3rem 0.75rem;font-size:12px;">Start Autonomous Queue</button>
+            <button id="prod-queue-stop-btn" type="button" class="btn danger" style="padding:0.3rem 0.75rem;font-size:12px;" hidden>Stop Queue</button>
+            <button id="prod-queue-refresh-eps-btn" type="button" class="btn" style="padding:0.3rem 0.6rem;font-size:11.5px;">↻ Refresh Unshipped List</button>
+          </div>
+          <div id="prod-queue-tasks-list" style="display:flex;flex-direction:column;gap:0.35rem;" hidden></div>
+        </div>
+      </details>
 
       <div id="prod-progress-wrap" class="prod-progress-wrap" hidden>
         <div class="ep-row" style="font-size:12px;">
@@ -2928,12 +3025,12 @@
     </div>
   </dialog>
 
-  <section id="arch-view" hidden aria-label="System Architecture">
+  <section id="arch-view" hidden>
     <div class="panel">
-      <div class="ep-row" style="margin-bottom:0.9rem;flex-wrap:wrap;gap:0.65rem;">
+      <div class="ep-row" style="margin-block-end:0.9rem;flex-wrap:wrap;gap:0.65rem;">
         <div>
-          <h2 style="margin:0;font-size:18px;">Shuden Stories Agent Factory — Google Cloud Architecture</h2>
-          <div class="meta">Interactive blueprint of project <code>shuden-stories</code> (<code>asia-southeast1</code> + <code>global</code> Vertex AI). Click any service card to inspect its runtime and role.</div>
+          <h2 style="margin:0;font-size:18px;">Shuden Stories — Autonomous Closed-Loop Agent Factory Architecture (v3)</h2>
+          <div class="meta">Interactive blueprint of GCP project <code>shuden-stories</code> (<code>asia-southeast1</code> + <code>global</code> Vertex AI). Click any pipeline stage or service card to inspect its runtime, tools, and guardrails.</div>
         </div>
         <span class="gcp-badge">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -2942,69 +3039,77 @@
             <path fill="#FBBC04" d="M6.55 14.06a6 6 0 0 1 0-4.12l-3.2-2.48a9.97 9.97 0 0 0 0 9.08l3.2-2.48z"/>
             <path fill="#34A853" d="M12.19 22c2.7 0 4.96-.9 6.62-2.42l-3.1-2.4c-.9.6-2.04.96-3.52.96-2.7 0-4.99-1.82-5.81-4.28l-3.2 2.48C4.97 19.78 8.32 22 12.19 22z"/>
           </svg>
-          GCP · shuden-stories
+          GCP · shuden-stories · v3 Autonomous Factory
         </span>
+      </div>
+
+      <div class="arch-loop-card">
+        <div class="arch-layer-head">
+          <h3 style="margin:0;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;">Autonomous Episode Lifecycle &amp; Closed-Loop Memory</h3>
+          <span class="meta">Unattended queue from k0–k4 critic → multi-tool shot repair → self-healing finish → human FINAL_GATE</span>
+        </div>
+        <div class="arch-loop-grid" id="arch-loop-grid"></div>
       </div>
 
       <div class="arch-canvas">
         <div class="arch-layer" data-tier="control">
           <div class="arch-layer-head">
-            <div class="arch-label"><span class="arch-tier-dot"></span>Tier 1 · Showcase &amp; Control Surface</div>
-            <span class="meta">Human-in-the-loop &amp; live demo UI</span>
+            <h3 class="arch-label" style="margin:0;"><span class="arch-tier-dot"></span>Tier 1 · Showcase, Live Studio, Season Queue &amp; Human Gate</h3>
+            <span class="meta">Public 9:16 showcase · Autonomous Season Queue · Strict human FINAL_GATE + YouTube Shorts</span>
           </div>
           <div class="arch-row" id="arch-layer-control"></div>
         </div>
 
         <div class="arch-connector" aria-hidden="true">
           <div class="arch-connector-pills">
-            <span class="arch-flow-pill">↓ Live SSE Agent Streams</span>
-            <span class="arch-flow-pill">↓ 4-Stage Video Eval</span>
-            <span class="arch-flow-pill">↓ v4 Signed URLs / Range Proxy</span>
+            <span class="arch-flow-pill">↓ Live Multi-Run SSE &amp; Queue Supervisor</span>
+            <span class="arch-flow-pill">↓ Surgical k0–k4 &amp; Shot Repair Routing</span>
+            <span class="arch-flow-pill">↑ Continuity, Taste &amp; YouTube Retention Loop</span>
           </div>
         </div>
 
         <div class="arch-layer" data-tier="agents">
           <div class="arch-layer-head">
-            <div class="arch-label"><span class="arch-tier-dot"></span>Tier 2 · Autonomous Agent Runtimes</div>
-            <span class="meta">ADK Orchestrator · 4-Stage Critic · Writers' Room · Security</span>
+            <h3 class="arch-label" style="margin:0;"><span class="arch-tier-dot"></span>Tier 2 · Autonomous Multi-Agent Runtimes &amp; Closed-Loop Specialists</h3>
+            <span class="meta">Unified ADK · Art Director Critic · Multi-Tool Shot Repair · Self-Healing Finish · 4-Stage Eval · Memory</span>
           </div>
           <div class="arch-row" id="arch-layer-agents"></div>
         </div>
 
         <div class="arch-connector" aria-hidden="true">
           <div class="arch-connector-pills">
-            <span class="arch-flow-pill">↓ Direct IAM Job Dispatch</span>
-            <span class="arch-flow-pill">↓ Parallel Multimodal Critics</span>
-            <span class="arch-flow-pill">↓ Calibrated Decision-1 Gating</span>
+            <span class="arch-flow-pill">↓ Direct IAM Worker Steps (revoice · vedit · trim+extend · post_process)</span>
+            <span class="arch-flow-pill">↓ Parallel Multimodal Critics + Decision-1 Gating</span>
+            <span class="arch-flow-pill">↓ Monotonic Score Backup &amp; Rollback</span>
           </div>
         </div>
 
         <div class="arch-layer" data-tier="compute">
           <div class="arch-layer-head">
-            <div class="arch-label"><span class="arch-tier-dot"></span>Tier 3 · Serverless Media Compute &amp; Vertex AI Models</div>
-            <span class="meta">Scale-to-zero Cloud Run Jobs + Vertex AI global endpoints</span>
+            <h3 class="arch-label" style="margin:0;"><span class="arch-tier-dot"></span>Tier 3 · Serverless Media Compute, Vertex AI Models &amp; YouTube APIs</h3>
+            <span class="meta">Scale-to-zero Cloud Run Jobs + global Vertex AI reasoning, video, audio &amp; ASR endpoints</span>
           </div>
           <div class="arch-row" id="arch-layer-compute"></div>
         </div>
 
         <div class="arch-connector" aria-hidden="true">
           <div class="arch-connector-pills">
-            <span class="arch-flow-pill">↓ GCS Media &amp; Evidence Strips</span>
-            <span class="arch-flow-pill">↓ BigQuery Storyline &amp; Eval SQL</span>
-            <span class="arch-flow-pill">↓ GitHub WIF → SSM CI/CD</span>
+            <span class="arch-flow-pill">↓ GCS Media, Checkpoints &amp; Continuity Bible</span>
+            <span class="arch-flow-pill">↓ 10 BigQuery Narrative, Queue, Taste &amp; YT Tables</span>
+            <span class="arch-flow-pill">↓ GitHub WIF → SSM CI/CD + Code Mender</span>
           </div>
         </div>
 
         <div class="arch-layer" data-tier="data">
           <div class="arch-layer-head">
-            <div class="arch-label"><span class="arch-tier-dot"></span>Tier 4 · Source Control, Data Warehouse &amp; Media Lake</div>
-            <span class="meta">GitOps · 7 BigQuery Tables · Private GCS Bucket</span>
+            <h3 class="arch-label" style="margin:0;"><span class="arch-tier-dot"></span>Tier 4 · GitOps, 10-Table BigQuery Warehouse &amp; Durable Media/Checkpoint Lake</h3>
+            <span class="meta">GitOps · 10 BigQuery Tables · Private GCS Bucket with Cross-Instance Heartbeats</span>
           </div>
           <div class="arch-row" id="arch-layer-data"></div>
         </div>
       </div>
 
-      <div id="arch-inspector" class="arch-inspector" style="margin-top:0.95rem;"></div>
+      <div id="arch-inspector" class="arch-inspector" style="margin-block-start:0.95rem;"></div>
     </div>
   </section>
 
@@ -3380,116 +3485,188 @@
       git_ssm: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2" fill="none" stroke="#FBBC04" stroke-width="1.9"/><circle cx="7" cy="18" r="2.2" fill="none" stroke="#FBBC04" stroke-width="1.9"/><circle cx="17" cy="12" r="2.2" fill="none" stroke="#4285F4" stroke-width="1.9"/><path stroke="#FBBC04" stroke-width="1.8" stroke-linecap="round" d="M7 8.2v7.6"/><path fill="none" stroke="#4285F4" stroke-width="1.8" stroke-linecap="round" d="M9.2 6.8c3.5.8 5.6 1.8 6.4 3.4"/></svg>`,
     };
 
+    const ARCH_LOOP_STAGES = [
+      {
+        step: "Stage 1 · Ideation & Queue",
+        title: "Writers' Room & Season Queue",
+        sub: "Bounded concurrency + checkpoint resume",
+        targetId: "agent_engine",
+      },
+      {
+        step: "Stage 2 · Pre-Render Gate",
+        title: "Art Director k0–k4 Critic",
+        sub: "SHA-256 pass cache + surgical --only-kf",
+        targetId: "art_shot_repair",
+      },
+      {
+        step: "Stage 3 · Parallel 4-Shot Loop",
+        title: "Multi-Tool Shot Repair (≤5)",
+        sub: "revoice · vedit · trim+extend · rewrite",
+        targetId: "art_shot_repair",
+      },
+      {
+        step: "Stage 4 · Episode Self-Heal",
+        title: "Finishing Director (≤2 Passes)",
+        sub: "FFmpeg mix / music / shot + monotonic guard",
+        targetId: "finishing_eval",
+      },
+      {
+        step: "Stage 5 · Human Gate → YT",
+        title: "FINAL_GATE & YouTube Shorts",
+        sub: "Strict sign-off + custom 9:16 Reel Cover",
+        targetId: "final_gate_yt",
+      },
+      {
+        step: "Stage 6 · Closed-Loop Memory",
+        title: "Continuity, Taste & Retention",
+        sub: "↻ Feeds Bible, Taste & YT views back in",
+        targetId: "closed_loop_memory",
+      },
+    ];
+
     const ARCH_SERVICES = [
       {
         id: "web_ui",
         layer: "control",
         icon: "cloud_run",
-        tags: ["Cloud Run", "IAP", "FastAPI", "SSE"],
-        name: "Cloud Run Web UI (IAP)",
-        runtime: "shuden-web-ui (FastAPI + SSE + IAP)",
+        tags: ["Cloud Run", "IAP", "FastAPI", "Multi-Run SSE", "Season Queue"],
+        name: "Cloud Run Web UI & Studio (IAP)",
+        runtime: "shuden-web-ui (FastAPI + SSE Broadcast Hub + IAP)",
         region: "asia-southeast1",
-        short: "Seasons Showcase · Live Video Evaluator · Writers' Room",
-        purpose: "Unified showcase and Agent Factory demo surface protected by Cloud Run IAP. Serves the Seasons marketing gallery (16:9 key art, cast bios, playable videos via v4 signed URLs or authenticated /api/media Range proxy), one-click interactive 4-stage Video Evaluator, and live SSE Writers' Room ideation console.",
+        short: "9:16 Showcase · Live Studio · Autonomous Season Queue · Evaluator",
+        purpose: "Unified public cinema showcase and Agent Factory control console. Streams parallel 4-shot production with a multi-run selector, versioned k0–k4 keyframe picker, live surgical repair badges, collapsible Autonomous Season Queue drawer (/api/production/queue/*), 4-stage Video Evaluator, and live Writers' Room.",
+      },
+      {
+        id: "final_gate_yt",
+        layer: "control",
+        icon: "video_eval",
+        tags: ["FINAL_GATE", "YouTube Shorts", "9:16 Reel Cover", "FFmpeg Mix"],
+        name: "Human FINAL_GATE & YouTube Publisher",
+        runtime: "youtube_publisher.py + post_process FFmpeg Mix",
+        region: "asia-southeast1 + YouTube APIs",
+        short: "Strict human sign-off · Non-destructive audio mix · YT Shorts + Cover",
+        purpose: "Holds finished cuts strictly at FINAL_GATE for human approval. Supports instant non-destructive FFmpeg audio ducking/music gain adjustments via comment instructions, 1-click @shuden.stories Shorts upload with 3-attempt custom 9:16 Reel Cover (thumbnails.set), and YouTube Analytics retention sync.",
       },
       {
         id: "agent_engine",
         layer: "agents",
         icon: "vertex_ai",
-        tags: ["Agent Engine", "ADK", "Gemini 4 Neon"],
-        name: "Vertex AI Agent Engine (ADK)",
-        runtime: "reasoningEngines/7286146897922752512",
+        tags: ["Unified ADK", "SeasonQueueSupervisor", "Gemini 4 Neon", "Checkpoints"],
+        name: "Unified ADK Orchestrator & Queue Supervisor",
+        runtime: "shuden_factory.agent (root_agent) + SeasonQueueSupervisor",
         region: "asia-southeast1 (global/gemini-4-neon)",
-        short: "Orchestrator + Director / QA LoopAgent (Gemini 4 Neon)",
-        purpose: "Runs shuden_factory_orchestrator, director_agent, and qa_critic_agent on Gemini 4 Neon inside GCP IAM. Enforces the 5-retry cap via LoopAgent(max_iterations=5), queries BigQuery continuity, calls video_eval tools on gs:// takes/episodes, and dispatches Cloud Run render jobs.",
+        short: "SequentialAgent + unattended batch queue with GCS resume",
+        purpose: "Unifies Vertex AI Agent Engine (root_agent -> art_director_agent -> shot_production_loop -> finishing_director_agent, 15 tools) with SeasonQueueSupervisor for bounded-concurrency overnight season runs that persist state to BigQuery production_tasks and resume already-promoted shots from GCS.",
       },
       {
-        id: "video_eval",
+        id: "art_shot_repair",
+        layer: "agents",
+        icon: "gemini",
+        tags: ["keyframe_critic", "shot_repair_agent", "--only-kf", "revoice", "vedit", "trim+extend"],
+        name: "Art Director Critic & Diagnostic Shot Repair",
+        runtime: "keyframe_critic.py + shot_repair_agent.py (LoopAgent ≤ 5)",
+        region: "Vertex AI (global/gemini-4-neon)",
+        short: "Surgical k0–k4 continuity gate + multi-tool shot repair routing",
+        purpose: "Before Veo rendering, keyframe_critic audits k0–k4 against cast portraits and continuity_bible.json (caching SHA-256 critic_pass.json and regenerating only first_bad..k4 via --only-kf). During the parallel 4-shot loop, shot_repair_agent routes failures to revoice_take, vedit_take, trim_extend_take, or rewrite_and_rerender.",
+      },
+      {
+        id: "finishing_eval",
         layer: "agents",
         icon: "video_eval",
-        tags: ["Gemini 4 Neon", "ASR", "Decision-1"],
-        name: "Video Evaluation Engine (4-Stage)",
-        runtime: "video_eval (ffmpeg + ASR + Gemini 4 Critics + Decision-1)",
+        tags: ["finishing_director", "Monotonic Guard", "video_eval", "ASR", "Decision-1"],
+        name: "Self-Healing Finishing Director & 4-Stage Eval",
+        runtime: "finishing_director.py + video_eval (ffmpeg + ASR + Critics + Decision-1)",
         region: "Web UI · ADK QA · Render Worker",
-        short: "Evidence-grounded scoring, hard gates & timeline issues",
-        purpose: "4-stage evidence-grounded video critic: (1) deterministic ffmpeg/ffprobe signals, evidence strips & gemini-3.5-transcribe ASR; (2) parallel visual_physics (+ zoom), audio_lipsync, rubric_script (Gemini 4 Neon) & blind viewer personas (Gemini 4 Hydrogen); (3) calibrated gating via gemini-decision-1; (4) synthesis & BigQuery telemetry with live SSE streaming.",
+        short: "Bounded episode self-heal (≤2 passes) + calibrated 4-stage QA",
+        purpose: "Evaluates takes and stitched 32s cuts with deterministic ffmpeg/ffprobe signals, gemini-3.5-transcribe ASR, parallel Gemini 4 critics, and gemini-decision-1 gating. If the stitched cut has audio balance, music, or single-shot defects, finishing_director runs up to 2 self-healing passes backed by a GCS monotonic score rollback guard.",
+      },
+      {
+        id: "closed_loop_memory",
+        layer: "agents",
+        icon: "bigquery",
+        tags: ["Continuity Bible", "Director Taste", "YT Retention", "Closed-Loop"],
+        name: "Continuity, Taste & Audience Memory",
+        runtime: "continuity_agent.py + taste_memory.py + youtube_insights.json",
+        region: "GCS + BigQuery + Gemini 4 Neon",
+        short: "Living season canon, learned human taste & @shuden.stories retention",
+        purpose: "Closes the autonomous factory loop: FINAL_GATE approvals update seasons/<sN>/continuity_bible.json; human use_take, post_process, and redo_* actions distill structured rules into taste_preferences; and synced YouTube Shorts views/retention feed back into Writers' Room ideation and video_eval rubrics.",
       },
       {
         id: "showrunner",
         layer: "agents",
         icon: "gemini",
-        tags: ["Antigravity", "Gemini 4 Neon", "Nano Banana 2.1"],
-        name: "Writers' Room & Showrunner Agents",
-        runtime: "SSE Ideation Pipeline + antigravity-preview-09-2026",
+        tags: ["Antigravity", "Gemini 4 Neon", "Nano Banana 2.1", "Writers' Room"],
+        name: "Writers' Room & Antigravity Showrunner",
+        runtime: "ideation.py SSE + antigravity-preview-09-2026",
         region: "Vertex AI (global) + Interactions API",
-        short: "Live multi-agent ideation + PR-opening Antigravity Showrunner",
-        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist → Showrunner gemini-4-neon → Canon Checker → Art Director gemini-nano-banana-2.1 → BQ Publisher) with the Antigravity (antigravity-preview-09-2026) coding sandbox that clones GitHub, authors seasons/*.py, runs series.py, and opens PRs.",
+        short: "Memory-grounded season ideation + PR-opening coding Showrunner",
+        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist + Taste & YouTube Retention Memory -> Showrunner gemini-4-neon -> Canon Checker -> Art Director gemini-nano-banana-2.1 -> BigQuery Publisher) with the Antigravity coding sandbox authoring seasons/*.py and episode specs.",
       },
       {
         id: "codemender",
         layer: "agents",
         icon: "security",
-        tags: ["SSM", "Auto-Patch", "Security"],
+        tags: ["SSM", "SARIF", "Auto-Patch", "Security"],
         name: "Code Mender",
         runtime: "GCP Autonomous Security Agent",
         region: "us-central1 (SSM)",
-        short: "Continuous vulnerability scanning & patch PRs",
-        purpose: "Audits the mirrored Secure Source Manager repository (pipeline/, worker/, agents/, web_ui/, video_eval/, Dockerfiles, Python deps) to detect security issues and propose tested remediation patches.",
+        short: "Continuous vulnerability scanning & remediation PRs",
+        purpose: "Continuously audits the mirrored Secure Source Manager repository (pipeline/, worker/, agents/, web_ui/, video_eval/, Dockerfiles, Python dependencies) to detect security issues and propose tested patches.",
       },
       {
         id: "render_worker",
         layer: "compute",
         icon: "cloud_run",
-        tags: ["Cloud Run Jobs", "ffmpeg", "Scale-to-0"],
-        name: "Render Worker Job",
-        runtime: "shuden-render-worker (Cloud Run Job)",
+        tags: ["Cloud Run Jobs", "Surgical Steps", "ffmpeg", "Scale-to-0"],
+        name: "Render & Surgical Repair Worker Job",
+        runtime: "shuden-render-worker (4 vCPU · 8 GiB · Scale-to-0)",
         region: "asia-southeast1",
-        short: "pipeline/ + video_eval + Python 3.12 + ffmpeg",
-        purpose: "Stateless container (4 vCPU, 8 GiB RAM, scales to 0) that syncs inputs from GCS, runs unmodified pipeline/ scripts (make_refs.py, drama.py, lipcheck.sh, dirs.py, hook.py, viewer_review.py) and video_eval jobs, and uploads outputs back to GCS.",
+        short: "prepare_keyframes · render · revoice · vedit · trim_extend · post_process",
+        purpose: "Stateless worker container executing both full generation (prepare_keyframes with --only-kf, render_takes, generate_music, assemble_and_hook) and surgical repair steps (revoice_take, vedit_take, trim_extend_take, post_process FFmpeg mix) plus 4-stage eval_take / eval_episode.",
       },
       {
         id: "vertex_media",
         layer: "compute",
         icon: "vertex_ai",
-        tags: ["Gemini 4 Neon", "Omni", "Nano Banana", "Lyria", "Decision-1"],
-        name: "Vertex AI Media, ASR & Decision Models",
-        runtime: "Gemini 4 Neon · Omni · Nano Banana 2.1 · Lyria · TTS · Transcribe · Decision-1",
+        tags: ["Gemini 4 Neon", "Omni 1.2 Flash", "Nano Banana 2.1", "Lyria", "TTS", "Decision-1"],
+        name: "Vertex AI Reasoning, Media, ASR & Decision Models",
+        runtime: "Gemini 4 Neon & Hydrogen · Omni 1.2 · Nano Banana 2.1 · Lyria · TTS · Transcribe · Decision-1",
         region: "global",
-        short: "Gemini 4 Neon reasoning, video, 16:9 key art, portraits, score & gating",
-        purpose: "Called directly via GCP service accounts: Gemini 4 Neon (main model for Director orchestration, QA critics, Showrunner season bibles & refinement), Gemini 4 Hydrogen (fast blind viewer personas), Gemini Omni (8s J-drama shots), Nano Banana 2.1 (portraits/refs/16:9 season banners), Lyria (score), Gemini TTS (inner voice), gemini-3.5-transcribe (ASR), and gemini-decision-1 (calibrated scoring).",
+        short: "Reasoning, 8s Veo shots/inpaint/extend, k0–k4 art, Lyria score, TTS & gating",
+        purpose: "Called via IAM service accounts: Gemini 4 Neon (orchestration, keyframe/shot/finishing critics, taste distillation), Gemini 4 Hydrogen (blind viewer personas), Omni 1.2 Flash (8s shots, vedit inpaint, extend), Nano Banana 2.1 (portraits, k0–k4 keyframes, 16:9 banners, 9:16 covers), Lyria (score), Gemini TTS (voiceover & revoice), gemini-3.5-transcribe (ASR), and gemini-decision-1.",
       },
       {
         id: "github_ssm",
         layer: "data",
         icon: "git_ssm",
         tags: ["GitHub", "SSM", "Cloud Build", "WIF"],
-        name: "GitHub → Secure Source Manager",
+        name: "GitHub → Secure Source Manager & Cloud Build",
         runtime: "zhenyangbai/shuden-stories → shuden-ssm",
-        region: "GitHub + us-central1",
-        short: "GitHub primary, WIF fast-forward mirror to SSM",
-        purpose: "GitHub is the single source of truth for code, seasons/*.py, and locked episode JSONs. Every push to main mirrors via Workload Identity Federation into shuden-ssm (vulnerability scanning enabled) to drive Cloud Build and Code Mender.",
+        region: "GitHub + us-central1 + asia-southeast1",
+        short: "WIF mirror to SSM + automated Web UI & Worker deployments",
+        purpose: "GitHub is the primary source of truth for code, seasons/*.py, and locked episode JSONs. Pushes to main mirror via Workload Identity Federation into shuden-ssm and trigger Cloud Build deployments for shuden-web-ui and shuden-render-worker.",
       },
       {
         id: "bigquery",
         layer: "data",
         icon: "bigquery",
-        tags: ["BigQuery", "7 Tables", "Telemetry"],
-        name: "BigQuery Storyline & Eval Store",
-        runtime: "shuden-stories.shuden_stories (7 tables)",
+        tags: ["BigQuery", "10 Tables", "Queue & Memory", "YT Analytics"],
+        name: "BigQuery Storyline, Queue & Memory Store",
+        runtime: "shuden-stories.shuden_stories (10 tables)",
         region: "asia-southeast1",
-        short: "seasons, characters, episodes, shots, qa_runs, video_eval_*",
-        purpose: "Structured narrative bible and evaluation telemetry warehouse shared by Writers' Room, Showrunner, Agent Engine, video_eval, and the Web UI—storing S1–S5+ seasons, cast continuity, shot lineage, QA runs, calibrated eval runs, and timestamped video issues.",
+        short: "seasons, characters, episodes, shots, qa_runs, video_eval_*, production_tasks, taste_preferences, youtube_analytics",
+        purpose: "10-table narrative, telemetry, queue, and memory warehouse shared across Web UI, ADK agents, SeasonQueueSupervisor, and video_eval—storing S1–S6+ canon, calibrated eval runs/issues, overnight queue tasks, learned Director Taste rules, and synced @shuden.stories YouTube Shorts analytics.",
       },
       {
         id: "gcs",
         layer: "data",
         icon: "gcs",
-        tags: ["Cloud Storage", "Private", "Signed URLs"],
-        name: "GCS Media Lake",
+        tags: ["Cloud Storage", "Checkpoints", "Continuity Bible", "Signed URLs"],
+        name: "GCS Media & Durable Checkpoint Lake",
         runtime: "gs://shuden-stories-media",
         region: "asia-southeast1",
-        short: "branding/, portraits/, refs/, ideation/, eval_evidence/, final/",
-        purpose: "Durable media lake storing 16:9 season key-art banners, character studio portraits, opening/switch refs, Writers' Room concept stills, video_eval evidence strips, candidate takes, Lyria previews, and shipped season finals (.mp4 + .srt).",
+        short: "portraits/, refs/sets/, output/, final/, production_runs/, seasons/*, memory/",
+        purpose: "Private media and state lake storing cast portraits, versioned k0–k4 keyframe sets + critic_pass.json caches, candidate/repaired takes, monotonic finishing backups, cross-instance run heartbeats (production_runs/active/), living Season Continuity Bibles, YouTube insights, and shipped Shorts.",
       },
     ];
 
@@ -3500,28 +3677,50 @@
         compute: document.getElementById("arch-layer-compute"),
         data: document.getElementById("arch-layer-data"),
       };
+      const loopGrid = document.getElementById("arch-loop-grid");
       const inspector = document.getElementById("arch-inspector");
-      Object.values(layers).forEach((l) => l.replaceChildren());
+      Object.values(layers).forEach((l) => l && l.replaceChildren());
+      if (loopGrid) loopGrid.replaceChildren();
 
       const buttons = [];
-      function selectService(svc) {
+      const loopButtons = [];
+      function selectService(svc, activeStageIdx = null) {
         buttons.forEach(({ id, btn }) => btn.setAttribute("aria-pressed", id === svc.id ? "true" : "false"));
+        loopButtons.forEach(({ idx, targetId, btn }) => {
+          const pressed = activeStageIdx !== null ? idx === activeStageIdx : targetId === svc.id;
+          btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+        });
         inspector.replaceChildren();
         const iconBox = el("div", { class: "arch-icon" });
         iconBox.innerHTML = GCP_ICONS[svc.icon] || GCP_ICONS.vertex_ai;
-        const body = el("div", { style: "flex:1;min-width:0;" });
+        const body = el("div", { style: "flex:1;min-inline-size:0;" });
         const head = el("div", { class: "ep-row", style: "flex-wrap:wrap;gap:0.4rem;" });
         head.appendChild(el("strong", { style: "font-size:15px;" }, svc.name));
         head.appendChild(el("span", { class: "badge" }, `${svc.region}`));
         body.appendChild(head);
-        body.appendChild(el("div", { class: "meta", style: "margin-top:4px;" }, `Resource / Runtime: ${svc.runtime}`));
+        body.appendChild(el("div", { class: "meta", style: "margin-block-start:4px;" }, `Resource / Runtime: ${svc.runtime}`));
         body.appendChild(el("p", { style: "margin:0.45rem 0 0;line-height:1.5;" }, svc.purpose));
         if (svc.tags && svc.tags.length) {
-          const tags = el("div", { class: "arch-node-tags", style: "margin-top:0.6rem;" });
+          const tags = el("div", { class: "arch-node-tags", style: "margin-block-start:0.6rem;" });
           for (const t of svc.tags) tags.appendChild(el("span", { class: "arch-tag" }, t));
           body.appendChild(tags);
         }
         inspector.append(iconBox, body);
+      }
+
+      if (loopGrid) {
+        ARCH_LOOP_STAGES.forEach((st, idx) => {
+          const stepBtn = el("button", { type: "button", class: "arch-loop-step", "aria-pressed": "false" });
+          stepBtn.appendChild(el("span", { class: "arch-loop-kicker" }, st.step));
+          stepBtn.appendChild(el("span", { class: "arch-loop-title" }, st.title));
+          stepBtn.appendChild(el("span", { class: "arch-loop-sub" }, st.sub));
+          stepBtn.addEventListener("click", () => {
+            const target = ARCH_SERVICES.find((s) => s.id === st.targetId) || ARCH_SERVICES[0];
+            selectService(target, idx);
+          });
+          loopGrid.appendChild(stepBtn);
+          loopButtons.push({ idx, targetId: st.targetId, btn: stepBtn });
+        });
       }
 
       for (const svc of ARCH_SERVICES) {
@@ -3529,9 +3728,9 @@
         const top = el("div", { class: "arch-node-top" });
         const iconBox = el("div", { class: "arch-icon" });
         iconBox.innerHTML = GCP_ICONS[svc.icon] || GCP_ICONS.vertex_ai;
-        const textWrap = el("div", { style: "min-width:0;flex:1;" });
+        const textWrap = el("div", { style: "min-inline-size:0;flex:1;" });
         textWrap.appendChild(el("div", { class: "arch-node-title" }, svc.name));
-        textWrap.appendChild(el("div", { class: "meta", style: "margin-top:2px;font-size:11.5px;" }, svc.short));
+        textWrap.appendChild(el("div", { class: "meta", style: "margin-block-start:2px;font-size:11.5px;" }, svc.short));
         top.append(iconBox, textWrap);
         btn.appendChild(top);
 
@@ -3542,10 +3741,10 @@
         }
 
         btn.addEventListener("click", () => selectService(svc));
-        layers[svc.layer].appendChild(btn);
+        if (layers[svc.layer]) layers[svc.layer].appendChild(btn);
         buttons.push({ id: svc.id, btn });
       }
-      selectService(ARCH_SERVICES[1]);
+      selectService(ARCH_SERVICES[2], 0);
     }
 
     function setView(mode) {
@@ -6347,6 +6546,7 @@
       if (ev.top_issues && ev.top_issues.length) st.issues = ev.top_issues;
       if (ev.rules_applied && ev.rules_applied.length) st.rules = ev.rules_applied;
       if (ev.rewrite_summary) st.rewriteSummary = ev.rewrite_summary;
+      if (ev.repair_badge) st.repairBadge = ev.repair_badge;
 
       if (!st.liveTakesMap) st.liveTakesMap = {};
       const evRankByCid = new Map();
@@ -6439,6 +6639,9 @@
       const scoreSlot = tile.querySelector(".prod-shot-score-slot");
       if (scoreSlot) {
         scoreSlot.replaceChildren();
+        if (st.repairBadge && st.status !== "done") {
+          scoreSlot.appendChild(el("span", { class: "badge gate", style: "font-size:10px;padding:1px 5px;margin-right:3px;" }, st.repairBadge));
+        }
         if (st.score != null) {
           const cls = st.status === "done" ? "badge locked" : st.status === "warn" ? "badge gate" : "badge";
           scoreSlot.appendChild(el("span", { class: cls, style: "font-size:10.5px;padding:1px 6px;" }, `${Number(st.score).toFixed(1)}/10`));
@@ -7128,21 +7331,21 @@
       ytRegenCopyBtn.addEventListener("click", () => loadYtMeta(true));
       loadYtMeta(false);
 
-      // Targeted Director / Post-Processing note + quick presets + action buttons (owner-only)
+      // Unified Director Feedback note + quick presets + action buttons (owner-only)
       const noteWrap = el("div", { class: "admin-only", style: "display:flex;flex-direction:column;gap:0.35rem;" });
       const noteInput = el("input", {
         type: "text",
-        placeholder: "Director / Post-Process note (e.g. 'reduce background sound & increase music', 'duck music under dialogue', or 'warmer piano score')…",
+        placeholder: "Describe any change — e.g. 'reduce background sound & boost music', 'new warmer piano track', 'redo shot 3 without turning', or 'deny & redo all'…",
         style: "inline-size:100%;padding:0.5rem 0.65rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;",
       });
       const quickChips = el("div", { style: "display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;" });
-      quickChips.appendChild(el("span", { class: "meta", style: "font-size:11px;" }, "Quick mix notes:"));
+      quickChips.appendChild(el("span", { class: "meta", style: "font-size:11px;" }, "Quick notes:"));
       for (const [lbl, preset, replaceAll] of [
         ["+ Quieter Background", "reduce background ambient sound while keeping spoken dialogue clear", false],
         ["+ Louder Music", "increase the sound of the music", false],
-        ["+ Quieter Music", "lower the music volume slightly", false],
         ["+ Duck Music on Speech", "duck music slightly under spoken dialogue", false],
-        ["↺ Reset Mix", "reset all post-processing and audio mix levels to default", true],
+        ["+ New Music Score", "generate a new Lyria music score with warmer understated instrumentation", true],
+        ["↻ Redo All (incl. k0–k4)", "deny this cut and redo all from scratch including starting frame and k0-k4", true],
       ]) {
         const chip = el("button", { type: "button", class: "tab", style: "padding:0.15rem 0.55rem;font-size:11px;" }, lbl);
         chip.addEventListener("click", () => {
@@ -7155,7 +7358,9 @@
         });
         quickChips.appendChild(chip);
       }
-      noteWrap.append(noteInput, quickChips);
+      const feedbackRouteNote = el("div", { class: "meta", style: "font-size:11.5px;" });
+      feedbackRouteNote.hidden = true;
+      noteWrap.append(noteInput, quickChips, feedbackRouteNote);
       info.appendChild(noteWrap);
 
       const actRow = el("div", { class: "actions admin-only", style: "margin-top:0;align-items:center;" });
@@ -7181,6 +7386,88 @@
             purgeOldTakesBtn.disabled = true;
           }
         });
+      });
+
+      const applyFeedbackBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "btn",
+          title: "Automatically routes your comment to fast Stem Post-Processing, Redo Music (Lyria), Targeted Shot Redo, or Full Episode Redo (incl. k0–k4)",
+        },
+        "✦ Apply Director Feedback"
+      );
+
+      async function runUnifiedDirectorFeedback() {
+        const note = noteInput.value.trim();
+        if (!note) {
+          noteInput.focus();
+          feedbackRouteNote.hidden = false;
+          feedbackRouteNote.style.color = "var(--warn)";
+          feedbackRouteNote.textContent = "Enter a note above first — e.g. 'quieter background & louder music', 'new piano score', 'redo shot 3', or 'redo all'.";
+          return;
+        }
+        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
+        if (!spec) return;
+
+        applyFeedbackBtn.disabled = true;
+        applyFeedbackBtn.textContent = "✦ Routing Feedback…";
+        feedbackRouteNote.hidden = false;
+        feedbackRouteNote.style.color = "var(--muted)";
+        feedbackRouteNote.textContent = "Analyzing Director note to pick the fastest pipeline action…";
+
+        try {
+          const routeRes = await fetch("/api/production/route-feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ note }),
+          });
+          const routeData = await routeRes.json().catch(() => ({}));
+          if (!routeRes.ok) throw new Error(routeData.detail || routeRes.statusText || `HTTP ${routeRes.status}`);
+
+          const act = routeData.action || "post_process";
+          const shotNum = routeData.shot_number || undefined;
+          const labelMap = {
+            post_process: "Post-Process Final Mix",
+            redo_music: "Redo Music (Lyria)",
+            redo_shot: `Redo Shot ${shotNum || ""}`.trim(),
+            redo_all: "Deny & Redo All (incl. k0–k4)",
+          };
+          const chosenLabel = labelMap[act] || act;
+          applyFeedbackBtn.textContent = `Running: ${chosenLabel}…`;
+          feedbackRouteNote.style.color = "var(--brand)";
+          feedbackRouteNote.textContent = `✦ ${chosenLabel}${routeData.reason ? ` — ${routeData.reason}` : ""}`;
+
+          if (act === "redo_all") {
+            if (prodSpecPicker && Array.from(prodSpecPicker.options).some((o) => o.value === spec)) {
+              prodSpecPicker.value = spec;
+            }
+            productionView?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+
+          await triggerProductionStream({
+            episode_json: spec,
+            episode_id: item.episode_id,
+            action: act,
+            shot_number: shotNum,
+            human_note: note,
+          });
+        } catch (err) {
+          feedbackRouteNote.hidden = false;
+          feedbackRouteNote.style.color = "var(--danger)";
+          feedbackRouteNote.textContent = `Feedback failed: ${err.message}`;
+        } finally {
+          applyFeedbackBtn.disabled = false;
+          applyFeedbackBtn.textContent = "✦ Apply Director Feedback";
+        }
+      }
+
+      applyFeedbackBtn.addEventListener("click", runUnifiedDirectorFeedback);
+      noteInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runUnifiedDirectorFeedback();
+        }
       });
 
       approveBtn.addEventListener("click", async () => {
@@ -7218,9 +7505,8 @@
               el("div", { class: "meta", style: `margin-top:2px;${thumbStat === "uploaded" ? "" : "color:var(--warn);"}` }, `Thumbnail: ${thumbNote}`)
             );
             approveBtn.textContent = "Published ✓";
-            postProcessBtn.hidden = true;
-            redoMusicBtn.hidden = true;
-            denyRedoAllBtn.hidden = true;
+            applyFeedbackBtn.hidden = true;
+            noteWrap.hidden = true;
             purgeOldTakesBtn.hidden = false;
             fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/takes`)
               .then((r) => (r.ok ? r.json() : null))
@@ -7245,68 +7531,7 @@
         }
       });
 
-      const postProcessBtn = el("button", {
-        type: "button",
-        class: "btn",
-        title: "Fast AI-guided ffmpeg post-processing on the final stems (background noise reduction, music/dialogue volume, ducking, warmth) using the comment box above — no video/Lyria re-generation",
-      }, "🎛 Post-Process Final");
-      postProcessBtn.addEventListener("click", async () => {
-        const note = noteInput.value.trim();
-        if (!note) {
-          noteInput.focus();
-          prodStatus.textContent = "Type a post-processing note in the comment box first (e.g. 'reduce background sound and increase music').";
-          return;
-        }
-        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
-        if (!spec) return;
-        postProcessBtn.disabled = true;
-        postProcessBtn.textContent = "Post-Processing…";
-        try {
-          await triggerProductionStream({
-            episode_json: spec,
-            episode_id: item.episode_id,
-            action: "post_process",
-            human_note: note,
-          });
-        } finally {
-          postProcessBtn.disabled = false;
-          postProcessBtn.textContent = "🎛 Post-Process Final";
-        }
-      });
-
-      const redoMusicBtn = el("button", { type: "button", class: "btn", title: "Generate new Lyria music candidates and remix" }, "Redo Music");
-      redoMusicBtn.addEventListener("click", () => {
-        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
-        if (!spec) return;
-        triggerProductionStream({
-          episode_json: spec,
-          episode_id: item.episode_id,
-          action: "redo_music",
-          human_note: noteInput.value.trim(),
-        });
-      });
-
-      const denyRedoAllBtn = el("button", {
-        type: "button",
-        class: "btn danger",
-        title: "Deny this cut, regenerate starting frame (opening.png) + k0–k4, and re-run all 4 shots + music from scratch",
-      }, "Deny & Redo All (incl. k0–k4)");
-      denyRedoAllBtn.addEventListener("click", () => {
-        const spec = resolveEpisodeSpecForId(item.episode_id, item.episode_json);
-        if (!spec) return;
-        if (prodSpecPicker && Array.from(prodSpecPicker.options).some((o) => o.value === spec)) {
-          prodSpecPicker.value = spec;
-        }
-        productionView?.scrollIntoView({ behavior: "smooth", block: "start" });
-        triggerProductionStream({
-          episode_json: spec,
-          episode_id: item.episode_id,
-          action: "redo_all",
-          human_note: noteInput.value.trim(),
-        });
-      });
-
-      actRow.append(approveBtn, purgeOldTakesBtn, postProcessBtn, redoMusicBtn, denyRedoAllBtn);
+      actRow.append(approveBtn, purgeOldTakesBtn, applyFeedbackBtn);
       info.appendChild(actRow);
 
       grid.appendChild(info);
@@ -8135,8 +8360,173 @@
           prodReplayBtn.hidden = true;
           if (prodPurgeBtn) prodPurgeBtn.hidden = true;
         }
+        refreshSeasonQueueStatus();
       } catch {}
     }
+
+    // -------------------------------------------------------------------------
+    // Phase 5: Detached Autonomous Season Queue Supervisor Controls
+    // -------------------------------------------------------------------------
+    const prodQueueDrawer = document.getElementById("prod-season-queue-drawer");
+    const prodQueueBadge = document.getElementById("prod-queue-badge");
+    const prodQueueGrid = document.getElementById("prod-queue-episodes-grid");
+    const prodQueueConcurrency = document.getElementById("prod-queue-concurrency");
+    const prodQueueResume = document.getElementById("prod-queue-resume");
+    const prodQueueStartBtn = document.getElementById("prod-queue-start-btn");
+    const prodQueueStopBtn = document.getElementById("prod-queue-stop-btn");
+    const prodQueueRefreshEpsBtn = document.getElementById("prod-queue-refresh-eps-btn");
+    const prodQueueTasksList = document.getElementById("prod-queue-tasks-list");
+
+    async function populateQueueUnshippedEpisodes() {
+      if (!prodQueueGrid) return;
+      try {
+        const res = await fetch("/api/episodes");
+        const d = res.ok ? await res.json() : { episodes: [] };
+        const unshipped = (d.episodes || []).filter((ep) => {
+          const st = String(ep.state || "").toLowerCase();
+          return !["final", "locked", "shipped", "final_gate"].includes(st);
+        });
+        prodQueueGrid.replaceChildren();
+        if (!unshipped.length) {
+          prodQueueGrid.appendChild(el("span", { class: "meta" }, "All episodes are already at FINAL_GATE or published!"));
+          return;
+        }
+        for (const ep of unshipped) {
+          const lbl = el("label", {
+            style: "display:inline-flex;align-items:center;gap:0.35rem;padding:0.28rem 0.55rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:12px;cursor:pointer;",
+          });
+          const cb = el("input", {
+            type: "checkbox",
+            checked: "",
+            "data-queue-ep": ep.episode_id,
+            "data-queue-title": ep.title || ep.episode_id,
+          });
+          lbl.append(
+            cb,
+            el("strong", {}, ep.episode_id),
+            el("span", { class: "meta" }, `· ${ep.title || ""} (${ep.state || "PENDING"})`)
+          );
+          prodQueueGrid.appendChild(lbl);
+        }
+      } catch {}
+    }
+
+    async function refreshSeasonQueueStatus() {
+      if (!prodQueueBadge || !prodQueueTasksList) return;
+      try {
+        const r = await fetch("/api/production/queue");
+        if (!r.ok) return;
+        const q = await r.json();
+        const tasks = Array.isArray(q.tasks) ? q.tasks : [];
+        const isActive = Boolean(q.active);
+        prodQueueBadge.textContent = isActive
+          ? `● RUNNING (${tasks.filter((t) => t.status === "RUNNING").length} active / ${tasks.length} total)`
+          : (tasks.length ? `${q.status || "IDLE"} (${tasks.length})` : "Idle");
+        prodQueueBadge.className = isActive ? "badge locked" : "badge";
+        if (prodQueueStartBtn) prodQueueStartBtn.disabled = isActive;
+        if (prodQueueStopBtn) prodQueueStopBtn.hidden = !isActive;
+
+        if (!tasks.length) {
+          prodQueueTasksList.hidden = true;
+          prodQueueTasksList.replaceChildren();
+          return;
+        }
+        prodQueueTasksList.hidden = false;
+        prodQueueTasksList.replaceChildren();
+        for (const t of tasks) {
+          const st = String(t.status || "QUEUED").toUpperCase();
+          const cls = st === "FINAL_GATE" ? "badge locked" : st === "RUNNING" ? "badge gate" : "badge";
+          const row = el("div", {
+            style: "display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;padding:0.35rem 0.55rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-size:12px;",
+          });
+          const left = el("div", { style: "display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;" },
+            el("span", { class: cls, style: "font-size:10.5px;" }, `${st}${t.progress_pct ? ` · ${t.progress_pct}%` : ""}`),
+            el("strong", {}, `${t.episode_id} — ${t.title || ""}`),
+            el("span", { class: "meta" }, t.detail || "")
+          );
+          const right = el("div", { style: "display:flex;align-items:center;gap:0.35rem;" });
+          if (st === "RUNNING") {
+            const wBtn = el("button", { type: "button", class: "btn", style: "padding:0.18rem 0.5rem;font-size:11px;" }, "Watch Live");
+            wBtn.addEventListener("click", () => watchLiveProduction(t.episode_id, t));
+            right.appendChild(wBtn);
+          }
+          row.append(left, right);
+          prodQueueTasksList.appendChild(row);
+        }
+        if (isActive && prodQueueDrawer && !prodQueueDrawer.open) {
+          prodQueueDrawer.open = true;
+        }
+      } catch {}
+    }
+
+    if (prodQueueRefreshEpsBtn) {
+      prodQueueRefreshEpsBtn.addEventListener("click", populateQueueUnshippedEpisodes);
+    }
+    if (prodQueueDrawer) {
+      prodQueueDrawer.addEventListener("toggle", () => {
+        if (prodQueueDrawer.open && prodQueueGrid && !prodQueueGrid.children.length) {
+          populateQueueUnshippedEpisodes();
+        }
+      });
+    }
+    if (prodQueueStartBtn) {
+      prodQueueStartBtn.addEventListener("click", async () => {
+        if (!prodQueueGrid || !prodQueueGrid.children.length) {
+          await populateQueueUnshippedEpisodes();
+        }
+        const checked = Array.from(prodQueueGrid.querySelectorAll("input[data-queue-ep]:checked"));
+        if (!checked.length) {
+          prodStatus.textContent = "Select at least one episode in the Autonomous Season Queue first.";
+          return;
+        }
+        const episodes = checked.map((cb) => {
+          const eid = cb.getAttribute("data-queue-ep") || "";
+          return {
+            episode_id: eid,
+            episode_json: resolveEpisodeSpecForId(eid) || `bigquery:${eid}`,
+            title: cb.getAttribute("data-queue-title") || eid,
+          };
+        });
+        prodQueueStartBtn.disabled = true;
+        try {
+          const r = await fetch("/api/production/queue/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              episodes,
+              max_parallel_episodes: Number(prodQueueConcurrency?.value || 2),
+              takes_per_attempt: Number(prodTakes?.value || 2),
+              max_retries_per_shot: Number(prodRetries?.value || 3),
+              parallel_shots: (prodParallel?.value || "parallel") === "parallel",
+              resume_checkpoints: Boolean(prodQueueResume ? prodQueueResume.checked : true),
+            }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.detail || r.statusText);
+          prodStatus.textContent = `Started Autonomous Season Queue for ${episodes.length} episode(s)!`;
+          await refreshSeasonQueueStatus();
+          await loadPublicProductionRuns();
+        } catch (err) {
+          prodStatus.textContent = `Queue start failed: ${err.message}`;
+          prodQueueStartBtn.disabled = false;
+        }
+      });
+    }
+    if (prodQueueStopBtn) {
+      prodQueueStopBtn.addEventListener("click", async () => {
+        prodQueueStopBtn.disabled = true;
+        try {
+          await fetch("/api/production/queue/stop", { method: "POST" });
+          prodStatus.textContent = "Autonomous Season Queue stopped.";
+          await refreshSeasonQueueStatus();
+          await loadPublicProductionRuns();
+        } finally {
+          prodQueueStopBtn.disabled = false;
+        }
+      });
+    }
+    populateQueueUnshippedEpisodes();
+    refreshSeasonQueueStatus();
 
     function watchLiveProduction(targetEpisodeId = "", runInfo = null) {
       if (liveEventSource) {

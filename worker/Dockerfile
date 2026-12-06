@@ -59,8 +59,9 @@ RUN pip install --no-cache-dir -r /app/pipeline/requirements.txt -r /app/worker/
 
 COPY pipeline/ /app/pipeline/
 COPY video_eval/ /app/video_eval/
+COPY agents/shuden_factory/ /app/agents/shuden_factory/
 COPY worker/ /app/worker/
 
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app:/app/agents
 
 ENTRYPOINT ["python", "/app/worker/entrypoint.py"]

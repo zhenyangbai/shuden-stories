@@ -147,9 +147,7 @@ def _load_episode_spec(episode_spec: str | pathlib.Path | dict[str, Any]) -> tup
 
 def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, duration_s: float = 8.0) -> ScriptBeat:
     prompt_text = str(shot.get("prompt") or "")
-    has_voiceover = bool(shot.get("voiceover"))
     line = shot.get("line")
-    silent_lips = has_voiceover or not bool(line) or ("NOBODY SPEAKS" in prompt_text.upper())
 
     constraints = ["NOBODY_ELSE", "LOCKED_CAMERA"]
     if re.search(r"\b(train|tram|subway|carriage)\b", prompt_text, flags=re.IGNORECASE):
@@ -169,6 +167,23 @@ def _shot_to_beat(shot: dict[str, Any], shot_number: int, start_s: float, durati
         silent_lips=False,
         constraints=constraints,
     )
+
+
+def _append_taste_style_notes(base_notes: str, ep_id: str) -> str:
+    try:
+        import sys
+
+        _agents_dir = str(pathlib.Path(__file__).resolve().parents[2] / "agents")
+        if _agents_dir not in sys.path:
+            sys.path.insert(0, _agents_dir)
+        from shuden_factory.taste_memory import load_taste_prompt_notes
+
+        taste = load_taste_prompt_notes(ep_id[:2], limit=5)
+        if taste:
+            return f"{base_notes}\nLEARNED DIRECTOR TASTE PREFERENCES:\n{taste}"
+    except Exception:
+        pass
+    return base_notes
 
 
 def build_take_eval_request(
@@ -228,7 +243,7 @@ def build_take_eval_request(
         entity_id=ep_id,
         shot_number=shot_number,
         title=f"{ep.get('title', ep_id)} — Shot {shot_number}",
-        style_notes=f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {style_text}",
+        style_notes=_append_taste_style_notes(f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {style_text}", ep_id),
     )
 
 
@@ -261,7 +276,7 @@ def build_episode_eval_request(
         entity_id=ep_id,
         shot_number=None,
         title=str(ep.get("title") or ep_id),
-        style_notes=f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {ep.get('style', '')}",
+        style_notes=_append_taste_style_notes(f"CHARACTERS: {ep.get('character', '')}\nSTYLE: {ep.get('style', '')}", ep_id),
     )
 
 

@@ -17,10 +17,14 @@ from .cloud_run_jobs import (
     make_refs,
     patch_music_options,
     patch_shot_prompt,
+    prepare_keyframes,
     render_takes,
+    revoice_take,
     select_music,
     select_take,
     stitch_nomusic,
+    trim_extend_take,
+    vedit_take,
 )
 from .showrunner_tool import invoke_showrunner_agent
 from .video_eval_tools import (
@@ -48,9 +52,13 @@ __all__ = [
     "make_refs",
     "patch_music_options",
     "patch_shot_prompt",
+    "prepare_keyframes",
     "render_takes",
+    "revoice_take",
     "select_music",
     "select_take",
     "stitch_nomusic",
+    "trim_extend_take",
+    "vedit_take",
     "upsert_episode_state",
 ]

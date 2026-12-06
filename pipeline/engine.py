@@ -259,10 +259,11 @@ def clean_handoff(client, ep, frame: pathlib.Path):
     if dest.exists() and dest.stat().st_mtime >= frame.stat().st_mtime:
         print(f"  hand-off: using cached {dest.name}")
         return dest
+    import re as _re
     from google.genai import types
     text = " ".join(str(ep.get(k, "")) for k in ("character", "cast"))
     faces = [p for p in sorted((ROOT / "portraits" / "final").glob("*_front.png"))
-             if p.stem[:-6].capitalize() in text]
+             if _re.search(rf"\b{_re.escape(p.stem[:-6])}\b", text, _re.IGNORECASE)]
     labels = ", ".join(f"image {n + 2} = {p.stem[:-6].capitalize()}" for n, p in enumerate(faces))
     prompt = ("Image 1 is the LAST frame of a shot in a live-action Japanese TV drama; it will be the FIRST frame of the "
               "next shot, so the result must line up with it exactly. Restore image 1: keep the EXACT same camera "

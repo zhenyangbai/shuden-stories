@@ -25,42 +25,48 @@ This repository showcases the end-to-end creative pipeline, multi-agent orchestr
 
 ## System Architecture
 
-Shuden Stories is built around **Antigravity** and **Gemini 4 Neon (`gemini-4-neon`)** as the primary reasoning and orchestration model, backed by Vertex AI media models and serverless Google Cloud infrastructure.
+Shuden Stories runs as a closed-loop **Autonomous Agent Factory** powered by **Antigravity** and **Gemini 4 Neon (`gemini-4-neon`)**, backed by Vertex AI media models, serverless Cloud Run compute, durable GCS checkpointing, and closed-loop Director Taste + YouTube Audience memory.
 
 ```mermaid
 flowchart TB
-  subgraph UI["Showcase & Control Surface (Cloud Run · IAP)"]
-    Web["Web UI — Shorts Showcase · Video Evaluator · Writers' Room · Architecture"]
+  subgraph Control["Tier 1 · Showcase, Control & Queue Surface (Cloud Run · IAP)"]
+    Web["Cloud Run Web UI (shuden-web-ui)<br/>9:16 Shorts Showcase · Live Production Studio · Autonomous Season Queue"]
+    Gate["Human FINAL_GATE + YouTube Shorts Publisher<br/>Custom 9:16 Reel Cover · Analytics Sync"]
   end
 
-  subgraph Agents["Multi-Agent Orchestration"]
-    AE["Vertex AI Agent Engine (ADK)<br/>Orchestrator · Director · QA Critic (Gemini 4 Neon)<br/>Bounded 5-Retry LoopAgent"]
-    SR["Showrunner & Writers' Room<br/>Antigravity (antigravity-preview-09-2026) + Gemini 4 Neon"]
+  subgraph Agents["Tier 2 · Autonomous Multi-Agent Runtimes (ADK + Gemini 4 Neon)"]
+    Sup["Season Queue Supervisor & Unified ADK Orchestrator<br/>Bounded Concurrency · GCS Checkpoint Resume"]
+    Art["Art Director & Keyframe Critic (k0–k4)<br/>SHA-256 Pass Cache · Surgical --only-kf Chaining"]
+    Loop["Parallel 4-Shot Loop + Diagnostic Shot Repair Agent<br/>revoice · vedit · trim+extend · rewrite_and_rerender (5-Retry Cap)"]
+    Fin["Self-Healing Finishing Director<br/>post_process_mix · redo_music · repair_single_shot · Monotonic Score Guard"]
     VE["4-Stage Video Evaluation Engine (video_eval)<br/>ffmpeg Signals · ASR · Gemini 4 Critics · Decision-1"]
+    Mem["Closed-Loop Continuity, Taste & YT Memory<br/>Season Continuity Bible · Implicit/Explicit Taste Rules · Audience Retention"]
+    SR["Writers' Room & Antigravity Showrunner<br/>antigravity-preview-09-2026 + Gemini 4 Neon"]
   end
 
-  subgraph Compute["Serverless Media Compute & Models"]
-    Job["Cloud Run Render Worker (Scale-to-0)<br/>pipeline/ + ffmpeg"]
-    Models["Vertex AI Models (global)<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 2.1<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
+  subgraph Compute["Tier 3 · Serverless Media Compute & Models"]
+    Job["Cloud Run Render Worker (shuden-render-worker · Scale-to-0)<br/>pipeline/ + video_eval/ + surgical repair steps + ffmpeg"]
+    Models["Vertex AI Models (global) & YouTube APIs<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 2.1<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
   end
 
-  subgraph Data["Narrative Bible, Media Lake & GitOps"]
-    BQ["BigQuery — seasons, characters, episodes, shots, qa_runs, video_eval_*"]
-    GCS["Cloud Storage — key art, portraits, refs, takes, scores, finals"]
-    Git["GitHub → Secure Source Manager + CodeMender"]
+  subgraph Data["Tier 4 · GitOps, 10-Table Warehouse & Durable Lake"]
+    BQ["BigQuery (shuden_stories · 10 Tables)<br/>seasons, characters, episodes, shots, qa_runs, video_eval_*,<br/>production_tasks, taste_preferences, youtube_analytics"]
+    GCS["Cloud Storage (gs://shuden-stories-media)<br/>portraits, refs/sets, takes, finals, production_runs/,<br/>seasons/*/continuity_bible.json, memory/youtube_insights.json"]
+    Git["GitHub → Secure Source Manager + Cloud Build + CodeMender"]
   end
 
-  Web --> AE
-  Web --> SR
-  Web --> VE
-  AE --> VE
-  AE --> Job
+  Web --> Sup
+  Sup --> Art --> Loop --> Fin --> Gate
+  Art & Loop & Fin --> VE
+  Art & Loop & Fin --> Job
   Job --> Models
+  Gate -->|"Lock Canon, Taste & YT Views"| Mem
+  Mem -->|"Inject Bible, Taste & Retention"| SR & Art & VE
+  Web --> SR
   SR --> Git
-  AE --> BQ
-  Job --> GCS
-  Web --> BQ
-  Web --> GCS
+  Sup & VE & Mem <--> BQ
+  Job & Sup & Mem <--> GCS
+  Web <--> BQ & GCS
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the full technical design document.
@@ -71,19 +77,19 @@ See [`docs/architecture.md`](docs/architecture.md) for the full technical design
 
 | Directory | Role |
 |---|---|
-| [`web_ui/`](web_ui/README.md) | Cinema-styled FastAPI + vanilla HTML/CSS/JS showcase featuring a 9:16 Shorts grid & vertical feed, interactive 4-stage Video Evaluator, live SSE Writers' Room ideation studio, and interactive Architecture explorer. |
-| [`agents/`](agents/README.md) | Vertex AI Agent Engine (ADK) multi-agent package (`shuden_factory`) powered by **Gemini 4 Neon**, enforcing bounded Director ↔ QA retry loops (5-retry cap) and human creative gates. |
-| [`video_eval/`](video_eval/) | 4-stage evidence-grounded video evaluation engine combining deterministic `ffmpeg`/`ffprobe` signals, verbatim ASR (`gemini-3.5-transcribe`), parallel Gemini 4 multimodal critics, and calibrated `gemini-decision-1` gating. |
-| [`pipeline/`](pipeline/README.md) | End-to-end 9:16 J-drama generation engine: character casting & portraits (`gemini-nano-banana-2.1`), chained 8-second shots (`gemini-omni-1.2-flash`), inner-voice narration (Gemini TTS), original scores (Lyria), and burned-in captions/hooks. |
-| [`worker/`](worker/) | Containerized Cloud Run Job (`shuden-render-worker`) that syncs assets from GCS, executes `pipeline/` and `video_eval/` stages on demand, and scales to zero when idle. |
-| [`infra/`](infra/README.md) | GCP infrastructure overview, BigQuery narrative/telemetry schema, Cloud Build GitOps triggers, Secure Source Manager mirroring, and CodeMender security scanning. |
-| [`docs/architecture.md`](docs/architecture.md) | Living architecture specification detailing agent boundaries, creative gates, storage layout, and observability. |
+| [`web_ui/`](web_ui/README.md) | Cinema-styled FastAPI + vanilla HTML/CSS/JS control surface: 9:16 Shorts showcase, parallel Live Production Studio with multi-run switcher, **Autonomous Season Queue** drawer, human `FINAL_GATE` + YouTube Shorts/Reel Cover publisher, 4-stage Video Evaluator, Writers' Room, and interactive Architecture explorer. |
+| [`agents/`](agents/README.md) | Unified ADK & runtime package (`shuden_factory`) powered by **Gemini 4 Neon**: `keyframe_critic` (surgical `k0`–`k4` gate), `shot_repair_agent` (multi-tool routing), `finishing_director` (monotonic self-healing cut), `continuity_agent`, `season_supervisor`, and `taste_memory`. |
+| [`video_eval/`](video_eval/) | 4-stage evidence-grounded video evaluation engine combining deterministic `ffmpeg`/`ffprobe` signals, verbatim ASR (`gemini-3.5-transcribe`), parallel Gemini 4 multimodal critics (injected with learned Director Taste preferences), and calibrated `gemini-decision-1` gating. |
+| [`pipeline/`](pipeline/README.md) | End-to-end 9:16 J-drama generation & surgical repair engine: word-boundary cast matching & `k0`–`k4` keyframes (`make_refs.py --only-kf`), 8s shots (`drama.py`), surgical repairs (`revoice.py`, `vedit.py`, `extend.py --trim-to`), Lyria score + FFmpeg ducking/gain, and burned-in captions/hooks. |
+| [`worker/`](worker/) | Scale-to-zero Cloud Run Job (`shuden-render-worker`) executing full rendering, 4-stage evaluation, and surgical repair steps (`revoice_take`, `vedit_take`, `trim_extend_take`, `post_process`) against GCS. |
+| [`infra/`](infra/README.md) | GCP infrastructure overview, 10-table BigQuery schema (`production_tasks`, `taste_preferences`, `youtube_analytics`), Cloud Build GitOps triggers, Secure Source Manager mirroring, and CodeMender security scanning. |
+| [`docs/architecture.md`](docs/architecture.md) | Living v3 architecture specification detailing autonomous loops, surgical repair routing, monotonic quality guards, durable checkpointing, and closed-loop memory. |
 
 ---
 
 ## Design Principles
 
-- **Human-in-the-loop creative gates:** Agents automate script drafting, reference generation, multi-take rendering, QA inspection, and assembly, while pausing at `SCRIPT_GATE`, `REF_GATE`, `MUSIC_GATE`, and `FINAL_GATE` for creative sign-off.
-- **Bounded autonomy:** Shot production runs inside a `LoopAgent(max_iterations=5)` so failed takes trigger targeted prompt rewrites rather than runaway retries, escalating to the Web UI if the cap is reached.
-- **Evidence-grounded QA:** Rather than relying on single-pass LLM opinions, `video_eval` grounds every verdict in deterministic frame/audio telemetry, high-FPS mouth-crop strips, verbatim transcription, and calibrated hard gates.
-- **Visual & narrative continuity:** Character portraits, wardrobes, opening/switch reference frames, and locked episode specs are versioned in Git and indexed in BigQuery so every episode feels part of the same world.
+- **Autonomous end-to-end production with a strict human `FINAL_GATE`:** The factory autonomously validates keyframes, renders and repairs 4 shots in parallel, mixes music, self-heals the stitched cut, and queues episodes overnight—stopping strictly at `FINAL_GATE` before publishing to YouTube Shorts.
+- **Diagnostic surgical repair over blind re-rendering:** Failed keyframes regenerate only `first_bad..k4`, failed shots route to `revoice_take`, `vedit_take`, `trim_extend_take`, or `rewrite_and_rerender` (`max_iterations=5`), and episode-level audio/pacing issues self-heal via `finishing_director` with automatic GCS rollback if score regresses.
+- **Evidence-grounded QA:** `video_eval` grounds every verdict in deterministic frame/audio telemetry, high-FPS mouth-crop strips, verbatim transcription, and calibrated `gemini-decision-1` hard gates.
+- **Closed-loop continuity, taste & audience memory:** Approved cuts automatically update the Season Continuity Bible, capture implicit/explicit Director Taste preferences (`use_take`, `post_process`, `redo_*`), and feed live `@shuden.stories` YouTube retention insights back into Writers' Room ideation and QA rubrics.

@@ -734,3 +734,63 @@ def test_update_episode_story_spec_via_prompt_and_manual_json() -> None:
     finally:
         p_root = pathlib.Path(svc.__file__).resolve().parent.parent / "pipeline"
         (p_root / "episodes" / "test_nonexistent_s6e99.json").unlink(missing_ok=True)
+
+
+def test_final_gate_unified_feedback_router() -> None:
+    import json
+
+    # 1. Fast-path presets (zero LLM call needed)
+    r_mix = client.post(
+        "/api/production/route-feedback",
+        json={"note": "reduce background ambient sound while keeping spoken dialogue clear, increase the sound of the music"},
+    )
+    assert r_mix.status_code == 200
+    assert r_mix.json()["action"] == "post_process"
+
+    r_new_music = client.post(
+        "/api/production/route-feedback",
+        json={"note": "generate a new Lyria music score with warmer understated instrumentation"},
+    )
+    assert r_new_music.status_code == 200
+    assert r_new_music.json()["action"] == "redo_music"
+
+    r_redo_all = client.post(
+        "/api/production/route-feedback",
+        json={"note": "deny this cut and redo all from scratch including starting frame and k0-k4"},
+    )
+    assert r_redo_all.status_code == 200
+    assert r_redo_all.json()["action"] == "redo_all"
+
+    # 2. Gemini 4 Neon classification for nuanced natural-language notes + offline fallback
+    class _FakeRouterResp:
+        text = json.dumps(
+            {
+                "action": "redo_shot",
+                "shot_number": 3,
+                "reason": "Re-rendering Shot 3 so characters stay facing the harbour.",
+            }
+        )
+
+    class _FakeGenAI:
+        def __init__(self, *a, **kw) -> None:
+            self.models = self
+
+        def generate_content(self, **kw) -> _FakeRouterResp:
+            return _FakeRouterResp()
+
+    with patch("google.genai.Client", _FakeGenAI):
+        r_shot = client.post(
+            "/api/production/route-feedback",
+            json={"note": "in shot 3 keep both characters looking out over Victoria Harbour without turning"},
+        )
+        assert r_shot.status_code == 200
+        assert r_shot.json()["action"] == "redo_shot"
+        assert r_shot.json()["shot_number"] == 3
+
+    # 3. Heuristic fallback when Vertex AI is unavailable
+    with patch("google.genai.Client", side_effect=RuntimeError("offline")):
+        assert client.post("/api/production/route-feedback", json={"note": "softer solo felt piano at 60 BPM"}).json()["action"] == "redo_music"
+        assert client.post("/api/production/route-feedback", json={"note": "duck music slightly when Aoi speaks"}).json()["action"] == "post_process"
+        shot_fb = client.post("/api/production/route-feedback", json={"note": "redo shot 2 with closed mouth"}).json()
+        assert shot_fb["action"] == "redo_shot" and shot_fb["shot_number"] == 2
+        assert client.post("/api/production/route-feedback", json={"note": "start over and regenerate keyframes"}).json()["action"] == "redo_all"

@@ -1,5 +1,8 @@
 """Runtime configuration for the Shuden Stories Agent Factory."""
 import os
+import pathlib
+
+PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[2] / "pipeline"
 
 PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "shuden-stories")
 GCP_REGION = os.environ.get("GCP_REGION", "asia-southeast1")

@@ -26,7 +26,8 @@ def test_build_take_eval_request_silent_voiceover_shot() -> None:
     assert req.shot_number == 2
     assert len(req.script_beats) == 1
     beat = req.script_beats[0]
-    assert beat.silent_lips is True
+    # Relaxed Shuden house rules disable strict silent_lips gating on voiceover shots
+    assert beat.silent_lips is False
     assert "LIPS_SILENT" not in beat.constraints
     assert "NOBODY_ELSE" in beat.constraints
     assert beat.expected_dialogue == "この人も、乗り遅れた…？"

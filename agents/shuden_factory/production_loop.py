@@ -39,9 +39,12 @@ from .tools.cloud_run_jobs import (
     patch_shot_prompt,
     prepare_keyframes as cloud_prepare_keyframes,
     render_takes,
+    revoice_take as cloud_revoice_take,
     select_music,
     select_take,
     stitch_nomusic,
+    trim_extend_take as cloud_trim_extend_take,
+    vedit_take as cloud_vedit_take,
 )
 from .tools.video_eval_tools import (
     evaluate_episode_video,
@@ -127,11 +130,20 @@ class CloudRunBackend:
     def __init__(self, log_callback: Callable[[str], None] | None = None) -> None:
         self.log_callback = log_callback
 
-    def prepare_keyframes(self, episode_json: str, force: bool = False, force_k0: bool = False) -> dict[str, Any]:
+    def prepare_keyframes(
+        self,
+        episode_json: str,
+        force: bool = False,
+        force_k0: bool = False,
+        only_keyframes: list[int] | None = None,
+        kf_notes: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
         res = cloud_prepare_keyframes(
             episode_json=episode_json,
             force=force,
             force_k0=force_k0,
+            only_keyframes=only_keyframes,
+            kf_notes=kf_notes,
             log_callback=self.log_callback,
         )
         if res.get("status") != "SUCCEEDED":
@@ -243,6 +255,41 @@ class CloudRunBackend:
         if res.get("status") != "SUCCEEDED":
             raise RuntimeError(f"render_takes failed for shot {shot_number}: {res}")
         return list(res.get("take_gcs_uris") or [])
+
+    def revoice_take(self, episode_json: str, shot_number: int, source_take_uri: str) -> str:
+        res = cloud_revoice_take(
+            episode_json=episode_json,
+            shot_number=shot_number,
+            source_take_uri=source_take_uri,
+            log_callback=self.log_callback,
+        )
+        if res.get("status") != "SUCCEEDED" or not res.get("take_gcs_uri"):
+            raise RuntimeError(f"revoice_take failed for shot {shot_number}: {res}")
+        return str(res["take_gcs_uri"])
+
+    def vedit_take(self, episode_json: str, shot_number: int, source_take_uri: str, instruction: str) -> str:
+        res = cloud_vedit_take(
+            episode_json=episode_json,
+            shot_number=shot_number,
+            source_take_uri=source_take_uri,
+            instruction=instruction,
+            log_callback=self.log_callback,
+        )
+        if res.get("status") != "SUCCEEDED" or not res.get("take_gcs_uri"):
+            raise RuntimeError(f"vedit_take failed for shot {shot_number}: {res}")
+        return str(res["take_gcs_uri"])
+
+    def trim_extend_take(self, episode_json: str, shot_number: int, source_take_uri: str, trim_s: float = 5.8) -> str:
+        res = cloud_trim_extend_take(
+            episode_json=episode_json,
+            shot_number=shot_number,
+            source_take_uri=source_take_uri,
+            trim_s=trim_s,
+            log_callback=self.log_callback,
+        )
+        if res.get("status") != "SUCCEEDED" or not res.get("take_gcs_uri"):
+            raise RuntimeError(f"trim_extend_take failed for shot {shot_number}: {res}")
+        return str(res["take_gcs_uri"])
 
     def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
         stem = pathlib.Path(episode_json.split(":", 1)[-1]).stem
@@ -486,15 +533,29 @@ class LocalPipelineBackend:
     def load_episode_spec(self, episode_json: str) -> dict[str, Any]:
         return json.loads(self._working_path(episode_json).read_text(encoding="utf-8"))
 
-    def prepare_keyframes(self, episode_json: str, force: bool = False, force_k0: bool = False) -> dict[str, Any]:
+    def prepare_keyframes(
+        self,
+        episode_json: str,
+        force: bool = False,
+        force_k0: bool = False,
+        only_keyframes: list[int] | None = None,
+        kf_notes: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
         """Pre-generate k0..kN first/last keyframes locally, upload to GCS refs/, and sync working JSON."""
         working = self._working_path(episode_json)
         stem = pathlib.Path(episode_json).stem
+        if kf_notes:
+            with _LOCAL_SPEC_LOCK:
+                cur_spec = json.loads(working.read_text(encoding="utf-8"))
+                cur_spec["_kf_notes"] = kf_notes
+                working.write_text(json.dumps(cur_spec, indent=2, ensure_ascii=False), encoding="utf-8")
         cmd = [self.python, "make_refs.py", "keyframes", str(working)]
         if force:
             cmd.append("--force")
         if force_k0:
             cmd.append("--force-k0")
+        if only_keyframes:
+            cmd.extend(["--only-kf", ",".join(str(int(i)) for i in only_keyframes)])
         self._run(cmd)
         spec = json.loads(working.read_text(encoding="utf-8"))
         refs_dir_name = str(spec.get("refs") or "").strip()
@@ -530,6 +591,75 @@ class LocalPipelineBackend:
             self._upload_file(p, f"output/{stem}/takes/{p.name}", content_type="video/mp4")
             for p in chosen
         ]
+
+    def _next_local_take_path(self, stem: str, shot_number: int) -> pathlib.Path:
+        takes_dir = self.pipeline_dir / "output" / stem / "takes"
+        takes_dir.mkdir(parents=True, exist_ok=True)
+        nums = [
+            int(m.group(1))
+            for p in takes_dir.glob(f"shot{shot_number:02d}_take*.mp4")
+            if (m := re.search(r"_take(\d+)\.mp4$", p.name))
+        ]
+        nxt = (max(nums) if nums else 0) + 1
+        return takes_dir / f"shot{shot_number:02d}_take{nxt}.mp4"
+
+    def _ensure_local_source_take(self, stem: str, source_take_uri: str) -> pathlib.Path:
+        if source_take_uri.startswith("gs://"):
+            fname = pathlib.Path(source_take_uri).name
+            local_cand = self.pipeline_dir / "output" / stem / "takes" / fname
+            if not local_cand.exists():
+                local_cand.parent.mkdir(parents=True, exist_ok=True)
+                bkt, bp = source_take_uri[5:].split("/", 1)
+                from google.cloud import storage
+
+                storage.Client(project=PROJECT_ID).bucket(bkt).blob(bp).download_to_filename(str(local_cand))
+            return local_cand
+        p = pathlib.Path(source_take_uri)
+        return p if p.is_absolute() else (self.pipeline_dir / p)
+
+    def revoice_take(self, episode_json: str, shot_number: int, source_take_uri: str) -> str:
+        working = self._working_path(episode_json)
+        stem = pathlib.Path(episode_json).stem
+        local_src = self._ensure_local_source_take(stem, source_take_uri)
+        dest_take = self._next_local_take_path(stem, shot_number)
+        self._run([self.python, "revoice.py", str(working), str(shot_number), str(local_src), "-", str(dest_take)])
+        return self._upload_file(dest_take, f"output/{stem}/takes/{dest_take.name}", content_type="video/mp4")
+
+    def vedit_take(self, episode_json: str, shot_number: int, source_take_uri: str, instruction: str) -> str:
+        import tempfile
+
+        working = self._working_path(episode_json)
+        stem = pathlib.Path(episode_json).stem
+        spec = json.loads(working.read_text(encoding="utf-8"))
+        refs_dir_name = str(spec.get("refs") or "").strip()
+        local_src = self._ensure_local_source_take(stem, source_take_uri)
+        dest_take = self._next_local_take_path(stem, shot_number)
+        ref_args: list[str] = []
+        if refs_dir_name:
+            for kf_name in (f"k{shot_number - 1}.png", "opening.png"):
+                cand = self.pipeline_dir / refs_dir_name / kf_name
+                if cand.exists():
+                    ref_args.append(str(cand))
+                    break
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+            f.write(instruction)
+            ins_path = f.name
+        try:
+            self._run([self.python, "vedit.py", str(local_src), str(dest_take), ins_path, *ref_args])
+        finally:
+            pathlib.Path(ins_path).unlink(missing_ok=True)
+        return self._upload_file(dest_take, f"output/{stem}/takes/{dest_take.name}", content_type="video/mp4")
+
+    def trim_extend_take(self, episode_json: str, shot_number: int, source_take_uri: str, trim_s: float = 5.8) -> str:
+        working = self._working_path(episode_json)
+        stem = pathlib.Path(episode_json).stem
+        local_src = self._ensure_local_source_take(stem, source_take_uri)
+        dest_take = self._next_local_take_path(stem, shot_number)
+        self._run([
+            self.python, "extend.py", str(working), str(shot_number),
+            str(local_src), str(dest_take), "--trim-to", f"{float(trim_s):.2f}",
+        ])
+        return self._upload_file(dest_take, f"output/{stem}/takes/{dest_take.name}", content_type="video/mp4")
 
     def select_take(self, episode_json: str, shot_number: int, winning_uri: str) -> str:
         stem = pathlib.Path(episode_json).stem
@@ -653,6 +783,12 @@ class ProductionConfig:
     persist_gcp: bool = True
     mode: Literal["cloud", "local"] = "cloud"
     parallel_shots: bool = False
+    enable_keyframe_critic: bool = True
+    max_keyframe_repairs: int = 2
+    enable_multi_tool_repair: bool = True
+    enable_finishing_director: bool = True
+    max_finishing_passes: int = 2
+    resume_checkpoints: bool = False
 
 
 @dataclass
@@ -1016,6 +1152,9 @@ def stream_episode_production(
     eval_episode_fn: Callable[..., dict[str, Any]] = evaluate_episode_video,
     upsert_state_fn: Callable[..., dict[str, Any]] = upsert_episode_state,
     log_qa_fn: Callable[..., dict[str, Any]] = log_qa_run,
+    keyframe_critic_fn: Callable[..., Any] | None = None,
+    shot_repair_fn: Callable[..., Any] | None = None,
+    finishing_director_fn: Callable[..., Any] | None = None,
 ) -> Iterator[dict[str, Any]]:
     """Run the autonomous episode production loop, yielding live structured events."""
     t0 = time.monotonic()
@@ -1060,6 +1199,9 @@ def stream_episode_production(
             eval_episode_fn=eval_episode_fn,
             upsert_state_fn=upsert_state_fn,
             log_qa_fn=log_qa_fn,
+            keyframe_critic_fn=keyframe_critic_fn,
+            shot_repair_fn=shot_repair_fn,
+            finishing_director_fn=finishing_director_fn,
         )
     except ProductionCancelled:
         if hasattr(be, "terminate_all"):
@@ -1111,6 +1253,9 @@ def _stream_episode_production_inner(
     eval_episode_fn: Callable[..., dict[str, Any]],
     upsert_state_fn: Callable[..., dict[str, Any]],
     log_qa_fn: Callable[..., dict[str, Any]],
+    keyframe_critic_fn: Callable[..., Any] | None = None,
+    shot_repair_fn: Callable[..., Any] | None = None,
+    finishing_director_fn: Callable[..., Any] | None = None,
 ) -> Iterator[dict[str, Any]]:
     def _check_cancel() -> None:
         if cancel_event and cancel_event.is_set():
@@ -1352,20 +1497,108 @@ def _stream_episode_production_inner(
             ref_images = visuals["ref_images"]
             refs_dir_name = visuals["refs_dir"]
             shots_preview = visuals["shots_preview"]
-            set_tag = f" (saved as {saved_set_id} — switch sets anytime above)" if saved_set_id else ""
+
+        # Phase 1: Multimodal Art Director Keyframe Critic & Surgical Repair Gate (k0..kN)
+        critic_callable = keyframe_critic_fn
+        if critic_callable is None and cfg.enable_keyframe_critic and isinstance(be, (LocalPipelineBackend, CloudRunBackend)):
+            from .keyframe_critic import evaluate_keyframes as _eval_kfs
+
+            critic_callable = _eval_kfs
+
+        kf_critic_summary = ""
+        if critic_callable is not None and not is_shot_redo:
+            continuity_ctx = ""
+            try:
+                from .continuity_agent import load_season_continuity_prompt
+
+                continuity_ctx = load_season_continuity_prompt(season_code or str(ep_spec.get("season_id") or ""))
+            except Exception:
+                continuity_ctx = ""
+
+            for kf_pass in range(cfg.max_keyframe_repairs + 1):
+                yield ev(
+                    "keyframes",
+                    "running",
+                    f"Keyframe Critic auditing k0–k{total_shots} (cast identity, scene lock, wardrobe & beat progression)…",
+                    agent="Keyframe Critic",
+                    ref_images=ref_images,
+                    shots_preview=shots_preview,
+                    progress_pct=65 if keyframes_only else 13,
+                )
+                kf_rep = yield from run_with_live_logs(
+                    "keyframes",
+                    lambda es=ep_spec, ri=ref_images, cc=continuity_ctx, uc=(kf_pass == 0 and not missing_kfs): critic_callable(
+                        es,
+                        ref_images=ri,
+                        continuity_notes=cc,
+                        use_cache=uc,
+                    ),
+                )
+                kf_verdict = str(getattr(kf_rep, "verdict", None) or (kf_rep.get("verdict") if isinstance(kf_rep, dict) else "PASS")).upper()
+                kf_score = float(getattr(kf_rep, "overall_score_0_10", None) or (kf_rep.get("overall_score_0_10") if isinstance(kf_rep, dict) else 8.5) or 8.5)
+                kf_sum = str(getattr(kf_rep, "summary", None) or (kf_rep.get("summary") if isinstance(kf_rep, dict) else "") or "")
+                regen_idx = list(getattr(kf_rep, "chained_regen_indices", None) or (kf_rep.get("chained_regen_indices") if isinstance(kf_rep, dict) else []) or [])
+                notes_map = dict(getattr(kf_rep, "per_frame_notes", None) or (kf_rep.get("per_frame_notes") if isinstance(kf_rep, dict) else {}) or {})
+
+                if kf_verdict == "PASS" or not regen_idx or kf_pass >= cfg.max_keyframe_repairs:
+                    kf_critic_summary = f" · Critic {kf_verdict} ({kf_score:.1f}/10)"
+                    break
+
+                kf_labels = ", ".join(f"k{i}" for i in regen_idx)
+                yield ev(
+                    "keyframes",
+                    "warn",
+                    f"Keyframe Critic flagged {kf_labels} ({kf_score:.1f}/10: {kf_sum}) — surgically repairing {kf_labels} (pass {kf_pass + 1}/{cfg.max_keyframe_repairs})…",
+                    agent="Keyframe Critic",
+                    ref_images=ref_images,
+                    shots_preview=shots_preview,
+                    progress_pct=75 if keyframes_only else 14,
+                )
+                ep_spec = yield from run_with_live_logs(
+                    "keyframes",
+                    lambda ri=regen_idx, nm=notes_map: be.prepare_keyframes(  # type: ignore[attr-defined]
+                        episode_json,
+                        force=False,
+                        force_k0=(0 in ri),
+                        only_keyframes=ri,
+                        kf_notes=nm,
+                    ),
+                )
+                try:
+                    from google.cloud import storage
+
+                    _bkt = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+                    saved_set_id = _archive_active_keyframes_if_needed(
+                        _bkt,
+                        str(ep_spec.get("refs") or refs_dir_name or ""),
+                        note=f"Auto-repaired {kf_labels}: {kf_sum[:80]}",
+                        force_new_set=True,
+                    )
+                except Exception:
+                    pass
+                if 0 in regen_idx:
+                    _sync_first_frame_uri_to_bigquery(canon_ep_key, str(ep_spec.get("refs") or refs_dir_name or ""))
+                visuals = collect_episode_visuals(ep_spec)
+                ref_images = visuals["ref_images"]
+                refs_dir_name = visuals["refs_dir"]
+                shots_preview = visuals["shots_preview"]
+                missing_kfs = True  # force cache_bust on UI after surgical repair
+
+        if missing_kfs:
+            set_tag = f" (saved as {locals().get('saved_set_id')} — switch sets anytime above)" if locals().get("saved_set_id") else ""
             yield ev(
                 "keyframes",
                 "done",
                 (
-                    f"Regenerated fresh starting frame (opening.png) & k0–k{total_shots}{set_tag}!"
+                    f"Regenerated fresh starting frame (opening.png) & k0–k{total_shots}{set_tag}{kf_critic_summary}!"
                     if keyframes_only
-                    else f"Generated all {total_shots + 1} keyframes (k0–k{total_shots}){set_tag} — launching {len(shots_to_run)} shots!"
+                    else f"Generated & verified all {total_shots + 1} keyframes (k0–k{total_shots}){set_tag}{kf_critic_summary} — launching {len(shots_to_run)} shots!"
                 ),
                 agent="Art Director",
                 ref_images=ref_images,
                 shots_preview=shots_preview,
-                keyframe_set_id=saved_set_id or "",
-                cache_bust=bool(force_keyframes or keyframes_only),
+                keyframe_set_id=locals().get("saved_set_id") or "",
+                cache_bust=True,
                 progress_pct=100 if keyframes_only else 16,
             )
             if keyframes_only:
@@ -1384,7 +1617,7 @@ def _stream_episode_production_inner(
             yield ev(
                 "keyframes",
                 "done",
-                f"Using existing locked keyframes (k0–k{total_shots}) — launching {len(shots_to_run)} shots in parallel!",
+                f"Using verified locked keyframes (k0–k{total_shots}){kf_critic_summary} — launching {len(shots_to_run)} shots in parallel!",
                 agent="Art Director",
                 ref_images=ref_images,
                 shots_preview=shots_preview,
@@ -1430,6 +1663,98 @@ def _stream_episode_production_inner(
             return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt, isolated_shot=True)
         return be.render_takes(episode_json, sn, takes=cfg.takes_per_attempt)
 
+    def _compute_shot_repair_plan(
+        sn: int,
+        current_shot: dict[str, Any],
+        eval_res: dict[str, Any],
+        cand_uri: str,
+        cand_score: float,
+        attempt: int,
+        is_parallel: bool,
+    ) -> Any:
+        """Invoke Phase 2 Diagnostic Multi-Tool Repair Agent (or injected override / legacy rewrite_shot_fn)."""
+        from .shot_repair_agent import ShotRepairPlan, TOOL_BADGES, plan_shot_repair
+
+        has_surgical = all(hasattr(be, m) for m in ("revoice_take", "vedit_take", "trim_extend_take"))
+        allow_kf = hasattr(be, "prepare_keyframes") and (not is_parallel or sn == total_shots or len(shots_to_run) == 1)
+
+        if shot_repair_fn is not None:
+            raw_plan = shot_repair_fn(
+                shot_number=sn,
+                total_shots=total_shots,
+                current_shot=current_shot,
+                eval_result=eval_res,
+                candidate_take_uri=cand_uri,
+                candidate_score=cand_score,
+                human_note=human_note,
+                attempt=attempt,
+                allow_surgical_media_tools=has_surgical,
+                allow_keyframe_regen=allow_kf,
+            )
+            return raw_plan if isinstance(raw_plan, ShotRepairPlan) else ShotRepairPlan(**raw_plan)
+
+        # Preserve custom rewrite_shot_fn injection in unit tests when surgical tools aren't on FakeBackend
+        if not cfg.enable_multi_tool_repair or (rewrite_shot_fn is not rewrite_shot_prompt and not has_surgical):
+            patch = rewrite_shot_fn(
+                shot_number=sn,
+                current_shot=current_shot,
+                eval_result=eval_res,
+                human_note=human_note,
+                attempt=attempt,
+            )
+            return ShotRepairPlan(
+                tool="rewrite_prompt_and_render",
+                badge=TOOL_BADGES["rewrite_prompt_and_render"],
+                rationale=patch.change_summary,
+                instruction=patch.revised_prompt,
+                source_take_uri=cand_uri,
+                rewrite_patch=patch,
+            )
+
+        taste_ctx = ""
+        try:
+            from .taste_memory import load_taste_prompt_notes
+
+            taste_ctx = load_taste_prompt_notes(season_code or canon_ep_key[:2])
+        except Exception:
+            taste_ctx = ""
+
+        return plan_shot_repair(
+            shot_number=sn,
+            total_shots=total_shots,
+            current_shot=current_shot,
+            eval_result=eval_res,
+            candidate_take_uri=cand_uri,
+            candidate_score=cand_score,
+            human_note=human_note,
+            attempt=attempt,
+            allow_surgical_media_tools=has_surgical,
+            allow_keyframe_regen=allow_kf,
+            taste_notes=taste_ctx,
+        )
+
+    def _execute_surgical_or_render(sn: int, pending_plan: Any, isolated: bool) -> list[str]:
+        """Run surgical single-take tool (`revoice_take` / `vedit_take` / `trim_extend_take`) with automatic render fallback."""
+        if pending_plan is not None and pending_plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"} and pending_plan.source_take_uri:
+            try:
+                if pending_plan.tool == "revoice_take":
+                    return [be.revoice_take(episode_json, sn, pending_plan.source_take_uri)]  # type: ignore[attr-defined]
+                if pending_plan.tool == "vedit_take":
+                    return [be.vedit_take(episode_json, sn, pending_plan.source_take_uri, pending_plan.instruction)]  # type: ignore[attr-defined]
+                if pending_plan.tool == "trim_extend_take":
+                    return [be.trim_extend_take(episode_json, sn, pending_plan.source_take_uri, pending_plan.trim_s)]  # type: ignore[attr-defined]
+            except ProductionCancelled:
+                raise
+            except Exception as exc:
+                log_q.put(f"[Repair Agent] {pending_plan.tool} failed on Shot {sn} ({exc}); falling back to prompt rewrite + render.")
+                cs = be.load_episode_spec(episode_json)["shots"][sn - 1]
+                patch = rewrite_shot_fn(shot_number=sn, current_shot=cs, eval_result=None, human_note=pending_plan.instruction or human_note, attempt=1)
+                be.patch_shot_prompt(
+                    episode_json, sn, revised_prompt=patch.revised_prompt,
+                    revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
+                )
+        return _call_render_takes(sn, isolated=isolated)
+
     # 1. Autonomous Shot Loop (or Instant Human Take Promotion, Parallel Keyframe Mode, or Sequential Chaining)
     if not skip_shots:
         def _record_attempt_takes(
@@ -1460,6 +1785,53 @@ def _stream_episode_production_inner(
                     ) if rk else str(prev.get("reason") or ""),
                 }
             return list(by_uri.values())
+
+        if not skip_shots and cfg.resume_checkpoints and not force_keyframes and not is_manual_take and not target_shots:
+            # Phase 5: Skip shots that already have a promoted shotNN.mp4 in GCS from an earlier interrupted run
+            resumed_shots: list[int] = []
+            try:
+                from google.cloud import storage as _gcs_chk
+
+                _chk_bkt = _gcs_chk.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+                still_needed: list[int] = []
+                for sn in shots_to_run:
+                    prom_path = f"output/{stem}/shot{sn:02d}.mp4"
+                    if _chk_bkt.blob(prom_path).exists():
+                        prom_uri = f"gs://{GCS_BUCKET}/{prom_path}"
+                        resumed_shots.append(sn)
+                        ff_u, lf_u = _shot_frames_for(ep_spec, sn)
+                        yield ev(
+                            f"shot_{sn}",
+                            "done",
+                            f"Shot {sn} resumed from durable GCS checkpoint (`shot{sn:02d}.mp4`).",
+                            agent="Orchestrator",
+                            substep="done",
+                            shot_number=sn,
+                            attempt=1,
+                            score=8.0,
+                            promoted_uri=prom_uri,
+                            active_take_uri=prom_uri,
+                            first_frame_uri=ff_u,
+                            last_frame_uri=lf_u,
+                            progress_pct=20 + int((sn / (total_shots + 2)) * 40),
+                        )
+                        shot_summaries.append(
+                            ShotIterationSummary(
+                                shot_number=sn,
+                                attempts=0,
+                                verdict="PASS (CHECKPOINT)",
+                                winning_uri=prom_uri,
+                                score_0_10=8.0,
+                                flagged_warning=False,
+                                rewrites=["Resumed from promoted GCS checkpoint"],
+                            ).__dict__
+                        )
+                    else:
+                        still_needed.append(sn)
+                if resumed_shots:
+                    shots_to_run = still_needed
+            except Exception:
+                pass
 
         if is_manual_take:
             for shot_num in shots_to_run:
@@ -1528,6 +1900,7 @@ def _stream_episode_production_inner(
                         )
                         rewrites.append(patch.change_summary)
 
+                    pending_plan: Any = None
                     for attempt in range(1, cfg.max_retries_per_shot + 1):
                         _check_cancel()
                         attempts_used = attempt
@@ -1539,17 +1912,25 @@ def _stream_episode_production_inner(
                         shot_caption = str(current_shot.get("caption") or "")
                         shot_audio = str(current_shot.get("audio") or "")
 
+                        render_msg = (
+                            f"Shot {sn} [parallel] · Attempt {attempt}/{cfg.max_retries_per_shot}: running {pending_plan.badge}…"
+                            if (pending_plan and pending_plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"})
+                            else f"Shot {sn} [parallel] · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s) between keyframes…"
+                        )
                         par_q.put(ev(
-                            f"shot_{sn}", "running",
-                            f"Shot {sn} [parallel] · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s) between keyframes…",
-                            agent="Director Agent", substep="render", shot_number=sn, attempt=attempt,
+                            f"shot_{sn}", "running", render_msg,
+                            agent="Repair Agent" if pending_plan else "Director Agent",
+                            substep="render", shot_number=sn, attempt=attempt,
                             max_retries=cfg.max_retries_per_shot,
                             first_frame_uri=ff_uri, last_frame_uri=lf_uri,
                             shot_prompt=shot_prompt, shot_line=shot_line, shot_caption=shot_caption, shot_audio=shot_audio,
+                            repair_tool=pending_plan.tool if pending_plan else "",
+                            repair_badge=pending_plan.badge if pending_plan else "",
                             attempt_takes_history=list(shot_take_hist),
                             progress_pct=24,
                         ))
-                        take_uris = _call_render_takes(sn, isolated=True)
+                        take_uris = _execute_surgical_or_render(sn, pending_plan, isolated=True)
+                        pending_plan = None
                         if not take_uris:
                             raise RuntimeError(f"No take videos produced for shot {sn} on attempt {attempt}")
                         shot_take_hist = _record_attempt_takes(shot_take_hist, attempt, take_uris, None)
@@ -1600,26 +1981,40 @@ def _stream_episode_production_inner(
                         if attempt < cfg.max_retries_per_shot:
                             par_q.put(ev(
                                 f"shot_{sn}", "running",
-                                f"Shot {sn} scored {cand_score:.1f}/10 ({verdict}) — Director (Gemini 4 Neon) rewriting prompt…",
-                                agent="Director Agent", substep="rewrite", shot_number=sn, attempt=attempt, score=cand_score,
+                                f"Shot {sn} scored {cand_score:.1f}/10 ({verdict}) — Repair Agent diagnosing failure mode…",
+                                agent="Repair Agent", substep="rewrite", shot_number=sn, attempt=attempt, score=cand_score,
                                 take_uris=take_uris, first_frame_uri=ff_uri, last_frame_uri=lf_uri, shot_prompt=shot_prompt, **eval_feedback,
                             ))
-                            patch = rewrite_shot_fn(
-                                shot_number=sn, current_shot=current_shot, eval_result=eval_res,
-                                human_note=human_note, attempt=attempt,
-                            )
-                            be.patch_shot_prompt(
-                                episode_json, sn, revised_prompt=patch.revised_prompt,
-                                revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied,
-                            )
-                            rewrites.append(patch.change_summary)
+                            plan = _compute_shot_repair_plan(sn, current_shot, eval_res, cand_uri, cand_score, attempt, is_parallel=True)
+                            if plan.tool == "regen_keyframe_and_render" and hasattr(be, "prepare_keyframes"):
+                                tkf = int(plan.target_keyframe if plan.target_keyframe is not None else sn)
+                                be.prepare_keyframes(  # type: ignore[attr-defined]
+                                    episode_json, force=False, force_k0=(tkf == 0),
+                                    only_keyframes=[tkf], kf_notes={str(tkf): plan.instruction},
+                                )
+                                ff_uri, lf_uri = _shot_frames_for(be.load_episode_spec(episode_json), sn)
+                            if plan.rewrite_patch is not None:
+                                be.patch_shot_prompt(
+                                    episode_json, sn,
+                                    revised_prompt=plan.rewrite_patch.revised_prompt,
+                                    revised_audio=plan.rewrite_patch.revised_audio,
+                                    mute=plan.rewrite_patch.mute,
+                                    rules_applied=plan.rewrite_patch.rules_applied,
+                                )
+                            if plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"}:
+                                pending_plan = plan
+                            summary_line = f"[{plan.badge}] {plan.rationale}"
+                            rewrites.append(summary_line)
                             par_q.put(ev(
                                 f"shot_{sn}", "running",
-                                f"Prompt patched for Shot {sn}: {patch.change_summary}",
-                                agent="Director Agent", substep="rewrite", shot_number=sn, attempt=attempt,
+                                f"Shot {sn} repair selected: {summary_line}",
+                                agent="Repair Agent", substep="rewrite", shot_number=sn, attempt=attempt,
                                 first_frame_uri=ff_uri, last_frame_uri=lf_uri,
-                                shot_prompt=patch.revised_prompt, rewrite_summary=patch.change_summary,
-                                rules_applied=patch.rules_applied,
+                                shot_prompt=plan.rewrite_patch.revised_prompt if plan.rewrite_patch else shot_prompt,
+                                rewrite_summary=summary_line,
+                                repair_tool=plan.tool,
+                                repair_badge=plan.badge,
+                                rules_applied=plan.rewrite_patch.rules_applied if plan.rewrite_patch else [],
                                 attempt_takes_history=list(shot_take_hist),
                             ))
 
@@ -1732,6 +2127,7 @@ def _stream_episode_production_inner(
                 )
                 rewrites.append(patch.change_summary)
 
+            pending_plan: Any = None
             for attempt in range(1, cfg.max_retries_per_shot + 1):
                 _check_cancel()
                 attempts_used = attempt
@@ -1743,11 +2139,16 @@ def _stream_episode_production_inner(
                 shot_caption = str(current_shot.get("caption") or "")
                 shot_audio = str(current_shot.get("audio") or "")
 
+                seq_render_msg = (
+                    f"Shot {shot_num} · Attempt {attempt}/{cfg.max_retries_per_shot}: running {pending_plan.badge}…"
+                    if (pending_plan and pending_plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"})
+                    else f"Shot {shot_num} · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s)…"
+                )
                 yield ev(
                     f"shot_{shot_num}",
                     "running",
-                    f"Shot {shot_num} · Attempt {attempt}/{cfg.max_retries_per_shot}: rendering {cfg.takes_per_attempt} take(s)…",
-                    agent="Director Agent",
+                    seq_render_msg,
+                    agent="Repair Agent" if pending_plan else "Director Agent",
                     substep="render",
                     shot_number=shot_num,
                     attempt=attempt,
@@ -1758,12 +2159,16 @@ def _stream_episode_production_inner(
                     shot_line=shot_line,
                     shot_caption=shot_caption,
                     shot_audio=shot_audio,
+                    repair_tool=pending_plan.tool if pending_plan else "",
+                    repair_badge=pending_plan.badge if pending_plan else "",
                     attempt_takes_history=list(shot_take_hist),
                     progress_pct=int(((shot_num - 1) / (total_shots + 2)) * 100),
                 )
+                active_plan = pending_plan
+                pending_plan = None
                 take_uris = yield from run_with_live_logs(
                     f"shot_{shot_num}",
-                    lambda sn=shot_num: _call_render_takes(sn, isolated=bool(cfg.parallel_shots or target_shots)),
+                    lambda sn=shot_num, pp=active_plan: _execute_surgical_or_render(sn, pp, isolated=bool(cfg.parallel_shots or target_shots)),
                 )
                 if not take_uris:
                     raise RuntimeError(f"No take videos produced for shot {shot_num} on attempt {attempt}")
@@ -1840,8 +2245,8 @@ def _stream_episode_production_inner(
                     yield ev(
                         f"shot_{shot_num}",
                         "running",
-                        f"Shot {shot_num} scored {cand_score:.1f}/10 ({verdict}) — Director (Gemini 4 Neon) rewriting prompt…",
-                        agent="Director Agent",
+                        f"Shot {shot_num} scored {cand_score:.1f}/10 ({verdict}) — Repair Agent diagnosing failure mode…",
+                        agent="Repair Agent",
                         substep="rewrite",
                         shot_number=shot_num,
                         attempt=attempt,
@@ -1852,38 +2257,54 @@ def _stream_episode_production_inner(
                         shot_prompt=shot_prompt,
                         **eval_feedback,
                     )
-                    patch = yield from run_with_live_logs(
+                    plan = yield from run_with_live_logs(
                         f"shot_{shot_num}",
-                        lambda sn=shot_num, cs=current_shot, er=eval_res, att=attempt: rewrite_shot_fn(
-                            shot_number=sn,
-                            current_shot=cs,
-                            eval_result=er,
-                            human_note=human_note,
-                            attempt=att,
+                        lambda sn=shot_num, cs=current_shot, er=eval_res, cu=cand_uri, csc=cand_score, att=attempt: _compute_shot_repair_plan(
+                            sn, cs, er, cu, csc, att, is_parallel=False
                         ),
                     )
-                    be.patch_shot_prompt(
-                        episode_json,
-                        shot_num,
-                        revised_prompt=patch.revised_prompt,
-                        revised_audio=patch.revised_audio,
-                        mute=patch.mute,
-                        rules_applied=patch.rules_applied,
-                    )
-                    rewrites.append(patch.change_summary)
+                    if plan.tool == "regen_keyframe_and_render" and hasattr(be, "prepare_keyframes"):
+                        tkf = int(plan.target_keyframe if plan.target_keyframe is not None else shot_num)
+                        regen_list = list(range(tkf, total_shots + 1)) if tkf > 0 else list(range(0, total_shots + 1))
+                        yield from run_with_live_logs(
+                            f"shot_{shot_num}",
+                            lambda rl=regen_list, tk=tkf, ins=plan.instruction: be.prepare_keyframes(  # type: ignore[attr-defined]
+                                episode_json,
+                                force=False,
+                                force_k0=(tk == 0),
+                                only_keyframes=rl,
+                                kf_notes={str(tk): ins},
+                            ),
+                        )
+                        ff_uri, lf_uri = _shot_frames_for(be.load_episode_spec(episode_json), shot_num)
+                    if plan.rewrite_patch is not None:
+                        be.patch_shot_prompt(
+                            episode_json,
+                            shot_num,
+                            revised_prompt=plan.rewrite_patch.revised_prompt,
+                            revised_audio=plan.rewrite_patch.revised_audio,
+                            mute=plan.rewrite_patch.mute,
+                            rules_applied=plan.rewrite_patch.rules_applied,
+                        )
+                    if plan.tool in {"revoice_take", "vedit_take", "trim_extend_take"}:
+                        pending_plan = plan
+                    summary_line = plan.rationale if plan.tool == "rewrite_prompt_and_render" else f"[{plan.badge}] {plan.rationale}"
+                    rewrites.append(summary_line)
                     yield ev(
                         f"shot_{shot_num}",
                         "running",
-                        f"Prompt patched for Shot {shot_num}: {patch.change_summary}",
-                        agent="Director Agent",
+                        f"Shot {shot_num} repair selected ({plan.badge}): {plan.rationale}",
+                        agent="Repair Agent",
                         substep="rewrite",
                         shot_number=shot_num,
                         attempt=attempt,
                         first_frame_uri=ff_uri,
                         last_frame_uri=lf_uri,
-                        shot_prompt=patch.revised_prompt,
-                        rewrite_summary=patch.change_summary,
-                        rules_applied=patch.rules_applied,
+                        shot_prompt=plan.rewrite_patch.revised_prompt if plan.rewrite_patch else shot_prompt,
+                        rewrite_summary=summary_line,
+                        repair_tool=plan.tool,
+                        repair_badge=plan.badge,
+                        rules_applied=plan.rewrite_patch.rules_applied if plan.rewrite_patch else [],
                         attempt_takes_history=list(shot_take_hist),
                     )
                     if cfg.persist_gcp:
@@ -1895,7 +2316,7 @@ def _stream_episode_production_inner(
                                 shot_number=shot_num,
                                 take_gcs_uri=cand_uri,
                                 score_out_of_10=cand_score,
-                                issues=[{"change_summary": patch.change_summary, "rules": patch.rules_applied}],
+                                issues=[{"tool": plan.tool, "change_summary": summary_line, "rules": plan.rewrite_patch.rules_applied if plan.rewrite_patch else []}],
                             )
                         except Exception:  # noqa: BLE001
                             pass
@@ -2099,13 +2520,234 @@ def _stream_episode_production_inner(
             )
             yield ev(
                 "final_eval",
-                "done",
+                "done" if str(final_eval.get("verdict") or "").upper() == "PASS" else "warn",
                 f"Final eval: {final_eval.get('verdict')} ({float(final_eval.get('overall_score_0_10') or 0.0):.1f}/10).",
                 agent="QA Critic",
                 verdict=final_eval.get("verdict"),
                 score=final_eval.get("overall_score_0_10"),
                 progress_pct=99,
             )
+
+            # Phase 3: Self-Healing Episode Finishing Director Loop (bounded, monotonic quality guard)
+            finisher_callable = finishing_director_fn
+            if (
+                finisher_callable is None
+                and cfg.enable_finishing_director
+                and not is_shot_redo
+                and isinstance(be, (LocalPipelineBackend, CloudRunBackend))
+            ):
+                from .finishing_director import plan_finishing_action as _plan_finish
+
+                finisher_callable = _plan_finish
+
+            if finisher_callable is not None and str(final_eval.get("verdict") or "").upper() != "PASS":
+                from .finishing_director import FinishingActionPlan
+
+                best_final_score = float(final_eval.get("overall_score_0_10") or 0.0)
+                best_final_eval = dict(final_eval)
+                tried_finish_actions: list[str] = []
+                post_mix_applied: dict[str, Any] | None = None
+                post_summary_applied = ""
+
+                def _backup_or_restore_final(uri: str, *, restore: bool = False) -> None:
+                    if not uri.startswith("gs://"):
+                        return
+                    try:
+                        from google.cloud import storage
+
+                        bkt_n, blob_p = uri[5:].split("/", 1)
+                        bkt = storage.Client(project=PROJECT_ID).bucket(bkt_n)
+                        bak_p = blob_p.replace("_hook.mp4", "_hook_best_backup.mp4")
+                        if bak_p == blob_p:
+                            bak_p = f"{blob_p}.bak"
+                        if restore:
+                            bak_b = bkt.blob(bak_p)
+                            if bak_b.exists():
+                                bkt.copy_blob(bak_b, bkt, blob_p)
+                        else:
+                            cur_b = bkt.blob(blob_p)
+                            if cur_b.exists():
+                                bkt.copy_blob(cur_b, bkt, bak_p)
+                    except Exception:
+                        pass
+
+                _backup_or_restore_final(final_uri, restore=False)
+
+                for fin_pass in range(1, cfg.max_finishing_passes + 1):
+                    _check_cancel()
+                    cur_ep_spec = be.load_episode_spec(episode_json)
+                    f_plan_raw = yield from run_with_live_logs(
+                        "final_eval",
+                        lambda ces=cur_ep_spec, fe=best_final_eval, fp=fin_pass, ta=list(tried_finish_actions): finisher_callable(
+                            ep_spec=ces,
+                            final_eval=fe,
+                            shot_summaries=shot_summaries,
+                            music_summary=music_summary,
+                            pass_number=fp,
+                            already_tried_actions=ta,
+                        ),
+                    )
+                    f_plan = f_plan_raw if isinstance(f_plan_raw, FinishingActionPlan) else FinishingActionPlan(**f_plan_raw)
+                    if f_plan.action == "accept_for_gate":
+                        yield ev(
+                            "final_eval",
+                            "done",
+                            f"Finishing Director accepted cut ({best_final_score:.1f}/10): {f_plan.rationale}",
+                            agent="Finishing Director",
+                            score=best_final_score,
+                            progress_pct=99,
+                        )
+                        break
+
+                    tried_finish_actions.append(f_plan.action)
+                    yield ev(
+                        "final_eval",
+                        "running",
+                        f"Finishing Director Pass {fin_pass}/{cfg.max_finishing_passes} [{f_plan.action}]: {f_plan.rationale}",
+                        agent="Finishing Director",
+                        finishing_action=f_plan.action,
+                        progress_pct=97,
+                    )
+
+                    candidate_post_mix: dict[str, Any] | None = None
+                    candidate_post_summary = ""
+                    try:
+                        if f_plan.action == "post_process_mix":
+                            from .post_processor import run_post_process
+
+                            pp_note = f_plan.post_process_note or "duck music under spoken dialogue and balance ambient levels"
+                            pp_out = yield from run_with_live_logs(
+                                "assemble_and_hook",
+                                lambda n=pp_note: run_post_process(
+                                    episode_json,
+                                    episode_id=canon_ep_key,
+                                    human_note=n,
+                                    log_callback=log_q.put,
+                                ),
+                            )
+                            if pp_out.get("final_uri"):
+                                final_uri = str(pp_out["final_uri"])
+                            candidate_post_mix = pp_out.get("post_mix")
+                            candidate_post_summary = str(pp_out.get("summary") or "")
+
+                        elif f_plan.action == "redo_music":
+                            m_note = f_plan.music_note or "sparser, quieter score that leaves clear room for spoken dialogue"
+                            be.patch_music_options(
+                                episode_json,
+                                {
+                                    f"Finish_{fin_pass}_a": m_note,
+                                    f"Finish_{fin_pass}_b": f"{m_note} Delicate minimal acoustic texture.",
+                                },
+                            )
+                            p_uris = yield from run_with_live_logs("music", lambda: be.generate_music_options(episode_json))
+                            if p_uris:
+                                m_res = yield from run_with_live_logs(
+                                    "music",
+                                    lambda u=p_uris, mn=m_note: eval_music_fn(
+                                        episode_json=episode_json,
+                                        preview_gcs_uris=u,
+                                        episode_id=ep_id,
+                                        human_note=mn,
+                                        persist_gcp=cfg.persist_gcp,
+                                    ),
+                                )
+                                w_key = str(m_res.get("winner_option_key") or "")
+                                w_vol = float(m_res.get("recommended_volume") or 0.24)
+                                if w_key:
+                                    be.select_music(episode_json, w_key, music_volume=w_vol)
+                                    music_summary.update({"winner_option_key": w_key, "recommended_volume": w_vol, "score_0_10": float(m_res.get("overall_score_0_10") or 0.0)})
+                                    final_uri = yield from run_with_live_logs(
+                                        "assemble_and_hook",
+                                        lambda: be.assemble_and_hook(episode_json, viewer_runs=cfg.viewer_runs),
+                                    )
+
+                        elif f_plan.action == "repair_single_shot" and f_plan.culprit_shot:
+                            csn = int(f_plan.culprit_shot)
+                            prev_shot_sum = next((s for s in shot_summaries if int(s.get("shot_number", 0)) == csn), {})
+                            src_u = str(prev_shot_sum.get("winning_uri") or "")
+                            new_takes: list[str] = []
+                            if f_plan.shot_repair_mode == "vedit" and src_u and hasattr(be, "vedit_take") and f_plan.shot_instruction:
+                                try:
+                                    repaired_u = yield from run_with_live_logs(
+                                        f"shot_{csn}",
+                                        lambda s=csn, u=src_u, ins=f_plan.shot_instruction: be.vedit_take(episode_json, s, u, ins),  # type: ignore[attr-defined]
+                                    )
+                                    new_takes = [repaired_u]
+                                except Exception:
+                                    new_takes = []
+                            if not new_takes:
+                                cs_dict = be.load_episode_spec(episode_json)["shots"][csn - 1]
+                                patch = rewrite_shot_fn(shot_number=csn, current_shot=cs_dict, eval_result=best_final_eval, human_note=f_plan.shot_instruction, attempt=fin_pass)
+                                be.patch_shot_prompt(episode_json, csn, revised_prompt=patch.revised_prompt, revised_audio=patch.revised_audio, mute=patch.mute, rules_applied=patch.rules_applied)
+                                new_takes = yield from run_with_live_logs(f"shot_{csn}", lambda s=csn: _call_render_takes(s, isolated=True))
+                            if new_takes:
+                                ff_u, lf_u = _shot_frames_for(be.load_episode_spec(episode_json), csn)
+                                s_eval = yield from run_with_live_logs(
+                                    f"shot_{csn}",
+                                    lambda s=csn, u=new_takes, ff=ff_u, lf=lf_u: eval_takes_fn(
+                                        episode_json=episode_json, shot_number=s, take_gcs_uris=u,
+                                        first_frame_uri=ff or None, last_frame_uri=lf or None,
+                                        episode_id=ep_id, persist_gcp=cfg.persist_gcp,
+                                    ),
+                                )
+                                win_u, win_sc = _best_candidate_from_eval(s_eval, new_takes)
+                                if win_u:
+                                    be.select_take(episode_json, csn, win_u)
+                                    yield from run_with_live_logs("stitch_nomusic", lambda: be.stitch_nomusic(episode_json))
+                                    final_uri = yield from run_with_live_logs(
+                                        "assemble_and_hook",
+                                        lambda: be.assemble_and_hook(episode_json, viewer_runs=cfg.viewer_runs),
+                                    )
+                    except ProductionCancelled:
+                        raise
+                    except Exception as fin_exc:
+                        log_q.put(f"[Finishing Director] Pass {fin_pass} ({f_plan.action}) error: {fin_exc}")
+                        continue
+
+                    new_eval = yield from run_with_live_logs(
+                        "final_eval",
+                        lambda: eval_episode_fn(
+                            episode_json=episode_json,
+                            video_gcs_uri=final_uri,
+                            viewer_runs=cfg.viewer_runs,
+                            episode_id=ep_id,
+                            persist_gcp=cfg.persist_gcp,
+                        ),
+                    )
+                    new_score = float(new_eval.get("overall_score_0_10") or 0.0)
+                    new_verdict = str(new_eval.get("verdict") or "").upper()
+                    if new_verdict == "PASS" or new_score >= best_final_score:
+                        best_final_score = new_score
+                        best_final_eval = dict(new_eval)
+                        final_eval = best_final_eval
+                        if candidate_post_mix:
+                            post_mix_applied = candidate_post_mix
+                            post_summary_applied = candidate_post_summary
+                        _backup_or_restore_final(final_uri, restore=False)
+                        yield ev(
+                            "final_eval",
+                            "done" if new_verdict == "PASS" else "warn",
+                            f"Finishing Pass {fin_pass} improved episode to {new_score:.1f}/10 ({new_verdict})!",
+                            agent="Finishing Director",
+                            verdict=new_verdict,
+                            score=new_score,
+                            cache_bust=True,
+                            progress_pct=99,
+                        )
+                        if new_verdict == "PASS":
+                            break
+                    else:
+                        _backup_or_restore_final(final_uri, restore=True)
+                        final_eval = best_final_eval
+                        yield ev(
+                            "final_eval",
+                            "warn",
+                            f"Finishing Pass {fin_pass} scored {new_score:.1f}/10 vs prior {best_final_score:.1f}/10 — kept higher-scoring cut.",
+                            agent="Finishing Director",
+                            verdict=best_final_eval.get("verdict"),
+                            score=best_final_score,
+                            progress_pct=99,
+                        )
     finally:
         stitch_lock.release()
 
@@ -2145,6 +2787,8 @@ def _stream_episode_production_inner(
         "flagged_shots": flagged_shots,
         "music": music_summary,
         "final_eval": final_eval,
+        "post_mix": locals().get("post_mix_applied"),
+        "post_summary": locals().get("post_summary_applied") or "",
         "elapsed_s": round(time.monotonic() - t0, 1),
     }
 

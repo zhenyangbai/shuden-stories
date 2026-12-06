@@ -18,7 +18,11 @@ from google.cloud import bigquery, storage
 from google.genai import types
 
 from services import BQ_DATASET, GCS_BUCKET, PROJECT_ID, _bq, _sign_blob_url, _table
-from youtube_publisher import build_season_playlist_metadata, ensure_season_youtube_playlist
+from youtube_publisher import (
+    build_season_playlist_metadata,
+    ensure_season_youtube_playlist,
+    load_youtube_audience_insights_prompt,
+)
 
 TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
 REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
@@ -101,11 +105,27 @@ def generate_season_pitch(
     """Generate a full structured season pitch: characters, backgrounds, and 10-episode storyline."""
     existing = _existing_seasons_summary()
     season_id = f"s{season_number}"
+    yt_insights = load_youtube_audience_insights_prompt(limit=5)
+    taste_block = ""
+    try:
+        import sys as _sys
+
+        _ag_dir = str(pathlib.Path(__file__).resolve().parent.parent / "agents")
+        if _ag_dir not in _sys.path:
+            _sys.path.insert(0, _ag_dir)
+        from shuden_factory.taste_memory import load_taste_prompt_notes
+
+        t_notes = load_taste_prompt_notes(season_id, limit=5)
+        if t_notes:
+            taste_block = f"\nHOUSE DIRECTOR TASTE PREFERENCES:\n{t_notes}\n"
+    except Exception:
+        taste_block = ""
+
     prompt = f"""You are the Head Showrunner for 終電 Last Train Stories — quiet, photorealistic Japanese live-action vertical (9:16) micro-dramas for YouTube Shorts / TikTok / Instagram. Each episode is ~32 seconds (4 shots x 8s), Japanese dialogue with English captions, intimate and understated.
 
 EXISTING SEASONS (do NOT repeat these titles, character names, or core settings):
 {existing}
-
+{yt_insights}{taste_block}
 USER BRAINSTORM BRIEF:
 - Target Season: Season {season_number} ({season_id})
 - Concept / Idea: {concept}
@@ -450,16 +470,33 @@ def save_pitch_to_bigquery(
             ),
         ).result()
 
-    # 3. Upsert draft episodes at SCRIPT_GATE
+    # 3. Upsert draft episodes at SCRIPT_GATE (canonical sNeNN IDs + source_json + refs_gcs_prefix + shots)
     char_blob = " ".join(
         f"{c.get('name', '').upper()}: {c.get('visual_description', '')} Wardrobe: {c.get('wardrobe', '')}"
         for c in characters
     )
     saved_ep_ids: list[str] = []
+    shot_rows: list[dict[str, Any]] = []
+    now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    # Clear stale shots for this season before inserting the refreshed 4-shot rows
+    bq.query(
+        f"DELETE FROM {_table('shots')} WHERE season_id = @season_id",
+        job_config=bigquery.QueryJobConfig(
+            query_parameters=[bigquery.ScalarQueryParameter("season_id", "STRING", season_id)]
+        ),
+    ).result()
+
     for ep in episodes:
         ep_num = int(ep.get("ep_number") or 1)
         slug = _slugify(ep.get("slug") or ep.get("title") or f"ep{ep_num}")
-        ep_id = f"lasttrain_{season_id}e{ep_num:02d}_{slug}"
+        ep_id = f"{season_id}e{ep_num:02d}"
+        spec_stem = f"lasttrain_{season_id}e{ep_num:02d}_{slug}"
+        src_json = f"episodes/{spec_stem}.json"
+        refs_prefix = f"gs://{GCS_BUCKET}/refs/refs_{season_id}e{ep_num:02d}/"
+        raw_ep_title = str(ep.get("title") or ep_id).strip()
+        short_title = re.sub(r"^(?:Ep\.?\s*\d+\s*[:·—-]\s*)", "", raw_ep_title, flags=re.I).strip() or raw_ep_title
+        full_title = f"{pitch.get('title', season_id)} — Ep {ep_num}: {short_title}"
         bg = bg_by_id.get(ep.get("location_id"), {})
         style_text = (
             f"SYNOPSIS: {ep.get('synopsis', '')} "
@@ -473,6 +510,10 @@ def save_pitch_to_bigquery(
         ON T.episode_id = S.episode_id
         WHEN MATCHED THEN
           UPDATE SET
+            season_id = @season_id,
+            season_number = @season_number,
+            episode_number = @episode_number,
+            slug = @slug,
             title = @title,
             full_title = @full_title,
             hook_text = @hook_text,
@@ -480,11 +521,14 @@ def save_pitch_to_bigquery(
             music_prompt = @music_prompt,
             character_text = @character_text,
             style_text = @style_text,
+            shot_count = 4,
+            source_json = @source_json,
+            refs_gcs_prefix = @refs_gcs_prefix,
             first_frame_gcs_uri = COALESCE(@first_frame_gcs_uri, T.first_frame_gcs_uri),
             updated_at = CURRENT_TIMESTAMP()
         WHEN NOT MATCHED THEN
-          INSERT (episode_id, season_id, season_number, episode_number, slug, title, full_title, hook_text, corner_tag, resolution, music_prompt, music_volume, character_text, style_text, shot_count, status, first_frame_gcs_uri, updated_at)
-          VALUES (@episode_id, @season_id, @season_number, @episode_number, @slug, @title, @full_title, @hook_text, @corner_tag, '1080p', @music_prompt, 0.24, @character_text, @style_text, 4, 'SCRIPT_GATE', @first_frame_gcs_uri, CURRENT_TIMESTAMP())
+          INSERT (episode_id, season_id, season_number, episode_number, slug, title, full_title, hook_text, corner_tag, resolution, music_prompt, music_volume, character_text, style_text, shot_count, source_json, status, refs_gcs_prefix, first_frame_gcs_uri, updated_at)
+          VALUES (@episode_id, @season_id, @season_number, @episode_number, @slug, @title, @full_title, @hook_text, @corner_tag, '1080p', @music_prompt, 0.28, @character_text, @style_text, 4, @source_json, 'SCRIPT_GATE', @refs_gcs_prefix, @first_frame_gcs_uri, CURRENT_TIMESTAMP())
         """
         bq.query(
             ep_sql,
@@ -495,13 +539,15 @@ def save_pitch_to_bigquery(
                     bigquery.ScalarQueryParameter("season_number", "INT64", season_number),
                     bigquery.ScalarQueryParameter("episode_number", "INT64", ep_num),
                     bigquery.ScalarQueryParameter("slug", "STRING", slug),
-                    bigquery.ScalarQueryParameter("title", "STRING", ep.get("title", ep_id)),
-                    bigquery.ScalarQueryParameter("full_title", "STRING", f"{pitch.get('title', season_id)} — {ep.get('title', '')}"),
+                    bigquery.ScalarQueryParameter("title", "STRING", short_title),
+                    bigquery.ScalarQueryParameter("full_title", "STRING", full_title),
                     bigquery.ScalarQueryParameter("hook_text", "STRING", ep.get("hook_text", "")),
                     bigquery.ScalarQueryParameter("corner_tag", "STRING", pitch.get("tag_label", "")),
                     bigquery.ScalarQueryParameter("music_prompt", "STRING", pitch.get("default_music", "")),
                     bigquery.ScalarQueryParameter("character_text", "STRING", char_blob),
                     bigquery.ScalarQueryParameter("style_text", "STRING", style_text),
+                    bigquery.ScalarQueryParameter("source_json", "STRING", src_json),
+                    bigquery.ScalarQueryParameter("refs_gcs_prefix", "STRING", refs_prefix),
                     bigquery.ScalarQueryParameter("first_frame_gcs_uri", "STRING", ep.get("first_frame_gcs_uri") or bg.get("image_gcs_uri")),
                 ]
             ),
@@ -513,13 +559,34 @@ def save_pitch_to_bigquery(
             ep_id=ep_id,
             season_id=season_id,
             ep_num=ep_num,
-            ep=ep,
+            ep={**ep, "title": short_title},
             pitch=pitch,
             characters=characters,
             bg=bg,
             char_blob=char_blob,
         )
-        _persist_episode_spec(ep_id, ep_spec)
+        _persist_episode_spec(spec_stem, ep_spec)
+
+        for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):
+            shot_rows.append(
+                {
+                    "episode_id": ep_id,
+                    "season_id": season_id,
+                    "shot_number": idx,
+                    "prompt": str(sh.get("prompt") or ""),
+                    "speaker": str(sh.get("speaker") or ""),
+                    "line": str(sh.get("line") or ""),
+                    "caption": str(sh.get("caption") or ""),
+                    "audio": str(sh.get("audio") or ""),
+                    "mute": bool(sh.get("mute", False)),
+                    "voiceover_json": None,
+                    "raw_json": json.dumps(sh, ensure_ascii=False),
+                    "updated_at": now_iso,
+                }
+            )
+
+    if shot_rows:
+        bq.insert_rows_json(f"{PROJECT_ID}.{BQ_DATASET}.shots", shot_rows)
 
     out: dict[str, Any] = {
         "season_id": season_id,

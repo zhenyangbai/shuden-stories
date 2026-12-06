@@ -58,6 +58,7 @@ YOUTUBE_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
 ]
 CHANNEL_URL = "https://www.youtube.com/@shuden.stories"
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parent.parent / "pipeline"
@@ -485,7 +486,7 @@ NOW WRITE FOR THIS EPISODE:
 - Setting & Mood: {style_text}
 - 4-Shot Script & Dialogue:
 {dialogue_summary}
-
+{load_youtube_audience_insights_prompt(limit=5)}
 RULES:
 1. `hook_headline`: Max 58 characters, punchy scroll-stopping emotional beat + 1 or 2 fitting emojis at the end. Do NOT include `| {s_info['season_title']}` or `#Shorts` (those are appended separately).
 2. `english_story`: 2–3 present-tense sentences describing time/place and what happens across the 4 shots.
@@ -1348,14 +1349,195 @@ def sync_youtube_channel_to_gcp() -> dict[str, Any]:
             ),
         ).result()
 
+    analytics_summary: dict[str, Any] = {}
+    try:
+        analytics_summary = sync_youtube_analytics_to_bigquery(access_token=access_token)
+    except Exception:
+        analytics_summary = {}
+
     return {
         "total_channel_videos": len(yt_videos),
         "episodes_synced": len(dedup_eps),
         "seasons_synced": len(dedup_seasons),
         "playlists_synced": len(playlist_updates),
         "gcs_assets_uploaded": len(dedup_assets),
+        "analytics_videos_synced": analytics_summary.get("videos_synced", 0),
         "unmatched": unmatched,
     }
+
+
+def sync_youtube_analytics_to_bigquery(*, access_token: str = "") -> dict[str, Any]:
+    """Pull @shuden.stories video engagement & retention analytics into BigQuery + GCS memory."""
+    if not access_token:
+        oauth_cfg = load_youtube_oauth()
+        access_token = _refresh_youtube_access_token(oauth_cfg)
+    headers = {"Authorization": f"Bearer {access_token}"}
+    bq = _bq()
+
+    ep_rows = list(
+        bq.query(
+            f"""
+            SELECT episode_id, season_id, title, hook_text, youtube_video_id, youtube_title
+            FROM {_table('episodes')}
+            WHERE youtube_video_id IS NOT NULL AND youtube_video_id != ''
+            """
+        ).result()
+    )
+    by_vid = {str(r.youtube_video_id): dict(r) for r in ep_rows if r.youtube_video_id}
+    if not by_vid:
+        return {"videos_synced": 0, "analytics_api_active": False}
+
+    # 1. Fetch public statistics (views, likes, comments) in batches of 50 via YouTube Data API v3
+    stats_by_vid: dict[str, dict[str, Any]] = {}
+    vid_list = sorted(by_vid.keys())
+    for i in range(0, len(vid_list), 50):
+        chunk = vid_list[i : i + 50]
+        url = f"https://www.googleapis.com/youtube/v3/videos?{urllib.parse.urlencode({'part': 'statistics,snippet', 'id': ','.join(chunk)})}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            body = json.loads(r.read().decode("utf-8"))
+        for item in body.get("items") or []:
+            st = item.get("statistics") or {}
+            stats_by_vid[str(item["id"])] = {
+                "views": int(st.get("viewCount") or 0),
+                "likes": int(st.get("likeCount") or 0),
+                "comments": int(st.get("commentCount") or 0),
+                "yt_title": str((item.get("snippet") or {}).get("title") or ""),
+            }
+
+    # 2. Optionally query YouTube Analytics API v2 if `yt-analytics.readonly` is granted on OAuth token
+    retention_by_vid: dict[str, dict[str, Any]] = {}
+    analytics_api_ok = False
+    try:
+        end_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        params = {
+            "ids": "channel==MINE",
+            "startDate": "2024-01-01",
+            "endDate": end_date,
+            "metrics": "views,engagedViews,averageViewDuration,averageViewPercentage",
+            "dimensions": "video",
+            "sort": "-views",
+            "maxResults": "200",
+        }
+        a_url = f"https://youtubeanalytics.googleapis.com/v2/reports?{urllib.parse.urlencode(params)}"
+        with urllib.request.urlopen(urllib.request.Request(a_url, headers=headers), timeout=20) as ar:
+            a_body = json.loads(ar.read().decode("utf-8"))
+        for row in a_body.get("rows") or []:
+            if len(row) >= 5:
+                retention_by_vid[str(row[0])] = {
+                    "engaged_views": int(row[2] or 0),
+                    "avg_view_duration_s": float(row[3] or 0.0),
+                    "avg_view_pct": float(row[4] or 0.0),
+                }
+        analytics_api_ok = True
+    except Exception:
+        analytics_api_ok = False
+
+    merged_items: list[dict[str, Any]] = []
+    for vid, ep in by_vid.items():
+        st = stats_by_vid.get(vid, {})
+        ret = retention_by_vid.get(vid, {})
+        merged_items.append(
+            {
+                "video_id": vid,
+                "episode_id": str(ep.get("episode_id") or ""),
+                "season_id": str(ep.get("season_id") or ""),
+                "title": str(ep.get("youtube_title") or st.get("yt_title") or ep.get("title") or ""),
+                "hook_text": str(ep.get("hook_text") or ""),
+                "views": int(st.get("views") or 0),
+                "likes": int(st.get("likes") or 0),
+                "comments": int(st.get("comments") or 0),
+                "engaged_views": ret.get("engaged_views"),
+                "avg_view_pct": ret.get("avg_view_pct"),
+                "avg_view_duration_s": ret.get("avg_view_duration_s"),
+            }
+        )
+
+    if merged_items:
+        bq.query(
+            f"""
+            MERGE {_table('youtube_analytics')} T
+            USING (
+              SELECT
+                JSON_VALUE(j, '$.video_id') AS video_id,
+                JSON_VALUE(j, '$.episode_id') AS episode_id,
+                JSON_VALUE(j, '$.season_id') AS season_id,
+                SAFE_CAST(JSON_VALUE(j, '$.views') AS INT64) AS views,
+                SAFE_CAST(JSON_VALUE(j, '$.likes') AS INT64) AS likes,
+                SAFE_CAST(JSON_VALUE(j, '$.comments') AS INT64) AS comments,
+                SAFE_CAST(JSON_VALUE(j, '$.engaged_views') AS INT64) AS engaged_views,
+                SAFE_CAST(JSON_VALUE(j, '$.avg_view_pct') AS FLOAT64) AS avg_view_pct,
+                SAFE_CAST(JSON_VALUE(j, '$.avg_view_duration_s') AS FLOAT64) AS avg_view_duration_s
+              FROM UNNEST(JSON_QUERY_ARRAY(@items_json)) AS j
+            ) S
+            ON T.video_id = S.video_id
+            WHEN MATCHED THEN UPDATE SET
+              episode_id = S.episode_id,
+              season_id = S.season_id,
+              views = S.views,
+              likes = S.likes,
+              comments = S.comments,
+              engaged_views = COALESCE(S.engaged_views, T.engaged_views),
+              avg_view_pct = COALESCE(S.avg_view_pct, T.avg_view_pct),
+              avg_view_duration_s = COALESCE(S.avg_view_duration_s, T.avg_view_duration_s),
+              synced_at = CURRENT_TIMESTAMP()
+            WHEN NOT MATCHED THEN INSERT (
+              video_id, episode_id, season_id, views, likes, comments,
+              engaged_views, avg_view_pct, avg_view_duration_s
+            ) VALUES (
+              S.video_id, S.episode_id, S.season_id, S.views, S.likes, S.comments,
+              S.engaged_views, S.avg_view_pct, S.avg_view_duration_s
+            )
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[bigquery.ScalarQueryParameter("items_json", "STRING", json.dumps(merged_items))]
+            ),
+        ).result()
+
+    # Cache top-performing episodes summary in GCS for Showrunner & Packaging agents
+    top_sorted = sorted(merged_items, key=lambda x: (x.get("views") or 0, x.get("likes") or 0), reverse=True)
+    insights = {
+        "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "analytics_api_active": analytics_api_ok,
+        "total_videos": len(merged_items),
+        "total_views": sum(int(x.get("views") or 0) for x in merged_items),
+        "top_episodes": top_sorted[:10],
+    }
+    try:
+        storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob("memory/youtube_insights.json").upload_from_string(
+            json.dumps(insights, indent=2, ensure_ascii=False),
+            content_type="application/json",
+        )
+    except Exception:
+        pass
+    return {
+        "videos_synced": len(merged_items),
+        "analytics_api_active": analytics_api_ok,
+        "total_views": insights["total_views"],
+        "top_episodes": top_sorted[:5],
+    }
+
+
+def load_youtube_audience_insights_prompt(limit: int = 5) -> str:
+    """Return top-performing @shuden.stories Shorts hooks/titles from cached YouTube Analytics."""
+    try:
+        blob = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob("memory/youtube_insights.json")
+        if not blob.exists():
+            return ""
+        data = json.loads(blob.download_as_text(encoding="utf-8"))
+        tops = (data.get("top_episodes") or [])[:limit]
+        if not tops:
+            return ""
+        lines = ["\nPROVEN TOP-PERFORMING @shuden.stories SHORTS (audience retention & hook benchmark):"]
+        for item in tops:
+            ret_txt = f", avg_watched={item['avg_view_pct']:.0f}%" if item.get("avg_view_pct") else ""
+            lines.append(
+                f"- {item.get('episode_id')} ({item.get('views', 0):,} views, {item.get('likes', 0)} likes{ret_txt}): "
+                f"title={item.get('title')!r} | hook={item.get('hook_text')!r}"
+            )
+        return "\n".join(lines) + "\n"
+    except Exception:
+        return ""
 
 
 # ---------------------------------------------------------------------------

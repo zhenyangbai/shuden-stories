@@ -19,6 +19,12 @@ import google.auth
 from google.auth.transport.requests import Request
 from google.cloud import bigquery, storage
 
+_HERE = pathlib.Path(__file__).resolve().parent
+_REPO_ROOT = _HERE.parent
+for _p in (str(_HERE), str(_HERE / "agents"), str(_REPO_ROOT), str(_REPO_ROOT / "agents")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
 PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT", "shuden-stories")
 GCP_REGION = os.environ.get("GCP_REGION", "asia-southeast1")
 BQ_DATASET = os.environ.get("BQ_DATASET", "shuden_stories")
@@ -368,6 +374,13 @@ def apply_gate_decision(
         "issues_json": json.dumps({"note": note, "music_pick": music_pick, "next_state": next_state}),
     }
     client.insert_rows_json(f"{PROJECT_ID}.{BQ_DATASET}.qa_runs", [row])
+    if action == "approve" and next_state in {"final", "locked", "shipped"}:
+        try:
+            from shuden_factory.continuity_agent import record_locked_episode_continuity
+
+            record_locked_episode_continuity(episode_id, director_note=note)
+        except Exception:
+            pass
     return {"episode_id": episode_id, "previous_state": current_state, "state": next_state, "run_id": run_id}
 
 
@@ -3147,3 +3160,174 @@ def purge_scoped_assets(
         "deleted_bq": deleted_bq,
         "errors": errors,
     }
+
+
+# ---------------------------------------------------------------------------
+# FINAL_GATE Unified Director Feedback Router
+# ---------------------------------------------------------------------------
+
+
+def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
+    """Deterministic fallback/fast-path router for FINAL_GATE Director notes."""
+    low = note.strip().lower()
+    if not low:
+        raise ValueError("Enter a note in the comment box describing what to adjust, re-score, or redo.")
+
+    # 1. Explicit full episode denial / keyframe+all-shots regeneration
+    full_redo_phrases = (
+        "redo all",
+        "redo everything",
+        "deny all",
+        "deny this cut",
+        "deny and redo",
+        "deny & redo",
+        "start over",
+        "from scratch",
+        "regenerate keyframes",
+        "regen keyframes",
+        "k0-k4",
+        "k0–k4",
+        "all 4 shots",
+        "all shots",
+        "every shot",
+    )
+    if any(p in low for p in full_redo_phrases):
+        return {
+            "action": "redo_all",
+            "shot_number": None,
+            "reason": "Full episode redo requested (regenerating starting frame, k0–k4, all shots & music).",
+        }
+
+    # 2. Targeted single-shot visual redo (unless purely an audio/volume tweak on that shot)
+    shot_m = re.search(r"\bshot\s*#?([1-9]\d?)\b", low)
+    audio_only_words = ("volume", "louder", "quieter", "mute ambient", "background sound", "background noise", "denoise", "duck")
+    visual_shot_words = ("redo", "rerender", "re-render", "regenerate", "lips", "mouth", "look", "turn", "pose", "hand", "camera", "frame", "action", "expression", "wardrobe", "face")
+    if shot_m and (any(w in low for w in visual_shot_words) or not any(a in low for a in audio_only_words)):
+        sn = int(shot_m.group(1))
+        return {
+            "action": "redo_shot",
+            "shot_number": sn,
+            "reason": f"Targeted visual redo for Shot {sn}.",
+        }
+
+    # 3. New Lyria music generation (style / instrument / tempo / new track — NOT mere volume/ducking)
+    new_music_phrases = (
+        "redo music",
+        "new music",
+        "different music",
+        "change music",
+        "change the music",
+        "replace music",
+        "new lyria",
+        "new score",
+        "new soundtrack",
+        "new track",
+        "new bgm",
+        "piano",
+        "guitar",
+        "cello",
+        "violin",
+        "strings",
+        "synth",
+        "lofi",
+        "lo-fi",
+        "jazz",
+        "ambient pad",
+        "bpm",
+        "slower tempo",
+        "faster tempo",
+        "percussion",
+        "drums",
+        "melody",
+        "instrumental",
+    )
+    if any(p in low for p in new_music_phrases):
+        return {
+            "action": "redo_music",
+            "shot_number": None,
+            "reason": "Generating new Lyria music candidates to match requested musical style/mood.",
+        }
+
+    # 4. Default for mix / volume / denoise / ducking / color grade / hook text -> fast ffmpeg post-processing
+    return {
+        "action": "post_process",
+        "shot_number": None,
+        "reason": "Applying fast stem post-processing (mix, audio balance, or grade) without re-rendering video.",
+    }
+
+
+_EXACT_PRESET_FRAGMENTS = (
+    "reduce background ambient sound while keeping spoken dialogue clear",
+    "increase the sound of the music",
+    "lower the music volume slightly",
+    "duck music slightly under spoken dialogue",
+    "reset all post-processing and audio mix levels to default",
+    "generate a new lyria music score",
+    "deny this cut and redo all from scratch",
+)
+
+
+def classify_final_gate_feedback(note: str) -> dict[str, Any]:
+    """Route a FINAL_GATE natural-language Director note to post_process, redo_music, redo_shot, or redo_all."""
+    clean = str(note or "").strip()
+    if not clean:
+        raise ValueError("Please enter a Director note in the comment box first.")
+
+    low = clean.lower()
+    # Instant zero-latency fast path for unambiguous quick-preset chips or explicit commands
+    if any(frag in low for frag in _EXACT_PRESET_FRAGMENTS) or low in {"redo music", "redo all", "reset mix"}:
+        return _heuristic_final_gate_route(clean)
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        model_name = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
+        prompt = f"""You are the Executive Post-Production & Pipeline Router for 終電 Last Train Stories at FINAL_GATE.
+Read the Human Director's feedback note on the finished ~32-second 4-shot episode and choose the single best pipeline action:
+
+1. "post_process" — Fast ffmpeg stem remix / finishing pass (NO new video or music generation):
+   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, or changing the hook text overlay.
+2. "redo_music" — Generate fresh Lyria music tracks & remix (keeps all 4 video shots):
+   - Use for: requests for a new/different music track, instrument (e.g. piano, guitar, strings), tempo/BPM, musical genre, or score mood (NOT simple volume adjustments).
+3. "redo_shot" — Re-render a single specific video shot (set `shot_number` 1..4, keeps the other 3 shots + music):
+   - Use for: visual, acting, lip-sync, prop, or camera fixes targeting one specific shot (e.g. "in shot 3 keep them facing the harbour").
+4. "redo_all" — Deny the entire cut and regenerate `opening.png` + `k0–k4` keyframes + all 4 shots + music from scratch:
+   - Use ONLY when the Director explicitly rejects/denies the whole episode, asks to redo all shots / keyframes, or describes a scene-wide visual change across the whole episode (wrong characters, wrong outfits, wrong setting/time-of-day everywhere).
+
+DIRECTOR NOTE:
+{clean}
+
+Reply ONLY with valid JSON:
+{{
+  "action": "post_process" | "redo_music" | "redo_shot" | "redo_all",
+  "shot_number": null or integer (1..4, required only when action == "redo_shot"),
+  "reason": "One short crisp sentence explaining what will run"
+}}"""
+
+        gclient = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+        resp = gclient.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.1,
+            ),
+        )
+        parsed = json.loads(resp.text or "{}")
+        act = str(parsed.get("action") or "").strip().lower()
+        if act in {"post_process", "redo_music", "redo_shot", "redo_all"}:
+            sn_raw = parsed.get("shot_number")
+            sn = int(sn_raw) if act == "redo_shot" and sn_raw is not None else None
+            if act == "redo_shot" and not sn:
+                m = re.search(r"\bshot\s*#?([1-9]\d?)\b", low)
+                sn = int(m.group(1)) if m else 1
+            return {
+                "action": act,
+                "shot_number": sn,
+                "reason": str(parsed.get("reason") or "").strip() or f"Routed to {act}.",
+            }
+    except Exception:
+        pass
+
+    return _heuristic_final_gate_route(clean)

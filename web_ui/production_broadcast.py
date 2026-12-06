@@ -11,6 +11,7 @@ import pathlib
 import queue
 import re
 import threading
+import time
 import uuid
 from typing import Any, Iterator
 
@@ -27,6 +28,7 @@ class ProductionBroadcastHub:
         self._active_runs: dict[str, dict[str, Any]] = {}
         self._completed_by_episode: dict[str, dict[str, Any]] = {}
         self._last_completed: dict[str, Any] | None = None
+        self._last_checkpoint_ts: dict[str, float] = {}
 
     @property
     def _active_run(self) -> dict[str, Any] | None:
@@ -264,7 +266,54 @@ class ProductionBroadcastHub:
                 q.put_nowait(event)
             except queue.Full:
                 pass
+        # Phase 5: Incremental background GCS checkpointing & active heartbeat (throttled to <=1 write/12s or stage milestone)
+        now_m = time.monotonic()
+        is_milestone = event.get("type") == "production_event" and event.get("status") in {"done", "warn", "error"}
+        if slot_key and (is_milestone or now_m - self._last_checkpoint_ts.get(slot_key, 0.0) >= 12.0):
+            self._last_checkpoint_ts[slot_key] = now_m
+            self._checkpoint_active_slot_async(slot_key)
         return event
+
+    def _checkpoint_active_slot_async(self, slot_key: str) -> None:
+        with self._lock:
+            slot = self._active_runs.get(slot_key)
+            if not slot:
+                return
+            r = slot["run"]
+            evs = list(r.get("events") or [])
+            last_prod_ev = next((e for e in reversed(evs) if e.get("type") == "production_event"), {})
+            run_snap = {**r, "events": evs}
+            hb_snap = {
+                "run_id": r.get("run_id"),
+                "episode_id": r.get("episode_id"),
+                "episode_key": slot_key,
+                "episode_json": r.get("episode_json"),
+                "title": r.get("title"),
+                "mode": r.get("mode"),
+                "started_at": r.get("started_at"),
+                "heartbeat_epoch": time.time(),
+                "worker_count": int(slot.get("workers") or 1),
+                "event_count": len(evs),
+                "latest_detail": str(last_prod_ev.get("detail") or ""),
+            }
+
+        def _write_gcs() -> None:
+            try:
+                bucket = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+                bucket.blob(f"production_runs/active/{slot_key}.json").upload_from_string(
+                    json.dumps(hb_snap, ensure_ascii=False),
+                    content_type="application/json",
+                )
+                run_id = str(run_snap.get("run_id") or "")
+                if run_id:
+                    bucket.blob(f"production_runs/{run_id}.json").upload_from_string(
+                        json.dumps(run_snap, ensure_ascii=False),
+                        content_type="application/json",
+                    )
+            except Exception:
+                pass
+
+        threading.Thread(target=_write_gcs, daemon=True).start()
 
     def finish_run(self, status: str = "DONE", *, episode_key: str = "") -> None:
         run_copy: dict[str, Any] | None = None
@@ -292,6 +341,17 @@ class ProductionBroadcastHub:
             except queue.Full:
                 pass
         if run_copy:
+            self._last_checkpoint_ts.pop(slot_key, None)
+            if slot_key and not self._active_runs.get(slot_key):
+                def _clear_hb(sk: str = slot_key) -> None:
+                    try:
+                        b = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(f"production_runs/active/{sk}.json")
+                        if b.exists():
+                            b.delete()
+                    except Exception:
+                        pass
+
+                threading.Thread(target=_clear_hb, daemon=True).start()
             self._persist_to_gcs(run_copy)
 
     @staticmethod
@@ -387,17 +447,32 @@ class ProductionBroadcastHub:
                         "latest_detail": str(last_prod_ev.get("detail") or ""),
                     }
                 )
-        active_summary = active_runs[0] if active_runs else None
-        latest = self.get_latest_completed_run()
+        seen_active_keys = {str(a.get("episode_key") or "") for a in active_runs}
         recent: list[dict[str, Any]] = []
         failed_statuses = {"ERROR", "CANCELLED", "CANCELED", "FAILED"}
         seen_completed_episodes: set[str] = set()
         try:
             client = storage.Client(project=PROJECT_ID)
+            bucket = client.bucket(GCS_BUCKET)
+            # Merge cross-instance / post-restart active heartbeats fresh within 180s
+            now_epoch = time.time()
+            for hb_blob in bucket.list_blobs(prefix="production_runs/active/"):
+                if not hb_blob.name.endswith(".json"):
+                    continue
+                try:
+                    hb = json.loads(hb_blob.download_as_text(encoding="utf-8"))
+                    ek = str(hb.get("episode_key") or "").strip().lower()
+                    hb_ts = float(hb.get("heartbeat_epoch") or 0.0)
+                    if ek and ek not in seen_active_keys and (now_epoch - hb_ts) <= 180.0:
+                        seen_active_keys.add(ek)
+                        active_runs.append({k: v for k, v in hb.items() if k != "heartbeat_epoch"})
+                except Exception:  # noqa: BLE001
+                    continue
+
             blobs = sorted(
                 (
                     b
-                    for b in client.bucket(GCS_BUCKET).list_blobs(prefix="production_runs/prod_")
+                    for b in bucket.list_blobs(prefix="production_runs/prod_")
                     if b.name.endswith(".json")
                 ),
                 key=lambda b: b.name,
@@ -407,6 +482,8 @@ class ProductionBroadcastHub:
                 try:
                     d = json.loads(b.download_as_text(encoding="utf-8"))
                     st = str(d.get("status") or "DONE").upper()
+                    if st == "RUNNING":
+                        continue
                     ep_key = self._canonical_episode_key(d)
                     if ep_key and st not in failed_statuses:
                         if ep_key in seen_completed_episodes:
@@ -428,6 +505,8 @@ class ProductionBroadcastHub:
                     continue
         except Exception:  # noqa: BLE001
             pass
+        active_summary = active_runs[0] if active_runs else None
+        latest = self.get_latest_completed_run()
         return {
             "active": bool(active_runs),
             "active_run": active_summary,

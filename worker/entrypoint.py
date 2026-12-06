@@ -106,15 +106,26 @@ def handle_prepare_keyframes(bucket: storage.Bucket) -> list[str]:
     ep_rel = _require_env("EPISODE_JSON")
     force = _env("FORCE", "0") == "1"
     force_k0 = _env("FORCE_K0", "0") == "1"
+    only_kf = _env("ONLY_KF", "")
+    kf_notes_raw = _env("KF_NOTES_JSON", "")
     ep_path, ep = _load_episode(ep_rel)
     refs_dir_name = str(ep.get("refs") or "").strip()
     _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=refs_dir_name or None)
     _apply_working_override(ep_path)
+    if kf_notes_raw:
+        try:
+            patched = json.loads(ep_path.read_text(encoding="utf-8"))
+            patched["_kf_notes"] = json.loads(kf_notes_raw)
+            ep_path.write_text(json.dumps(patched, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
     cmd = [sys.executable, "make_refs.py", "keyframes", ep_rel]
     if force:
         cmd.append("--force")
     if force_k0:
         cmd.append("--force-k0")
+    if only_kf:
+        cmd.extend(["--only-kf", only_kf])
     _run(cmd)
     uploaded: list[str] = []
     if refs_dir_name:
@@ -329,10 +340,104 @@ def handle_extract_frame_strip(bucket: storage.Bucket) -> list[str]:
         return _upload_dir(bucket, out_dir, f"evals/{run_id}")
 
 
+def _next_take_path(ep_stem: str, shot_num: int) -> pathlib.Path:
+    import re as _re
+
+    takes_dir = PIPELINE_DIR / "output" / ep_stem / "takes"
+    takes_dir.mkdir(parents=True, exist_ok=True)
+    sn = f"shot{int(shot_num):02d}"
+    nums = [
+        int(m.group(1))
+        for p in takes_dir.glob(f"{sn}_take*.mp4")
+        if (m := _re.search(r"_take(\d+)\.mp4$", p.name))
+    ]
+    nxt = (max(nums) if nums else 0) + 1
+    return takes_dir / f"{sn}_take{nxt}.mp4"
+
+
+def _resolve_local_source_take(bucket: storage.Bucket, ep_stem: str, source_uri_or_rel: str) -> pathlib.Path:
+    if source_uri_or_rel.startswith("gs://"):
+        _, blob_path = source_uri_or_rel[5:].split("/", 1)
+        fname = pathlib.Path(blob_path).name
+        dest = PIPELINE_DIR / "output" / ep_stem / "takes" / fname
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            bucket.blob(blob_path).download_to_filename(str(dest))
+        return dest
+    p = pathlib.Path(source_uri_or_rel)
+    return p if p.is_absolute() else (PIPELINE_DIR / p)
+
+
+def handle_revoice_take(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    shot_num = int(_require_env("SHOT_NUM"))
+    src_take = _require_env("SOURCE_TAKE_URI")
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _apply_working_override(ep_path)
+    local_src = _resolve_local_source_take(bucket, ep_path.stem, src_take)
+    dest_take = _next_take_path(ep_path.stem, shot_num)
+    _run([sys.executable, "revoice.py", str(ep_path), str(shot_num), str(local_src), "-", str(dest_take)])
+    blob_name = f"output/{ep_path.stem}/takes/{dest_take.name}"
+    bucket.blob(blob_name).upload_from_filename(str(dest_take))
+    return [f"gs://{bucket.name}/{blob_name}"]
+
+
+def handle_vedit_take(bucket: storage.Bucket) -> list[str]:
+    import tempfile
+
+    ep_rel = _require_env("EPISODE_JSON")
+    shot_num = int(_require_env("SHOT_NUM"))
+    src_take = _require_env("SOURCE_TAKE_URI")
+    instruction = _require_env("EDIT_INSTRUCTION")
+    ep_path, ep = _load_episode(ep_rel)
+    refs_dir_name = str(ep.get("refs") or "").strip()
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=refs_dir_name or None)
+    _apply_working_override(ep_path)
+    local_src = _resolve_local_source_take(bucket, ep_path.stem, src_take)
+    dest_take = _next_take_path(ep_path.stem, shot_num)
+    ref_args: list[str] = []
+    if refs_dir_name:
+        for kf_name in (f"k{shot_num - 1}.png", "opening.png"):
+            cand = PIPELINE_DIR / refs_dir_name / kf_name
+            if cand.exists():
+                ref_args.append(str(cand))
+                break
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+        f.write(instruction)
+        ins_path = f.name
+    try:
+        _run([sys.executable, "vedit.py", str(local_src), str(dest_take), ins_path, *ref_args])
+    finally:
+        pathlib.Path(ins_path).unlink(missing_ok=True)
+    blob_name = f"output/{ep_path.stem}/takes/{dest_take.name}"
+    bucket.blob(blob_name).upload_from_filename(str(dest_take))
+    return [f"gs://{bucket.name}/{blob_name}"]
+
+
+def handle_trim_extend_take(bucket: storage.Bucket) -> list[str]:
+    ep_rel = _require_env("EPISODE_JSON")
+    shot_num = int(_require_env("SHOT_NUM"))
+    src_take = _require_env("SOURCE_TAKE_URI")
+    trim_s = float(_env("TRIM_S", "5.8"))
+    ep_path, ep = _load_episode(ep_rel)
+    _sync_common_inputs(bucket, ep_stem=ep_path.stem, refs_dir=ep.get("refs"))
+    _apply_working_override(ep_path)
+    local_src = _resolve_local_source_take(bucket, ep_path.stem, src_take)
+    dest_take = _next_take_path(ep_path.stem, shot_num)
+    _run([sys.executable, "extend.py", str(ep_path), str(shot_num), str(local_src), str(dest_take), "--trim-to", f"{trim_s:.2f}"])
+    blob_name = f"output/{ep_path.stem}/takes/{dest_take.name}"
+    bucket.blob(blob_name).upload_from_filename(str(dest_take))
+    return [f"gs://{bucket.name}/{blob_name}"]
+
+
 HANDLERS = {
     "make_refs": handle_make_refs,
     "prepare_keyframes": handle_prepare_keyframes,
     "render_takes": handle_render_takes,
+    "revoice_take": handle_revoice_take,
+    "vedit_take": handle_vedit_take,
+    "trim_extend_take": handle_trim_extend_take,
     "inspect_take": handle_inspect_take,
     "select_take": handle_select_take,
     "stitch_nomusic": handle_stitch_nomusic,

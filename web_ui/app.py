@@ -6,9 +6,16 @@ import mimetypes
 import os
 import pathlib
 import re
+import sys
 import threading
 import urllib.parse
 from typing import Any, Iterator, Literal
+
+_HERE = pathlib.Path(__file__).resolve().parent
+_REPO_ROOT = _HERE.parent
+for _p in (str(_HERE), str(_HERE / "agents"), str(_REPO_ROOT), str(_REPO_ROOT / "agents")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
@@ -41,6 +48,7 @@ from services import (
     GCS_BUCKET,
     PROJECT_ID,
     apply_gate_decision,
+    classify_final_gate_feedback,
     delete_assets,
     get_bq_episode_spec,
     get_episode_detail,
@@ -69,6 +77,7 @@ from youtube_publisher import (
     get_youtube_status,
     push_episode_cover_to_youtube,
     save_youtube_oauth,
+    sync_youtube_analytics_to_bigquery,
     sync_youtube_channel_to_gcp,
     upload_episode_to_youtube,
 )
@@ -151,6 +160,10 @@ class SelectKeyframeSetRequest(BaseModel):
     frame_key: str | None = Field(default=None, max_length=16)
 
 
+class RouteFeedbackRequest(BaseModel):
+    note: str = Field(..., min_length=1, max_length=2000)
+
+
 class ProductionRunRequest(BaseModel):
     episode_json: str = Field(..., min_length=3, max_length=400)
     episode_id: str = Field(default="", max_length=120)
@@ -159,7 +172,7 @@ class ProductionRunRequest(BaseModel):
     slug: str = Field(default="", max_length=120)
     title: str = Field(default="", max_length=300)
     mode: Literal["cloud", "local"] | None = None
-    action: Literal["full", "regen_keyframes", "redo_all", "redo_shot", "redo_music", "post_process", "use_take"] = "full"
+    action: Literal["full", "regen_keyframes", "redo_all", "redo_shot", "redo_music", "post_process", "use_take", "auto_feedback"] = "full"
     shot_number: int | None = Field(default=None, ge=1, le=12)
     take_uri: str = Field(default="", max_length=2000)
     take_score: float | None = Field(default=None, ge=0.0, le=10.0)
@@ -168,6 +181,22 @@ class ProductionRunRequest(BaseModel):
     max_retries_per_shot: int = Field(default=3, ge=1, le=8)
     escalation_policy: Literal["best_take", "hard_stop"] = "best_take"
     parallel_shots: bool = Field(default=False)
+    resume_checkpoints: bool = Field(default=False)
+
+
+class SeasonQueueItem(BaseModel):
+    episode_id: str = Field(..., min_length=2, max_length=120)
+    episode_json: str = Field(default="", max_length=400)
+    title: str = Field(default="", max_length=300)
+
+
+class SeasonQueueStartRequest(BaseModel):
+    episodes: list[SeasonQueueItem] = Field(..., min_length=1, max_length=20)
+    max_parallel_episodes: int = Field(default=2, ge=1, le=4)
+    takes_per_attempt: int = Field(default=2, ge=1, le=5)
+    max_retries_per_shot: int = Field(default=3, ge=1, le=8)
+    parallel_shots: bool = Field(default=True)
+    resume_checkpoints: bool = Field(default=True)
 
 
 class GoogleSignInRequest(BaseModel):
@@ -507,6 +536,39 @@ def api_youtube_sync_channel(_admin: str = Depends(require_admin)) -> dict:
         return sync_youtube_channel_to_gcp()
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/youtube/sync-analytics")
+def api_youtube_sync_analytics(_admin: str = Depends(require_admin)) -> dict:
+    """Sync @shuden.stories audience views, likes, comments & retention analytics into BigQuery + GCS memory."""
+    try:
+        return sync_youtube_analytics_to_bigquery()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/memory/summary")
+def api_memory_summary(season_id: str = Query(default="s6")) -> dict:
+    """Return active Season Continuity Bible, learned House Taste Rules, and Top YouTube Insights."""
+    from shuden_factory.continuity_agent import load_season_continuity_bible
+    from shuden_factory.taste_memory import list_taste_rules
+
+    yt_top: list[dict[str, Any]] = []
+    try:
+        from google.cloud import storage
+
+        b = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob("memory/youtube_insights.json")
+        if b.exists():
+            yt_top = (json.loads(b.download_as_text(encoding="utf-8")).get("top_episodes") or [])[:5]
+    except Exception:
+        yt_top = []
+
+    return {
+        "season_id": season_id,
+        "continuity_bible": load_season_continuity_bible(season_id),
+        "taste_rules": list_taste_rules(limit=10),
+        "youtube_top_episodes": yt_top,
+    }
 
 
 @app.post("/api/seasons/{season_id}/youtube-playlist")
@@ -882,6 +944,14 @@ def api_production_stop(
     for ev in events:
         ev.set()
 
+    # Also signal the detached SeasonQueueSupervisor if this episode (or all) is running in a season batch
+    try:
+        from shuden_factory.season_supervisor import season_queue_supervisor
+
+        season_queue_supervisor.stop_queue(target_key)
+    except Exception:
+        pass
+
     # Terminate stray local drama.py / make_refs.py child processes (scoped to target_key when specified)
     killed_orphans = 0
     safe_tok = _re.sub(r"[^a-z0-9_]", "", target_key) if target_key else ""
@@ -904,6 +974,70 @@ def api_production_stop(
         "cancelled_runs": len(events),
         "killed_process_groups": killed_orphans,
     }
+
+
+@app.get("/api/production/queue")
+def api_production_queue_status() -> dict[str, Any]:
+    """Return status & per-episode checkpoints of the detached Autonomous Season Queue Supervisor."""
+    from shuden_factory.season_supervisor import season_queue_supervisor
+
+    return season_queue_supervisor.get_status()
+
+
+@app.post("/api/production/queue/start")
+def api_production_queue_start(
+    payload: SeasonQueueStartRequest,
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Start a detached multi-episode autonomous queue (survives browser tab close & resumes GCS checkpoints)."""
+    from shuden_factory.season_supervisor import season_queue_supervisor
+
+    effective_mode = "cloud" if os.environ.get("K_SERVICE") else "local"
+    try:
+        return season_queue_supervisor.start_queue(
+            episodes=[it.model_dump() for it in payload.episodes],
+            max_parallel_episodes=payload.max_parallel_episodes,
+            mode=effective_mode,
+            takes_per_attempt=payload.takes_per_attempt,
+            max_retries_per_shot=payload.max_retries_per_shot,
+            parallel_shots=payload.parallel_shots,
+            resume_checkpoints=payload.resume_checkpoints,
+            broadcast_hub=production_hub,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/production/queue/stop")
+def api_production_queue_stop(
+    episode_id: str = Query(default=""),
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Cancel the active Autonomous Season Queue (or remove/stop a single episode in it)."""
+    from shuden_factory.season_supervisor import season_queue_supervisor
+
+    res = season_queue_supervisor.stop_queue(episode_id)
+    if episode_id:
+        api_production_stop(episode_id=episode_id, _admin=_admin)
+    else:
+        api_production_stop(episode_id=None, _admin=_admin)
+    return res
+
+
+@app.post("/api/production/route-feedback")
+def api_production_route_feedback(
+    payload: RouteFeedbackRequest,
+    _admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Classify a FINAL_GATE Director note into post_process, redo_music, redo_shot, or redo_all."""
+    try:
+        return classify_final_gate_feedback(payload.note)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/api/production/run/stream")
@@ -931,7 +1065,35 @@ def api_production_run_stream(
         escalation_policy=payload.escalation_policy,
         mode=effective_mode,
         parallel_shots=payload.parallel_shots,
+        resume_checkpoints=payload.resume_checkpoints,
     )
+    if payload.action == "auto_feedback":
+        if not payload.human_note.strip():
+            raise HTTPException(status_code=400, detail="human_note is required when action='auto_feedback'.")
+        routed = classify_final_gate_feedback(payload.human_note)
+        payload.action = routed["action"]
+        if routed.get("shot_number") and not payload.shot_number:
+            payload.shot_number = int(routed["shot_number"])
+
+    if payload.action in {"use_take", "post_process", "redo_shot", "redo_music"} and (payload.human_note.strip() or payload.take_uri.strip()):
+        try:
+            from shuden_factory.taste_memory import record_taste_preference
+
+            sig_map = {
+                "use_take": "take_override",
+                "post_process": "post_process_note",
+                "redo_shot": "redo_note",
+                "redo_music": "redo_music_note",
+            }
+            record_taste_preference(
+                episode_id=payload.episode_id or pathlib.Path(payload.episode_json.split(":", 1)[-1]).stem,
+                signal_type=sig_map.get(payload.action, payload.action),
+                shot_number=payload.shot_number,
+                chosen_uri=payload.take_uri,
+                director_note=payload.human_note,
+            )
+        except Exception:
+            pass
     if payload.action == "use_take":
         if not payload.shot_number or not payload.take_uri.strip():
             raise HTTPException(status_code=400, detail="shot_number and take_uri are required for action='use_take'.")

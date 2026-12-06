@@ -170,18 +170,24 @@ def prepare_keyframes(
     episode_json: str,
     force: bool = False,
     force_k0: bool = False,
+    only_keyframes: list[int] | None = None,
+    kf_notes: dict[str, str] | None = None,
     log_callback: Any = None,
 ) -> dict[str, Any]:
     """Pre-generate k0..kN keyframes via shuden-render-worker and upload them to GCS."""
-    return _run_worker_job(
-        {
-            "JOB_ACTION": "prepare_keyframes",
-            "EPISODE_JSON": episode_json,
-            "FORCE": "1" if force else "0",
-            "FORCE_K0": "1" if force_k0 else "0",
-        },
-        log_callback=log_callback,
-    )
+    import json as _json
+
+    env = {
+        "JOB_ACTION": "prepare_keyframes",
+        "EPISODE_JSON": episode_json,
+        "FORCE": "1" if force else "0",
+        "FORCE_K0": "1" if force_k0 else "0",
+    }
+    if only_keyframes:
+        env["ONLY_KF"] = ",".join(str(int(i)) for i in only_keyframes)
+    if kf_notes:
+        env["KF_NOTES_JSON"] = _json.dumps(kf_notes, ensure_ascii=False)
+    return _run_worker_job(env, log_callback=log_callback)
 
 
 def make_refs(season_code: str, episode_numbers: list[int]) -> dict[str, Any]:
@@ -348,6 +354,87 @@ def evaluate_signals(
     if domain_plugins:
         env["DOMAIN_PLUGINS"] = ",".join(domain_plugins)
     return _run_worker_job(env)
+
+
+def _capture_new_single_take(episode_json: str, shot_number: int, before: set[str], res: dict[str, Any]) -> dict[str, Any]:
+    import re as _re
+
+    if res.get("status") == "SUCCEEDED":
+        try:
+            def _tnum(uri: str) -> int:
+                m = _re.search(r"_take(\d+)\.mp4$", uri)
+                return int(m.group(1)) if m else 0
+
+            after = sorted(list_shot_takes(episode_json, shot_number), key=_tnum)
+            created = [u for u in after if u not in before]
+            res["take_gcs_uri"] = created[-1] if created else (after[-1] if after else "")
+        except Exception:  # noqa: BLE001
+            res["take_gcs_uri"] = ""
+    return res
+
+
+def revoice_take(
+    episode_json: str,
+    shot_number: int,
+    source_take_uri: str,
+    log_callback: Any = None,
+) -> dict[str, Any]:
+    """Synthesize clean Gemini TTS dialogue timed to the actor's speech envelope onto a new numbered take."""
+    before = set(list_shot_takes(episode_json, shot_number))
+    res = _run_worker_job(
+        {
+            "JOB_ACTION": "revoice_take",
+            "EPISODE_JSON": episode_json,
+            "SHOT_NUM": str(shot_number),
+            "SOURCE_TAKE_URI": source_take_uri,
+        },
+        log_callback=log_callback,
+    )
+    return _capture_new_single_take(episode_json, shot_number, before, res)
+
+
+def vedit_take(
+    episode_json: str,
+    shot_number: int,
+    source_take_uri: str,
+    instruction: str,
+    log_callback: Any = None,
+) -> dict[str, Any]:
+    """Surgically edit an existing take with Gemini Omni video-to-video into a new numbered take."""
+    before = set(list_shot_takes(episode_json, shot_number))
+    res = _run_worker_job(
+        {
+            "JOB_ACTION": "vedit_take",
+            "EPISODE_JSON": episode_json,
+            "SHOT_NUM": str(shot_number),
+            "SOURCE_TAKE_URI": source_take_uri,
+            "EDIT_INSTRUCTION": instruction,
+        },
+        log_callback=log_callback,
+    )
+    return _capture_new_single_take(episode_json, shot_number, before, res)
+
+
+def trim_extend_take(
+    episode_json: str,
+    shot_number: int,
+    source_take_uri: str,
+    trim_s: float = 5.8,
+    log_callback: Any = None,
+) -> dict[str, Any]:
+    """Trim a clean prefix (`0..trim_s`) before a tail glitch and seamlessly extend back to 8.0s."""
+    before = set(list_shot_takes(episode_json, shot_number))
+    res = _run_worker_job(
+        {
+            "JOB_ACTION": "trim_extend_take",
+            "EPISODE_JSON": episode_json,
+            "SHOT_NUM": str(shot_number),
+            "SOURCE_TAKE_URI": source_take_uri,
+            "TRIM_S": f"{float(trim_s):.2f}",
+        },
+        log_callback=log_callback,
+    )
+    return _capture_new_single_take(episode_json, shot_number, before, res)
 
 
 def extract_frame_strip(

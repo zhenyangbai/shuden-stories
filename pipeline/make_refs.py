@@ -8,6 +8,7 @@ from env import gcp_project
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 
@@ -52,10 +53,27 @@ def gen(client, parts, ratio, dest):
     raise SystemExit(f"Could not make {dest}")
 
 
+def _match_episode_cast(ep, text: str | None = None):
+    """Return [(name, path)] for cast portraits matched strictly on whole-word boundaries."""
+    ep_cast_text = (str(ep.get("character", "")) + " " + str(ep.get("cast", ""))).strip()
+    target_text = text if text is not None else ep_cast_text
+    matched = []
+    for n, p in FACES.items():
+        if not p.exists():
+            continue
+        # Must appear as a standalone word in target_text, AND if episode defines character/cast, must also belong to this episode's cast
+        if not re.search(rf"\b{re.escape(n)}\b", target_text, re.IGNORECASE):
+            continue
+        if ep_cast_text and not re.search(rf"\b{re.escape(n)}\b", ep_cast_text, re.IGNORECASE):
+            continue
+        matched.append((n, p))
+    return matched
+
+
 def frame(client, ep, scene, dest, extra_imgs=()):
     if dest.exists():
         print(f"{dest.relative_to(ROOT)}: exists, keeping"); return
-    people = [n for n in FACES if n in scene]
+    people = [n for n, _ in _match_episode_cast(ep, scene)]
     parts = [png(FACES[n]) for n in people] + [png(p) for p in extra_imgs]
     labels = ", ".join(f"image {i + 1} = {n}" for i, n in enumerate(people))
     loc = (f" Images {len(people) + 1}–{len(parts)} are earlier stills from this same location: match the location, "
@@ -98,40 +116,53 @@ def main():
         except Exception as e:
             print("EXTEND_FAIL", repr(e)[:800])
         print("REFS_DONE"); return
-    if "keyframes" in sys.argv:   # make_refs.py keyframes <ep.json> [--force] [--force-k0]
+    if "keyframes" in sys.argv:   # make_refs.py keyframes <ep.json> [--force] [--force-k0] [--only-kf 2,3,4]
         k = sys.argv.index("keyframes")
         ep_arg = pathlib.Path(sys.argv[k + 1])
         ep_path = ep_arg if ep_arg.is_absolute() else (ROOT / ep_arg)
         force = "--force" in sys.argv
         force_k0 = "--force-k0" in sys.argv
+        only_kf: set[int] | None = None
+        if "--only-kf" in sys.argv:
+            ok_idx = sys.argv.index("--only-kf")
+            if ok_idx + 1 < len(sys.argv):
+                only_kf = {int(x.strip()) for x in sys.argv[ok_idx + 1].split(",") if x.strip().isdigit()}
         ep = json.loads(ep_path.read_text(encoding="utf-8"))
         kf_note = str(ep.get("_keyframe_note") or "").strip()
+        kf_notes_map = ep.get("_kf_notes") if isinstance(ep.get("_kf_notes"), dict) else {}
         note_suffix = f"\n\nDIRECTOR NOTE (MUST FOLLOW): {kf_note}" if kf_note else ""
         refs_name = ep.get("refs") or f"refs_{ep_path.stem}"
         refs_dir = ROOT / refs_name
         refs_dir.mkdir(parents=True, exist_ok=True)
         client = genai.Client(vertexai=True, project=gcp_project(), location="global")
 
-        # k0.png = opening frame (reuse existing opening.png if present unless --force-k0)
+        # k0.png = opening frame (reuse existing opening.png if present unless --force-k0 or 0 in --only-kf)
         k0 = refs_dir / "k0.png"
         opening = refs_dir / "opening.png"
-        if force_k0:
+        regen_k0 = force_k0 or (only_kf is not None and 0 in only_kf)
+        if regen_k0:
             k0.unlink(missing_ok=True)
             opening.unlink(missing_ok=True)
-        if force_k0 or not k0.exists():
-            if opening.exists() and not force_k0:
+        if regen_k0 or (only_kf is None and not k0.exists()):
+            if opening.exists() and not regen_k0:
                 k0.write_bytes(opening.read_bytes())
                 print(f"  ✓ {k0.relative_to(ROOT)} (copied from opening.png)")
             else:
-                scene_desc = (ep.get("ref_prompt") or ep["shots"][0]["prompt"]) + note_suffix
+                k0_frame_note = str(kf_notes_map.get("0") or "").strip()
+                k0_extra = f"\n\nKEYFRAME k0 REPAIR NOTE: {k0_frame_note}" if k0_frame_note else ""
+                scene_desc = (ep.get("ref_prompt") or ep["shots"][0]["prompt"]) + note_suffix + k0_extra
                 frame(client, ep, scene_desc, k0)
                 opening.write_bytes(k0.read_bytes())
                 print(f"  ✓ {opening.relative_to(ROOT)} (synced from k0.png)")
         print(f"KEYFRAME_READY 0 {k0.relative_to(ROOT)}", flush=True)
 
-        # Match cast face portraits for consistent faces across k1..kN
-        cast_text = str(ep.get("character", "")) + " " + str(ep.get("cast", ""))
-        face_items = [(n, p) for n, p in FACES.items() if n.upper() in cast_text.upper() and p.exists()]
+        # Only attach external studio/cast portraits on k1..kN if a character enters mid-episode and was NOT already in k0 (ref_prompt).
+        # Otherwise prev_kf (seeded from k0/opening.png) already contains the exact cast faces AND this episode's locked set & wardrobe,
+        # preventing portrait backgrounds/outfits (e.g. Ep 1 tram portraits) from bleeding into later keyframes!
+        k0_scene_text = str(ep.get("ref_prompt") or (ep["shots"][0]["prompt"] if ep.get("shots") else ""))
+        k0_cast_names = {n for n, _ in _match_episode_cast(ep, k0_scene_text)}
+        all_ep_cast = _match_episode_cast(ep)
+        mid_entry_faces = [(n, p) for n, p in all_ep_cast if n not in k0_cast_names]
         no_text = "No subtitles or watermarks anywhere." if "Traditional Chinese" in ep.get("style", "") else "No text, subtitles or watermarks anywhere."
 
         style_lower = str(ep.get("style", "")).lower()
@@ -139,11 +170,19 @@ def main():
         prev_kf = k0
         for idx, sh in enumerate(shots, start=1):
             dest_kf = refs_dir / f"k{idx}.png"
-            if force or not dest_kf.exists():
-                parts = [png(prev_kf)] + [png(p) for _, p in face_items]
-                face_labels = ", ".join(f"image {j + 2} = {n}" for j, (n, _) in enumerate(face_items))
+            should_gen = (idx in only_kf) if only_kf is not None else (force or not dest_kf.exists())
+            if should_gen:
+                dest_kf.unlink(missing_ok=True)
+                frame_repair_note = str(kf_notes_map.get(str(idx)) or "").strip()
+                frame_repair_suffix = f"\n\nKEYFRAME k{idx} REPAIR NOTE (CRITICAL): {frame_repair_note}" if frame_repair_note else ""
+                shot_faces = [
+                    (n, p) for n, p in mid_entry_faces
+                    if re.search(rf"\b{re.escape(n)}\b", str(sh.get("prompt", "")), re.IGNORECASE)
+                ]
+                parts = [png(prev_kf)] + [png(p) for _, p in shot_faces]
+                face_labels = ", ".join(f"image {j + 2} = {n}" for j, (n, _) in enumerate(shot_faces))
                 face_note = (
-                    f" Reference portraits ({face_labels}) show the actors' exact faces — keep every person's face, hair, glasses, and age identical to their portrait."
+                    f" Reference portraits ({face_labels}) show any newly entering actor's face ONLY (ignore the background and clothing in portrait images completely; keep Image 1's location and wardrobe)."
                     if face_labels else ""
                 )
                 shot_lower = str(sh.get("prompt", "")).lower()
@@ -154,21 +193,21 @@ def main():
                 if is_moving_vehicle:
                     env_rule = (
                         f"INTERIOR (LOCKED): Keep the EXACT same locked-off interior camera position, framing, vehicle seats, window frames, "
-                        f"ceiling lamps, colour grade, film grain, and outfits as Image 1. "
+                        f"ceiling lamps, colour grade, film grain, faces, hair, and outfits as Image 1. "
                         f"EXTERIOR THROUGH WINDOWS (ADVANCING): The vehicle has moved ~8 seconds further along its route — "
                         f"COMPLETELY REPLACE the exterior street/scenery visible outside the windows with a NEW, DIFFERENT stretch of passing scenery "
                         f"(different softly blurred neon signs, shopfronts, street lights, and bokeh; do NOT repeat or keep the same exterior signs/buildings from Image 1). "
                     )
                 else:
                     env_rule = (
-                        "Keep the EXACT same locked-off camera position, framing, set, lighting, colour grade, film grain, and outfits as Image 1 — "
+                        "Edit this film still (Image 1). Keep EVERYTHING else in Image 1 IDENTICAL — the exact locked-off camera position, wide/medium two-shot framing (do NOT cut to a solo close-up unless the prompt explicitly removes someone), background set, lighting, colour grade, film grain, and both people's exact faces, hair, and episode outfits — and "
                     )
                 prompt = (
                     f"Image 1 is the EXACT STARTING FRAME (0s) of Shot {idx} of a live-action vertical 9:16 TV drama.{face_note}\n\n"
                     f"Create the EXACT ENDING FRAME (8s) of Shot {idx}, immediately after all the actions described below finish. "
                     f"{env_rule}"
-                    f"Update the characters' poses, positions, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
-                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}{note_suffix}\n\n"
+                    f"update ONLY the characters' poses, head angles, expressions, props, and hands to match the final moment of Shot {idx}.\n\n"
+                    f"SHOT {idx} ACTION:\n{sh.get('prompt', '')}{note_suffix}{frame_repair_suffix}\n\n"
                     f"All characters have natural, closed or relaxed mouths at the end of the shot. {no_text}"
                 )
                 gen(client, parts + [prompt], "9:16", dest_kf)
@@ -178,6 +217,7 @@ def main():
             prev_kf = dest_kf
 
         ep.pop("_keyframe_note", None)
+        ep.pop("_kf_notes", None)
         ep_path.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
         print("KEYFRAMES_DONE", flush=True)
         return

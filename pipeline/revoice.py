@@ -39,17 +39,45 @@ def dur(f):
                                 capture_output=True, text=True).stdout)
 
 
-def main(ep_path, shot_n, take, manual=None):
-    ep = json.loads((ROOT / ep_path).read_text()); name = pathlib.Path(ep_path).stem; n = int(shot_n)
-    rv = ep["shots"][n - 1]["revoice"]; texts = rv["texts"]
-    d = ROOT / "output" / name; vo = d / "voiceovers"; vo.mkdir(exist_ok=True); take = ROOT / take
+FEMALE_SPEAKER_HINTS = ("aoi", "saki", "mio", "hana", "rin", "natsuki", "mei", "woman", "she", "her")
+
+
+def _infer_revoice_config(shot: dict) -> dict:
+    if isinstance(shot.get("revoice"), dict) and shot["revoice"].get("texts"):
+        return shot["revoice"]
+    line = str(shot.get("line") or "").strip()
+    if not line:
+        raise ValueError("Shot has neither `revoice.texts` nor spoken `line` to revoice.")
+    speaker = str(shot.get("speaker") or "").lower()
+    voice = "Aoede" if any(h in speaker for h in FEMALE_SPEAKER_HINTS) else "Charon"
+    return {"texts": [line], "voice": voice, "gain": 1.25}
+
+
+def _resolve_path(p):
+    cand = pathlib.Path(p)
+    return cand if cand.is_absolute() else (ROOT / cand)
+
+
+def main(ep_path, shot_n, take, manual=None, dest_out=None):
+    ep_file = _resolve_path(ep_path)
+    ep = json.loads(ep_file.read_text(encoding="utf-8"))
+    name = pathlib.Path(ep.get("source_json") or ep_file.name).stem
+    n = int(shot_n)
+    rv = _infer_revoice_config(ep["shots"][n - 1])
+    texts = rv["texts"]
+    d = ROOT / "output" / name
+    d.mkdir(parents=True, exist_ok=True)
+    vo = d / "voiceovers"
+    vo.mkdir(exist_ok=True)
+    take = _resolve_path(take)
     db, hop = envelope(take); segs, thr = segments(db, hop, len(texts))
-    if manual:   # "a-b,c-d" overrides detection
+    if manual and manual != "-":   # "a-b,c-d" overrides detection
         segs = [[float(x) for x in p.split('-')] for p in manual.split(',')]
     print("speech segments in take:", [(round(a, 2), round(b, 2)) for a, b in segs], "thr", round(thr, 1))
-    if len(segs) != len(texts): sys.exit(f"found {len(segs)} segments for {len(texts)} texts — check the take")
+    if len(segs) != len(texts):
+        raise RuntimeError(f"found {len(segs)} speech segments for {len(texts)} texts — cannot auto-revoice")
     tmp = pathlib.Path(tempfile.mkdtemp()); ins, fc, labels = [], [], []
-    mute = "+".join(f"between(t,{a - 0.05:.2f},{b + 0.12:.2f})" for (a, b), t in zip(segs, texts) if t)  # None = keep original (other speaker)
+    mute = "+".join(f"between(t,{max(0.0, a - 0.05):.2f},{b + 0.12:.2f})" for (a, b), t in zip(segs, texts) if t)
     fc.append(f"[0:a]volume=enable='{mute}':volume=0[base]")
     k = 0
     for (a, b), text in zip(segs, texts):
@@ -58,19 +86,24 @@ def main(ep_path, shot_n, take, manual=None):
         k += 1
         st = rv.get("style", "")
         raw = tts.synth(f"{st} {text}" if st.startswith("[") else text, rv.get("voice", "Charon"), None,
-                        vo / f"rv_shot{n:02d}_{k}.wav")
+                        vo / f"rv_shot{n:02d}_{k}_{take.stem}.wav")
         trimmed = tmp / f"t{k}.wav"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-af",
                         "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_threshold=-45dB:stop_duration=0.2",
                         str(trimmed)], check=True)
-        L = dur(trimmed); target = (b - a) + 0.1; tempo = min(max(L / target, 0.75), 1.35)
+        L = dur(trimmed); target = max(0.35, (b - a) + 0.1); tempo = min(max(L / target, 0.75), 1.35)
         print(f"  seg {k}: {a:.2f}-{b:.2f}s ({b - a:.2f}s), tts {L:.2f}s, atempo {tempo:.2f}")
         ins += ["-i", str(trimmed)]
-        fc.append(f"[{k}:a]atempo={tempo:.3f},aresample=48000,volume={rv.get('gain', 1.3)},adelay={int(a * 1000)}|{int(a * 1000)}[v{k}]")
+        fc.append(f"[{k}:a]atempo={tempo:.3f},aresample=48000,volume={rv.get('gain', 1.25)},adelay={int(a * 1000)}|{int(a * 1000)}[v{k}]")
         labels.append(f"[v{k}]")
     fc.append(f"[base]{''.join(labels)}amix=inputs={len(labels) + 1}:duration=first:normalize=0[a]")
-    out = d / f"shot{n:02d}.mp4"
+    out = _resolve_path(dest_out) if dest_out else (d / f"shot{n:02d}.mp4")
+    out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(take), *ins, "-filter_complex", ";".join(fc),
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-ac", "2", str(out)], check=True)
     json.dump({"segments": segs}, open(d / f"revoice_shot{n:02d}.json", "w"))
     print("REVOICED", out)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

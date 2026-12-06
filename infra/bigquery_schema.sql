@@ -129,3 +129,54 @@ CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.video_eval_issues` (
   source_specialist STRING,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
 );
+
+-- Phase 5: Durable Autonomous Episode & Season Queue Checkpoints
+CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.production_tasks` (
+  task_id STRING NOT NULL,
+  batch_id STRING,
+  season_id STRING NOT NULL,
+  episode_id STRING NOT NULL,
+  episode_json STRING,
+  title STRING,
+  status STRING NOT NULL,
+  current_stage STRING,
+  progress_pct INT64 DEFAULT 0,
+  worker_mode STRING,
+  run_id STRING,
+  checkpoint_json JSON,
+  error_message STRING,
+  heartbeat_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- Phase 6: Human Editorial Taste Preferences (RLHF-lite calibration memory)
+CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.taste_preferences` (
+  pref_id STRING NOT NULL,
+  season_id STRING,
+  episode_id STRING,
+  shot_number INT64,
+  signal_type STRING NOT NULL,
+  chosen_uri STRING,
+  displaced_uri STRING,
+  director_note STRING,
+  distilled_rule STRING,
+  metadata_json JSON,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- Phase 6: YouTube Audience Retention & Engagement Telemetry
+CREATE TABLE IF NOT EXISTS `shuden-stories.shuden_stories.youtube_analytics` (
+  video_id STRING NOT NULL,
+  episode_id STRING,
+  season_id STRING,
+  views INT64 DEFAULT 0,
+  likes INT64 DEFAULT 0,
+  comments INT64 DEFAULT 0,
+  engaged_views INT64,
+  avg_view_pct FLOAT64,
+  avg_view_duration_s FLOAT64,
+  stays_to_watch_pct FLOAT64,
+  top_comments_json JSON,
+  synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP()
+);
