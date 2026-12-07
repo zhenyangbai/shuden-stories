@@ -898,15 +898,20 @@ def _resolve_local_asset(rel_or_abs: str | None) -> str:
         return s if _gcs_blob_exists(s) else ""
     if s.startswith("http://") or s.startswith("https://"):
         return s
+    # Normalize absolute local paths inside pipeline/ (e.g. /Users/.../pipeline/portraits/...)
+    s_norm = s.replace("\\", "/")
+    if "/pipeline/" in s_norm:
+        clean = s_norm.split("/pipeline/", 1)[1].lstrip("/")
+    else:
+        clean = s_norm.lstrip("/")
     # Prefer canonical GCS URI on both Mac and Cloud Run so storage is 100% consistent
-    clean = s.lstrip("/")
     cand = ""
     if clean.startswith("refs_"):
         cand = f"gs://{GCS_BUCKET}/refs/{clean}"
     elif clean.startswith(("refs/", "portraits/", "output/")):
         cand = f"gs://{GCS_BUCKET}/{clean}"
-    if cand:
-        return cand if _gcs_blob_exists(cand) else ""
+    if cand and _gcs_blob_exists(cand):
+        return cand
     p = pathlib.Path(s)
     if not p.is_absolute():
         p = PIPELINE_DIR / p
@@ -943,7 +948,7 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
             try:
                 from google.cloud import storage as _gcs
 
-                sc = _gcs.Client()
+                sc = _gcs.Client(project=PROJECT_ID)
                 for blob in sc.list_blobs(bkt_name, prefix=pfx, delimiter="/"):
                     fname = pathlib.Path(blob.name).name
                     if not fname or not fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
@@ -987,15 +992,9 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
             matched_cast_names.add(base_stem.upper())
             _add_ref_uri(f"{base_stem.title()} (portrait)", resolved_p, "portrait")
 
-    # Auto-match cast portraits across local pipeline/portraits/final/, GCS portraits/final/, AND BigQuery characters
+    # Auto-match cast portraits: prefer canonical GCS portraits/final/ & BigQuery characters FIRST
+    # so archived run replays never record Mac/container local paths; fall back to local disk offline.
     cast_text = (str(ep_spec.get("character") or "") + " " + str(ep_spec.get("cast") or "")).upper()
-    portraits_dir = PIPELINE_DIR / "portraits" / "final"
-    if portraits_dir.exists() and cast_text.strip():
-        for pf in sorted(portraits_dir.glob("*_front.png")):
-            cname = pf.stem.replace("_front", "").upper()
-            if cname and cname not in matched_cast_names and re.search(rf"\b{re.escape(cname)}\b", cast_text):
-                matched_cast_names.add(cname)
-                _add_ref(f"{cname.title()} (portrait)", pf, "portrait")
     if cast_text.strip():
         try:
             from google.cloud import storage as _gcs
@@ -1038,12 +1037,28 @@ def collect_episode_visuals(ep_spec: dict[str, Any]) -> dict[str, Any]:
         except Exception:
             pass
 
+    # Offline local fallback for cast portraits not yet uploaded to GCS
+    portraits_dir = PIPELINE_DIR / "portraits" / "final"
+    if portraits_dir.exists() and cast_text.strip():
+        for pf in sorted(portraits_dir.glob("*_front.png")):
+            cname = pf.stem.replace("_front", "").upper()
+            if cname and cname not in matched_cast_names and re.search(rf"\b{re.escape(cname)}\b", cast_text):
+                matched_cast_names.add(cname)
+                _add_ref(f"{cname.title()} (portrait)", pf, "portrait")
+
     shots_preview: list[dict[str, Any]] = []
     for idx, sh in enumerate(ep_spec.get("shots") or [], start=1):
-        ff = _resolve_local_asset(sh.get("first_frame")) or gcs_kfs.get(f"k{idx - 1}.png", "")
+        sh_ff = _resolve_local_asset(sh.get("first_frame"))
+        ff = sh_ff if sh_ff.startswith("gs://") else (gcs_kfs.get(f"k{idx - 1}.png", "") or sh_ff)
         if not ff and idx == 1:
-            ff = _resolve_local_asset(ep_spec.get("first_frame")) or opening_uri
-        lf = _resolve_local_asset(sh.get("last_frame")) or gcs_kfs.get(f"k{idx}.png", "")
+            ep_ff = _resolve_local_asset(ep_spec.get("first_frame"))
+            ff = (
+                ep_ff
+                if ep_ff.startswith("gs://")
+                else ((opening_uri if opening_uri.startswith("gs://") else "") or ep_ff or opening_uri)
+            )
+        sh_lf = _resolve_local_asset(sh.get("last_frame"))
+        lf = sh_lf if sh_lf.startswith("gs://") else (gcs_kfs.get(f"k{idx}.png", "") or sh_lf)
         shots_preview.append(
             {
                 "shot_number": idx,

@@ -773,24 +773,47 @@ def api_ideation_save_stream(
     )
 
 
+def _pipeline_path_to_gcs_uri(raw_path: str) -> str:
+    """Map a local or relative pipeline asset path to its canonical gs:// URI when applicable."""
+    norm = str(raw_path or "").strip().replace("\\", "/")
+    if not norm or ".." in norm.split("/"):
+        return ""
+    if norm.startswith("gs://"):
+        return norm
+    rel = norm.split("/pipeline/", 1)[1].lstrip("/") if "/pipeline/" in norm else norm.lstrip("/")
+    if rel.startswith("refs_"):
+        return f"gs://{GCS_BUCKET}/refs/{rel}"
+    if rel.startswith(("portraits/", "output/", "refs/", "episodes/", "music/")):
+        return f"gs://{GCS_BUCKET}/{rel}"
+    return ""
+
+
 @app.get("/api/local-media")
-def api_local_media(path: str = Query(..., min_length=1)) -> FileResponse:
-    """Serve locally rendered pipeline media (takes, shots, music previews, finals) with Range support."""
+def api_local_media(request: Request, path: str = Query(..., min_length=1)) -> Response:
+    """Serve locally rendered pipeline media (takes, shots, music previews, finals) with GCS fallback."""
+    if not os.environ.get("K_SERVICE"):
+        pipeline_root = (pathlib.Path(__file__).resolve().parent.parent / "pipeline").resolve()
+        target = pathlib.Path(path)
+        if not target.is_absolute():
+            target = pipeline_root / target
+        resolved = target.resolve()
+        try:
+            resolved.relative_to(pipeline_root)
+        except ValueError as exc:
+            gcs_fallback = _pipeline_path_to_gcs_uri(path)
+            if gcs_fallback:
+                return api_proxy_media(request=request, uri=gcs_fallback)
+            raise HTTPException(status_code=403, detail="Path must be inside pipeline/") from exc
+        if resolved.exists() and resolved.is_file():
+            mime, _ = mimetypes.guess_type(str(resolved))
+            return FileResponse(resolved, media_type=mime or "application/octet-stream")
+
+    gcs_uri = _pipeline_path_to_gcs_uri(path)
+    if gcs_uri:
+        return api_proxy_media(request=request, uri=gcs_uri)
     if os.environ.get("K_SERVICE"):
         raise HTTPException(status_code=404, detail="Local media proxy is disabled on Cloud Run.")
-    pipeline_root = (pathlib.Path(__file__).resolve().parent.parent / "pipeline").resolve()
-    target = pathlib.Path(path)
-    if not target.is_absolute():
-        target = pipeline_root / target
-    resolved = target.resolve()
-    try:
-        resolved.relative_to(pipeline_root)
-    except ValueError as exc:
-        raise HTTPException(status_code=403, detail="Path must be inside pipeline/") from exc
-    if not resolved.exists() or not resolved.is_file():
-        raise HTTPException(status_code=404, detail=f"Local media not found: {path}")
-    mime, _ = mimetypes.guess_type(str(resolved))
-    return FileResponse(resolved, media_type=mime or "application/octet-stream")
+    raise HTTPException(status_code=404, detail=f"Local media not found: {path}")
 
 
 @app.get("/api/production/runs")

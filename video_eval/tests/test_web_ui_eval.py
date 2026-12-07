@@ -862,3 +862,90 @@ def test_production_broadcast_async_checkpoint_never_overwrites_finished_run() -
         assert f"production_runs/active/s7e02.json" not in store
         listed = hub.list_recent_runs()
         assert any(r["run_id"] == run_id and r["status"] == "FINAL_GATE" for r in listed["recent_runs"])
+
+
+def test_cloud_run_local_media_fallback_and_gcs_portrait_priority(monkeypatch, tmp_path) -> None:
+    from fastapi import Response
+
+    AGENTS_DIR = REPO_ROOT / "agents"
+    if str(AGENTS_DIR) not in sys.path:
+        sys.path.insert(0, str(AGENTS_DIR))
+    from shuden_factory import production_loop as pl
+
+    # 1. On Cloud Run (K_SERVICE set), /api/local-media proxies pipeline paths to GCS and 404s non-pipeline paths
+    monkeypatch.setenv("K_SERVICE", "shuden-web-ui")
+    proxied_uris: list[str] = []
+
+    def _fake_proxy_media(request, uri: str) -> Response:
+        proxied_uris.append(uri)
+        return Response(content=b"FAKE_PNG", media_type="image/png")
+
+    with patch.object(web_app, "api_proxy_media", side_effect=_fake_proxy_media):
+        r_portrait = client.get(
+            "/api/local-media",
+            params={"path": "/Users/dev/Documents/agent factory/pipeline/portraits/final/aoi_front.png"},
+        )
+        assert r_portrait.status_code == 200
+        assert r_portrait.content == b"FAKE_PNG"
+
+        r_ref = client.get(
+            "/api/local-media",
+            params={"path": "/Users/dev/Documents/agent factory/pipeline/refs_s6e08/opening.png"},
+        )
+        assert r_ref.status_code == 200
+
+        r_bad = client.get("/api/local-media", params={"path": "/tmp/veval_123/zoom.jpg"})
+        assert r_bad.status_code == 404
+
+        r_traversal = client.get("/api/local-media", params={"path": "portraits/../../etc/passwd"})
+        assert r_traversal.status_code == 404
+
+    assert proxied_uris == [
+        "gs://shuden-stories-media/portraits/final/aoi_front.png",
+        "gs://shuden-stories-media/refs/refs_s6e08/opening.png",
+    ]
+    monkeypatch.delenv("K_SERVICE", raising=False)
+
+    # 2. collect_episode_visuals prefers gs:// portraits over local PIPELINE_DIR/portraits/final files
+    fake_pipeline = tmp_path / "pipeline"
+    (fake_pipeline / "portraits" / "final").mkdir(parents=True)
+    (fake_pipeline / "portraits" / "final" / "aoi_front.png").write_bytes(b"local_aoi")
+    (fake_pipeline / "portraits" / "final" / "kohei_front.png").write_bytes(b"local_kohei")
+
+    class _FakeBlob:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class _FakeStorageClient:
+        def __init__(self, *a, **kw) -> None:
+            pass
+
+        def list_blobs(self, bucket_name: str, prefix: str = "", delimiter: str = ""):
+            if prefix == "refs/refs_s6e08/":
+                return [_FakeBlob("refs/refs_s6e08/opening.png"), _FakeBlob("refs/refs_s6e08/k0.png")]
+            if prefix == "portraits/final/":
+                return [
+                    _FakeBlob("portraits/final/aoi_front.png"),
+                    _FakeBlob("portraits/final/kohei_front.png"),
+                ]
+            return []
+
+    monkeypatch.setattr(pl, "PIPELINE_DIR", fake_pipeline)
+    with patch("google.cloud.storage.Client", _FakeStorageClient), patch(
+        "google.cloud.bigquery.Client", side_effect=RuntimeError("skip bq")
+    ):
+        vis = pl.collect_episode_visuals(
+            {
+                "episode_id": "s6e08",
+                "refs": "refs_s6e08",
+                "cast": "AOI and KOHEI on the rooftop",
+                "shots": [{"prompt": "Shot 1"}],
+            }
+        )
+
+    assert vis["ref_images"] == [
+        {"name": "opening.png", "uri": "gs://shuden-stories-media/refs/refs_s6e08/opening.png", "kind": "scene"},
+        {"name": "Aoi (portrait)", "uri": "gs://shuden-stories-media/portraits/final/aoi_front.png", "kind": "portrait"},
+        {"name": "Kohei (portrait)", "uri": "gs://shuden-stories-media/portraits/final/kohei_front.png", "kind": "portrait"},
+    ]
+    assert vis["shots_preview"][0]["first_frame_uri"] == "gs://shuden-stories-media/refs/refs_s6e08/k0.png"

@@ -5482,18 +5482,31 @@
       return fallbackSpec || prodSpecPicker.value || "";
     }
 
+    function normalizeCloudPipelineUri(uri) {
+      if (!uri || !window.location.hostname.endsWith(".run.app")) return uri;
+      const norm = String(uri).replace(/\\/g, "/");
+      if (norm.startsWith("gs://") || norm.startsWith("http://") || norm.startsWith("https://") || norm.startsWith("/api/")) {
+        return uri;
+      }
+      const rel = norm.includes("/pipeline/") ? norm.split("/pipeline/")[1].replace(/^\/+/, "") : norm.replace(/^\/+/, "");
+      if (rel.startsWith("refs_")) return `gs://shuden-stories-media/refs/${rel}`;
+      if (/^(portraits|output|refs|episodes|music)\//.test(rel)) return `gs://shuden-stories-media/${rel}`;
+      return uri;
+    }
+
     let prodMediaBust = "";
     function mediaUrlForUri(uri, cacheBust = "") {
       if (!uri) return "";
+      const resolvedUri = normalizeCloudPipelineUri(uri);
       let base = "";
-      if (uri.startsWith("http://") || uri.startsWith("https://") || uri.startsWith("/api/")) {
-        base = uri;
-      } else if (uri.startsWith("gs://")) {
-        base = `/api/media?uri=${encodeURIComponent(uri)}`;
+      if (resolvedUri.startsWith("http://") || resolvedUri.startsWith("https://") || resolvedUri.startsWith("/api/")) {
+        base = resolvedUri;
+      } else if (resolvedUri.startsWith("gs://")) {
+        base = `/api/media?uri=${encodeURIComponent(resolvedUri)}`;
       } else {
-        base = `/api/local-media?path=${encodeURIComponent(uri)}`;
+        base = `/api/local-media?path=${encodeURIComponent(resolvedUri)}`;
       }
-      const isRefImg = /\.(png|jpe?g|webp)$/i.test(uri);
+      const isRefImg = /\.(png|jpe?g|webp)$/i.test(resolvedUri);
       const effectiveBust = cacheBust || (isRefImg ? prodMediaBust : "");
       if (!effectiveBust) return base;
       return `${base}${base.includes("?") ? "&" : "?"}v=${encodeURIComponent(effectiveBust)}`;
