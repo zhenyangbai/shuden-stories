@@ -261,6 +261,48 @@
       letter-spacing: 0.01em;
       margin: 0 0 0.75rem;
     }
+    .studio-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      padding-block-end: 0.85rem;
+      margin-block-end: 0.9rem;
+      border-block-end: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+    .studio-head-copy {
+      flex: 1 1 280px;
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .studio-eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .panel h2.studio-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.18rem, 1.05rem + 0.45vw, 1.4rem);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+      color: var(--text);
+    }
+    .studio-sub {
+      margin: 0.1rem 0 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--muted);
+      max-inline-size: 66ch;
+      text-wrap: pretty;
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
     button.btn,
     a.btn {
@@ -2365,12 +2407,13 @@
 
   <section id="production-view" hidden aria-label="Autonomous Production Factory & Final Gate">
     <div class="panel">
-      <div class="ep-row" style="margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
-        <div>
-          <h2 style="margin:0;">Autonomous Agent Factory — Keyframe Critic · Multi-Tool Repair · Self-Healing Finish → Final Gate</h2>
-          <div class="meta">Art Director verifies <code>k0–k4</code> continuity, Repair Agent diagnoses shot failures across <code>revoice</code> / <code>vedit</code> / <code>trim+extend</code> / <code>make_refs</code> / prompt rewrites, Music Critic scores Lyria tracks, and Finishing Director self-heals the episode before <code>FINAL_GATE</code>.</div>
+      <div class="studio-head">
+        <div class="studio-head-copy">
+          <div class="studio-eyebrow">終電 Agent Factory</div>
+          <h2 class="studio-title">Autonomous Production Studio</h2>
+          <p class="studio-sub">AI agents lock cast continuity, render and self-repair four 9:16 shots, compose the score, and deliver finished cuts for your review.</p>
         </div>
-        <span class="badge gate">Single Gate: FINAL_GATE</span>
+        <span class="badge gate" style="margin-block-start:0.15rem;">Human Final Gate</span>
       </div>
 
       <div id="prod-live-banner" class="status-banner" hidden style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem;border-color:color-mix(in srgb, var(--ok) 45%, var(--border));background:color-mix(in srgb, var(--ok) 8%, var(--subtle));">
@@ -2752,12 +2795,13 @@
     </div>
 
     <div class="panel">
-      <div class="ep-row" style="margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
-        <div>
-          <h2 style="margin:0;">FINAL_GATE — Ready for Your Approval</h2>
-          <div class="meta">Watch the finished 4-shot stitched Short with music &amp; hook, then Approve, Lock &amp; Post to <a href="https://www.youtube.com/@shuden.stories" target="_blank" rel="noopener" style="color:var(--brand);">@shuden.stories</a>.</div>
+      <div class="studio-head">
+        <div class="studio-head-copy">
+          <div class="studio-eyebrow">Final Review</div>
+          <h2 class="studio-title">Ready for Your Approval</h2>
+          <p class="studio-sub">Watch finished Shorts with music and captions, fine-tune the audio mix if needed, or publish to <a href="https://www.youtube.com/@shuden.stories" target="_blank" rel="noopener" style="color:var(--brand);font-weight:500;">@shuden.stories</a>.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-block-start:0.15rem;">
           <span id="yt-channel-badge" class="badge admin-only" hidden>YouTube: checking…</span>
           <button id="yt-connect-btn" type="button" class="tab admin-only" hidden>Connect @shuden.stories</button>
           <button id="yt-sync-btn" type="button" class="tab admin-only" title="Pull all @shuden.stories covers, titles, descriptions &amp; playlists into GCS + BigQuery" hidden>Sync Channel → GCS/BQ</button>
@@ -4308,6 +4352,7 @@
             {
               type: "button",
               class: "btn danger admin-only",
+              hidden: true,
               title: "Delete unused old shot takes from GCS while keeping the active takes and final video",
             },
             "Purge Old Takes"
@@ -4315,12 +4360,26 @@
           purgeTakesBtn.addEventListener("click", () => {
             openPurgeUnusedTakesModal(ep.episode_id, (res) => {
               if (res && res.deleted_count > 0) {
-                purgeTakesBtn.textContent = `Purged ${res.deleted_count} ✓`;
-                purgeTakesBtn.disabled = true;
+                purgeTakesBtn.hidden = true;
               }
             });
           });
           foot.appendChild(purgeTakesBtn);
+          fetch(`/api/production/episodes/${encodeURIComponent(ep.episode_id)}/takes`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((tData) => {
+              const cnt = Number(tData?.unused_take_count || 0);
+              if (tData && tData.can_purge_unused_takes && cnt > 0) {
+                const sz = tData.unused_bytes ? ` · ${formatBytes(tData.unused_bytes)}` : "";
+                purgeTakesBtn.textContent = `Purge Old Takes (${cnt}${sz})`;
+                purgeTakesBtn.hidden = false;
+              } else {
+                purgeTakesBtn.hidden = true;
+              }
+            })
+            .catch(() => {
+              purgeTakesBtn.hidden = true;
+            });
         }
         if (foot.childElementCount) infoWrap.appendChild(foot);
         card.appendChild(infoWrap);
@@ -7376,6 +7435,12 @@
           .catch(() => {});
       }
 
+      const evalSummaryBox = el("div", {
+        style: "padding:0.65rem 0.78rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:0.42rem;",
+        hidden: "",
+      });
+      info.appendChild(evalSummaryBox);
+
       if (item.music && item.music.winner_option_key) {
         const mBox = el("div", { style: "padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);" });
         mBox.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Music Selected: ${item.music.winner_option_key} (${Number(item.music.score_0_10 || 0).toFixed(1)}/10 · vol ${Number(item.music.recommended_volume || 0.28).toFixed(2)})`));
@@ -7443,6 +7508,9 @@
           currentCoverUrl = d.cover_url || "";
           coverHost.replaceChildren(el("img", { src: currentCoverUrl, alt: "Reel Cover Art", style: "inline-size:100%;block-size:100%;object-fit:cover;" }));
           genCoverBtn.textContent = "Regen Cover";
+          if (!pushCoverBtn.hidden) {
+            pushCoverBtn.textContent = "Push Cover to YT";
+          }
         } catch (err) {
           prodStatus.textContent = `Cover art failed: ${err.message}`;
           genCoverBtn.textContent = "Retry Cover";
@@ -7553,6 +7621,142 @@
       feedbackRouteNote.hidden = true;
       noteWrap.append(noteInput, quickChips, feedbackRouteNote);
       info.appendChild(noteWrap);
+
+      if (item.episode_id) {
+        fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/eval-summary`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((ev) => {
+            if (!ev || !ev.available) return;
+            evalSummaryBox.hidden = false;
+            evalSummaryBox.replaceChildren();
+
+            const guidance = ev.approval_guidance || "REVIEW_CAREFULLY";
+            const gStyle = guidance === "APPROVE"
+              ? { label: "✓ Ready to Approve", color: "var(--ok)", border: "color-mix(in srgb, var(--ok) 45%, var(--border))" }
+              : guidance === "REVISE"
+                ? { label: "✕ Revision Recommended", color: "var(--danger)", border: "color-mix(in srgb, var(--danger) 50%, var(--border))" }
+                : { label: "⚠ Review Before Approving", color: "var(--warn)", border: "color-mix(in srgb, var(--warn) 50%, var(--border))" };
+            evalSummaryBox.style.borderColor = gStyle.border;
+
+            const hdr = el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;" });
+            const scoreStr = ev.overall_score_0_10 != null ? `${Number(ev.overall_score_0_10).toFixed(1)}/10` : "";
+            const titleText = `Eval Summary${ev.verdict ? ` · ${ev.verdict}` : ""}${scoreStr ? ` (${scoreStr})` : ""}`;
+            hdr.appendChild(el("span", { style: "font-weight:600;font-size:12.5px;" }, titleText));
+
+            const badgeRow = el("div", { style: "display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;" });
+            const cnt = ev.issue_counts || {};
+            const cntParts = [];
+            if (cnt.critical) cntParts.push(`${cnt.critical} critical`);
+            if (cnt.high) cntParts.push(`${cnt.high} high`);
+            if (cnt.medium) cntParts.push(`${cnt.medium} med`);
+            if (cnt.low) cntParts.push(`${cnt.low} low`);
+            if (cntParts.length) {
+              badgeRow.appendChild(el("span", { class: "meta", style: "font-size:11px;" }, cntParts.join(" · ")));
+            }
+            badgeRow.appendChild(
+              el(
+                "span",
+                {
+                  class: "badge",
+                  style: `font-size:10.5px;border-color:${gStyle.color};color:${gStyle.color};`,
+                },
+                gStyle.label
+              )
+            );
+            hdr.appendChild(badgeRow);
+            evalSummaryBox.appendChild(hdr);
+
+            if (ev.verdict_reason) {
+              evalSummaryBox.appendChild(el("div", { class: "meta", style: "font-size:11.5px;line-height:1.4;" }, ev.verdict_reason));
+            }
+
+            if (Array.isArray(ev.failed_gates) && ev.failed_gates.length) {
+              const gWrap = el("div", { style: "display:flex;flex-direction:column;gap:0.2rem;padding:0.4rem 0.55rem;border-radius:6px;background:color-mix(in srgb, var(--danger) 8%, var(--bg));border:1px solid color-mix(in srgb, var(--danger) 35%, var(--border));" });
+              gWrap.appendChild(el("div", { style: "font-size:11px;font-weight:600;color:var(--danger);" }, "Failed Hard Gates"));
+              for (const fg of ev.failed_gates) {
+                gWrap.appendChild(el("div", { class: "meta", style: "font-size:11px;color:var(--text);" }, `• ${fg.description || fg.id}`));
+              }
+              evalSummaryBox.appendChild(gWrap);
+            }
+
+            const renderIssueRow = (iss) => {
+              const sev = (iss.severity || "medium").toLowerCase();
+              const sevColor = sev === "critical" || sev === "high" ? "var(--danger)" : sev === "medium" ? "var(--warn)" : "var(--muted)";
+              const row = el("div", { style: "display:flex;align-items:baseline;gap:0.4rem;font-size:11.5px;line-height:1.4;" });
+              row.appendChild(
+                el(
+                  "span",
+                  {
+                    style: `flex:0 0 auto;font-size:9.5px;font-weight:700;text-transform:uppercase;padding:0.06rem 0.32rem;border-radius:4px;border:1px solid ${sevColor};color:${sevColor};`,
+                  },
+                  sev === "medium" ? "med" : sev
+                )
+              );
+              const body = el("span", { style: "color:var(--text);" });
+              if (iss.time_range) {
+                body.appendChild(el("span", { class: "meta", style: "font-size:10.5px;margin-inline-end:0.3rem;" }, `[${iss.time_range}]`));
+              }
+              if (iss.title) {
+                body.appendChild(el("strong", { style: "font-weight:600;" }, iss.title));
+                if (iss.description) body.appendChild(document.createTextNode(` — ${iss.description}`));
+              } else if (iss.description) {
+                body.appendChild(document.createTextNode(iss.description));
+              }
+              row.appendChild(body);
+              return row;
+            };
+
+            const issues = Array.isArray(ev.issues) ? ev.issues : [];
+            if (issues.length) {
+              const issWrap = el("div", { style: "display:flex;flex-direction:column;gap:0.25rem;" });
+              issWrap.appendChild(el("div", { style: "font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;" }, "Top Issues"));
+              for (const iss of issues.slice(0, 3)) {
+                issWrap.appendChild(renderIssueRow(iss));
+              }
+              if (issues.length > 3) {
+                const more = el("details", { style: "margin-top:0.1rem;" });
+                more.appendChild(el("summary", { class: "meta", style: "cursor:pointer;font-size:11px;" }, `Show ${issues.length - 3} more issue(s)`));
+                const moreList = el("div", { style: "display:flex;flex-direction:column;gap:0.25rem;margin-top:0.25rem;" });
+                for (const iss of issues.slice(3)) {
+                  moreList.appendChild(renderIssueRow(iss));
+                }
+                more.appendChild(moreList);
+                issWrap.appendChild(more);
+              }
+              evalSummaryBox.appendChild(issWrap);
+            }
+
+            const recs = Array.isArray(ev.recommendations) ? ev.recommendations : [];
+            if (recs.length) {
+              const recWrap = el("div", { style: "display:flex;flex-direction:column;gap:0.25rem;padding-top:0.25rem;border-top:1px dashed var(--border);" });
+              recWrap.appendChild(el("div", { style: "font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;" }, "Recommendations"));
+              for (const rec of recs) {
+                const rRow = el("div", { style: "display:flex;align-items:baseline;justify-content:space-between;gap:0.45rem;font-size:11.5px;line-height:1.4;" });
+                rRow.appendChild(el("span", { style: "color:var(--text);" }, `→ ${rec}`));
+                if (authState.is_admin) {
+                  const useRecBtn = el(
+                    "button",
+                    {
+                      type: "button",
+                      class: "tab admin-only",
+                      style: "flex:0 0 auto;padding:0.08rem 0.42rem;font-size:10px;",
+                      title: "Copy this recommendation into the Director Feedback box",
+                    },
+                    "+ Use"
+                  );
+                  useRecBtn.addEventListener("click", () => {
+                    noteInput.value = rec;
+                    noteInput.focus();
+                  });
+                  rRow.appendChild(useRecBtn);
+                }
+                recWrap.appendChild(rRow);
+              }
+              evalSummaryBox.appendChild(recWrap);
+            }
+          })
+          .catch(() => {});
+      }
 
       const actRow = el("div", { class: "actions admin-only", style: "margin-top:0;align-items:center;" });
       const approveBtn = el("button", { type: "button", class: "btn primary" }, "Approve, Lock & Post to YouTube");
@@ -7700,16 +7904,38 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.detail || res.statusText || `HTTP ${res.status}`);
           if (data.youtube && data.youtube.youtube_url) {
-            const thumbStat = data.youtube.thumbnail_status || "uploaded";
-            const thumbNote = thumbStat === "uploaded"
-              ? "9:16 Reel Cover uploaded — YouTube /shorts grid CDN updates in ~1–3 min"
-              : `Reel Cover ${thumbStat}`;
-            prodStatus.textContent = `Approved & published to YouTube: ${data.youtube.youtube_url} (${thumbNote})`;
-            pushCoverBtn.hidden = false;
-            ytPublishedSlot.replaceChildren(
-              el("a", { href: data.youtube.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Published to @shuden.stories: ${data.youtube.youtube_url} ↗`),
-              el("div", { class: "meta", style: `margin-top:2px;${thumbStat === "uploaded" ? "" : "color:var(--warn);"}` }, `Thumbnail: ${thumbNote}`)
-            );
+            if (data.youtube.cover_gcs_uri) currentCoverGcsUri = data.youtube.cover_gcs_uri;
+            let thumbStat = data.youtube.thumbnail_status || "uploaded";
+            const renderThumbUi = (stat) => {
+              const note = stat === "uploaded"
+                ? "9:16 Reel Cover auto-pushed — YouTube /shorts grid CDN updates in ~1–3 min"
+                : `Reel Cover ${stat}`;
+              prodStatus.textContent = `Approved & published to YouTube: ${data.youtube.youtube_url} (${note})`;
+              pushCoverBtn.hidden = false;
+              pushCoverBtn.textContent = stat === "uploaded" ? "Cover Pushed ✓" : "Retrying Push…";
+              ytPublishedSlot.replaceChildren(
+                el("a", { href: data.youtube.youtube_url, target: "_blank", rel: "noopener", style: "color:var(--brand);font-weight:600;" }, `✓ Published to @shuden.stories: ${data.youtube.youtube_url} ↗`),
+                el("div", { class: "meta", style: `margin-top:2px;${stat === "uploaded" ? "" : "color:var(--warn);"}` }, `Thumbnail: ${note}`)
+              );
+            };
+            renderThumbUi(thumbStat);
+            if (thumbStat !== "uploaded") {
+              // Automatic client-side fallback push after YouTube ingestion settles
+              setTimeout(async () => {
+                try {
+                  const q = currentCoverGcsUri ? `?cover_gcs_uri=${encodeURIComponent(currentCoverGcsUri)}` : "";
+                  const r2 = await fetch(`/api/episodes/${encodeURIComponent(item.episode_id)}/youtube-thumbnail${q}`, { method: "POST" });
+                  const d2 = await r2.json().catch(() => ({}));
+                  if (r2.ok && d2.thumbnail_status === "uploaded") {
+                    renderThumbUi("uploaded");
+                  } else {
+                    pushCoverBtn.textContent = "Retry Push";
+                  }
+                } catch {
+                  pushCoverBtn.textContent = "Retry Push";
+                }
+              }, 5000);
+            }
             approveBtn.textContent = "Published ✓";
             applyFeedbackBtn.hidden = true;
             noteWrap.hidden = true;
@@ -8527,11 +8753,11 @@
         appendProdStreamLine(`[${ev.elapsed_s ?? 0}s · ${ev.stage}] ${ev.line}`);
       } else if (ev.type === "heartbeat") {
         prodTimer.textContent = `${ev.elapsed_s ?? 0}s · ${prodCurrentPct}%`;
-      } else if (ev.type === "result" && ev.status === "FINAL_GATE") {
+      } else if (ev.type === "result" && (ev.status === "FINAL_GATE" || (ev.status === "DONE" && ev.final_uri))) {
         prodCurrentPct = 100;
         prodProgressFill.style.inlineSize = "100%";
-        prodActiveAgent.textContent = "FINAL_GATE";
-        prodProgressLabel.textContent = `Completed in ${ev.elapsed_s ?? ""}s — ready at FINAL_GATE`;
+        prodActiveAgent.textContent = ev.status;
+        prodProgressLabel.textContent = `Completed in ${ev.elapsed_s ?? ""}s — ${ev.status === "FINAL_GATE" ? "ready at FINAL_GATE" : "approved & locked"}`;
         const resolvedSpec = ev.episode_json || displayedEpisodeContext?.episode_json || resolveEpisodeSpecForId(ev.episode_id);
         loadFinalGateQueue({ ...ev, episode_json: resolvedSpec });
       }

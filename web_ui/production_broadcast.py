@@ -29,6 +29,16 @@ class ProductionBroadcastHub:
         self._completed_by_episode: dict[str, dict[str, Any]] = {}
         self._last_completed: dict[str, Any] | None = None
         self._last_checkpoint_ts: dict[str, float] = {}
+        self._gcs_slot_locks: dict[str, threading.Lock] = {}
+
+    def _get_gcs_slot_lock(self, slot_key: str) -> threading.Lock:
+        key = slot_key or "_default"
+        with self._lock:
+            lk = self._gcs_slot_locks.get(key)
+            if lk is None:
+                lk = threading.Lock()
+                self._gcs_slot_locks[key] = lk
+            return lk
 
     @property
     def _active_run(self) -> dict[str, Any] | None:
@@ -298,20 +308,30 @@ class ProductionBroadcastHub:
             }
 
         def _write_gcs() -> None:
-            try:
-                bucket = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
-                bucket.blob(f"production_runs/active/{slot_key}.json").upload_from_string(
-                    json.dumps(hb_snap, ensure_ascii=False),
-                    content_type="application/json",
-                )
-                run_id = str(run_snap.get("run_id") or "")
-                if run_id:
-                    bucket.blob(f"production_runs/{run_id}.json").upload_from_string(
-                        json.dumps(run_snap, ensure_ascii=False),
+            slot_lk = self._get_gcs_slot_lock(slot_key)
+            with slot_lk:
+                # Never let an in-flight checkpoint overwrite a run that has already finished or been replaced
+                with self._lock:
+                    cur_slot = self._active_runs.get(slot_key)
+                    if not cur_slot:
+                        return
+                    cur_run = cur_slot["run"]
+                    if cur_run.get("run_id") != run_snap.get("run_id") or cur_run.get("status") != "RUNNING":
+                        return
+                try:
+                    bucket = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+                    bucket.blob(f"production_runs/active/{slot_key}.json").upload_from_string(
+                        json.dumps(hb_snap, ensure_ascii=False),
                         content_type="application/json",
                     )
-            except Exception:
-                pass
+                    run_id = str(run_snap.get("run_id") or "")
+                    if run_id:
+                        bucket.blob(f"production_runs/{run_id}.json").upload_from_string(
+                            json.dumps(run_snap, ensure_ascii=False),
+                            content_type="application/json",
+                        )
+                except Exception:
+                    pass
 
         threading.Thread(target=_write_gcs, daemon=True).start()
 
@@ -342,17 +362,16 @@ class ProductionBroadcastHub:
                 pass
         if run_copy:
             self._last_checkpoint_ts.pop(slot_key, None)
-            if slot_key and not self._active_runs.get(slot_key):
-                def _clear_hb(sk: str = slot_key) -> None:
+            slot_lk = self._get_gcs_slot_lock(slot_key)
+            with slot_lk:
+                if slot_key and not self._active_runs.get(slot_key):
                     try:
-                        b = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(f"production_runs/active/{sk}.json")
+                        b = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET).blob(f"production_runs/active/{slot_key}.json")
                         if b.exists():
                             b.delete()
                     except Exception:
                         pass
-
-                threading.Thread(target=_clear_hb, daemon=True).start()
-            self._persist_to_gcs(run_copy)
+                self._persist_to_gcs(run_copy)
 
     @staticmethod
     def _canonical_episode_key(run_data: dict[str, Any]) -> str:
@@ -426,7 +445,7 @@ class ProductionBroadcastHub:
                 return dict(last_slot["run"])
         return self.get_latest_completed_run()
 
-    def list_recent_runs(self, limit: int = 10) -> dict[str, Any]:
+    def list_recent_runs(self, limit: int = 30) -> dict[str, Any]:
         active_runs: list[dict[str, Any]] = []
         with self._lock:
             for ep_key, slot in self._active_runs.items():
@@ -477,14 +496,26 @@ class ProductionBroadcastHub:
                 ),
                 key=lambda b: b.name,
                 reverse=True,
-            )[: max(limit * 3, 25)]
+            )[: max(limit * 3, 60)]
             for b in blobs:
                 try:
                     d = json.loads(b.download_as_text(encoding="utf-8"))
                     st = str(d.get("status") or "DONE").upper()
-                    if st == "RUNNING":
-                        continue
                     ep_key = self._canonical_episode_key(d)
+                    if st == "RUNNING":
+                        if ep_key in seen_active_keys:
+                            continue
+                        # Self-heal runs whose final_gate milestone checkpoint raced ahead of finish_run
+                        evs_list = d.get("events") or []
+                        has_final_gate_done = any(
+                            e.get("type") == "production_event" and e.get("stage") == "final_gate" and e.get("status") == "done"
+                            for e in reversed(evs_list[-6:])
+                        )
+                        if has_final_gate_done:
+                            st = "FINAL_GATE"
+                            d["status"] = "FINAL_GATE"
+                        else:
+                            continue
                     if ep_key and st not in failed_statuses:
                         if ep_key in seen_completed_episodes:
                             continue

@@ -794,3 +794,71 @@ def test_final_gate_unified_feedback_router() -> None:
         shot_fb = client.post("/api/production/route-feedback", json={"note": "redo shot 2 with closed mouth"}).json()
         assert shot_fb["action"] == "redo_shot" and shot_fb["shot_number"] == 2
         assert client.post("/api/production/route-feedback", json={"note": "start over and regenerate keyframes"}).json()["action"] == "redo_all"
+
+
+def test_production_broadcast_async_checkpoint_never_overwrites_finished_run() -> None:
+    import json
+    import time
+    from production_broadcast import ProductionBroadcastHub
+
+    store: dict[str, str] = {}
+
+    class _MemBlob:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def exists(self) -> bool:
+            return self.name in store
+
+        def download_as_text(self, encoding: str = "utf-8") -> str:
+            return store[self.name]
+
+        def upload_from_string(self, data: str, content_type: str = "") -> None:
+            # Delay active checkpoint writes slightly to simulate the GCS race against finish_run()
+            if '"status": "RUNNING"' in data:
+                time.sleep(0.08)
+            store[self.name] = data
+
+        def delete(self) -> None:
+            store.pop(self.name, None)
+
+    class _MemBucket:
+        def blob(self, name: str) -> _MemBlob:
+            return _MemBlob(name)
+
+        def list_blobs(self, prefix: str = ""):
+            return [_MemBlob(k) for k in sorted(store) if k.startswith(prefix)]
+
+    class _MemStorage:
+        def __init__(self, *a, **kw) -> None:
+            pass
+
+        def bucket(self, name: str) -> _MemBucket:
+            return _MemBucket()
+
+    hub = ProductionBroadcastHub()
+    with patch("production_broadcast.storage.Client", _MemStorage):
+        run_id = hub.start_run(
+            episode_id="s7e02",
+            episode_json="episodes/lasttrain_s7e02_the_tissue_packet.json",
+            title="The Viaduct — Ep 2: The Tissue Packet",
+            mode="cloud",
+        )
+        # Milestone event spawns async _write_gcs() with status=RUNNING
+        hub.publish(
+            {"type": "production_event", "stage": "final_gate", "status": "done", "detail": "Ready at FINAL_GATE"},
+            episode_key="s7e02",
+        )
+        # Immediately publish result + finish_run synchronously
+        hub.publish(
+            {"type": "result", "status": "FINAL_GATE", "episode_id": "s7e02", "final_uri": "gs://b/out.mp4"},
+            episode_key="s7e02",
+        )
+        hub.finish_run(status="FINAL_GATE", episode_key="s7e02")
+        time.sleep(0.15)  # let background checkpoint thread finish
+
+        saved = json.loads(store[f"production_runs/{run_id}.json"])
+        assert saved["status"] == "FINAL_GATE"
+        assert f"production_runs/active/s7e02.json" not in store
+        listed = hub.list_recent_runs()
+        assert any(r["run_id"] == run_id and r["status"] == "FINAL_GATE" for r in listed["recent_runs"])

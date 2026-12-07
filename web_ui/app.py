@@ -52,6 +52,7 @@ from services import (
     delete_assets,
     get_bq_episode_spec,
     get_episode_detail,
+    get_episode_eval_summary,
     get_eval_run_detail,
     list_asset_scopes,
     list_bq_episode_specs,
@@ -793,7 +794,7 @@ def api_local_media(path: str = Query(..., min_length=1)) -> FileResponse:
 
 
 @app.get("/api/production/runs")
-def api_production_runs(limit: int = Query(default=10, ge=1, le=50)) -> dict:
+def api_production_runs(limit: int = Query(default=30, ge=1, le=100)) -> dict:
     """Read-only endpoint returning active/latest & recent production runs for public showcase."""
     return production_hub.list_recent_runs(limit=limit)
 
@@ -861,6 +862,15 @@ def api_production_update_episode_spec(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/production/episodes/{episode_id}/eval-summary")
+def api_production_episode_eval_summary(episode_id: str) -> dict:
+    """Return latest episode-level 4-stage video_eval issues, failed gates, and recommendations for FINAL_GATE."""
+    try:
+        return get_episode_eval_summary(episode_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
