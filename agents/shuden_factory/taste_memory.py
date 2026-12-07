@@ -42,8 +42,6 @@ def _distill_rule(signal_type: str, director_note: str, chosen_uri: str, displac
         return f"Human preferred {chosen_uri.split('/')[-1]} over {displaced_uri.split('/')[-1]}."
     if not note:
         return ""
-    if len(note) <= 110:
-        return note
     try:
         from google import genai
         from google.genai import types
@@ -52,12 +50,21 @@ def _distill_rule(signal_type: str, director_note: str, chosen_uri: str, displac
         resp = client.models.generate_content(
             model=DIRECTOR_MODEL,
             contents=[
-                f"Distill ONE concise reusable editorial taste rule (max 22 words) from this Human Director feedback "
-                f"({signal_type}): {note!r}\nReply ONLY JSON: {{\"rule\": \"...\"}}"
+                "You maintain the House Editorial Taste Memory for 終電 Last Train Stories.\n"
+                f"Human Director feedback ({signal_type}): {note!r}\n\n"
+                "1. Decide if this feedback expresses a reusable stylistic, audio, framing, acting, music, or pacing preference "
+                "that should apply to FUTURE episodes (reusable=true), or if it is purely a one-off command with no general preference "
+                "(e.g. 'redo all', 'redo shot 2', 'try again') (reusable=false).\n"
+                "2. If reusable=true, rewrite it as ONE concise, episode-agnostic House Taste Rule (max 22 words), "
+                "stripping specific shot numbers, episode IDs, and character names.\n"
+                'Reply ONLY JSON: {"reusable": true|false, "rule": "..."}'
             ],
             config=types.GenerateContentConfig(temperature=0.1, response_mime_type="application/json"),
         )
-        r = str(json.loads(resp.text or "{}").get("rule") or "").strip()
+        parsed = json.loads(resp.text or "{}")
+        if not parsed.get("reusable", True):
+            return ""
+        r = str(parsed.get("rule") or "").strip()
         if r:
             return r
     except Exception:

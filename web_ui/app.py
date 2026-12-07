@@ -1085,7 +1085,7 @@ def api_production_run_stream(
         if routed.get("shot_number") and not payload.shot_number:
             payload.shot_number = int(routed["shot_number"])
 
-    if payload.action in {"use_take", "post_process", "redo_shot", "redo_music"} and (payload.human_note.strip() or payload.take_uri.strip()):
+    if payload.action in {"use_take", "post_process", "redo_shot", "redo_music", "redo_all"} and (payload.human_note.strip() or payload.take_uri.strip()):
         try:
             from shuden_factory.taste_memory import record_taste_preference
 
@@ -1094,6 +1094,7 @@ def api_production_run_stream(
                 "post_process": "post_process_note",
                 "redo_shot": "redo_note",
                 "redo_music": "redo_music_note",
+                "redo_all": "redo_all_note",
             }
             record_taste_preference(
                 episode_id=payload.episode_id or pathlib.Path(payload.episode_json.split(":", 1)[-1]).stem,
