@@ -555,9 +555,31 @@ def _ts_hook(s: float) -> str:
     return f"0:{int(s // 60):02d}:{s % 60:05.2f}"
 
 
+def _normalize_caption_typography(txt: str) -> str:
+    """Replace curly quotes/apostrophes (which render full-width in Noto Sans CJK) with proportional ASCII equivalents."""
+    cleaned = str(txt).translate(
+        str.maketrans(
+            {
+                "\u2018": "'",
+                "\u2019": "'",
+                "\u201b": "'",
+                "\u02bc": "'",
+                "\uff07": "'",
+                "\u201c": '"',
+                "\u201d": '"',
+                "\uff02": '"',
+            }
+        )
+    )
+    # Collapse accidental space inside English contractions (e.g. "can' t" -> "can't")
+    cleaned = re.sub(r"\b([A-Za-z]+)'\s+(t|s|m|re|ve|ll|d)\b", r"\1'\2", cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
 def _format_ass_text(txt: str) -> str:
-    """Convert multiline caption/hook text into clean ASS '\\N' line breaks with zero stray backslashes."""
-    cleaned = str(txt).replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
+    """Convert multiline caption/hook text into clean ASS '\\N' line breaks with proportional ASCII quotes."""
+    cleaned = _normalize_caption_typography(txt)
+    cleaned = cleaned.replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
     cleaned = re.sub(r"\\+\n", "\n", cleaned)
     cleaned = cleaned.replace(r"\\N", r"\N")
     return cleaned.replace("\n", r"\N")
@@ -962,7 +984,10 @@ def run_post_process(
         cues = _build_caption_cues(ep_spec, shot_durations)
         srt_path = tmp / f"{src_stem}.srt"
         srt_path.write_text(
-            "".join(f"{k}\n{_ts_srt(a)} --> {_ts_srt(b)}\n{txt}\n\n" for k, (a, b, txt, _) in enumerate(cues, 1)),
+            "".join(
+                f"{k}\n{_ts_srt(a)} --> {_ts_srt(b)}\n{_normalize_caption_typography(txt)}\n\n"
+                for k, (a, b, txt, _) in enumerate(cues, 1)
+            ),
             encoding="utf-8",
         )
 
@@ -978,14 +1003,16 @@ def run_post_process(
                 f"eq=brightness={plan.video_brightness:.3f}:contrast={plan.video_contrast:.3f}:saturation={plan.video_saturation:.3f}"
             )
 
-        line_font = _ass_font("Arial", "Noto Sans CJK HK")
+        is_mac = sys.platform == "darwin"
+        line_font = _ass_font("Hiragino Sans", "Noto Sans CJK HK")
+        line_size = 38 if is_mac else 46
         ass_path = tmp / f"{src_stem}.ass"
         ass_path.write_text(
             "[Script Info]\nScriptType: v4.00+\nPlayResX: 720\nPlayResY: 1280\nWrapStyle: 0\n\n"
             "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
             "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, "
             "Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-            f"Style: Line,{line_font},46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,50,50,250,1\n\n"
+            f"Style: Line,{line_font},{line_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,36,36,250,1\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
             + "".join(
                 f"Dialogue: 0,{_ts_ass(a)},{_ts_ass(b)},{st},,0,0,0,,{_format_ass_text(txt)}\n"
@@ -1027,7 +1054,8 @@ def run_post_process(
         corner = str(ep_spec.get("corner_tag") or "").strip()
         hook_path = tmp / f"{src_stem}_hook.mp4"
         if hook_dict or corner:
-            hook_font = _ass_font("Arial", "Noto Sans CJK HK")
+            hook_font = _ass_font("Hiragino Sans", "Noto Sans CJK HK")
+            hook_size = 44 if sys.platform == "darwin" else 54
             corner_font = _ass_font("Hiragino Sans", "Noto Sans CJK HK")
             hook_ass = tmp / f"{src_stem}_hook.ass"
             h_line = ""
@@ -1039,7 +1067,7 @@ def run_post_process(
                 "[Script Info]\nScriptType: v4.00+\nPlayResX: 720\nPlayResY: 1280\nWrapStyle: 0\n\n[V4+ Styles]\n"
                 "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
                 "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-                f"Style: Hook,{hook_font},54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,8,50,50,170,1\n"
+                f"Style: Hook,{hook_font},{hook_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,8,44,44,170,1\n"
                 f"Style: Corner,{corner_font},26,&H00F0F0F0,&H00F0F0F0,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,2,1,9,40,40,48,1\n\n"
                 "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
                 + h_line

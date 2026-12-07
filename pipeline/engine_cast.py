@@ -243,7 +243,22 @@ def _ass_font(mac_font: str = "Arial", linux_font: str = "Noto Sans CJK JP") -> 
 
 def _ass_escape_newlines(txt: str) -> str:
     import re
-    cleaned = str(txt).replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
+    cleaned = str(txt).translate(
+        str.maketrans(
+            {
+                "\u2018": "'",
+                "\u2019": "'",
+                "\u201b": "'",
+                "\u02bc": "'",
+                "\uff07": "'",
+                "\u201c": '"',
+                "\u201d": '"',
+                "\uff02": '"',
+            }
+        )
+    )
+    cleaned = re.sub(r"\b([A-Za-z]+)'\s+(t|s|m|re|ve|ll|d)\b", r"\1'\2", cleaned, flags=re.IGNORECASE)
+    cleaned = cleaned.replace("\\r\\n", "\n").replace("\r\n", "\n").replace("\\n", "\n")
     cleaned = re.sub(r"\\+\n", "\n", cleaned).replace(r"\\N", r"\N")
     return cleaned.replace("\n", r"\N")
 

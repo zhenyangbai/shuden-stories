@@ -136,3 +136,8 @@ def test_format_ass_text_never_emits_double_backslash_before_newline() -> None:
     s2 = _format_ass_text('"…Oh, the view\'s pretty nice\\\nfrom up here."')
     assert s2 == r'''"…Oh, the view's pretty nice\Nfrom up here."'''
     assert r"\\N" not in s2
+
+    # Curly apostrophe U+2019 (renders full-width in Noto Sans CJK) and accidental contraction space collapse cleanly
+    s3 = _format_ass_text("(Kohei, thinking) “I can\u2019t tell her yet…\nthey can' t know.”")
+    assert s3 == r'''(Kohei, thinking) "I can't tell her yet…\Nthey can't know."'''
+    assert "\u2019" not in s3 and "can' t" not in s3
