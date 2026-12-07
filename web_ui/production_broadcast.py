@@ -664,39 +664,157 @@ class ProductionBroadcastHub:
             "remaining_count": len(remaining),
         }
 
+    def _subscribe_gcs_remote_run(self, episode_id: str | None = None) -> Iterator[dict[str, Any]]:
+        """Tail a cross-instance active run from GCS checkpoints when not hosted in this process's RAM."""
+        try:
+            bucket = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+            now_epoch = time.time()
+            want = (
+                (self._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower())
+                if episode_id
+                else ""
+            )
+            chosen_hb: dict[str, Any] | None = None
+            for hb_blob in bucket.list_blobs(prefix="production_runs/active/"):
+                if not hb_blob.name.endswith(".json"):
+                    continue
+                try:
+                    hb = json.loads(hb_blob.download_as_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                hb_ts = float(hb.get("heartbeat_epoch") or 0.0)
+                if (now_epoch - hb_ts) > 180.0:
+                    continue
+                ek = str(hb.get("episode_key") or "").strip().lower()
+                if want:
+                    if ek == want or str(hb.get("run_id") or "") == episode_id or str(hb.get("episode_id") or "").lower() == episode_id.lower():
+                        chosen_hb = hb
+                        break
+                elif chosen_hb is None or hb_ts > float(chosen_hb.get("heartbeat_epoch") or 0.0):
+                    chosen_hb = hb
+
+            if not chosen_hb:
+                return
+            run_id = str(chosen_hb.get("run_id") or "").strip()
+            slot_key = str(chosen_hb.get("episode_key") or "").strip().lower()
+            ep_id = str(chosen_hb.get("episode_id") or slot_key)
+            if not run_id:
+                return
+
+            yield {
+                "type": "run_meta",
+                "run_id": run_id,
+                "episode_id": ep_id,
+                "episode_key": slot_key,
+                "episode_json": chosen_hb.get("episode_json"),
+                "title": chosen_hb.get("title") or ep_id,
+                "mode": chosen_hb.get("mode"),
+            }
+
+            sent_count = 0
+            yielded_result = False
+            last_hb_emit = time.monotonic()
+            run_blob = bucket.blob(f"production_runs/{run_id}.json")
+            hb_blob_ref = bucket.blob(f"production_runs/active/{slot_key}.json")
+
+            while True:
+                run_data: dict[str, Any] = {}
+                try:
+                    if run_blob.exists():
+                        run_data = json.loads(run_blob.download_as_text(encoding="utf-8"))
+                except Exception:
+                    run_data = {}
+
+                evs = run_data.get("events") or []
+                if len(evs) > sent_count:
+                    for ev in evs[sent_count:]:
+                        if ev.get("type") == "result":
+                            yielded_result = True
+                        yield ev
+                    sent_count = len(evs)
+                    last_hb_emit = time.monotonic()
+
+                status = str(run_data.get("status") or "RUNNING").upper()
+                if status != "RUNNING":
+                    res_obj = run_data.get("result")
+                    if isinstance(res_obj, dict) and not yielded_result:
+                        yield res_obj
+                    yield {"type": "run_closed", "episode_key": slot_key, "episode_id": ep_id}
+                    break
+
+                # Check if active heartbeat was removed or expired
+                still_alive = True
+                try:
+                    if not hb_blob_ref.exists():
+                        still_alive = False
+                    else:
+                        cur_hb = json.loads(hb_blob_ref.download_as_text(encoding="utf-8"))
+                        if (time.time() - float(cur_hb.get("heartbeat_epoch") or 0.0)) > 180.0:
+                            still_alive = False
+                except Exception:
+                    pass
+
+                if not still_alive:
+                    # Re-read final run snapshot once in case finish_run just landed
+                    try:
+                        if run_blob.exists():
+                            final_data = json.loads(run_blob.download_as_text(encoding="utf-8"))
+                            final_evs = final_data.get("events") or []
+                            for ev in final_evs[sent_count:]:
+                                if ev.get("type") == "result":
+                                    yielded_result = True
+                                yield ev
+                            res_obj = final_data.get("result")
+                            if isinstance(res_obj, dict) and not yielded_result:
+                                yield res_obj
+                    except Exception:
+                        pass
+                    yield {"type": "run_closed", "episode_key": slot_key, "episode_id": ep_id}
+                    break
+
+                if time.monotonic() - last_hb_emit >= 12.0:
+                    yield {"type": "heartbeat", "episode_key": slot_key}
+                    last_hb_emit = time.monotonic()
+                time.sleep(3.0)
+        except GeneratorExit:
+            return
+        except Exception:
+            return
+
     def subscribe_live(self, episode_id: str | None = None) -> Iterator[dict[str, Any]]:
         """Yield run metadata + catch-up events from the requested active episode run, then stream live updates."""
         q: queue.Queue[dict[str, Any] | None] = queue.Queue(maxsize=256)
         slot_key = ""
         with self._lock:
-            if not self._active_runs:
-                return
-            if episode_id:
-                want = self._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
-                if want in self._active_runs:
-                    slot_key = want
+            if self._active_runs:
+                if episode_id:
+                    want = self._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
+                    if want in self._active_runs:
+                        slot_key = want
+                    else:
+                        for k, sl in self._active_runs.items():
+                            if str(sl["run"].get("run_id") or "") == episode_id or str(sl["run"].get("episode_id") or "").lower() == episode_id.lower():
+                                slot_key = k
+                                break
                 else:
-                    for k, sl in self._active_runs.items():
-                        if str(sl["run"].get("run_id") or "") == episode_id or str(sl["run"].get("episode_id") or "").lower() == episode_id.lower():
-                            slot_key = k
-                            break
-                if not slot_key:
-                    return
-            else:
-                slot_key = next(reversed(self._active_runs))
-            slot = self._active_runs[slot_key]
-            active_run = slot["run"]
-            meta_ev = {
-                "type": "run_meta",
-                "run_id": active_run.get("run_id"),
-                "episode_id": active_run.get("episode_id"),
-                "episode_key": slot_key,
-                "episode_json": active_run.get("episode_json"),
-                "title": active_run.get("title") or active_run.get("episode_id"),
-                "mode": active_run.get("mode"),
-            }
-            catchup = list(active_run["events"])
-            slot["subscribers"].add(q)
+                    slot_key = next(reversed(self._active_runs))
+            if slot_key:
+                slot = self._active_runs[slot_key]
+                active_run = slot["run"]
+                meta_ev = {
+                    "type": "run_meta",
+                    "run_id": active_run.get("run_id"),
+                    "episode_id": active_run.get("episode_id"),
+                    "episode_key": slot_key,
+                    "episode_json": active_run.get("episode_json"),
+                    "title": active_run.get("title") or active_run.get("episode_id"),
+                    "mode": active_run.get("mode"),
+                }
+                catchup = list(active_run["events"])
+                slot["subscribers"].add(q)
+        if not slot_key:
+            yield from self._subscribe_gcs_remote_run(episode_id=episode_id)
+            return
         try:
             yield meta_ev
             for ev in catchup:
