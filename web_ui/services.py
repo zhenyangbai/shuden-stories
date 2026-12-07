@@ -2300,6 +2300,216 @@ def select_episode_keyframes(
     return list_episode_keyframe_sets(ep_id)
 
 
+def get_episode_eval_summary(episode_key: str) -> dict[str, Any]:
+    """Return latest episode-level 4-stage video_eval issues, failed gates, and recommendations for FINAL_GATE approval."""
+    ep_id, src_stem, _, _ = _resolve_episode_refs_info(episode_key)
+    client = _bq()
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+
+    row: dict[str, Any] | None = None
+    try:
+        rows = list(
+            client.query(
+                f"""
+                SELECT
+                  run_id, entity_id, mode, verdict, verdict_reason,
+                  overall_score_0_10, confidence,
+                  calibrated_gates_json, rewrite_instructions_json,
+                  report_gcs_uri, created_at
+                FROM {_table('video_eval_runs')}
+                WHERE shot_number IS NULL
+                  AND (
+                    LOWER(entity_id) IN (LOWER(@ep_id), LOWER(@stem))
+                    OR video_gcs_uri LIKE @uri_like
+                  )
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[
+                        bigquery.ScalarQueryParameter("ep_id", "STRING", ep_id),
+                        bigquery.ScalarQueryParameter("stem", "STRING", src_stem),
+                        bigquery.ScalarQueryParameter("uri_like", "STRING", f"%/{src_stem}/%"),
+                    ]
+                ),
+            ).result()
+        )
+        if rows:
+            row = _serialize_row(rows[0])
+    except Exception:
+        row = None
+
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+    def _parse_json_field(val: Any) -> Any:
+        if isinstance(val, (list, dict)):
+            return val
+        if isinstance(val, str) and val.strip():
+            try:
+                return json.loads(val)
+            except Exception:
+                return None
+        return None
+
+    if row:
+        report: dict[str, Any] = {}
+        rep_uri = str(row.get("report_gcs_uri") or "")
+        if rep_uri.startswith("gs://"):
+            try:
+                bname, _, bpath = rep_uri[5:].partition("/")
+                report = json.loads(sc.bucket(bname).blob(bpath).download_as_text(encoding="utf-8"))
+            except Exception:
+                report = {}
+
+        verdict = str(report.get("verdict") or row.get("verdict") or "").upper()
+        score = report.get("overall_score_0_10")
+        if score is None:
+            score = row.get("overall_score_0_10")
+        confidence = report.get("confidence")
+        if confidence is None:
+            confidence = row.get("confidence")
+        verdict_reason = str(report.get("verdict_reason") or row.get("verdict_reason") or "").strip()
+
+        raw_gates = report.get("calibrated_gates") or _parse_json_field(row.get("calibrated_gates_json")) or []
+        failed_gates: list[dict[str, Any]] = []
+        if isinstance(raw_gates, list):
+            for g in raw_gates:
+                if isinstance(g, dict) and g.get("passed") is False:
+                    failed_gates.append(
+                        {
+                            "id": str(g.get("id") or ""),
+                            "description": str(g.get("description") or g.get("id") or ""),
+                            "probability": g.get("probability"),
+                        }
+                    )
+
+        raw_issues = report.get("issues") if isinstance(report.get("issues"), list) else []
+        norm_issues: list[dict[str, Any]] = []
+        counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+        for iss in raw_issues:
+            if not isinstance(iss, dict):
+                continue
+            sev = str(iss.get("severity") or "medium").lower()
+            if sev not in counts:
+                sev = "medium"
+            counts[sev] += 1
+            s0 = iss.get("start_s")
+            s1 = iss.get("end_s")
+            tr = f"{float(s0):.1f}s–{float(s1):.1f}s" if s0 is not None and s1 is not None else ""
+            norm_issues.append(
+                {
+                    "severity": sev,
+                    "dimension": str(iss.get("dimension") or ""),
+                    "time_range": tr,
+                    "title": str(iss.get("title") or "").strip(),
+                    "description": str(iss.get("description") or "").strip(),
+                    "suggested_fix": str(iss.get("suggested_fix") or "").strip(),
+                }
+            )
+        norm_issues.sort(key=lambda x: (sev_rank.get(x["severity"], 9), x["time_range"]))
+
+        recs_raw = (
+            report.get("rewrite_instructions")
+            or _parse_json_field(row.get("rewrite_instructions_json"))
+            or []
+        )
+        recommendations: list[str] = []
+        seen_rec: set[str] = set()
+        if isinstance(recs_raw, list):
+            for item in recs_raw:
+                txt = str(item or "").strip()
+                if txt and txt.lower() not in seen_rec:
+                    seen_rec.add(txt.lower())
+                    recommendations.append(txt)
+        for iss in norm_issues:
+            if iss["severity"] in {"critical", "high"} and iss["suggested_fix"]:
+                fix = iss["suggested_fix"]
+                if fix.lower() not in seen_rec and not any(fix[:40].lower() in r.lower() for r in recommendations):
+                    seen_rec.add(fix.lower())
+                    prefix = f"[{iss['time_range']}] " if iss["time_range"] else ""
+                    recommendations.append(f"{prefix}{fix}")
+
+        if failed_gates or counts["critical"] > 0 or verdict == "FAIL":
+            guidance = "REVISE"
+        elif verdict == "PASS" and counts["high"] == 0:
+            guidance = "APPROVE"
+        else:
+            guidance = "REVIEW_CAREFULLY"
+
+        return {
+            "available": True,
+            "source": "video_eval",
+            "episode_id": ep_id,
+            "run_id": row.get("run_id"),
+            "verdict": verdict,
+            "overall_score_0_10": float(score) if score is not None else None,
+            "confidence": float(confidence) if confidence is not None else None,
+            "verdict_reason": verdict_reason,
+            "approval_guidance": guidance,
+            "failed_gates": failed_gates,
+            "issue_counts": counts,
+            "total_issues": len(norm_issues),
+            "issues": norm_issues[:6],
+            "recommendations": recommendations[:4],
+            "created_at": row.get("created_at"),
+        }
+
+    # Fallback: check output/<stem>/gemini_review.json in GCS
+    rev_blob = bucket.blob(f"output/{src_stem}/gemini_review.json")
+    if rev_blob.exists():
+        try:
+            rev = json.loads(rev_blob.download_as_text(encoding="utf-8"))
+            score = rev.get("score_out_of_10")
+            verdict = "PASS" if (score is not None and float(score) >= 7.0) else "RETRY"
+            counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+            norm_issues = []
+            recommendations = []
+            for iss in rev.get("issues") or []:
+                if not isinstance(iss, dict):
+                    continue
+                sev = str(iss.get("severity") or "medium").lower()
+                if sev not in counts:
+                    sev = "medium"
+                counts[sev] += 1
+                fix = str(iss.get("suggested_fix") or "").strip()
+                norm_issues.append(
+                    {
+                        "severity": sev,
+                        "dimension": str(iss.get("category") or ""),
+                        "time_range": str(iss.get("time") or ""),
+                        "title": str(iss.get("category") or f"Shot {iss.get('shot', '')}").strip(),
+                        "description": str(iss.get("issue") or "").strip(),
+                        "suggested_fix": fix,
+                    }
+                )
+                if fix and sev in {"critical", "high", "medium"} and len(recommendations) < 4:
+                    recommendations.append(fix)
+            norm_issues.sort(key=lambda x: sev_rank.get(x["severity"], 9))
+            guidance = "REVISE" if counts["critical"] > 0 else ("APPROVE" if verdict == "PASS" and counts["high"] == 0 else "REVIEW_CAREFULLY")
+            return {
+                "available": True,
+                "source": "gemini_review",
+                "episode_id": ep_id,
+                "run_id": None,
+                "verdict": verdict,
+                "overall_score_0_10": float(score) if score is not None else None,
+                "confidence": None,
+                "verdict_reason": str(rev.get("overall") or "").strip(),
+                "approval_guidance": guidance,
+                "failed_gates": [],
+                "issue_counts": counts,
+                "total_issues": len(norm_issues),
+                "issues": norm_issues[:6],
+                "recommendations": recommendations,
+                "created_at": rev_blob.updated.isoformat() if rev_blob.updated else None,
+            }
+        except Exception:
+            pass
+
+    return {"available": False, "episode_id": ep_id}
+
+
 # ---------------------------------------------------------------------------
 # Season & Episode Asset Manager (BigQuery + GCS inspection, delete & purge)
 # ---------------------------------------------------------------------------

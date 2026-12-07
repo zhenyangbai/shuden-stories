@@ -22,6 +22,7 @@ import json
 import os
 import pathlib
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -1920,8 +1921,9 @@ def _set_youtube_video_thumbnail_bytes(
     raw_cover_bytes: bytes,
     active_cover_uri: str,
     access_token: str,
+    post_upload: bool = False,
 ) -> str:
-    """Upload 9:16 Reel Cover via thumbnails.set with brief retry for post-upload ingestion lag."""
+    """Upload 9:16 Reel Cover via thumbnails.set with retry for post-upload ingestion lag."""
     thumb_bytes = raw_cover_bytes
     thumb_mime = "image/jpeg"
     if not active_cover_uri.lower().endswith((".jpg", ".jpeg")) or len(thumb_bytes) > 1_900_000:
@@ -1933,8 +1935,9 @@ def _set_youtube_video_thumbnail_bytes(
             if len(thumb_bytes) <= 1_900_000:
                 break
 
+    delays = (2.5, 4.0, 6.0) if post_upload else (0.0, 1.5, 3.0)
     last_err = ""
-    for attempt, delay_s in enumerate((0.0, 1.5, 3.0), start=1):
+    for attempt, delay_s in enumerate(delays, start=1):
         if delay_s > 0:
             time.sleep(delay_s)
         thumb_req = urllib.request.Request(
@@ -1953,9 +1956,34 @@ def _set_youtube_video_thumbnail_bytes(
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             last_err = f"warning ({exc.code}): {detail[:180]}"
-            if exc.code not in {404, 409, 429, 500, 502, 503, 504} or attempt == 3:
+            if exc.code not in {404, 409, 429, 500, 502, 503, 504} or attempt == len(delays):
                 break
     return last_err or "warning: unknown thumbnail upload error"
+
+
+def _schedule_delayed_thumbnail_repush(
+    *,
+    video_id: str,
+    raw_cover_bytes: bytes,
+    active_cover_uri: str,
+    access_token: str,
+    delay_s: float = 20.0,
+) -> None:
+    """Re-apply custom 9:16 Reel Cover after YouTube Shorts finishes initial frame extraction."""
+    def _worker() -> None:
+        try:
+            time.sleep(delay_s)
+            _set_youtube_video_thumbnail_bytes(
+                video_id=video_id,
+                raw_cover_bytes=raw_cover_bytes,
+                active_cover_uri=active_cover_uri,
+                access_token=access_token,
+                post_upload=False,
+            )
+        except Exception:
+            pass
+
+    threading.Thread(target=_worker, name=f"yt-cover-repush-{video_id}", daemon=True).start()
 
 
 def push_episode_cover_to_youtube(
@@ -2111,11 +2139,21 @@ def upload_episode_to_youtube(
 
     thumbnail_status = "skipped"
     if cover_blob is not None and cover_blob.exists():
+        raw_cover_bytes = cover_blob.download_as_bytes()
         thumbnail_status = _set_youtube_video_thumbnail_bytes(
             video_id=video_id,
-            raw_cover_bytes=cover_blob.download_as_bytes(),
+            raw_cover_bytes=raw_cover_bytes,
             active_cover_uri=active_cover_uri,
             access_token=access_token,
+            post_upload=True,
+        )
+        # Re-push once after YouTube Shorts finishes initial transcoding so auto-frames don't clobber the cover
+        _schedule_delayed_thumbnail_repush(
+            video_id=video_id,
+            raw_cover_bytes=raw_cover_bytes,
+            active_cover_uri=active_cover_uri,
+            access_token=access_token,
+            delay_s=20.0,
         )
 
     try:
