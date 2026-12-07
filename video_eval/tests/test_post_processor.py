@@ -24,7 +24,7 @@ from shuden_factory.post_processor import (  # noqa: E402
     _synth_voiceover_omni,
     _voiceover_stem_name,
 )
-from web_ui.services import _heuristic_final_gate_route  # noqa: E402
+from web_ui.services import _heuristic_final_gate_route, classify_final_gate_feedback  # noqa: E402
 
 
 def test_voiceover_stem_name_tts_and_omni() -> None:
@@ -85,6 +85,13 @@ def test_heuristic_router_sends_voiceover_and_omni_to_post_process() -> None:
     r5 = _heuristic_final_gate_route("update story spec: make shot 3 silent")
     assert r5["action"] == "update_story_spec"
 
+    # Caption / subtitle / backslash fixes route instantaneously to post_process (never update_story_spec or redo_shot)
+    r6 = classify_final_gate_feedback('can you fix the extra "\\" in the captions?')
+    assert r6["action"] == "post_process"
+
+    r7 = classify_final_gate_feedback("fix the typo in shot 2 caption")
+    assert r7["action"] == "post_process"
+
 
 def test_synth_voiceover_omni_extracts_audio_wav(tmp_path: pathlib.Path) -> None:
     ff = _find_ffmpeg()
@@ -141,3 +148,6 @@ def test_format_ass_text_never_emits_double_backslash_before_newline() -> None:
     s3 = _format_ass_text("(Kohei, thinking) “I can\u2019t tell her yet…\nthey can' t know.”")
     assert s3 == r'''(Kohei, thinking) "I can't tell her yet…\Nthey can't know."'''
     assert "\u2019" not in s3 and "can' t" not in s3
+
+    # Stray trailing backslash at end of line or end of string is stripped cleanly
+    assert _format_ass_text("THE TRAM\\") == "THE TRAM"

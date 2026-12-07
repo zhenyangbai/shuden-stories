@@ -71,6 +71,14 @@ class VoiceoverUpdate(BaseModel):
     )
 
 
+class CaptionUpdate(BaseModel):
+    shot_number: int = Field(ge=1, le=12)
+    caption: str = Field(
+        default="",
+        description="Updated English subtitle text for this shot (use '\\n' for natural 2-line breaks). Populate ONLY when the Director explicitly asks to change subtitle wording.",
+    )
+
+
 class PostProcessPlan(BaseModel):
     reset_to_default: bool = False
     music_volume: float = Field(default=0.28, ge=0.0, le=1.5)
@@ -89,6 +97,7 @@ class PostProcessPlan(BaseModel):
     video_saturation: float = Field(default=1.0, ge=0.5, le=1.6)
     color_temp_k: int = Field(default=0, ge=0, le=10000)
     hook_text_override: str = ""
+    caption_updates: list[CaptionUpdate] = Field(default_factory=list)
     voiceover_updates: list[VoiceoverUpdate] = Field(default_factory=list)
     summary: str = ""
 
@@ -267,6 +276,9 @@ def _fallback_plan(
         elif new_txt or engine == "omni" or any(w in low for w in ("regen", "re-record", "redo", "change", "update", "extract")):
             plan.voiceover_updates = [VoiceoverUpdate(shot_number=sn, text=new_txt, engine=engine)]
             changes.append(f"regenerated Shot {sn} inner voiceover via {engine.upper()}")
+
+    if any(k in low for k in ("caption", "subtitle", "backslash", "apostrophe", "re-burn", "reburn")):
+        changes.append("re-burned normalized subtitles & hook overlay")
 
     plan.summary = "Applied post-mix: " + (", ".join(changes) if changes else instruction.strip())
     return plan
@@ -469,6 +481,8 @@ def plan_post_process(
                 "has_inner_voiceover": has_vo,
                 "voiceover": vo_obj if isinstance(vo_obj, dict) else None,
                 "line": sh.get("line") or "",
+                "caption": sh.get("caption") or "",
+                "caption_parts": sh.get("caption_parts") or [],
                 "audio_desc": sh.get("audio") or "",
             }
         )
@@ -506,9 +520,13 @@ MIXING GUIDELINES:
   - Only set `text` if changing or adding the Japanese line (leave `""` to keep the existing text when only switching engine/voice/gain/at).
   - Only set `caption_en` if the Director also wants the English subtitle changed; leave `""` for pronunciation-only kana tweaks (e.g. 今日 → きょう).
   - Leave `voiceover_updates: []` for pure mix/volume/color/hook requests!
+- `caption_updates`:
+  - Subtitles and hook overlays are ALWAYS freshly re-burned on every post-processing run with automatic ASS line-break (`\\N`) and ASCII apostrophe/quote normalization!
+  - Therefore, if the Director asks to fix extra backslashes (`\\`), extra spaces in contractions (`can' t`), curly quotes, or simply re-burn captions cleanly, keep `caption_updates: []` (so existing caption text and multi-line breaks remain untouched while being cleanly re-burned) and set `summary` to explain that subtitles were cleanly re-burned without formatting artifacts.
+  - Populate `caption_updates` ONLY when the Director explicitly asks to rewrite or fix specific English words/typos inside a shot's subtitle text.
 - `color_temp_k`: 0 means unchanged; <6500 (e.g. 5500) makes image warmer/golden; >6500 (e.g. 7500) makes image cooler/blue.
-- If Director asks to reset/revert post-processing, set `reset_to_default=true`, `music_volume=0.28`, `shot_volume=1.0`, `per_shot_volume={{}}`, `bg_denoise_db=0`, `highpass_hz=0`, `lowpass_hz=0`, `dialogue_boost_db=0`, `duck_music_under_speech=false`, `voiceover_updates=[]`.
-- Write a concise, clear 1-sentence `summary` naming the exact voiceover regenerations and/or dB / volume / filter adjustments applied.
+- If Director asks to reset/revert post-processing, set `reset_to_default=true`, `music_volume=0.28`, `shot_volume=1.0`, `per_shot_volume={{}}`, `bg_denoise_db=0`, `highpass_hz=0`, `lowpass_hz=0`, `dialogue_boost_db=0`, `duck_music_under_speech=false`, `caption_updates=[]`, `voiceover_updates=[]`.
+- Write a concise, clear 1-sentence `summary` naming the exact subtitle re-burn, voiceover regenerations, and/or dB / volume / filter adjustments applied.
 
 DIRECTOR NOTE:
 {instruction.strip()}
@@ -524,6 +542,7 @@ Return JSON matching PostProcessPlan schema only."""
                 response_mime_type="application/json",
                 response_schema=PostProcessPlan,
                 temperature=0.15,
+                thinking_config=types.ThinkingConfig(thinking_level="LOW"),
             ),
         )
         plan = PostProcessPlan(**_extract_json_obj(resp.text or "{}"))
@@ -571,6 +590,8 @@ def _normalize_caption_typography(txt: str) -> str:
             }
         )
     )
+    # Strip stray trailing backslashes before line breaks or end of string (e.g. "nice\\" -> "nice")
+    cleaned = re.sub(r"\\+(?=\r?\n|$)", "", cleaned)
     # Collapse accidental space inside English contractions (e.g. "can' t" -> "can't")
     cleaned = re.sub(r"\b([A-Za-z]+)'\s+(t|s|m|re|ve|ll|d)\b", r"\1'\2", cleaned, flags=re.IGNORECASE)
     return cleaned
@@ -955,6 +976,22 @@ def run_post_process(
                     if vblob.exists():
                         vp = tmp / f"vo_shot{idx + 1:02d}.wav"
                         vblob.download_to_filename(str(vp))
+                    else:
+                        local_vo_cand = (
+                            pathlib.Path(__file__).resolve().parents[2]
+                            / "pipeline"
+                            / "output"
+                            / src_stem
+                            / "voiceovers"
+                            / stem_fname
+                        )
+                        if local_vo_cand.exists():
+                            vp = tmp / f"vo_shot{idx + 1:02d}.wav"
+                            shutil.copy2(local_vo_cand, vp)
+                            try:
+                                vblob.upload_from_filename(str(local_vo_cand), content_type="audio/wav")
+                            except Exception:
+                                pass
                 if vp is not None and vp.exists():
                     gain = float(vo.get("gain", 1.0)) * float(plan.voiceover_volume)
                     vo_entries.append((vp, t_acc + float(vo.get("at", 0.0)), gain))
@@ -980,6 +1017,19 @@ def run_post_process(
             vo_out.replace(final_path)
 
         # 5. Burn captions + optional color grade + top hook -> `<stem>_captioned.mp4` & `<stem>_hook.mp4`
+        for cupd in plan.caption_updates:
+            c_idx = int(cupd.shot_number) - 1
+            new_cap = str(cupd.caption or "").strip()
+            if 0 <= c_idx < len(shots_list) and new_cap:
+                sh_c = shots_list[c_idx]
+                sh_c["caption"] = new_cap
+                cparts = sh_c.get("caption_parts")
+                if isinstance(cparts, list) and cparts:
+                    target_pi = 1 if (c_idx == 0 and len(cparts) >= 2) else 0
+                    if target_pi < len(cparts) and isinstance(cparts[target_pi], list) and len(cparts[target_pi]) >= 3:
+                        cparts[target_pi][2] = new_cap
+                _log(f"[Post-Prod Engineer] Updated Shot {cupd.shot_number} subtitle text.")
+
         _log("[Post-Prod Engineer] Re-burning subtitles & top hook onto remixed video…")
         cues = _build_caption_cues(ep_spec, shot_durations)
         srt_path = tmp / f"{src_stem}.srt"
@@ -1095,7 +1145,7 @@ def run_post_process(
             ep_spec.pop("post_mix", None)
         else:
             ep_spec["post_mix"] = {
-                **plan.model_dump(exclude={"reset_to_default", "hook_text_override", "voiceover_updates"}),
+                **plan.model_dump(exclude={"reset_to_default", "hook_text_override", "caption_updates", "voiceover_updates"}),
                 "last_note": human_note.strip(),
             }
 

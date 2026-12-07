@@ -1612,6 +1612,7 @@ Reply ONLY with valid JSON matching this exact wrapper structure:
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             temperature=0.5,
+            thinking_config=types.ThinkingConfig(thinking_level="LOW"),
         ),
     )
     parsed = json.loads(resp.text or "{}")
@@ -3457,6 +3458,25 @@ def _heuristic_final_gate_route(note: str) -> dict[str, Any]:
             "reason": "Updating inner voiceover stem (Gemini TTS or Gemini Omni audio extraction) and remixing.",
         }
 
+    # 1d. Caption / subtitle / hook text fixes & re-burns -> fast post_process
+    caption_phrases = (
+        "caption",
+        "captions",
+        "subtitle",
+        "subtitles",
+        "hook text",
+        "backslash",
+        "apostrophe",
+        "re-burn",
+        "reburn",
+    )
+    if any(p in low for p in caption_phrases):
+        return {
+            "action": "post_process",
+            "shot_number": None,
+            "reason": "Updating and re-burning subtitles & hook overlay via fast post-processing.",
+        }
+
     # 2. Targeted single-shot visual redo (unless purely an audio/volume tweak on that shot)
     shot_m = re.search(r"\bshot\s*#?([1-9]\d?)\b", low)
     audio_only_words = ("volume", "louder", "quieter", "mute ambient", "background sound", "background noise", "denoise", "duck")
@@ -3520,6 +3540,7 @@ _EXACT_PRESET_FRAGMENTS = (
     "increase the sound of the music",
     "lower the music volume slightly",
     "duck music slightly under spoken dialogue",
+    "re-burn subtitles cleanly",
     "reset all post-processing and audio mix levels to default",
     "generate a new lyria music score",
     "deny this cut and redo all from scratch",
@@ -3534,8 +3555,15 @@ def classify_final_gate_feedback(note: str) -> dict[str, Any]:
         raise ValueError("Please enter a Director or Showrunner prompt first.")
 
     low = clean.lower()
-    # Instant zero-latency fast path for unambiguous quick-preset chips or explicit commands
-    if any(frag in low for frag in _EXACT_PRESET_FRAGMENTS) or low in {"redo music", "redo all", "reset mix", "regenerate starting frames", "regen keyframes"}:
+    # Instant zero-latency fast path for unambiguous quick-preset chips, caption re-burns, or explicit commands
+    if (
+        any(frag in low for frag in _EXACT_PRESET_FRAGMENTS)
+        or low in {"redo music", "redo all", "reset mix", "regenerate starting frames", "regen keyframes", "reburn captions", "re-burn captions"}
+        or (
+            any(p in low for p in ("caption", "captions", "subtitle", "subtitles", "backslash", "apostrophe", "re-burn", "reburn"))
+            and not any(sp in low for sp in ("story spec", "update spec", "edit spec", "json spec"))
+        )
+    ):
         return _heuristic_final_gate_route(clean)
 
     try:
@@ -3546,13 +3574,13 @@ def classify_final_gate_feedback(note: str) -> dict[str, Any]:
         prompt = f"""You are the Executive Showrunner & Pipeline Router for 終電 Last Train Stories.
 Read the Director's prompt for this 4-shot episode and choose the single best pipeline action:
 
-1. "update_story_spec" — Update the episode's JSON story spec (Showrunner Gemini 4 Neon) & sync to BigQuery/GCS (NO video/image render yet):
-   - Use for: editing the episode story spec, rewriting shot prompts/dialogue/captions/wardrobe/setting/hook text in the spec, or any note starting with "update story spec:".
+1. "update_story_spec" — Update the episode's JSON story spec (Showrunner Gemini 4 Neon) & sync to BigQuery/GCS (NO video/image/caption render yet):
+   - Use ONLY when the Director explicitly asks to edit the story spec / script / shot prompts / wardrobe / setting before rendering (e.g. notes starting with "update story spec:" or "edit spec"). NEVER use "update_story_spec" to fix captions, subtitles, hook text, voiceover, or audio on an already-rendered video cut (use "post_process" instead so the video is actually re-burned!).
 2. "regen_keyframes" — Regenerate `opening.png` starting frame and `k0–k4` continuity keyframes with Nano Banana 2.1:
    - Use for: regenerating starting frames / keyframes (`k0–k4`), OR changing the look/staging/wardrobe/lighting/background of the starting frame(s).
    - Set `"update_spec_first": true` whenever the Director asks to CHANGE something in the starting frame/keyframes (so the spec is updated before Nano Banana renders the new frames); set `"update_spec_first": false` if they only ask to re-roll/regenerate keyframes as-is.
-3. "post_process" — Fast stem remix / finishing pass (NO new video shot re-render or music generation):
-   - Use for: music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, changing the hook text overlay, OR changing/adding/removing/regenerating an inner voiceover / inner thought (via Gemini TTS or Gemini Omni audio extraction).
+3. "post_process" — Fast stem remix / subtitle re-burn / finishing pass (NO new video shot re-render or music generation):
+   - Use for: fixing, editing, formatting, or re-burning captions / subtitles / hook text overlay (e.g. removing extra backslashes or spaces, fixing typos, changing subtitle wording), music volume louder/quieter, background noise/ambience reduction, dialogue boost, ducking music under speech, muting ambient sound on a shot, resetting the mix, brightness/contrast/saturation/color-warmth tweaks, OR changing/adding/removing/regenerating an inner voiceover / inner thought (via Gemini TTS or Gemini Omni audio extraction).
 4. "redo_music" — Generate fresh Lyria music tracks & remix (keeps all 4 video shots):
    - Use for: requests for a new/different music track, instrument (e.g. piano, guitar, strings), tempo/BPM, musical genre, or score mood (NOT simple volume adjustments).
 5. "redo_shot" — Re-render a single specific video shot (set `shot_number` 1..4, keeps the other 3 shots + music):
@@ -3578,6 +3606,7 @@ Reply ONLY with valid JSON:
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 temperature=0.1,
+                thinking_config=types.ThinkingConfig(thinking_level="LOW"),
             ),
         )
         parsed = json.loads(resp.text or "{}")

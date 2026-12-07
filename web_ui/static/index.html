@@ -7616,6 +7616,7 @@
         ["+ Quieter Background", "reduce background ambient sound while keeping spoken dialogue clear", false],
         ["+ Louder Music", "increase the sound of the music", false],
         ["+ Duck Music on Speech", "duck music slightly under spoken dialogue", false],
+        ["+ Re-burn Captions", "re-burn subtitles cleanly with fixed typography and line breaks", false],
         ["+ New Music Score", "generate a new Lyria music score with warmer understated instrumentation", true],
         ["↻ Redo All (incl. k0–k4)", "deny this cut and redo all from scratch including starting frame and k0-k4", true],
       ]) {
@@ -7837,16 +7838,29 @@
           const shotNum = routeData.shot_number || undefined;
           const updateSpecFirst = Boolean(routeData.update_spec_first);
           if (act === "update_story_spec") {
+            applyFeedbackBtn.textContent = "✦ Updating Story Spec…";
+            feedbackRouteNote.style.color = "var(--brand)";
+            feedbackRouteNote.textContent = `✦ Updating Story Spec${routeData.reason ? ` — ${routeData.reason}` : "…"}`;
             const ok = await submitStorySpecUpdate({ usePrompt: true, instructionOverride: note });
             if (ok) {
               feedbackRouteNote.style.color = "var(--ok)";
               feedbackRouteNote.textContent = "✓ Updated story spec and synced to BigQuery + GCS.";
+            } else {
+              feedbackRouteNote.style.color = "var(--danger)";
+              feedbackRouteNote.textContent = prodSpecUpdateNote?.textContent || "Story spec update failed.";
             }
             return;
           }
           if (act === "regen_keyframes" && updateSpecFirst) {
+            applyFeedbackBtn.textContent = "✦ Updating Story Spec…";
+            feedbackRouteNote.style.color = "var(--brand)";
+            feedbackRouteNote.textContent = "✦ Updating story spec before regenerating starting frames…";
             const ok = await submitStorySpecUpdate({ usePrompt: true, instructionOverride: note });
-            if (!ok) return;
+            if (!ok) {
+              feedbackRouteNote.style.color = "var(--danger)";
+              feedbackRouteNote.textContent = prodSpecUpdateNote?.textContent || "Story spec update failed.";
+              return;
+            }
           }
           const labelMap = {
             regen_keyframes: "Regenerate Starting Frame & k0–k4",
@@ -7874,6 +7888,8 @@
             shot_number: shotNum,
             human_note: note,
           });
+          feedbackRouteNote.style.color = "var(--ok)";
+          feedbackRouteNote.textContent = `✓ Completed: ${chosenLabel}`;
         } catch (err) {
           feedbackRouteNote.hidden = false;
           feedbackRouteNote.style.color = "var(--danger)";
