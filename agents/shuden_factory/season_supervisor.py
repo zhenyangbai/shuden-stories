@@ -35,7 +35,7 @@ class SeasonQueueSupervisor:
     """Detached multi-episode autonomous queue manager with GCS & BigQuery checkpoints."""
 
     def __init__(self) -> None:
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._batch_id: str = ""
         self._season_id: str = ""
         self._status: str = "IDLE"
@@ -211,9 +211,9 @@ class SeasonQueueSupervisor:
                 self._cancel_events[ep_id] = threading.Event()
                 self._upsert_bq_task(task_rec)
 
-            self._persist_state_async()
+        self._persist_state_async()
 
-            def _run_batch() -> None:
+        def _run_batch() -> None:
                 def _run_single(ep_key: str) -> None:
                     with self._lock:
                         task = self._tasks.get(ep_key)
@@ -325,8 +325,10 @@ class SeasonQueueSupervisor:
                         self._status = "CANCELLED" if self._global_cancel.is_set() else "COMPLETED"
                     self._persist_state_async()
 
-            self._supervisor_thread = threading.Thread(target=_run_batch, daemon=True, name="season-queue-supervisor")
-            self._supervisor_thread.start()
+        t_sup = threading.Thread(target=_run_batch, daemon=True, name="season-queue-supervisor")
+        with self._lock:
+            self._supervisor_thread = t_sup
+        t_sup.start()
 
         return self.get_status()
 

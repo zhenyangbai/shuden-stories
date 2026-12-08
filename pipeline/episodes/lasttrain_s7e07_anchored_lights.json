@@ -1,40 +1,105 @@
 {
   "title": "The Viaduct — Ep 7: Anchored Lights",
-  "hook": "Out there, one of those ships is mine.",
-  "corner_tag": "高架駅 THE VIADUCT",
-  "style": "Photorealistic live-action Japanese TV drama, shot on a digital cinema camera with a vintage 35mm prime lens, Kodak Portra 400 film aesthetic, warm natural skin tones, soft organic grain, shallow depth of field, understated independent Japanese cinema mood, no readable text, no signage, no watermarks. 1:00 AM clear tropical breeze, soft warm park path lamp from behind and shimmering horizon of anchored ship lights across dark ocean water",
-  "character": "DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag.",
-  "music": "Warm nostalgic Japanese indie drama instrumental score, 74 BPM, gentle fingerpicked nylon-string acoustic guitar, soft Rhodes electric piano chords, subtle brushed snare shimmer, distant warm ambient pad evoking humid tropical nights and bittersweet longing, intimate lo-fi tape warmth, no vocals",
+  "resolution": "1080p",
   "music_volume": 0.28,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Singapore",
   "refs": "refs_s7e07",
-  "synopsis": "On a rare shared night off along the East Coast seawall, they gaze at hundreds of anchored cargo vessels glowing across the dark strait. As sea breeze lifts loose wisps of Yuna's hair, Daichi quietly confesses that Osaka headquarters just offered him an early rotation home next month.",
-  "shots": [
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in East Coast Seawall — Locked-off 9:16 vertical framing along a low weathered concrete coastal seawall bordered by swaying casuarina trees and coastal grass. Gentle dark waves lap softly against rocky riprap below, while across the vast black horizon of the Singapore Strait dozens of anchored cargo ships glow as tiny warm amber and white constellations reflected on the water.. 1:00 AM clear tropical breeze, soft warm park path lamp from behind and shimmering horizon of anchored ship lights across dark ocean water. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Opening beat: Daichi and Yuna share a quiet moment as the episode begins — On a rare shared night off along the East Coast seawall, they gaze at hundreds of anchored cargo vessels glowing across the dark strait. As sea breeze lifts loose wisps of Yuna's hair, Daichi quietly confesses that Osaka headquarters just offered him an early rotation home next month.",
-      "audio": "Quiet environmental ambience and soft footsteps, natural room tone.",
-      "mute": true
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in East Coast Seawall — Locked-off 9:16 vertical framing along a low weathered concrete coastal seawall bordered by swaying casuarina trees and coastal grass. Gentle dark waves lap softly against rocky riprap below, while across the vast black horizon of the Singapore Strait dozens of anchored cargo ships glow as tiny warm amber and white constellations reflected on the water.. 1:00 AM clear tropical breeze, soft warm park path lamp from behind and shimmering horizon of anchored ship lights across dark ocean water. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Daichi glances over softly toward Yuna, a small unspoken shift in expression.",
-      "speaker": "Daichi only",
-      "line": "来月、大阪本社に戻る話が来て。……前なら即答してたはずやのに。",
-      "caption": "Osaka HQ offered me a transfer back next month. ...Before, I would've said yes immediately.",
-      "audio": "Quiet natural Japanese dialogue over soft ambient room tone.",
-      "mute": false
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in East Coast Seawall — Locked-off 9:16 vertical framing along a low weathered concrete coastal seawall bordered by swaying casuarina trees and coastal grass. Gentle dark waves lap softly against rocky riprap below, while across the vast black horizon of the Singapore Strait dozens of anchored cargo ships glow as tiny warm amber and white constellations reflected on the water.. 1:00 AM clear tropical breeze, soft warm park path lamp from behind and shimmering horizon of anchored ship lights across dark ocean water. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Yuna reacts with subtle warmth and quiet humour, holding the moment without rushing.",
-      "audio": "Soft ambient atmosphere, gentle distant transit hum. No voices.",
-      "mute": true
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in East Coast Seawall — Locked-off 9:16 vertical framing along a low weathered concrete coastal seawall bordered by swaying casuarina trees and coastal grass. Gentle dark waves lap softly against rocky riprap below, while across the vast black horizon of the Singapore Strait dozens of anchored cargo ships glow as tiny warm amber and white constellations reflected on the water.. 1:00 AM clear tropical breeze, soft warm park path lamp from behind and shimmering horizon of anchored ship lights across dark ocean water. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Closing lingering beat: both leads settle into the quiet warmth between them as light shifts softly.",
-      "audio": "Soft ambient atmosphere fading into the instrumental score. No voices.",
-      "mute": true
-    }
-  ],
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man with a soft, unhurried, understated Osaka cadence. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth. Voice: clear, warm, relaxed late-20s Tokyo woman's voice, gently teasing yet sincere. WARDROBE (identical in every shot): Daichi wears a crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal tailored trousers, dark brown belt, silver wristwatch, thin silver-rimmed glasses, and a dark navy nylon commuter tote bag. Yuna wears a relaxed olive-green sleeveless washed-linen top, high-waisted cream wide-leg cotton trousers, amber tortoiseshell claw hair clip, small gold hoop earrings, thin brown leather-strap watch, and an off-white canvas shoulder tote bag. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, real fabric weight, Kodak Portra 400 film aesthetic: soft organic grain, gentle halation around warm practical lights, warm natural skin tones, deep soft shadows, shallow depth of field with creamy bokeh. Naturalistic, understated Japanese independent cinema acting: small glances, breathing, blinking, natural hesitations. LOCKED-OFF CAMERA: vertical 9:16 framing, no cuts, no zoom. No subtitles, no watermarks, no garbled text. LOCATION (everything happens here): Low weathered concrete seawall at East Coast Park, Singapore at 1:00 AM clear tropical breeze: swaying casuarina branches overhead, gentle dark waves lapping below, and dozens of anchored cargo ships glowing like warm amber constellations across the dark horizon of the Singapore Strait. Completely empty of other people.",
+  "music": "Warm nostalgic Japanese indie drama instrumental score, around 74 BPM: gentle fingerpicked nylon-string acoustic guitar, soft Rhodes electric piano chords, subtle brushed snare, warm fretless bass, intimate late-night tape warmth, humid tropical longing, no vocals. Fill the whole 32+ seconds cleanly.",
+  "music_options": {
+    "opt_A_acoustic": "Intimate fingerpicked nylon-string acoustic guitar and warm Rhodes electric piano over a soft ambient pad, 72 BPM, tender and nostalgic Japanese midnight drama score, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_citypop": "Mellow late-night Japanese indie AOR ballad: shimmering Fender Rhodes, chorus-kissed clean electric guitar melody, warm bass and brushed drums, 76 BPM, wistful humid night mood, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_feltpiano": "Sparse felt piano with warm room reverb and a fragile solo cello counter-melody, 66 BPM, quiet unspoken romance and late-night stillness, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_lofi": "Warm lo-fi midnight jazz-hop instrumental: muted Rhodes chords, gentle upright bass, soft vinyl warmth and unhurried brushed groove, 74 BPM, cozy nocturnal comfort, no vocals. Fill the whole 32+ seconds."
+  },
+  "ref_prompt": "Along the East Coast seawall at 1:00 AM under casuarina branches with glowing anchored cargo ships on the dark sea behind them: Daichi stands on the left holding his navy tote strap, looking quietly at Yuna on the right in her olive sleeveless top, mouths closed.",
+  "corner_tag": "シンガポール · 12月",
+  "hook": {
+    "text": "Hundreds of ships on the water.\nAnd one transfer back home.",
+    "start": 0,
+    "end": 3.6
+  },
+  "synopsis": "Along the East Coast seawall at 1 AM watching anchored cargo ships glow on the horizon, Daichi quietly breaks the news that Osaka HQ just offered him an early rotation back next month.",
   "portraits": [
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
+  ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e07/opening.png",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Daichi on the LEFT holding his navy tote strap, Yuna on the RIGHT beside the East Coast seawall with glowing ship lights across the dark sea. [0-1.5s] Daichi exhales slowly, tightening his fingers slightly on his tote strap as he gathers his courage. [1.5-5.3s] Looking at Yuna, Daichi SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync, quiet and hesitant; Yuna stills on the right, silent. [5.3-8s] Yuna's eyes widen just slightly as the words sink in, lips closed.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "来月、大阪本社に戻る話が来て。…前なら即答してたはずやのに。",
+      "caption": "THE VIADUCT\nEp 7 · Anchored Lights\n\"Osaka HQ offered me a transfer back next month. …Before, I'd have said yes right away.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.2,
+          "THE VIADUCT\nEp 7 · Anchored Lights"
+        ],
+        [
+          1.5,
+          5.4,
+          "\"Osaka HQ offered me a transfer back next month.\n…Before, I'd have said yes right away.\""
+        ]
+      ],
+      "audio": "Gentle dark waves lapping the seawall, sea breeze in casuarina needles, his quiet hesitant confession. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Daichi on the LEFT, Yuna on the RIGHT against the glowing ship horizon. [0-1.5s] Yuna blinks once, carefully schooling her face into a calm, supportive expression. [1.5-5s] Yuna SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync, soft and steady; Daichi watches her anxiously, silent. [5-8s] Yuna turns her gaze briefly toward the distant ship lights so he won't see her eyes sting, lips closed.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…そっか。ずっと帰りたがってましたもんね、日本。",
+      "caption": "\"…I see. You've been wanting to go back to Japan this whole time, haven't you?\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.1,
+          "\"…I see. You've been wanting to go back\nto Japan this whole time, haven't you?\""
+        ]
+      ],
+      "audio": "Soft sea waves and coastal night breeze, her quiet steady voice hiding hurt. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay naturally closed. [0-4s] Sea breeze lifts loose wisps of Yuna's hair; Daichi looks at her profile, wanting to say more, his hand flexing slightly at his side before stopping. [4-8s] Neither moves away, standing close in the aching quiet with the anchored ships shimmering behind them. (Inner thought is heard only as voice-over.)",
+      "mute": true,
+      "voiceover": {
+        "text": "…おめでとうって、言わなきゃいけないのに。",
+        "at": 2.0,
+        "voice": "Aoede",
+        "style": "[softly whispering]",
+        "gain": 1.7
+      },
+      "caption": "(Yuna, thinking) \"…I know I'm supposed to say congratulations.\"",
+      "caption_parts": [
+        [
+          2.0,
+          6.2,
+          "(Yuna, thinking) \"…I know I'm supposed to say\ncongratulations.\""
+        ]
+      ],
+      "audio": "Waves gently washing against rocks, warm coastal wind. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Daichi on the LEFT, Yuna on the RIGHT. [0-1.5s] Daichi shakes his head slightly, his gaze steady on Yuna. [1.5-5s] Daichi SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync, low and unresolved; Yuna turns her eyes back to meet his, silent. [5-8s] Both hold each other's gaze in the warm sea wind, mouths closed.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "…まだ、返事はしてへんのです。どうしても迷ってて。",
+      "caption": "\"…I haven't given them my answer yet. I can't stop hesitating.\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.1,
+          "\"…I haven't given them my answer yet.\nI can't stop hesitating.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "THE VIADUCT · Ep 7"
+        ]
+      ],
+      "audio": "Gentle ocean waves and night breeze, his quiet unresolved line. No other voices."
+    }
   ]
 }

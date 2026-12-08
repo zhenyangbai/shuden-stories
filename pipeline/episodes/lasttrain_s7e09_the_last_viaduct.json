@@ -1,40 +1,105 @@
 {
   "title": "The Viaduct — Ep 9: The Last Viaduct",
-  "hook": "One signature decides which country he wakes in.",
-  "corner_tag": "高架駅 THE VIADUCT",
-  "style": "Photorealistic live-action Japanese TV drama, shot on a digital cinema camera with a vintage 35mm prime lens, Kodak Portra 400 film aesthetic, warm natural skin tones, soft organic grain, shallow depth of field, understated independent Japanese cinema mood, no readable text, no signage, no watermarks. 12:15 AM warm balmy night, golden sodium streetlamp glow backlighting the bougainvillea petals and casting soft warm rim light across the walkway",
-  "character": "DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag.",
-  "music": "Warm nostalgic Japanese indie drama instrumental score, 74 BPM, gentle fingerpicked nylon-string acoustic guitar, soft Rhodes electric piano chords, subtle brushed snare shimmer, distant warm ambient pad evoking humid tropical nights and bittersweet longing, intimate lo-fi tape warmth, no vocals",
+  "resolution": "1080p",
   "music_volume": 0.28,
+  "film": "warm, wry, nostalgic Japanese live-action TV drama set in Singapore",
   "refs": "refs_s7e09",
-  "synopsis": "High above the empty avenue beneath dark bougainvillea vines, Daichi watches the brightly lit midnight train glide past the rain trees toward the viaduct. He pulls a folded transfer form from his navy tote, telling Yuna softly that Singapore stopped feeling temporary the night his glasses fogged over.",
-  "shots": [
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in Bougainvillea Overhead Footbridge — Locked-off 9:16 vertical shot down a covered pedestrian overhead footbridge spanning a quiet multi-lane avenue at night. Dark steel railings draped thickly with trailing magenta and deep green bougainvillea vines spilling over planter boxes, slatted metal roof casting rhythmic shadows, and distant soft bokeh of golden streetlamps and an elevated train viaduct curving beyond the trees.. 12:15 AM warm balmy night, golden sodium streetlamp glow backlighting the bougainvillea petals and casting soft warm rim light across the walkway. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Opening beat: Daichi and Yuna share a quiet moment as the episode begins — High above the empty avenue beneath dark bougainvillea vines, Daichi watches the brightly lit midnight train glide past the rain trees toward the viaduct. He pulls a folded transfer form from his navy tote, telling Yuna softly that Singapore stopped feeling temporary the night his glasses fogged over.",
-      "audio": "Quiet environmental ambience and soft footsteps, natural room tone.",
-      "mute": true
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in Bougainvillea Overhead Footbridge — Locked-off 9:16 vertical shot down a covered pedestrian overhead footbridge spanning a quiet multi-lane avenue at night. Dark steel railings draped thickly with trailing magenta and deep green bougainvillea vines spilling over planter boxes, slatted metal roof casting rhythmic shadows, and distant soft bokeh of golden streetlamps and an elevated train viaduct curving beyond the trees.. 12:15 AM warm balmy night, golden sodium streetlamp glow backlighting the bougainvillea petals and casting soft warm rim light across the walkway. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Daichi glances over softly toward Yuna, a small unspoken shift in expression.",
-      "speaker": "Daichi only",
-      "line": "眼鏡が曇ったあの夜から、ここが仮住まいじゃなくなったんやと思う。",
-      "caption": "Since the night my glasses fogged up, I don't think this place felt temporary anymore.",
-      "audio": "Quiet natural Japanese dialogue over soft ambient room tone.",
-      "mute": false
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in Bougainvillea Overhead Footbridge — Locked-off 9:16 vertical shot down a covered pedestrian overhead footbridge spanning a quiet multi-lane avenue at night. Dark steel railings draped thickly with trailing magenta and deep green bougainvillea vines spilling over planter boxes, slatted metal roof casting rhythmic shadows, and distant soft bokeh of golden streetlamps and an elevated train viaduct curving beyond the trees.. 12:15 AM warm balmy night, golden sodium streetlamp glow backlighting the bougainvillea petals and casting soft warm rim light across the walkway. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Yuna reacts with subtle warmth and quiet humour, holding the moment without rushing.",
-      "audio": "Soft ambient atmosphere, gentle distant transit hum. No voices.",
-      "mute": true
-    },
-    {
-      "prompt": "FIXED CAMERA: locked-off, eye-level medium two-shot in Bougainvillea Overhead Footbridge — Locked-off 9:16 vertical shot down a covered pedestrian overhead footbridge spanning a quiet multi-lane avenue at night. Dark steel railings draped thickly with trailing magenta and deep green bougainvillea vines spilling over planter boxes, slatted metal roof casting rhythmic shadows, and distant soft bokeh of golden streetlamps and an elevated train viaduct curving beyond the trees.. 12:15 AM warm balmy night, golden sodium streetlamp glow backlighting the bougainvillea petals and casting soft warm rim light across the walkway. DAICHI: 29-year-old Japanese man with a lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin glasses, subtle fatigue lines under his eyes, and a warm understated smile that surfaces when he relaxes. Wardrobe: Crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal slim tailored trousers, dark brown leather belt, thin silver-rimmed rectangular glasses, classic silver stainless-steel wristwatch, and a structured dark navy nylon commuter briefcase tote. YUNA: 28-year-old Japanese woman with a delicate, poised frame, dark espresso-brown shoulder-length hair loosely swept up with stray humid wisps framing her cheeks, expressive dark eyes, light natural makeup with warm skin glow, and a calm, quietly resilient demeanor. Wardrobe: Relaxed olive-green sleeveless washed-linen top with a softly draped neckline, high-waisted cream wide-leg cotton trousers, a warm amber tortoiseshell claw hair clip securing her loose updo, delicate small gold hoop earrings, thin brown leather-strap wristwatch, and an off-white heavy canvas shoulder tote bag. NOBODY ELSE in frame; no readable text, no signage, no watermarks. Closing lingering beat: both leads settle into the quiet warmth between them as light shifts softly.",
-      "audio": "Soft ambient atmosphere fading into the instrumental score. No voices.",
-      "mute": true
-    }
-  ],
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man with a soft, unhurried, understated Osaka cadence. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth. Voice: clear, warm, relaxed late-20s Tokyo woman's voice, gently teasing yet sincere. WARDROBE (identical in every shot): Daichi wears a crisp white cotton Oxford button-down shirt with top button undone and sleeves neatly rolled to mid-forearm, dark charcoal tailored trousers, dark brown belt, silver wristwatch, thin silver-rimmed glasses, and a dark navy nylon commuter tote bag. Yuna wears a relaxed olive-green sleeveless washed-linen top, high-waisted cream wide-leg cotton trousers, amber tortoiseshell claw hair clip, small gold hoop earrings, thin brown leather-strap watch, and an off-white canvas shoulder tote bag. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, real fabric weight, Kodak Portra 400 film aesthetic: soft organic grain, gentle halation around warm practical lights, warm natural skin tones, deep soft shadows, shallow depth of field with creamy bokeh. Naturalistic, understated Japanese independent cinema acting: small glances, breathing, blinking, natural hesitations. LOCKED-OFF CAMERA: vertical 9:16 framing, no cuts, no zoom. No subtitles, no watermarks, no garbled text. LOCATION (everything happens here): Covered pedestrian overhead footbridge in Singapore at 12:15 AM warm balmy night: dark steel railings draped thickly with trailing magenta bougainvillea vines, slatted metal roof, golden sodium streetlamp rim light, and distant soft bokeh of an elevated train viaduct curving beyond the rain trees. Completely empty of other pedestrians.",
+  "music": "Warm nostalgic Japanese indie drama instrumental score, around 74 BPM: gentle fingerpicked nylon-string acoustic guitar, soft Rhodes electric piano chords, subtle brushed snare, warm fretless bass, intimate late-night tape warmth, humid tropical longing, no vocals. Fill the whole 32+ seconds cleanly.",
+  "music_options": {
+    "opt_A_acoustic": "Intimate fingerpicked nylon-string acoustic guitar and warm Rhodes electric piano over a soft ambient pad, 72 BPM, tender and nostalgic Japanese midnight drama score, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_citypop": "Mellow late-night Japanese indie AOR ballad: shimmering Fender Rhodes, chorus-kissed clean electric guitar melody, warm bass and brushed drums, 76 BPM, wistful humid night mood, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_feltpiano": "Sparse felt piano with warm room reverb and a fragile solo cello counter-melody, 66 BPM, quiet unspoken romance and late-night stillness, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_lofi": "Warm lo-fi midnight jazz-hop instrumental: muted Rhodes chords, gentle upright bass, soft vinyl warmth and unhurried brushed groove, 74 BPM, cozy nocturnal comfort, no vocals. Fill the whole 32+ seconds."
+  },
+  "ref_prompt": "On the covered bougainvillea overhead footbridge at 12:15 AM: Yuna stands on the left in her olive sleeveless top with cream canvas tote; Daichi stands on the right holding a folded white transfer form in both hands, looking thoughtfully at her, mouths closed.",
+  "corner_tag": "シンガポール · 12月",
+  "hook": {
+    "text": "The transfer form is in his hand.\nDeadline is tomorrow morning.",
+    "start": 0,
+    "end": 3.6
+  },
+  "synopsis": "Standing on the bougainvillea overhead bridge with his transfer paper in hand as the midnight train glows behind them, Daichi admits when Singapore stopped feeling like a temporary stopover.",
   "portraits": [
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
+  ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e09/opening.png",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Yuna on the LEFT, Daichi on the RIGHT holding the folded white transfer paper in his hands. [0-1.5s] Daichi glances down at the transfer paper in his fingers, then lifts his eyes to Yuna. [1.5-5.2s] Daichi SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync, quiet and steady; Yuna holds her breath on the left, silent. [5.2-8s] Yuna glances down at the paper in his hands, afraid of what it says, lips closed.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "これ、明日の朝までに出さなあかん異動届なんです。",
+      "caption": "THE VIADUCT\nEp 9 · The Last Viaduct\n\"This is the transfer form I have to hand in by tomorrow morning.\"",
+      "caption_parts": [
+        [
+          0.3,
+          2.2,
+          "THE VIADUCT\nEp 9 · The Last Viaduct"
+        ],
+        [
+          1.5,
+          5.3,
+          "\"This is the transfer form I have to\nhand in by tomorrow morning.\""
+        ]
+      ],
+      "audio": "Quiet night breeze over the footbridge, soft paper rustle, his calm steady line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Yuna on the LEFT, Daichi on the RIGHT holding the folded paper. [0-1.5s] Yuna swallows softly, trying to keep her voice light even as her fingers tighten on her tote. [1.5-5s] Yuna SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync, barely above a murmur; Daichi watches her gently, silent. [5-8s] Daichi's eyes crinkle softly behind his glasses, shaking his head just a fraction, lips closed.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…もう、大阪に戻るサイン、しちゃいましたか？",
+      "caption": "\"…Did you already sign to go back to Osaka?\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.0,
+          "\"…Did you already sign\nto go back to Osaka?\""
+        ]
+      ],
+      "audio": "Distant elevated train hum beyond the trees, her quiet fragile question. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay naturally closed. [0-4.5s] Slowly, deliberately, Daichi folds the unsigned white transfer form in half and slips it back into his dark navy shoulder tote, leaving his hands free. [4.5-8s] Yuna's eyes follow the paper disappearing into his bag, her breath catching in sudden quiet hope. (Inner thought is heard only as voice-over.)",
+      "mute": true,
+      "voiceover": {
+        "text": "…帰りたい場所なんか、もうとっくに変わってた。",
+        "at": 2.0,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and quiet, almost a whisper]",
+        "gain": 1.65
+      },
+      "caption": "(Daichi, thinking) \"…The place I want to come home to already changed a long time ago.\"",
+      "caption_parts": [
+        [
+          2.0,
+          6.4,
+          "(Daichi, thinking) \"…The place I want to come home to\nalready changed a long time ago.\""
+        ]
+      ],
+      "audio": "Crisp fold of paper slipping into nylon tote, warm night wind through bougainvillea. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. Yuna on the LEFT, Daichi on the RIGHT on the glowing footbridge. [0-1.5s] Daichi steps half an inch closer, looking straight into Yuna's eyes with quiet warmth. [1.5-5.3s] Daichi SPEAKS OUT LOUD on camera: mouth clearly OPENS and lips visibly form each syllable in sync; Yuna's eyes glisten with relief, silent. [5.3-8s] Yuna lets out a tiny shaky smile as warm sodium light glows around them, mouths closed.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "眼鏡が曇ったあの夜から、ここは仮住まいじゃなくなったんです。",
+      "caption": "\"Since the night my glasses fogged up, this stopped feeling temporary.\"",
+      "caption_parts": [
+        [
+          1.5,
+          5.3,
+          "\"Since the night my glasses fogged up,\nthis stopped feeling temporary.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "THE VIADUCT · Ep 9"
+        ]
+      ],
+      "audio": "Balmy midnight breeze, distant viaduct hum, his tender sincere confession. No other voices."
+    }
   ]
 }

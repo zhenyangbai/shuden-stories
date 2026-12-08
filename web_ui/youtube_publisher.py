@@ -489,7 +489,7 @@ NOW WRITE FOR THIS EPISODE:
 {dialogue_summary}
 {load_youtube_audience_insights_prompt(limit=5)}
 RULES:
-1. `hook_headline`: Max 58 characters, punchy scroll-stopping emotional beat + 1 or 2 fitting emojis at the end. Do NOT include `| {s_info['season_title']}` or `#Shorts` (those are appended separately).
+1. `hook_headline`: Max 58 characters, punchy scroll-stopping curiosity-gap hook + 1 or 2 fitting emojis at the end. Set up the interpersonal tension, secret, or awkward spark from Shots 1–2 — NEVER spoil the Shot 4 payoff in the title! Do NOT include `| {s_info['season_title']}` or `#Shorts` (those are appended separately).
 2. `english_story`: 2–3 present-tense sentences describing time/place and what happens across the 4 shots.
 3. `english_tagline`: 1 short lingering sentence (4–12 words).
 4. `japanese_story`: Start with the key spoken Japanese line in 「…」 quotes, followed by 2–3 natural Japanese sentences summarizing the scene.
@@ -2085,9 +2085,8 @@ def upload_episode_to_youtube(
                 "title": yt_title,
                 "description": yt_desc,
                 "tags": tags,
-                "categoryId": "1",
-                "defaultLanguage": "ja",
-                "defaultAudioLanguage": "ja",
+                "categoryId": "22",
+                "defaultLanguage": "en",
             },
             "status": {
                 "privacyStatus": privacy_status if privacy_status in {"public", "unlisted", "private"} else "public",

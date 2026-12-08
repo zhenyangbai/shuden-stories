@@ -659,6 +659,15 @@ def save_pitch_to_bigquery(
     return out
 
 
+def _infer_tts_voice_for_character(ch: dict[str, Any], index: int) -> str:
+    blob = f"{ch.get('role', '')} {ch.get('visual_description', '')} {ch.get('voice_profile', '')}".lower()
+    if any(w in blob for w in ("woman", "female", "girl", "her ", "she ")):
+        return "Aoede"
+    if any(w in blob for w in ("man", "male", "boy", "his ", "he ")):
+        return "Puck"
+    return "Puck" if index == 0 else "Aoede"
+
+
 def _build_production_episode_spec(
     *,
     ep_id: str,
@@ -671,48 +680,177 @@ def _build_production_episode_spec(
     char_blob: str,
     portrait_rels: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Build a 4-shot pipeline/episodes/<ep_id>.json spec ready for the Production Loop."""
-    lead_a = characters[0]["name"] if len(characters) > 0 and characters[0].get("name") else "Lead A"
-    lead_b = characters[1]["name"] if len(characters) > 1 and characters[1].get("name") else "Lead B"
+    """Build a high-retention 4-shot episode JSON spec (spoken Shot 1 + banter Shot 2 + TTS inner-voice Shot 3 + spoken payoff Shot 4, English-only captions)."""
+    char_a = characters[0] if len(characters) > 0 else {"name": "Lead A"}
+    char_b = characters[1] if len(characters) > 1 else {"name": "Lead B"}
+    lead_a = str(char_a.get("name") or "Lead A")
+    lead_b = str(char_b.get("name") or "Lead B")
+    voice_a = _infer_tts_voice_for_character(char_a, 0)
+    voice_b = _infer_tts_voice_for_character(char_b, 1)
+
+    season_title = str(pitch.get("title") or season_id).strip()
+    season_upper = season_title.upper()
+    short_ep_title = str(ep.get("title") or ep_id).strip()
+    tag_label = str(pitch.get("tag_label") or f"{season_upper}").strip()
     setting = f"{bg.get('name', 'Station platform')} — {bg.get('setting_description', '')}".strip(" —")
     mood = str(bg.get("lighting_mood") or pitch.get("season_mood") or "Warm Japanese indie drama lighting")
-    synopsis = str(ep.get("synopsis") or ep.get("title") or "")
-    jp_line = str(ep.get("japanese_sample_line") or "").strip()
-    en_cap = str(ep.get("english_caption") or "").strip()
+    synopsis = str(ep.get("synopsis") or short_ep_title)
+    jp_sample = str(ep.get("japanese_sample_line") or "").strip()
+    en_sample = str(ep.get("english_caption") or "").strip()
+    raw_hook = str(ep.get("hook_text") or "").strip()
+
     base_frame = (
-        f"FIXED CAMERA: locked-off, eye-level medium two-shot in {setting}. {mood}. "
-        f"{char_blob} NOBODY ELSE in frame; no readable text, no signage, no watermarks."
+        f"ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. "
+        f"Locked-off eye-level 9:16 two-shot in {setting}. {mood}."
     )
-    shots = [
-        {
-            "prompt": f"{base_frame} Opening beat: {lead_a} and {lead_b} share a quiet moment as the episode begins — {synopsis}",
-            "audio": "Quiet environmental ambience and soft footsteps, natural room tone.",
-            "mute": True,
-        },
-        {
-            "prompt": f"{base_frame} {lead_a} glances over softly toward {lead_b}, a small unspoken shift in expression.",
-            "speaker": f"{lead_a} only" if jp_line else "",
-            "line": jp_line,
-            "caption": en_cap,
-            "audio": "Quiet natural Japanese dialogue over soft ambient room tone." if jp_line else "Quiet ambient room tone.",
-            "mute": not bool(jp_line),
-        },
-        {
-            "prompt": f"{base_frame} {lead_b} reacts with subtle warmth and quiet humour, holding the moment without rushing.",
-            "audio": "Soft ambient atmosphere, gentle distant transit hum. No voices.",
-            "mute": True,
-        },
-        {
-            "prompt": f"{base_frame} Closing lingering beat: both leads settle into the quiet warmth between them as light shifts softly.",
-            "audio": "Soft ambient atmosphere fading into the instrumental score. No voices.",
-            "mute": True,
-        },
-    ]
+
+    shots: list[dict[str, Any]] = []
+    hook_obj: dict[str, Any] = {"text": raw_hook, "start": 0, "end": 3.6}
+
+    # Try authoring a tailored 4-beat J-drama script with Gemini 4 Neon (matching s6e02 155% retention structure)
+    try:
+        script_prompt = f"""Write a 4-shot (4 x 8s = 32s) vertical J-drama episode script for `{season_title}` — Ep {ep_num}: `{short_ep_title}`.
+CHARACTERS:
+- {lead_a}: {char_a.get('visual_description', '')} | Voice/Personality: {char_a.get('voice_profile', '')}
+- {lead_b}: {char_b.get('visual_description', '')} | Voice/Personality: {char_b.get('voice_profile', '')}
+LOCATION & MOOD: {setting} ({mood})
+EPISODE SYNOPSIS: {synopsis}
+SAMPLE LINE TO INCORPORATE NATURALLY: JP="{jp_sample}" / EN="{en_sample}"
+
+HIGH-RETENTION 4-BEAT STRUCTURE (CRITICAL):
+- Burned-in `hook_two_lines`: English ONLY, 2 short lines separated by `\\n` (max 9 words total), scroll-stopping interpersonal tension or curiosity gap — NEVER atmospheric filler and NEVER spoil Shot 4!
+- ALL `english_caption` strings MUST be English ONLY (natural, concise cinema subtitles; no Japanese characters in captions).
+- **Shot 1 (0–8s — NEVER SILENT!):** `[0-1.5s]` immediate physical prop/gesture beat, `[1.5-5s]` `{lead_a}` or `{lead_b}` speaks a natural short Japanese line OUT LOUD (`6–18` Japanese chars), `[5-8s]` subtle reaction.
+- **Shot 2 (8–16s — Conversational Volley):** `[0-1.5s]` physical reaction/prop interaction, `[1.5-5s]` the OTHER lead replies aloud in natural Japanese (`6–20` Japanese chars), `[5-8s]` quiet beat.
+- **Shot 3 (16–24s — Physical Turn + Inner Thought Voiceover):** On-camera mouths stay CLOSED (`NOBODY SPEAKS ON CAMERA`) while a clear physical micro-turn happens (handing an object, stepping closer, suppressing a laugh), paired with a whispered Japanese `inner_thought_jp` (`6–18` chars) + English inner-thought caption `(Name, thinking) "..."`.
+- **Shot 4 (24–32s — Emotional/Wry Payoff):** `[0-1.5s]` lingering look, `[1.5-5s]` soft spoken Japanese payoff line (`5–18` chars), `[5-8s]` warm unresolved J-drama finish.
+
+Reply ONLY with valid JSON:
+{{
+  "hook_two_lines": "Line one.\\nLine two.",
+  "shot1": {{"speaker": "{lead_a}" or "{lead_b}", "action_0_1_5s": "...", "action_5_8s": "...", "line_jp": "...", "caption_en": "...", "ambient_audio": "..."}},
+  "shot2": {{"speaker": "{lead_a}" or "{lead_b}", "action_0_1_5s": "...", "action_5_8s": "...", "line_jp": "...", "caption_en": "...", "ambient_audio": "..."}},
+  "shot3": {{"thinker": "{lead_a}" or "{lead_b}", "silent_action_0_8s": "...", "inner_thought_jp": "...", "inner_caption_en": "...", "ambient_audio": "..."}},
+  "shot4": {{"speaker": "{lead_a}" or "{lead_b}", "action_0_1_5s": "...", "action_5_8s": "...", "line_jp": "...", "caption_en": "...", "ambient_audio": "..."}}
+}}"""
+        resp = _genai_client().models.generate_content(
+            model=TEXT_MODEL,
+            contents=script_prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.65),
+        )
+        gen = json.loads(resp.text or "{}")
+        if gen.get("shot1") and gen.get("shot2") and gen.get("shot3") and gen.get("shot4"):
+            if gen.get("hook_two_lines"):
+                hook_obj = {"text": str(gen["hook_two_lines"]).strip(), "start": 0, "end": 3.6}
+
+            def _mk_spoken(sdata: dict[str, Any], is_first: bool = False, is_last: bool = False) -> dict[str, Any]:
+                spk = str(sdata.get("speaker") or lead_a).strip()
+                other = lead_b if spk.lower() == lead_a.lower() else lead_a
+                cap_en = str(sdata.get("caption_en") or "").strip().strip('"')
+                quoted = f'"{cap_en}"'
+                if is_first:
+                    full_cap = f"{season_upper}\nEp {ep_num} · {short_ep_title}\n{quoted}"
+                    cparts = [[0.3, 2.2, f"{season_upper}\nEp {ep_num} · {short_ep_title}"], [1.6, 5.2, quoted]]
+                elif is_last:
+                    full_cap = quoted
+                    cparts = [[1.5, 5.0, quoted], [6.0, 7.95, f"{tag_label} · Ep {ep_num}"]]
+                else:
+                    full_cap = quoted
+                    cparts = [[1.5, 5.1, quoted]]
+                return {
+                    "prompt": (
+                        f"{base_frame} [0-1.5s] {sdata.get('action_0_1_5s', '')} "
+                        f"[1.5-5s] {spk} SPEAKS OUT LOUD on camera (not a voiceover): mouth clearly OPENS and lips visibly form each syllable in sync; {other} listens silently. "
+                        f"[5-8s] {sdata.get('action_5_8s', '')} Whoever is not speaking, and the speaker after their line, keeps lips naturally closed."
+                    ),
+                    "speaker": f"{spk} only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else). {other} never speaks in this shot.",
+                    "line": str(sdata.get("line_jp") or "").strip(),
+                    "caption": full_cap,
+                    "caption_parts": cparts,
+                    "audio": f"{sdata.get('ambient_audio', 'Quiet night ambience')}, natural spoken Japanese line. No other voices.",
+                }
+
+            s3 = gen["shot3"]
+            thinker = str(s3.get("thinker") or lead_b).strip()
+            t_voice = voice_a if thinker.lower() == lead_a.lower() else voice_b
+            t_style = (
+                "[softly, a young man's private inner thought, low and quiet, almost a whisper]"
+                if t_voice == "Puck"
+                else "[softly whispering]"
+            )
+            inner_en = str(s3.get("inner_caption_en") or "").strip().strip('"')
+            vo_cap = inner_en if inner_en.startswith("(") else f'({thinker}, thinking) "{inner_en}"'
+            shot3_obj = {
+                "prompt": (
+                    f"{base_frame} NOBODY SPEAKS ON CAMERA: both mouths stay naturally closed. "
+                    f"{s3.get('silent_action_0_8s', '')} (The inner thought is heard only as a voice-over added later.)"
+                ),
+                "mute": True,
+                "voiceover": {
+                    "text": str(s3.get("inner_thought_jp") or "").strip(),
+                    "at": 2.2,
+                    "voice": t_voice,
+                    "style": t_style,
+                    "gain": 1.65,
+                },
+                "caption": vo_cap,
+                "caption_parts": [[2.2, 6.2, vo_cap]],
+                "audio": f"{s3.get('ambient_audio', 'Soft night ambience and subtle movement')}. No on-camera voices.",
+            }
+            shots = [
+                _mk_spoken(gen["shot1"], is_first=True),
+                _mk_spoken(gen["shot2"]),
+                shot3_obj,
+                _mk_spoken(gen["shot4"], is_last=True),
+            ]
+    except Exception:
+        shots = []
+
+    if not shots:
+        cap_line = f'"{en_sample}"' if en_sample else '"...Still awake?"'
+        shots = [
+            {
+                "prompt": f"{base_frame} [0-1.5s] {lead_a} pauses and glances toward {lead_b} — {synopsis} [1.5-5s] {lead_a} SPEAKS OUT LOUD on camera with natural lip sync; {lead_b} listens quietly. [5-8s] {lead_b} softens with a small wry look, lips closed.",
+                "speaker": f"{lead_a} only (speaking aloud with clearly visible lip movement). {lead_b} never speaks in this shot.",
+                "line": jp_sample or "…まだ起きてたんですね。",
+                "caption": f"{season_upper}\nEp {ep_num} · {short_ep_title}\n{cap_line}",
+                "caption_parts": [[0.3, 2.2, f"{season_upper}\nEp {ep_num} · {short_ep_title}"], [1.6, 5.2, cap_line]],
+                "audio": "Quiet environmental ambience and one natural Japanese spoken line. No other voices.",
+            },
+            {
+                "prompt": f"{base_frame} [0-1.5s] {lead_b} looks back at {lead_a} with an understated smile. [1.5-4.8s] {lead_b} SPEAKS OUT LOUD on camera with natural lip sync; {lead_a} listens. [4.8-8s] Both hold a comfortable beat.",
+                "speaker": f"{lead_b} only (speaking aloud with clearly visible lip movement). {lead_a} never speaks in this shot.",
+                "line": "…お互いさまじゃないですか。",
+                "caption": '"…Couldn\'t I say the same to you?"',
+                "caption_parts": [[1.5, 4.8, '"…Couldn\'t I say the same to you?"']],
+                "audio": "Soft night ambience and natural spoken reply. No other voices.",
+            },
+            {
+                "prompt": f"{base_frame} NOBODY SPEAKS ON CAMERA: both mouths stay closed as {lead_a} and {lead_b} share a quiet unhurried gesture.",
+                "mute": True,
+                "voiceover": {"text": "…不思議と、少しだけ息がしやすくなった。", "at": 2.2, "voice": voice_a, "style": "[softly whispering]", "gain": 1.65},
+                "caption": f'({lead_a}, thinking) "…Somehow, it became a little easier to breathe."',
+                "caption_parts": [[2.2, 6.2, f'({lead_a}, thinking) "…Somehow, it became a little easier to breathe."']],
+                "audio": "Soft ambient atmosphere, gentle distant transit hum. No on-camera voices.",
+            },
+            {
+                "prompt": f"{base_frame} [0-1.5s] {lead_b} glances warmly toward {lead_a}. [1.5-4.8s] {lead_b} SPEAKS OUT LOUD softly on camera. [4.8-8s] {lead_a} gives a quiet nod and faint smile.",
+                "speaker": f"{lead_b} only (speaking aloud with clearly visible lip movement). {lead_a} never speaks in this shot.",
+                "line": "…もうちょっとだけ、いいですか。",
+                "caption": '"…Mind if we stay a little longer?"',
+                "caption_parts": [[1.5, 4.8, '"…Mind if we stay a little longer?"'], [6.0, 7.95, f"{tag_label} · Ep {ep_num}"]],
+                "audio": "Soft ambient atmosphere fading into the instrumental score.",
+            },
+        ]
+
     spec_out: dict[str, Any] = {
-        "title": f"{pitch.get('title', season_id)} — Ep {ep_num}: {ep.get('title', ep_id)}",
-        "hook": str(ep.get("hook_text") or ""),
-        "corner_tag": str(pitch.get("tag_label") or ""),
-        "style": f"{HOUSE_LOOK} {mood}",
+        "title": f"{season_title} — Ep {ep_num}: {short_ep_title}",
+        "resolution": "1080p",
+        "voice": True,
+        "captions": True,
+        "hook": hook_obj,
+        "corner_tag": tag_label,
+        "style": f"{HOUSE_LOOK} LOCATION (everything happens here): {setting}. {mood}. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing.",
         "character": char_blob,
         "music": str(pitch.get("default_music") or ""),
         "music_volume": 0.28,
