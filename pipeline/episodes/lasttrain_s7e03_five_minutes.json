@@ -1,0 +1,104 @@
+{
+  "title": "The Viaduct — Ep 3: Five More Minutes",
+  "resolution": "1080p",
+  "music_volume": 0.28,
+  "film": "tense, magnetic, nostalgic Japanese live-action situationship drama set in Singapore",
+  "refs": "refs_s7e03",
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man, low warm baritone whose polite corporate Tokyo Japanese slips into raw Osaka Kansai dialect when his guard drops. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth hiding old heartbreak. Voice: clear, warm, composed late-20s Tokyo woman's alto, effortlessly cool when teasing, fragile when cornered. WARDROBE (identical in every shot): Daichi wears a slightly rain-dampened pale-blue Oxford shirt with rolled sleeves, dark trousers, and his thin silver-rimmed glasses, holding one closed wet black umbrella at his side. Yuna wears a fitted black sleeveless knit top, cream wide-leg trousers, and her amber claw clip, holding a small brass apartment key ring in her hand. SIZE AND SCALE: Daichi is lean and slightly taller than Yuna — side by side at the same distance from the camera, the top of Yuna's head reaches roughly Daichi's eyebrows/temple (about 8–10 cm shorter than him). Never make Daichi tower over Yuna, and never make Yuna taller than Daichi. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Under the sheltered Peranakan tiled five-foot way archway right outside Yuna's wooden shophouse stair door at 1:10 AM during a ferocious tropical Sumatra squall: warm amber wall lantern glowing overhead, patterned heritage floor tiles glistening with rain mist; just beyond the white plaster column behind them, torrential silver sheets of rain hammer the empty wet street. DAICHI stands on the LEFT and YUNA stands very close on the RIGHT by her door. FIXED CAMERA: locked-off eye-level frontal medium two-shot; both seen from the waist up, faces large and clear. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Early December, 1:10 AM torrential Sumatra squall trapping them at Yuna's shophouse door. MOOD: breathless proximity, temptation at the doorstep, razor-thin restraint.",
+  "music": "Nocturnal Japanese romance drama instrumental set in humid midnight Singapore: warm Fender Rhodes electric piano, intimate fingerpicked electric and nylon guitar, subtle muted bass pulse, soft brushed percussion, warm analog tape saturation, around 74 BPM, magnetic unspoken tension and late-night longing, no vocals. Fill the whole 32+ seconds.",
+  "ref_prompt": "Under a warm amber-lit Singapore shophouse archway during a 1 AM downpour: Daichi stands on the left in his slightly damp pale-blue rolled-sleeve shirt and silver glasses, looking intently down at Yuna, mouth closed; Yuna stands very close on the right in her black sleeveless knit top holding a small brass key near her door, looking up at him with parted composure, mouth closed; sheets of tropical rain pouring behind the column.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT holding her brass key ring. [0-1.0s] Torrential rain roars just past the archway; Yuna glances from the flooded street up to Daichi's damp shoulder. [1.0-5.0s] Before she can stop herself, Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, quiet and impulsive; Daichi is SILENT. [5.0-8s] Realizing what she just invited, Yuna's fingers tighten around her keys, breath catching, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…雨、やむまで上、来ます？タオルくらいあるし。",
+      "caption": "THE VIADUCT\nEp 3 · Five More Minutes\n\"…Want to come upstairs till the rain stops?\"",
+      "caption_parts": [
+        [
+          0.2,
+          2.0,
+          "THE VIADUCT\nEp 3 · Five More Minutes"
+        ],
+        [
+          1.1,
+          5.0,
+          "\"…Want to come upstairs\ntill the rain stops?\""
+        ]
+      ],
+      "audio": "Present, clearly audible heavy tropical downpour hammering outside the walkway, faint jingle of keys, her quiet impulsive line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Daichi steps half a pace closer to shield her from a gust of rain spray, stopping inches away without touching her. [1.0-5.1s] Looking straight down into her eyes, Daichi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync in a low Osaka inflection; Yuna is SILENT. [5.1-8s] Yuna's pulse visibly jumps at his honesty, staring up at him in the amber lantern light, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "…今夜上がったら、ただの飲み友達では帰れへんですよ。",
+      "caption": "\"…If I come upstairs tonight, we're not leaving it at 'drink partners.'\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.1,
+          "\"…If I come upstairs tonight,\nwe're not staying 'just drink partners.'\""
+        ]
+      ],
+      "audio": "Present, clearly audible roar of rain on tropical street, distant low thunder, his low steady Osaka line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Neither steps back; Daichi gently reaches up and brushes a single rain droplet from the edge of Yuna's jaw with the back of his knuckle, lingering one heartbeat too long. [4-8s] Yuna leans a fraction into the warmth before catching herself. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…ほんまは、断ってほしくなかったくせに。",
+        "at": 1.8,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and unguarded, almost a whisper]",
+        "gain": 1.65
+      },
+      "caption": "(Daichi, thinking) \"…Truth is, part of me hoped she wouldn't let me leave.\"",
+      "caption_parts": [
+        [
+          1.8,
+          6.2,
+          "(Daichi, thinking) \"…Part of me hoped\nshe wouldn't let me leave.\""
+        ]
+      ],
+      "audio": "Present, clearly audible drumming monsoon rain, quiet electric stillness under the arch. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Yuna lowers the key from the lock, refusing to go inside yet. [1.0-4.8s] Looking up at him with raw, quiet honesty, Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Daichi is SILENT. [4.8-8s] Daichi exhales a small helpless smile and leans his shoulder beside hers against the wall as the storm pours on, both mouths closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…じゃあ、ここで五分だけ。まだ帰らないで。",
+      "caption": "\"…Then five more minutes right here. Don't go yet.\"",
+      "caption_parts": [
+        [
+          1.1,
+          4.8,
+          "\"…Then five more minutes right here.\nDon't go yet.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "高架駅 THE VIADUCT · Ep 3"
+        ]
+      ],
+      "audio": "Present, clearly audible steady tropical downpour, warm night hush, her soft breathless line. No other voices."
+    }
+  ],
+  "corner_tag": "シンガポール · 12月",
+  "synopsis": "Caught outside Yuna's shophouse door in a 1 AM Sumatra squall, she impulsively invites him upstairs—and Daichi warns her what crossing that threshold will break.",
+  "portraits": [
+    "portraits/final/daichi_front.png",
+    "portraits/final/yuna_front.png"
+  ],
+  "music_options": {
+    "opt_A_squall_tension": "Moody atmospheric Japanese romance score: minor-key felt piano and warm Rhodes, deep heartbeat bass pulse, aching solo cello entering softly at 16s, 68 BPM, rain-trapped doorstep temptation and restraint, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_doorstep_rain": "Sultry nocturnal cinema instrumental: reverberant clean electric guitar swells, warm electric piano, subtle ambient pad, 70 BPM, breathless proximity in a storm, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_amber_strings": "Intimate chamber-indie romance score: close-mic piano, warm cello and viola pad, soft brushed cymbal, 66 BPM, magnetic unspoken desire, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_midnight_pulse": "Late-night indie R&B ballad instrumental: warm Rhodes, deep sub-bass, delicate guitar melody, 72 BPM, 'don't go yet' tension, no vocals. Fill the whole 32+ seconds."
+  },
+  "hook": {
+    "text": "1 AM outside her door.\n\"Come up till the rain stops.\"",
+    "start": 0,
+    "end": 3.6
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "title": "The Viaduct — Ep 9: Two-Year Lease",
+  "resolution": "1080p",
+  "music_volume": 0.28,
+  "film": "tense, magnetic, nostalgic Japanese live-action situationship drama set in Singapore",
+  "refs": "refs_s7e09",
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man, low warm baritone whose polite corporate Tokyo Japanese slips into raw Osaka Kansai dialect when his guard drops. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth hiding old heartbreak. Voice: clear, warm, composed late-20s Tokyo woman's alto, effortlessly cool when teasing, fragile when cornered. WARDROBE (identical in every shot): Daichi wears a crisp white Oxford shirt with rolled sleeves, dark charcoal trousers, and his thin silver-rimmed glasses, placing a cream legal-sized envelope and brass apartment key on the table. Yuna wears her olive sleeveless linen top under a soft open oatmeal cardigan, cream trousers, and her amber claw clip. SIZE AND SCALE: Daichi is lean and slightly taller than Yuna — side by side at the same distance from the camera, the top of Yuna's head reaches roughly Daichi's eyebrows/temple (about 8–10 cm shorter than him). Never make Daichi tower over Yuna, and never make Yuna taller than Daichi. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): At a small dark-wood veranda table under a warm amber-lit Peranakan shophouse colonnade in Tiong Bahru at 11:30 PM during a gentle warm rain: soft rain curtains shimmering past tropical palms in the street bokeh behind them, a plain cream envelope and a single brass key resting on the dark wood table between two warm porcelain cups. DAICHI sits on the LEFT and YUNA sits on the RIGHT across the small corner of the table. FIXED CAMERA: locked-off eye-level frontal medium two-shot; both seen from the waist up, faces large and clear. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late December, 11:30 PM gentle rain outside a glowing Tiong Bahru veranda—actions speaking louder than promises. MOOD: decisive, breathless disbelief, shattering every excuse.",
+  "music": "Nocturnal Japanese romance drama instrumental set in humid midnight Singapore: warm Fender Rhodes electric piano, intimate fingerpicked electric and nylon guitar, subtle muted bass pulse, soft brushed percussion, warm analog tape saturation, around 74 BPM, magnetic unspoken tension and late-night longing, no vocals. Fill the whole 32+ seconds.",
+  "ref_prompt": "At a warm amber-lit Tiong Bahru shophouse veranda table in gentle night rain: Daichi sits on the left in his white rolled-sleeve Oxford shirt and silver glasses, sliding a plain cream envelope onto the dark wood table with quiet certainty, mouth closed; Yuna sits on the right in an oatmeal cardigan over her olive top, staring down at the envelope in stunned disbelief, mouth closed; soft rain and tropical palms glowing behind them.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT across the veranda table. [0-1.0s] Daichi rests his hand calmly beside the cream envelope on the table, meeting Yuna's eyes without wavering. [1.0-5.2s] Daichi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, steady and decisive; Yuna is SILENT, her eyes widening in shock. [5.2-8s] Yuna looks down at the envelope and back up at his face, breathless, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "大阪への帰任、断りました。現地採用に切り替えて、二年の契約更新してきた。",
+      "caption": "THE VIADUCT\nEp 9 · Two-Year Lease\n\"I turned Osaka down. Switched to a local contract—and signed a two-year lease.\"",
+      "caption_parts": [
+        [
+          0.2,
+          2.0,
+          "THE VIADUCT\nEp 9 · Two-Year Lease"
+        ],
+        [
+          1.1,
+          5.2,
+          "\"I turned Osaka down. Switched to local—\nand signed a two-year lease here.\""
+        ]
+      ],
+      "audio": "Present, clearly audible gentle tropical rain pattering outside the veranda, slide of paper on wood, his steady clear voice. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Yuna's hands tremble slightly on the edge of the table, completely overwhelmed by what he just gave up. [1.0-5.0s] Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, voice catching between shock and emotion; Daichi is SILENT, watching her gently. [5.0-8s] Yuna blinks rapidly as tears gather along her lower lashes, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…正気ですか？本社の席まで捨てて、なんの保証もないのに。",
+      "caption": "\"…Are you out of your mind? Giving up HQ with zero guarantee?\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.0,
+          "\"…Are you out of your mind?\nGiving up HQ with zero guarantee?\""
+        ]
+      ],
+      "audio": "Present, clearly audible soft warm rain, night crickets, her shaken emotional question. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Daichi reaches across the narrow wood table and gently covers Yuna's trembling fingers with his warm hand. [4-8s] This time Yuna does not pull back; she turns her palm up slightly under his. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…保証なんか要らん。失う方が、何倍も怖かった。",
+        "at": 1.8,
+        "voice": "Puck",
+        "style": "[softly, a young man's private inner thought, low and unguarded, almost a whisper]",
+        "gain": 1.65
+      },
+      "caption": "(Daichi, thinking) \"…I didn't need a guarantee. Losing her scared me ten times more.\"",
+      "caption_parts": [
+        [
+          1.8,
+          6.4,
+          "(Daichi, thinking) \"…I didn't need a guarantee.\nLosing her scared me ten times more.\""
+        ]
+      ],
+      "audio": "Present, clearly audible gentle rain dripping from shophouse eaves, quiet warm room tone. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT holding her hand on the table, YUNA on the RIGHT. [0-1.0s] Daichi looks straight into Yuna's glistening dark eyes, soft Osaka warmth in his expression. [1.0-5.0s] Daichi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, clear and wholehearted; Yuna is SILENT. [5.0-8s] A tear finally slips past Yuna's lashes as she laughs silently through a radiant, unguarded smile, squeezing his hand back, both mouths closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "寄り道やないです。…もう、曖昧な関係は終わりにしよう、ユナ。",
+      "caption": "\"You're not a detour. …Let's end the 'almost,' Yuna.\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.0,
+          "\"You're not a detour.\n…Let's end the 'almost,' Yuna.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "高架駅 THE VIADUCT · Ep 9"
+        ]
+      ],
+      "audio": "Present, clearly audible soft tropical rain, warm night hush, his tender decisive confession. No other voices."
+    }
+  ],
+  "corner_tag": "シンガポール · 12月",
+  "synopsis": "Instead of asking Yuna to trust empty promises, Daichi turns down Osaka repatriation, switches to a local Singapore contract, and puts a signed two-year lease on the table.",
+  "portraits": [
+    "portraits/final/daichi_front.png",
+    "portraits/final/yuna_front.png"
+  ],
+  "music_options": {
+    "opt_A_lease_catharsis": "Deeply moving, romantic Japanese drama turning-point score: intimate felt piano opening into a warm, soaring cello, acoustic guitar, and lush string embrace at 14s, 70 BPM, decisive commitment and joyful tears in the rain, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_veranda_rain_bloom": "Warm cinematic indie romance instrumental: shimmering Rhodes electric piano, expressive clean guitar melody, soft brushed drums and strings, 74 BPM, disbelief turning into relief and love, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_heartfelt_acoustic": "Fingerpicked nylon and steel-string guitars with warm cello and piano, 72 BPM, sincere wholehearted devotion, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_golden_lantern": "Lush nostalgic Japanese TV romance finale-eve ballad: warm piano, strings, and gentle bass, 68 BPM, ending the 'almost' forever, no vocals. Fill the whole 32+ seconds."
+  },
+  "hook": {
+    "text": "He didn't bring an apology.\nHe brought a two-year lease.",
+    "start": 0,
+    "end": 3.6
+  }
+}

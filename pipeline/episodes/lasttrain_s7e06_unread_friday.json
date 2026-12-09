@@ -1,0 +1,104 @@
+{
+  "title": "The Viaduct — Ep 6: Unread Since Friday",
+  "resolution": "1080p",
+  "music_volume": 0.28,
+  "film": "tense, magnetic, nostalgic Japanese live-action situationship drama set in Singapore",
+  "refs": "refs_s7e06",
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man, low warm baritone whose polite corporate Tokyo Japanese slips into raw Osaka Kansai dialect when his guard drops. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth hiding old heartbreak. Voice: clear, warm, composed late-20s Tokyo woman's alto, effortlessly cool when teasing, fragile when cornered. WARDROBE (identical in every shot): Daichi wears a dark charcoal rolled-sleeve button-down shirt, dark trousers, and his thin silver-rimmed glasses, jaw tight and guarded. Yuna wears an emerald-green sleeveless silk-linen blouse, cream tailored trousers, gold hoop earrings, and her amber claw clip, holding her dark phone at her side. SIZE AND SCALE: Daichi is lean and slightly taller than Yuna — side by side at the same distance from the camera, the top of Yuna's head reaches roughly Daichi's eyebrows/temple (about 8–10 cm shorter than him). Never make Daichi tower over Yuna, and never make Yuna taller than Daichi. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): Along the stone waterfront promenade railing overlooking the dark Singapore Strait at 11:50 PM: behind the metal and stone seawall handrail, dozens of warm golden cargo-ship anchor lights shimmer across black water under a humid indigo night sky in creamy bokeh. DAICHI stands on the LEFT gripping the railing and YUNA stands close on the RIGHT facing him. FIXED CAMERA: locked-off eye-level frontal medium two-shot; both seen from the waist up, faces large and clear. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Mid December, humid sea wind off the Singapore Strait, unspoken jealousy boiling over. MOOD: sharp, stung, corporate composure snapping into raw Osaka honesty.",
+  "music": "Nocturnal Japanese romance drama instrumental set in humid midnight Singapore: warm Fender Rhodes electric piano, intimate fingerpicked electric and nylon guitar, subtle muted bass pulse, soft brushed percussion, warm analog tape saturation, around 74 BPM, magnetic unspoken tension and late-night longing, no vocals. Fill the whole 32+ seconds.",
+  "ref_prompt": "At a quiet Singapore waterfront railing at night with golden ship lights shimmering on dark water behind them: Daichi stands on the left in a dark charcoal rolled-sleeve shirt and silver glasses, jaw tight, looking slightly away toward the water, mouth closed; Yuna stands close on the right in an emerald sleeveless blouse holding her dark phone at her side, looking sharply and hurtfully at Daichi, mouth closed.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Warm sea wind stirs Yuna's hair wisps as she confronts Daichi's two-day silence. [1.0-5.1s] Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, hurt masked as cool irritation; Daichi is SILENT, jaw muscles tightening. [5.1-8s] Daichi turns his head slowly from the dark water to look straight at her, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "金曜から既読もつけないなんて。…自由って約束でしたよね？",
+      "caption": "THE VIADUCT\nEp 6 · Unread Since Friday\n\"Left unread since Friday? …I thought we agreed we were free.\"",
+      "caption_parts": [
+        [
+          0.2,
+          2.0,
+          "THE VIADUCT\nEp 6 · Unread Since Friday"
+        ],
+        [
+          1.1,
+          5.1,
+          "\"Left unread since Friday?\n…I thought we agreed we were free.\""
+        ]
+      ],
+      "audio": "Present, clearly audible lapping seawater against the seawall, warm sea breeze, her sharp stung line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Daichi's polite corporate mask snaps completely; he faces Yuna squarely, eyes dark and intense behind his silver glasses. [1.0-5.3s] Dropping straight into raw Osaka dialect, Daichi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Yuna is SILENT, stunned breathless. [5.3-8s] Yuna's fingers loosen on her phone, blindsided by how badly it got to him, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "線引いたんはユナさんやんか。他の男に誘われた話、笑って聞けるか。",
+      "caption": "\"You drew the line, Yuna. How am I supposed to smile hearing another guy asked you out?\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.3,
+          "\"You drew the line, Yuna. How can I smile\nhearing another guy asked you out?\""
+        ]
+      ],
+      "audio": "Present, clearly audible ocean wind, distant low ship horn on the strait, his raw intense Osaka line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Daichi catches himself breathing hard, raking one hand roughly through his damp hair as he realizes he just broke their unspoken rule. [4-8s] Yuna stares up at him, her heart racing, secretly relieved he hated it. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…断ったって言おうとしたのに。そんな顔されたら、もう隠せない。",
+        "at": 1.8,
+        "voice": "Aoede",
+        "style": "[softly, a young woman's private inner thought, warm and conflicted, almost a whisper]",
+        "gain": 1.65
+      },
+      "caption": "(Yuna, thinking) \"…I turned him down instantly. When he looks at me like that, I can't pretend anymore.\"",
+      "caption_parts": [
+        [
+          1.8,
+          6.4,
+          "(Yuna, thinking) \"…I turned him down instantly.\nWhen you look like that, I can't pretend.\""
+        ]
+      ],
+      "audio": "Present, clearly audible rhythmic harbour waves, humid midnight wind, heavy emotional tension. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Yuna steps half a pace closer to the railing beside him, her voice dropping all armor. [1.0-4.9s] Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, quiet and fiercely honest; Daichi is SILENT. [4.9-8s] Daichi freezes, all anger draining out of him as their shoulders nearly touch over the dark water, both mouths closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "…断りましたよ、その場で。誰のせいだと思ってるんですか。",
+      "caption": "\"…I turned him down on the spot. Whose fault do you think that is?\"",
+      "caption_parts": [
+        [
+          1.1,
+          4.9,
+          "\"…I turned him down on the spot.\nWhose fault do you think that is?\""
+        ],
+        [
+          6.0,
+          7.95,
+          "高架駅 THE VIADUCT · Ep 6"
+        ]
+      ],
+      "audio": "Present, clearly audible gentle seawall waves, warm night breeze, her quiet devastating confession. No other voices."
+    }
+  ],
+  "corner_tag": "シンガポール · 12月",
+  "synopsis": "After disappearing all weekend when another chef asked Yuna out, Daichi's polite restraint snaps at the seawall in raw Osaka jealousy.",
+  "portraits": [
+    "portraits/final/daichi_front.png",
+    "portraits/final/yuna_front.png"
+  ],
+  "music_options": {
+    "opt_A_seawall_jealousy": "Tense, emotionally charged Japanese romance drama score: minor-key Rhodes and pulsing muted bass opening into an aching electric guitar and cello swell at 12s, 72 BPM, unspoken jealousy and sudden honesty, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_dark_water_noir": "Atmospheric nocturnal cinema score: moody piano chords, lush dark strings, slow brushed snare, 68 BPM, stung pride melting into confession, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_strait_lights": "Expressive clean electric guitar ballad over warm Rhodes and deep bass pulse, 70 BPM, raw Osaka vulnerability at midnight, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_aching_cello": "Dramatic chamber-indie score: close-mic felt piano and passionate solo cello melody, 66 BPM, magnetic confrontation, no vocals. Fill the whole 32+ seconds."
+  },
+  "hook": {
+    "text": "No labels, no jealousy—right?\nUntil another guy asked her out.",
+    "start": 0,
+    "end": 3.6
+  }
+}

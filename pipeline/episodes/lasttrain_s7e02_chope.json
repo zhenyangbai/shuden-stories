@@ -1,0 +1,104 @@
+{
+  "title": "The Viaduct — Ep 2: Already Choped",
+  "resolution": "1080p",
+  "music_volume": 0.28,
+  "film": "tense, magnetic, nostalgic Japanese live-action situationship drama set in Singapore",
+  "refs": "refs_s7e02",
+  "voice": true,
+  "captions": true,
+  "character": "DAICHI (matches the studio portrait of the man in white Oxford shirt and silver glasses): a 29-year-old Japanese marine-logistics transfer from Osaka living in Singapore; lean, slightly tired build, short neat dark-brown hair slightly damp at the temples from tropical humidity, gentle observant eyes behind thin silver-rimmed rectangular glasses, subtle fatigue lines, warm understated smile. Voice: gentle late-20s Japanese man, low warm baritone whose polite corporate Tokyo Japanese slips into raw Osaka Kansai dialect when his guard drops. YUNA (matches the studio portrait of the woman in olive sleeveless top and cream trousers): a 28-year-old Japanese pastry sous-chef working in Tiong Bahru, Singapore; delicate poised frame, dark espresso-brown shoulder-length hair loosely swept up with a warm amber tortoiseshell claw clip and stray humid wisps framing her cheeks, expressive dark eyes, calm wry warmth hiding old heartbreak. Voice: clear, warm, composed late-20s Tokyo woman's alto, effortlessly cool when teasing, fragile when cornered. WARDROBE (identical in every shot): Daichi wears his white Oxford shirt with sleeves rolled to the elbows, top two buttons undone in the heat, and his thin silver-rimmed glasses. Yuna wears her olive sleeveless washed-linen top, cream trousers, gold hoop earrings, and amber claw clip. SIZE AND SCALE: Daichi is lean and slightly taller than Yuna — side by side at the same distance from the camera, the top of Yuna's head reaches roughly Daichi's eyebrows/temple (about 8–10 cm shorter than him). Never make Daichi tower over Yuna, and never make Yuna taller than Daichi. Keep every character's face, hair, age and outfit IDENTICAL in every shot.",
+  "style": "Photorealistic live-action Japanese TV drama, indistinguishable from real footage: shot on a digital cinema camera with a vintage 35mm prime lens at a wide aperture. Natural skin with pores and subtle imperfections, individual hair strands, real fabric texture and weight, the look of Kodak Portra 400 film: soft organic grain, gentle halation around lights, a WARM colour grade — amber and honey lamplight, warm natural skin tones, deep soft shadows with only a hint of teal — intimate and nostalgic, never cold or clinical; shallow depth of field with creamy bokeh. Naturalistic, understated acting in the style of quiet Japanese independent cinema: small glances, breathing, blinking, hesitations, nothing theatrical. Real-world physics: people have weight, feet stay planted, bodies settle into seats, hands hold objects firmly, nothing passes through anything. LOCKED-OFF CAMERA: the frame never moves. Vertical 9:16 framing. All characters are fictional adults. No readable text anywhere: no signs, posters, menus, labels, logos, numbers, screens with writing or clock faces — any signage or packaging is soft, blurred and unreadable. LOCATION (everything happens here): At a quiet open-air corner kopitiam round white-marble table under a colonial shophouse walkway in Tiong Bahru at 12:20 AM: warm tungsten ceiling bulbs, dark bentwood chairs, ONE small white pocket tissue packet resting dead-center on the marble tabletop beside two tall glasses of iced kopi with condensation; beyond the archway, rain-slicked tropical street trees shimmer in warm amber streetlight bokeh with zero readable signs. DAICHI sits on the LEFT and YUNA sits on the RIGHT across the small marble table. FIXED CAMERA: locked-off eye-level frontal medium two-shot; both seen from the waist up, faces large and clear. The place is otherwise completely EMPTY: no other people, no passers-by, nobody at the edges of the frame, ever. SEASON: Late November, 12:20 AM humid breeze under a quiet Tiong Bahru kopitiam ceiling fan. MOOD: witty Singapore 'chope' clash turning straight into flirty 'no-strings' situationship armor.",
+  "music": "Nocturnal Japanese romance drama instrumental set in humid midnight Singapore: warm Fender Rhodes electric piano, intimate fingerpicked electric and nylon guitar, subtle muted bass pulse, soft brushed percussion, warm analog tape saturation, around 74 BPM, magnetic unspoken tension and late-night longing, no vocals. Fill the whole 32+ seconds.",
+  "ref_prompt": "At a small round marble kopitiam table in Tiong Bahru past midnight: Daichi sits on the left in his rolled-sleeve white Oxford shirt and silver glasses, looking slightly caught-out beside his iced kopi, mouth closed; Yuna sits across on the right in her olive sleeveless linen top and amber hair clip, pointing one finger lightly at a white pocket tissue packet on the marble table between them with a wry, amused half-smile, mouth closed; warm tropical night bokeh behind them.",
+  "shots": [
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT across the marble table with a white pocket tissue packet between them. [0-1.0s] Yuna taps one finger lightly beside the tissue packet on the table, catching Daichi sitting at her table. [1.0-5.0s] Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync, dry, teasing, and matter-of-fact; Daichi is SILENT, blinking down at the tissue packet as he recognizes the woman from the MRT platform. [5.0-8s] Daichi starts to half-rise apologetically, then pauses as Yuna doesn't tell him to leave, both mouths closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "それ、忘れ物じゃなくて『チョープ』。…私の席なんですけど。",
+      "caption": "THE VIADUCT\nEp 2 · Already Choped\n\"That's not lost—it's 'chope.' …You're in my claimed seat.\"",
+      "caption_parts": [
+        [
+          0.2,
+          2.0,
+          "THE VIADUCT\nEp 2 · Already Choped"
+        ],
+        [
+          1.1,
+          5.0,
+          "\"That's not lost—it's 'chope.'\n…You're sitting in my claimed seat.\""
+        ]
+      ],
+      "audio": "Present, clearly audible clink of ice in glass, slow ceiling fan hum, night crickets, her dry teasing line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Recovering quickly, a slow wry smile tugs at Daichi's mouth behind his silver glasses as he settles back into the chair. [1.0-5.1s] Glancing from the tissue packet straight up to Yuna's eyes, Daichi SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync in a smooth Osaka cadence; Yuna is SILENT, caught pleasantly off guard by his boldness. [5.1-8s] Yuna hides a genuine smirk behind her iced kopi glass, lips closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Daichi only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Yuna never speaks in this shot.",
+      "line": "ティッシュ一つで場所取れるんや。…ほな今夜、向かいの席は僕がチョープで。",
+      "caption": "\"One tissue claims a spot here? …Then tonight, I'm choping the seat across from you.\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.1,
+          "\"One tissue claims a spot here? …Then tonight,\nI'm choping the seat across from you.\""
+        ]
+      ],
+      "audio": "Present, clearly audible warm night ambience, ceiling fan whirr, his smooth playful Osaka line. No other voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Yuna slides the white tissue packet back toward her side of the marble table, her fingertips brushing Daichi's knuckles for a lingering beat. [4-8s] Both hold eye contact across the small table—way too electric for strangers. During the inner thought nobody speaks: both mouths stay CLOSED and still (the thought is heard only as a voice-over added later).",
+      "mute": true,
+      "voiceover": {
+        "text": "…席は取れても、駐在の人はどうせ帰る。…最初から線を引かなきゃ。",
+        "at": 1.8,
+        "voice": "Aoede",
+        "style": "[softly, a young woman's private inner thought, warm and conflicted, almost a whisper]",
+        "gain": 1.65
+      },
+      "caption": "(Yuna, thinking) \"…A tissue can claim a table, never an expat who's going to leave. Draw the line now.\"",
+      "caption_parts": [
+        [
+          1.8,
+          6.4,
+          "(Yuna, thinking) \"…You can claim a table here—\nnever an expat who'll eventually leave.\""
+        ]
+      ],
+      "audio": "Present, clearly audible soft rustle of tissue packet on marble, humid Singapore night crickets. No on-camera voices."
+    },
+    {
+      "prompt": "ONE CONTINUOUS UNCUT TAKE, the frame never moves, exactly as in the start frame: NO cuts, NO zoom. DAICHI on the LEFT, YUNA on the RIGHT. [0-1.0s] Resting her chin lightly on one palm, Yuna looks at Daichi with cool, dangerous charm—setting the rule that defines their whole situationship. [1.0-5.1s] Yuna SPEAKS OUT LOUD on camera (not a voiceover, not a thought): the mouth clearly OPENS and the lips visibly form each syllable in sync; Daichi is SILENT. [5.1-8s] Daichi's eyes crinkle behind his silver glasses in a quiet, intrigued smile—accepting her dangerous terms—both mouths closed. Whoever is not speaking, and the speaker after their line, is SILENT: lips PRESSED TOGETHER, mouth completely still.",
+      "speaker": "Yuna only (speaking aloud with clearly visible lip movement; saying EXACTLY these words and nothing else — no word before or after them). Daichi never speaks in this shot.",
+      "line": "席はいいけど、私まではチョープ禁止ね。…駐在の人とは付き合わないから。",
+      "caption": "\"Keep the seat—just don't try choping me. …I don't date expats.\"",
+      "caption_parts": [
+        [
+          1.1,
+          5.1,
+          "\"Keep the seat—just don't try choping me.\n…I don't date expats.\""
+        ],
+        [
+          6.0,
+          7.95,
+          "高架駅 THE VIADUCT · Ep 2"
+        ]
+      ],
+      "audio": "Present, clearly audible soft tropical breeze, quiet night street hush, her low challenging line. No other voices."
+    }
+  ],
+  "corner_tag": "シンガポール · 11月",
+  "synopsis": "Daichi accidentally sits at a Tiong Bahru kopitiam table Yuna 'choped' with a tissue packet—and when he tries to claim the seat across from her, she warns him: keep the seat, just don't try choping me.",
+  "portraits": [
+    "portraits/final/daichi_front.png",
+    "portraits/final/yuna_front.png"
+  ],
+  "music_options": {
+    "opt_A_no_strings_rhodes": "Slinky late-night indie R&B jazz instrumental: warm detuned Fender Rhodes, subtle muted bassline, clean guitar harmonics, soft rimshot groove, 80 BPM, flirty 'no-strings' pact and unspoken tension, no vocals. Fill the whole 32+ seconds.",
+    "opt_B_kopitiam_groove": "Warm nocturnal lounge-indie instrumental: mellow electric guitar melody, Rhodes chords, upright bass, brushed snare, 76 BPM, playful guarded banter, no vocals. Fill the whole 32+ seconds.",
+    "opt_C_amber_citypop": "Dreamy Japanese midnight AOR instrumental: warm analog synth pad, electric piano, round bass, 78 BPM, cool armor hiding attraction, no vocals. Fill the whole 32+ seconds.",
+    "opt_D_intimate_nylon": "Close-mic nylon guitar and Rhodes duet with subtle low pulse, 74 BPM, wry late-night conspiracy, no vocals. Fill the whole 32+ seconds."
+  },
+  "hook": {
+    "text": "He sat at an 'empty' table.\n\"Keep the seat—don't chope me.\"",
+    "start": 0,
+    "end": 3.6
+  }
+}
