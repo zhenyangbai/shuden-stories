@@ -53,6 +53,7 @@ from services import (
     get_bq_episode_spec,
     get_episode_detail,
     get_episode_eval_summary,
+    get_episode_music_options,
     get_eval_run_detail,
     list_asset_scopes,
     list_bq_episode_specs,
@@ -65,6 +66,7 @@ from services import (
     purge_scoped_assets,
     purge_unused_episode_takes,
     select_episode_keyframes,
+    select_episode_music_option,
     submit_video_eval,
     submit_video_eval_stream,
     update_episode_story_spec,
@@ -222,6 +224,11 @@ class AssetPurgeRequest(BaseModel):
     categories: list[str] | None = Field(default=None)
     include_season_row: bool = Field(default=False)
     confirm_text: str = Field(..., min_length=1, max_length=120)
+
+
+class SelectMusicOptionRequest(BaseModel):
+    option_key: str = Field(..., min_length=1, max_length=160)
+    music_volume: float | None = Field(default=None, ge=0.02, le=0.80)
 
 
 @app.get("/api/auth/status")
@@ -894,6 +901,37 @@ def api_production_episode_eval_summary(episode_id: str) -> dict:
     """Return latest episode-level 4-stage video_eval issues, failed gates, and recommendations for FINAL_GATE."""
     try:
         return get_episode_eval_summary(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/production/episodes/{episode_id}/music-options")
+def api_production_episode_music_options(episode_id: str) -> dict:
+    """Return all rendered Lyria music options, Music Critic scores/notes, preview URLs, and active track for FINAL_GATE."""
+    try:
+        return get_episode_music_options(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/production/episodes/{episode_id}/music-options/select")
+def api_production_select_music_option(
+    episode_id: str,
+    payload: SelectMusicOptionRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Select one of the rendered Lyria music options and remix the FINAL_GATE episode."""
+    ep_key = production_hub._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
+    if ep_key in production_hub._active_runs:
+        raise HTTPException(status_code=409, detail=f"Cannot switch music while {episode_id} has an active production run.")
+    try:
+        return select_episode_music_option(
+            episode_id,
+            option_key=payload.option_key,
+            music_volume=payload.music_volume,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

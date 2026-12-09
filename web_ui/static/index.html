@@ -108,6 +108,103 @@
       outline: 2px solid var(--brand);
       outline-offset: 2px;
     }
+    .music-critic-panel {
+      padding: 0.68rem 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .music-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+    .music-opt-card {
+      padding: 0.58rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .music-opt-card.is-active {
+      border-color: color-mix(in srgb, var(--ok) 58%, var(--border));
+      background: color-mix(in srgb, var(--ok) 5%, var(--bg));
+    }
+    .music-opt-card.is-previewing {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent);
+    }
+    .music-opt-audio {
+      inline-size: 100%;
+      block-size: 32px;
+      margin-top: 0.1rem;
+    }
+    .music-vol-slider {
+      inline-size: 84px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+    @supports not (accent-color: var(--brand)) {
+      .music-vol-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      .music-vol-slider::-webkit-slider-runnable-track {
+        inline-size: 100%;
+        block-size: 6px;
+        background: linear-gradient(to right, var(--brand) var(--progress, 46%), var(--border) var(--progress, 46%));
+        border-radius: 4px;
+      }
+      .music-vol-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        block-size: 14px;
+        inline-size: 14px;
+        border-radius: 50%;
+        background: var(--brand);
+        margin-top: -4px;
+      }
+      .music-vol-slider::-moz-range-track {
+        inline-size: 100%;
+        block-size: 6px;
+        background: var(--border);
+        border-radius: 4px;
+      }
+      .music-vol-slider::-moz-range-progress {
+        background-color: var(--brand);
+        block-size: 6px;
+        border-radius: 4px;
+      }
+      .music-vol-slider::-moz-range-thumb {
+        block-size: 14px;
+        inline-size: 14px;
+        border-radius: 50%;
+        background: var(--brand);
+        border: 0;
+      }
+    }
+    .video-preview-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.35rem 0.55rem;
+      margin-bottom: 0.4rem;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--brand) 48%, var(--border));
+    }
     .admin-locked-callout {
       border: 1px dashed color-mix(in srgb, var(--brand) 45%, var(--border));
       border-radius: 10px;
@@ -7375,9 +7472,28 @@
 
       // Left: 9:16 vertical video player
       const stage = el("div", { class: "eval-video-stage" });
-      const videoSrc = item.video_url || mediaUrlForUri(item.final_uri || "", item._bust || "");
-      if (videoSrc) {
-        stage.appendChild(el("video", { controls: "", playsinline: "", src: videoSrc }));
+      let finalVideoSrc = item.video_url || mediaUrlForUri(item.final_uri || "", item._bust || "");
+      let activePreviewOptKey = "";
+      const previewBanner = el("div", { class: "video-preview-banner", hidden: "" });
+      const previewBannerLabel = el("span", {});
+      const backToFinalBtn = el(
+        "button",
+        { type: "button", class: "tab", style: "padding:0.12rem 0.45rem;font-size:10.5px;flex:0 0 auto;" },
+        "↩ Final Cut"
+      );
+      previewBanner.append(previewBannerLabel, backToFinalBtn);
+      stage.appendChild(previewBanner);
+      let stageVideoEl = null;
+      if (finalVideoSrc) {
+        stageVideoEl = el("video", {
+          controls: "",
+          playsinline: "",
+          width: "360",
+          height: "640",
+          preload: "metadata",
+          src: finalVideoSrc,
+        });
+        stage.appendChild(stageVideoEl);
       } else {
         stage.appendChild(el("div", { class: "empty" }, "Preview video will appear here once stitched."));
       }
@@ -7454,11 +7570,335 @@
       });
       info.appendChild(evalSummaryBox);
 
+      const musicOptionsBox = el("div", { class: "music-critic-panel", hidden: "" });
       if (item.music && item.music.winner_option_key) {
-        const mBox = el("div", { style: "padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);" });
-        mBox.appendChild(el("div", { style: "font-weight:600;font-size:12.5px;" }, `Music Selected: ${item.music.winner_option_key} (${Number(item.music.score_0_10 || 0).toFixed(1)}/10 · vol ${Number(item.music.recommended_volume || 0.28).toFixed(2)})`));
-        if (item.music.rationale) mBox.appendChild(el("div", { class: "meta", style: "margin-top:3px;" }, item.music.rationale));
-        info.appendChild(mBox);
+        musicOptionsBox.hidden = false;
+        musicOptionsBox.appendChild(
+          el(
+            "div",
+            { style: "font-weight:600;font-size:12.5px;" },
+            `🎵 Music Selected: ${item.music.winner_option_key} (${Number(item.music.score_0_10 || 0).toFixed(1)}/10 · vol ${Number(item.music.recommended_volume || 0.28).toFixed(2)})`
+          )
+        );
+        if (item.music.rationale) {
+          musicOptionsBox.appendChild(el("div", { class: "meta", style: "font-size:11.5px;" }, item.music.rationale));
+        }
+      }
+      info.appendChild(musicOptionsBox);
+
+      const syncRangeProgress = (sliderEl) => {
+        if (!window.CSS || !CSS.supports("accent-color", "auto")) {
+          const min = Number(sliderEl.min || 0);
+          const max = Number(sliderEl.max || 1);
+          const val = Number(sliderEl.value || 0);
+          const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+          sliderEl.style.setProperty("--progress", `${pct.toFixed(1)}%`);
+        }
+      };
+
+      const renderMusicOptionsPanel = (mData, statusBannerMsg = "") => {
+        if (!mData || !mData.available || !Array.isArray(mData.options) || !mData.options.length) return;
+        musicOptionsBox.hidden = false;
+        musicOptionsBox.replaceChildren();
+
+        const pauseOtherCardMedia = (exceptEl) => {
+          for (const m of card.querySelectorAll("audio, video")) {
+            if (m !== exceptEl && !m.paused) {
+              try { m.pause(); } catch {}
+            }
+          }
+        };
+        if (stageVideoEl && !stageVideoEl.dataset.boundExclusivePlay) {
+          stageVideoEl.dataset.boundExclusivePlay = "1";
+          stageVideoEl.addEventListener("play", () => pauseOtherCardMedia(stageVideoEl));
+        }
+
+        const optCardsByKey = new Map();
+        const restoreFinalCutVideo = () => {
+          activePreviewOptKey = "";
+          previewBanner.hidden = true;
+          for (const [, entry] of optCardsByKey) {
+            entry.cardEl.classList.remove("is-previewing");
+            if (entry.previewBtn) entry.previewBtn.textContent = "▶ Preview on Video";
+          }
+          if (stageVideoEl && finalVideoSrc) {
+            stageVideoEl.src = finalVideoSrc;
+            stageVideoEl.load();
+          }
+        };
+        backToFinalBtn.onclick = restoreFinalCutVideo;
+
+        const detailsWrap = el("details", { open: "" });
+        const summaryRow = el("summary", {
+          style: "cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;list-style:none;",
+        });
+        const activeOpt = mData.options.find((o) => o.is_active) || mData.options[0];
+        const activeScoreTxt = activeOpt?.overall_score_0_10 != null ? ` · ${Number(activeOpt.overall_score_0_10).toFixed(1)}/10` : "";
+        const leftHdr = el("div", { style: "display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;" });
+        leftHdr.appendChild(
+          el(
+            "span",
+            { style: "font-weight:600;font-size:12.5px;" },
+            `🎵 Music Critic · ${mData.options.length} Options`
+          )
+        );
+        if (activeOpt) {
+          leftHdr.appendChild(
+            el(
+              "span",
+              {
+                class: "badge",
+                style: "font-size:10.5px;border-color:var(--ok);color:var(--ok);",
+              },
+              `★ Active: ${activeOpt.label}${activeScoreTxt} (vol ${Number(mData.current_volume || 0.28).toFixed(2)})`
+            )
+          );
+        }
+        const rightHdr = el("span", { class: "meta", style: "font-size:11px;" }, "▾ Listen, Compare & Switch");
+        summaryRow.append(leftHdr, rightHdr);
+        detailsWrap.appendChild(summaryRow);
+
+        const bodyWrap = el("div", { style: "display:flex;flex-direction:column;gap:0.42rem;margin-top:0.42rem;" });
+        if (mData.critic_rationale) {
+          bodyWrap.appendChild(
+            el(
+              "div",
+              { class: "meta", style: "font-size:11.5px;line-height:1.42;" },
+              `Critic summary: ${mData.critic_rationale}`
+            )
+          );
+        }
+
+        const remixStatusEl = el("div", {
+          class: "meta",
+          style: "font-size:11.5px;font-weight:600;color:var(--ok);",
+          hidden: statusBannerMsg ? null : "",
+        }, statusBannerMsg || "");
+        if (statusBannerMsg) remixStatusEl.removeAttribute("hidden");
+        bodyWrap.appendChild(remixStatusEl);
+
+        const optsGrid = el("div", { class: "music-options-grid" });
+        for (const opt of mData.options) {
+          const optCard = el("div", {
+            class: `music-opt-card${opt.is_active ? " is-active" : ""}${activePreviewOptKey === opt.option_key ? " is-previewing" : ""}`,
+          });
+
+          const topLine = el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:0.35rem;flex-wrap:wrap;" });
+          topLine.appendChild(el("span", { style: "font-weight:600;font-size:12px;" }, opt.label || opt.option_key));
+
+          const pillGroup = el("div", { style: "display:flex;align-items:center;gap:0.28rem;flex-wrap:wrap;" });
+          if (opt.is_active) {
+            pillGroup.appendChild(
+              el("span", { class: "badge", style: "font-size:9.8px;padding:0.06rem 0.36rem;border-color:var(--ok);color:var(--ok);" }, "★ Active")
+            );
+          }
+          if (opt.is_critic_winner) {
+            pillGroup.appendChild(
+              el("span", { class: "badge", style: "font-size:9.8px;padding:0.06rem 0.36rem;border-color:var(--brand);color:var(--brand);" }, "Critic Pick")
+            );
+          }
+          if (opt.overall_score_0_10 != null) {
+            const sc = Number(opt.overall_score_0_10);
+            const scCol = sc >= 7.0 ? "var(--ok)" : sc >= 6.0 ? "var(--brand)" : "var(--muted)";
+            pillGroup.appendChild(
+              el(
+                "span",
+                {
+                  style: `font-size:10.5px;font-weight:700;padding:0.06rem 0.36rem;border-radius:4px;border:1px solid ${scCol};color:${scCol};`,
+                },
+                `${sc.toFixed(1)}/10`
+              )
+            );
+          }
+          topLine.appendChild(pillGroup);
+          optCard.appendChild(topLine);
+
+          const subParts = [];
+          if (opt.mood_fit_0_10 != null) subParts.push(`Mood ${Number(opt.mood_fit_0_10).toFixed(1)}`);
+          if (opt.dialogue_clarity_0_10 != null) subParts.push(`Clarity ${Number(opt.dialogue_clarity_0_10).toFixed(1)}`);
+          if (opt.emotional_arc_0_10 != null) subParts.push(`Arc ${Number(opt.emotional_arc_0_10).toFixed(1)}`);
+          if (opt.recommended_volume != null) subParts.push(`Rec vol ${Number(opt.recommended_volume).toFixed(2)}`);
+          if (subParts.length) {
+            optCard.appendChild(
+              el("div", { class: "meta", style: "font-size:10.8px;" }, subParts.join(" · "))
+            );
+          }
+
+          if (opt.notes) {
+            optCard.appendChild(
+              el("div", { class: "meta", style: "font-size:11px;line-height:1.38;color:var(--text);" }, opt.notes)
+            );
+          }
+
+          if (opt.prompt) {
+            const pDet = el("details", { style: "font-size:10.5px;" });
+            pDet.appendChild(el("summary", { class: "meta", style: "cursor:pointer;font-size:10.5px;" }, "Lyria prompt"));
+            pDet.appendChild(el("div", { class: "meta", style: "margin-top:0.2rem;line-height:1.35;" }, opt.prompt));
+            optCard.appendChild(pDet);
+          }
+
+          if (opt.audio_url) {
+            const audioEl = el("audio", {
+              class: "music-opt-audio",
+              controls: "",
+              loading: "lazy",
+              preload: "none",
+              src: opt.audio_url,
+              "aria-label": `Listen to ${opt.label || opt.option_key}`,
+            });
+            audioEl.addEventListener("play", () => pauseOtherCardMedia(audioEl));
+            optCard.appendChild(audioEl);
+          }
+
+          const ctlRow = el("div", {
+            style: "display:flex;align-items:center;justify-content:space-between;gap:0.38rem;flex-wrap:wrap;margin-top:auto;padding-top:0.22rem;",
+          });
+
+          let previewBtn = null;
+          if (opt.preview_video_url && stageVideoEl) {
+            previewBtn = el(
+              "button",
+              {
+                type: "button",
+                class: "tab",
+                style: "padding:0.16rem 0.48rem;font-size:10.8px;",
+                title: "Preview the 32-second episode mixed with this score on the video player",
+              },
+              activePreviewOptKey === opt.option_key ? "↩ Final Cut" : "▶ Preview on Video"
+            );
+            previewBtn.addEventListener("click", () => {
+              if (activePreviewOptKey === opt.option_key) {
+                restoreFinalCutVideo();
+                return;
+              }
+              pauseOtherCardMedia(stageVideoEl);
+              activePreviewOptKey = opt.option_key;
+              for (const [k, entry] of optCardsByKey) {
+                const match = k === opt.option_key;
+                entry.cardEl.classList.toggle("is-previewing", match);
+                if (entry.previewBtn) entry.previewBtn.textContent = match ? "↩ Final Cut" : "▶ Preview on Video";
+              }
+              previewBannerLabel.textContent = `Previewing ${opt.label} (raw preview cut)`;
+              previewBanner.hidden = false;
+              stageVideoEl.src = opt.preview_video_url;
+              stageVideoEl.load();
+              stageVideoEl.play().catch(() => {});
+            });
+            ctlRow.appendChild(previewBtn);
+          }
+
+          const baseVol = Number(opt.is_active ? (mData.current_volume ?? opt.recommended_volume ?? 0.28) : (opt.recommended_volume ?? 0.28));
+          const volWrap = el("label", {
+            class: "meta admin-only",
+            style: "display:inline-flex;align-items:center;gap:0.28rem;font-size:10.5px;",
+            title: "Music mix volume (0.05 – 0.60)",
+          });
+          const volSlider = el("input", {
+            type: "range",
+            class: "music-vol-slider",
+            min: "0.05",
+            max: "0.60",
+            step: "0.01",
+            value: baseVol.toFixed(2),
+          });
+          syncRangeProgress(volSlider);
+          const volReadout = el("span", { style: "min-inline-size:2.1rem;font-variant-numeric:tabular-nums;" }, baseVol.toFixed(2));
+
+          const useTrackBtn = el(
+            "button",
+            {
+              type: "button",
+              class: `btn admin-only${opt.is_active ? "" : " primary"}`,
+              style: "padding:0.2rem 0.52rem;font-size:11px;",
+              disabled: opt.is_active ? "" : null,
+            },
+            opt.is_active ? "✓ Active" : "✓ Use & Remix"
+          );
+          if (!opt.is_active) useTrackBtn.removeAttribute("disabled");
+
+          volSlider.addEventListener("input", () => {
+            const v = Number(volSlider.value);
+            volReadout.textContent = v.toFixed(2);
+            syncRangeProgress(volSlider);
+            if (opt.is_active) {
+              const changed = Math.abs(v - baseVol) >= 0.01;
+              useTrackBtn.disabled = !changed;
+              useTrackBtn.textContent = changed ? `↻ Remix Vol (${v.toFixed(2)})` : "✓ Active";
+            }
+          });
+
+          useTrackBtn.addEventListener("click", async () => {
+            const chosenVol = Number(volSlider.value);
+            for (const btn of optsGrid.querySelectorAll("button")) btn.disabled = true;
+            useTrackBtn.textContent = "Remixing (~8s)…";
+            remixStatusEl.hidden = false;
+            remixStatusEl.style.color = "var(--muted)";
+            remixStatusEl.textContent = `Remixing ${item.episode_id} with ${opt.label} (vol ${chosenVol.toFixed(2)})…`;
+            try {
+              const resp = await fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/music-options/select`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ option_key: opt.option_key, music_volume: chosenVol }),
+              });
+              const resJson = await resp.json().catch(() => ({}));
+              if (!resp.ok) throw new Error(resJson.detail || resp.statusText);
+              if (resJson.video_url) {
+                finalVideoSrc = resJson.video_url;
+              } else if (resJson.final_uri) {
+                finalVideoSrc = mediaUrlForUri(resJson.final_uri, String(Date.now()));
+              }
+              activePreviewOptKey = "";
+              previewBanner.hidden = true;
+              if (stageVideoEl && finalVideoSrc) {
+                stageVideoEl.src = finalVideoSrc;
+                stageVideoEl.load();
+              }
+              const doneMsg = `✓ Active score updated to ${opt.label} (vol ${chosenVol.toFixed(2)}) — Final Cut video refreshed!`;
+              if (resJson.music_options) {
+                renderMusicOptionsPanel(resJson.music_options, doneMsg);
+              } else {
+                remixStatusEl.style.color = "var(--ok)";
+                remixStatusEl.textContent = doneMsg;
+              }
+            } catch (err) {
+              remixStatusEl.hidden = false;
+              remixStatusEl.style.color = "var(--danger)";
+              remixStatusEl.textContent = `Music remix failed: ${err.message}`;
+              for (const btn of optsGrid.querySelectorAll("button")) btn.disabled = false;
+              useTrackBtn.textContent = opt.is_active ? "↻ Retry Vol" : "✓ Use & Remix";
+            }
+          });
+
+          volWrap.append(document.createTextNode("Vol"), volSlider, volReadout);
+          const lockedSwitchBtn = el(
+            "button",
+            {
+              type: "button",
+              class: "btn locked-admin-btn public-only",
+              style: "padding:0.18rem 0.48rem;font-size:10.5px;",
+            },
+            opt.is_active ? "★ Active Score" : "🔒 Admin to Switch"
+          );
+          lockedSwitchBtn.addEventListener("click", () => promptAdminSignIn("switch the episode music score"));
+
+          ctlRow.append(volWrap, useTrackBtn, lockedSwitchBtn);
+          optCard.appendChild(ctlRow);
+          optCardsByKey.set(opt.option_key, { cardEl: optCard, previewBtn });
+          optsGrid.appendChild(optCard);
+        }
+
+        bodyWrap.appendChild(optsGrid);
+        detailsWrap.appendChild(bodyWrap);
+        musicOptionsBox.appendChild(detailsWrap);
+      };
+
+      if (item.episode_id) {
+        fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/music-options`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((mData) => {
+            if (mData && mData.available) renderMusicOptionsPanel(mData);
+          })
+          .catch(() => {});
       }
 
       if (item.post_summary || (item.post_mix && item.post_mix.summary)) {

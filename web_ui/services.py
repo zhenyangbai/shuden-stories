@@ -3627,3 +3627,437 @@ Reply ONLY with valid JSON:
         pass
 
     return _heuristic_final_gate_route(clean)
+
+
+def _pretty_music_option_label(opt_key: str) -> str:
+    s = str(opt_key or "").strip()
+    if s.startswith("opt_"):
+        s = s[4:]
+    m_opt = re.match(r"^([A-Za-z])_(.+)$", s)
+    if m_opt:
+        letter = m_opt.group(1).upper()
+        rest = m_opt.group(2).replace("_", " ").strip().title()
+        return f"Option {letter} · {rest}"
+    m_rnd = re.match(r"^R(\d+)_(.+)$", s, re.IGNORECASE)
+    if m_rnd:
+        rnum = m_rnd.group(1)
+        rest = m_rnd.group(2).replace("_", " ").strip().title()
+        return f"Round {rnum} · {rest}"
+    return s.replace("_", " ").strip().title() or opt_key
+
+
+def get_episode_music_options(episode_key: str) -> dict[str, Any]:
+    """Return all rendered Lyria music options, Music Critic scores/notes, preview URLs, and active track for FINAL_GATE."""
+    ep_id, src_stem, _, _ = _resolve_episode_refs_info(episode_key)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+    bq_client = _bq()
+
+    current_vol = 0.28
+    source_json = f"episodes/{src_stem}.json"
+    try:
+        rows = list(
+            bq_client.query(
+                f"SELECT music_volume, source_json FROM {_table('episodes')} WHERE episode_id = @id LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", ep_id)]
+                ),
+            ).result()
+        )
+        if rows:
+            if rows[0].get("music_volume") is not None:
+                current_vol = float(rows[0]["music_volume"])
+            if rows[0].get("source_json"):
+                source_json = str(rows[0]["source_json"])
+    except Exception:
+        pass
+
+    # Load prompts from working copy or canonical episode JSON
+    spec_prompts: dict[str, str] = {}
+    working_selected_key = ""
+    for gcs_spec_path in (f"output/{src_stem}/episode_working.json", source_json, f"episodes/{src_stem}.json"):
+        try:
+            bl = bucket.blob(gcs_spec_path)
+            if bl.exists():
+                sp = json.loads(bl.download_as_text(encoding="utf-8"))
+                if isinstance(sp.get("music_options"), dict):
+                    for k, v in sp["music_options"].items():
+                        spec_prompts.setdefault(str(k), str(v))
+                if not working_selected_key and sp.get("selected_music_key"):
+                    working_selected_key = str(sp["selected_music_key"])
+                if sp.get("music_volume") is not None and gcs_spec_path.endswith("episode_working.json"):
+                    current_vol = float(sp["music_volume"])
+        except Exception:
+            pass
+    if not spec_prompts:
+        local_ep = pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "episodes" / f"{src_stem}.json"
+        if local_ep.exists():
+            try:
+                sp = json.loads(local_ep.read_text(encoding="utf-8"))
+                if isinstance(sp.get("music_options"), dict):
+                    spec_prompts = {str(k): str(v) for k, v in sp["music_options"].items()}
+            except Exception:
+                pass
+
+    # Discover audio/video option blobs + active stem_music.mp3 MD5 in GCS
+    audio_by_key: dict[str, dict[str, str]] = {}
+    video_by_key: dict[str, dict[str, str]] = {}
+    active_music_md5 = ""
+    active_meta_key = ""
+    eval_doc: dict[str, Any] = {}
+
+    try:
+        stem_music_blob = bucket.blob(f"output/{src_stem}/{src_stem}_music.mp3")
+        if stem_music_blob.exists():
+            stem_music_blob.reload()
+            active_music_md5 = stem_music_blob.md5_hash or ""
+    except Exception:
+        pass
+
+    try:
+        for blob in sc.list_blobs(GCS_BUCKET, prefix=f"output/{src_stem}/music_options/"):
+            fname = blob.name.rsplit("/", 1)[-1]
+            if fname == "music_eval.json":
+                try:
+                    eval_doc = json.loads(blob.download_as_text(encoding="utf-8"))
+                except Exception:
+                    pass
+            elif fname == "active_music.json":
+                try:
+                    am = json.loads(blob.download_as_text(encoding="utf-8"))
+                    active_meta_key = str(am.get("selected_option_key") or "")
+                    if am.get("music_volume") is not None:
+                        current_vol = float(am["music_volume"])
+                except Exception:
+                    pass
+            elif fname.endswith(".mp3") and fname.startswith("opt_"):
+                okey = fname[4:-4]
+                gen_qs = f"&v={blob.generation}" if blob.generation else ""
+                audio_by_key[okey] = {
+                    "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                    "url": f"{_proxy_media_url(GCS_BUCKET, blob.name)}{gen_qs}",
+                    "md5": blob.md5_hash or "",
+                }
+            elif fname.endswith(".mp4") and fname.startswith("preview_"):
+                okey = fname[8:-4]
+                gen_qs = f"&v={blob.generation}" if blob.generation else ""
+                video_by_key[okey] = {
+                    "uri": f"gs://{GCS_BUCKET}/{blob.name}",
+                    "url": f"{_proxy_media_url(GCS_BUCKET, blob.name)}{gen_qs}",
+                }
+    except Exception:
+        pass
+
+    all_keys = sorted(set(audio_by_key.keys()) | set(video_by_key.keys()))
+    if not all_keys:
+        return {
+            "episode_id": ep_id,
+            "stem": src_stem,
+            "available": False,
+            "options": [],
+        }
+
+    # Retroactively hydrate Music Critic evaluation from archived production_runs + qa_runs if music_eval.json missing
+    if not eval_doc or not eval_doc.get("ranking"):
+        hydrated_ranking: dict[str, dict[str, Any]] = {}
+        winner_key = ""
+        winner_score: float | None = None
+        winner_verdict = ""
+        winner_rationale = ""
+        rec_vol: float | None = None
+
+        try:
+            run_blobs = [
+                b for b in sc.list_blobs(GCS_BUCKET, prefix="production_runs/prod_")
+                if b.name.endswith(".json")
+            ]
+            run_blobs.sort(key=lambda b: b.name, reverse=True)
+            for rb in run_blobs[:60]:
+                try:
+                    robj = json.loads(rb.download_as_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                reid = str(robj.get("episode_id") or robj.get("episode_key") or "").lower()
+                rejson = str(robj.get("episode_json") or "").lower()
+                if ep_id.lower() not in f"{reid} {rejson}" and src_stem.lower() not in f"{reid} {rejson}":
+                    continue
+                found_in_run = False
+                for ev in robj.get("events") or []:
+                    if ev.get("stage") == "music" and isinstance(ev.get("music"), dict):
+                        mobj = ev["music"]
+                        found_in_run = True
+                        winner_key = str(mobj.get("winner_option_key") or winner_key)
+                        if mobj.get("score_0_10") is not None:
+                            winner_score = float(mobj["score_0_10"])
+                        winner_verdict = str(mobj.get("verdict") or winner_verdict)
+                        winner_rationale = str(mobj.get("rationale") or winner_rationale)
+                        if mobj.get("recommended_volume") is not None:
+                            rec_vol = float(mobj["recommended_volume"])
+                        for rk in mobj.get("ranking") or []:
+                            if isinstance(rk, dict) and rk.get("option_key"):
+                                hydrated_ranking[str(rk["option_key"])] = dict(rk)
+                if found_in_run and hydrated_ranking:
+                    break
+        except Exception:
+            pass
+
+        # Also check latest qa_runs music_eval in case Finishing Director did a final music pass
+        try:
+            qrows = list(
+                bq_client.query(
+                    f"""
+                    SELECT score_out_of_10, decision, issues_json
+                    FROM {_table('qa_runs')}
+                    WHERE episode_id = @id AND review_type = 'music_eval'
+                    ORDER BY created_at DESC
+                    LIMIT 3
+                    """,
+                    job_config=bigquery.QueryJobConfig(
+                        query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", ep_id)]
+                    ),
+                ).result()
+            )
+            if qrows:
+                top_q = qrows[0]
+                if top_q.get("score_out_of_10") is not None:
+                    winner_score = float(top_q["score_out_of_10"])
+                winner_verdict = str(top_q.get("decision") or winner_verdict)
+                raw_iss = top_q.get("issues_json")
+                iss_list = json.loads(raw_iss) if isinstance(raw_iss, str) and raw_iss.strip() else (raw_iss if isinstance(raw_iss, list) else [])
+                if iss_list and isinstance(iss_list[0], dict):
+                    i0 = iss_list[0]
+                    if i0.get("option_key"):
+                        winner_key = str(i0["option_key"])
+                    if i0.get("rationale"):
+                        winner_rationale = str(i0["rationale"])
+                    if i0.get("recommended_volume") is not None:
+                        rec_vol = float(i0["recommended_volume"])
+                    for rk in i0.get("ranking") or []:
+                        if isinstance(rk, dict) and rk.get("option_key"):
+                            hydrated_ranking[str(rk["option_key"])] = dict(rk)
+        except Exception:
+            pass
+
+        eval_doc = {
+            "episode_id": ep_id,
+            "stem": src_stem,
+            "winner_option_key": winner_key,
+            "overall_score_0_10": winner_score,
+            "verdict": winner_verdict,
+            "rationale": winner_rationale,
+            "recommended_volume": rec_vol or current_vol,
+            "ranking": list(hydrated_ranking.values()),
+        }
+        if hydrated_ranking or winner_key:
+            try:
+                bucket.blob(f"output/{src_stem}/music_options/music_eval.json").upload_from_string(
+                    json.dumps(eval_doc, indent=2, ensure_ascii=False),
+                    content_type="application/json",
+                )
+            except Exception:
+                pass
+
+    ranking_by_key: dict[str, dict[str, Any]] = {
+        str(r["option_key"]): r
+        for r in (eval_doc.get("ranking") or [])
+        if isinstance(r, dict) and r.get("option_key")
+    }
+    critic_winner_key = str(eval_doc.get("winner_option_key") or "")
+
+    # Determine active track (1. active_music.json, 2. MD5 match against <stem>_music.mp3, 3. working JSON, 4. critic winner)
+    md5_matched_key = ""
+    if active_music_md5:
+        for okey, ainfo in audio_by_key.items():
+            if ainfo.get("md5") and ainfo["md5"] == active_music_md5:
+                md5_matched_key = okey
+                break
+    active_key = md5_matched_key or active_meta_key or working_selected_key or critic_winner_key
+    if active_key and active_key not in all_keys:
+        active_key = critic_winner_key if critic_winner_key in all_keys else (all_keys[0] if all_keys else "")
+
+    options_out: list[dict[str, Any]] = []
+    for okey in all_keys:
+        rk = ranking_by_key.get(okey) or {}
+        ainfo = audio_by_key.get(okey) or {}
+        vinfo = video_by_key.get(okey) or {}
+        sc_val = rk.get("overall_score_0_10")
+        if sc_val is None and okey == critic_winner_key and eval_doc.get("overall_score_0_10") is not None:
+            sc_val = eval_doc.get("overall_score_0_10")
+        options_out.append(
+            {
+                "option_key": okey,
+                "label": _pretty_music_option_label(okey),
+                "prompt": spec_prompts.get(okey, ""),
+                "is_active": okey == active_key,
+                "is_critic_winner": okey == critic_winner_key,
+                "audio_uri": ainfo.get("uri", ""),
+                "audio_url": ainfo.get("url", ""),
+                "preview_video_uri": vinfo.get("uri", ""),
+                "preview_video_url": vinfo.get("url", ""),
+                "overall_score_0_10": round(float(sc_val), 2) if sc_val is not None else None,
+                "mood_fit_0_10": round(float(rk["mood_fit_0_10"]), 2) if rk.get("mood_fit_0_10") is not None else None,
+                "dialogue_clarity_0_10": round(float(rk["dialogue_clarity_0_10"]), 2) if rk.get("dialogue_clarity_0_10") is not None else None,
+                "emotional_arc_0_10": round(float(rk["emotional_arc_0_10"]), 2) if rk.get("emotional_arc_0_10") is not None else None,
+                "recommended_volume": round(float(rk.get("recommended_volume") or current_vol), 2),
+                "notes": str(rk.get("notes") or (eval_doc.get("rationale") if okey == critic_winner_key else "") or ""),
+            }
+        )
+
+    # Sort: active first? Keep clean rank order (highest score first, then alphabetical) so comparison is intuitive
+    options_out.sort(
+        key=lambda x: (
+            1 if x["overall_score_0_10"] is not None else 0,
+            float(x["overall_score_0_10"] or 0.0),
+            1 if x["is_active"] else 0,
+        ),
+        reverse=True,
+    )
+
+    return {
+        "episode_id": ep_id,
+        "stem": src_stem,
+        "available": True,
+        "active_option_key": active_key,
+        "current_volume": round(current_vol, 2),
+        "critic_winner_key": critic_winner_key,
+        "critic_overall_score": round(float(eval_doc["overall_score_0_10"]), 2) if eval_doc.get("overall_score_0_10") is not None else None,
+        "critic_verdict": str(eval_doc.get("verdict") or ""),
+        "critic_rationale": str(eval_doc.get("rationale") or ""),
+        "options": options_out,
+    }
+
+
+def select_episode_music_option(
+    episode_key: str,
+    *,
+    option_key: str,
+    music_volume: float | None = None,
+) -> dict[str, Any]:
+    """Promote one of the rendered Lyria music options and fast-remix the episode (<10s locally) without re-rendering shots."""
+    import time as _time
+
+    clean_opt = str(option_key or "").strip()
+    if not clean_opt:
+        raise ValueError("option_key is required.")
+
+    ep_id, src_stem, _, _ = _resolve_episode_refs_info(episode_key)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+    bq_client = _bq()
+
+    # Verify the selected music MP3 exists in GCS (or locally)
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    local_out_dir = repo_root / "pipeline" / "output" / src_stem
+    local_opt_mp3 = local_out_dir / "music_options" / f"opt_{clean_opt}.mp3"
+    gcs_opt_blob = bucket.blob(f"output/{src_stem}/music_options/opt_{clean_opt}.mp3")
+    if not gcs_opt_blob.exists() and not local_opt_mp3.exists():
+        raise ValueError(f"Music option '{clean_opt}' MP3 not found for {ep_id}.")
+
+    source_json = f"episodes/{src_stem}.json"
+    shot_count = 4
+    eff_vol = float(music_volume) if music_volume is not None else 0.28
+    try:
+        rows = list(
+            bq_client.query(
+                f"SELECT source_json, shot_count, music_volume FROM {_table('episodes')} WHERE episode_id = @id LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", ep_id)]
+                ),
+            ).result()
+        )
+        if rows:
+            if rows[0].get("source_json"):
+                source_json = str(rows[0]["source_json"])
+            if rows[0].get("shot_count"):
+                shot_count = int(rows[0]["shot_count"])
+            if music_volume is None and rows[0].get("music_volume") is not None:
+                eff_vol = float(rows[0]["music_volume"])
+    except Exception:
+        pass
+    eff_vol = max(0.02, min(0.80, round(eff_vol, 2)))
+
+    from shuden_factory.production_loop import CloudRunBackend, LocalPipelineBackend
+
+    is_cloud = bool(os.environ.get("K_SERVICE"))
+    if is_cloud:
+        be: Any = CloudRunBackend()
+    else:
+        be = LocalPipelineBackend()
+        # Ensure promoted shot01..04.mp4 and voiceovers/ exist locally so drama.py never re-renders a shot
+        local_out_dir.mkdir(parents=True, exist_ok=True)
+        be.load_episode_spec(source_json)
+        for sn in range(1, shot_count + 1):
+            l_shot = local_out_dir / f"shot{sn:02d}.mp4"
+            if not l_shot.exists():
+                g_shot = bucket.blob(f"output/{src_stem}/shot{sn:02d}.mp4")
+                if g_shot.exists():
+                    g_shot.download_to_filename(str(l_shot))
+        local_vo_dir = local_out_dir / "voiceovers"
+        for vblob in sc.list_blobs(GCS_BUCKET, prefix=f"output/{src_stem}/voiceovers/"):
+            vname = vblob.name.rsplit("/", 1)[-1]
+            if vname:
+                local_vo_dir.mkdir(parents=True, exist_ok=True)
+                lv = local_vo_dir / vname
+                if not lv.exists():
+                    vblob.download_to_filename(str(lv))
+
+    be.select_music(source_json, clean_opt, music_volume=eff_vol)
+    final_uri = be.assemble_and_hook(source_json)
+
+    # Persist active_music.json in GCS (ensuring CloudRunBackend path also records it)
+    active_meta = {"selected_option_key": clean_opt, "music_volume": eff_vol}
+    try:
+        bucket.blob(f"output/{src_stem}/music_options/active_music.json").upload_from_string(
+            json.dumps(active_meta, indent=2, ensure_ascii=False),
+            content_type="application/json",
+        )
+    except Exception:
+        pass
+
+    # Update BigQuery episodes row (music_volume + final_gcs_uri)
+    try:
+        bq_client.query(
+            f"""
+            UPDATE {_table('episodes')}
+            SET music_volume = @vol,
+                final_gcs_uri = @furi,
+                updated_at = CURRENT_TIMESTAMP()
+            WHERE episode_id = @id
+            """,
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("vol", "FLOAT64", eff_vol),
+                    bigquery.ScalarQueryParameter("furi", "STRING", final_uri),
+                    bigquery.ScalarQueryParameter("id", "STRING", ep_id),
+                ]
+            ),
+        ).result()
+    except Exception:
+        pass
+
+    # Record taste signal for closed-loop memory
+    try:
+        from shuden_factory.taste_memory import record_taste_preference
+
+        record_taste_preference(
+            episode_id=ep_id,
+            signal_type="music_override",
+            chosen_uri=f"gs://{GCS_BUCKET}/output/{src_stem}/music_options/opt_{clean_opt}.mp3",
+            director_note=f"Human Director selected music track '{clean_opt}' at volume {eff_vol:.2f} at FINAL_GATE.",
+        )
+    except Exception:
+        pass
+
+    bust = int(_time.time() * 1000)
+    bpath = final_uri.split(f"gs://{GCS_BUCKET}/", 1)[-1] if final_uri.startswith(f"gs://{GCS_BUCKET}/") else f"output/{src_stem}/{src_stem}_hook.mp4"
+    video_url = f"{_proxy_media_url(GCS_BUCKET, bpath)}&v={bust}"
+    updated_opts = get_episode_music_options(ep_id)
+    return {
+        "status": "OK",
+        "episode_id": ep_id,
+        "active_option_key": clean_opt,
+        "music_volume": eff_vol,
+        "final_uri": final_uri,
+        "video_url": video_url,
+        "music_options": updated_opts,
+    }

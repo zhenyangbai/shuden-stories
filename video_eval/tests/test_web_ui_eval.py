@@ -949,3 +949,53 @@ def test_cloud_run_local_media_fallback_and_gcs_portrait_priority(monkeypatch, t
         {"name": "Kohei (portrait)", "uri": "gs://shuden-stories-media/portraits/final/kohei_front.png", "kind": "portrait"},
     ]
     assert vis["shots_preview"][0]["first_frame_uri"] == "gs://shuden-stories-media/refs/refs_s6e08/k0.png"
+
+
+def test_music_options_endpoints_and_labels() -> None:
+    import app as web_app
+    import services
+    from fastapi.testclient import TestClient
+
+    assert services._pretty_music_option_label("opt_A_wanchai_groove") == "Option A · Wanchai Groove"
+    assert services._pretty_music_option_label("R2_refined") == "Round 2 · Refined"
+    assert services._pretty_music_option_label("B_lofi") == "Option B · Lofi"
+
+    client = TestClient(web_app.app)
+    fake_opts = {
+        "episode_id": "s6e05",
+        "stem": "lasttrain_s6e05_friday",
+        "available": True,
+        "active_option_key": "opt_B_neon_citypop",
+        "current_volume": 0.28,
+        "critic_winner_key": "opt_B_neon_citypop",
+        "critic_overall_score": 7.3,
+        "critic_verdict": "PASS",
+        "critic_rationale": "Smooth groove with clear dialogue.",
+        "options": [
+            {
+                "option_key": "opt_B_neon_citypop",
+                "label": "Option B · Neon Citypop",
+                "is_active": True,
+                "is_critic_winner": True,
+                "overall_score_0_10": 7.3,
+            }
+        ],
+    }
+    with patch.object(web_app, "get_episode_music_options", return_value=fake_opts) as mock_get:
+        res = client.get("/api/production/episodes/s6e05/music-options")
+        assert res.status_code == 200
+        assert res.json()["active_option_key"] == "opt_B_neon_citypop"
+        mock_get.assert_called_once_with("s6e05")
+
+    with patch.object(
+        web_app,
+        "select_episode_music_option",
+        return_value={"status": "OK", "episode_id": "s6e05", "active_option_key": "opt_A_wanchai_groove", "music_volume": 0.26},
+    ) as mock_sel:
+        res2 = client.post(
+            "/api/production/episodes/s6e05/music-options/select",
+            json={"option_key": "opt_A_wanchai_groove", "music_volume": 0.26},
+        )
+        assert res2.status_code == 200
+        assert res2.json()["active_option_key"] == "opt_A_wanchai_groove"
+        mock_sel.assert_called_once_with("s6e05", option_key="opt_A_wanchai_groove", music_volume=0.26)

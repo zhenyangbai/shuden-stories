@@ -809,15 +809,41 @@ class LocalPipelineBackend:
     def select_music(self, episode_json: str, option_key: str, music_volume: float | None = None) -> str:
         stem = pathlib.Path(episode_json).stem
         out_dir = self.pipeline_dir / "output" / stem
-        src = out_dir / "music_options" / f"opt_{option_key}.mp3"
+        opt_dir = out_dir / "music_options"
+        opt_dir.mkdir(parents=True, exist_ok=True)
+        src = opt_dir / f"opt_{option_key}.mp3"
+        if not src.exists():
+            alt = opt_dir / f"{option_key}.mp3"
+            if alt.exists():
+                src = alt
+            else:
+                bkt = self._gcs_bucket()
+                for cand_blob in (f"output/{stem}/music_options/opt_{option_key}.mp3", f"output/{stem}/music_options/{option_key}.mp3"):
+                    bl = bkt.blob(cand_blob)
+                    if bl.exists():
+                        bl.download_to_filename(str(src))
+                        break
         dest = out_dir / f"{stem}_music.mp3"
         shutil.copy2(src, dest)
+        working = self._working_path(episode_json)
+        ep = json.loads(working.read_text(encoding="utf-8")) if working.exists() else {}
         if music_volume is not None:
-            working = self._working_path(episode_json)
-            ep = json.loads(working.read_text(encoding="utf-8"))
             ep["music_volume"] = float(music_volume)
+        ep["selected_music_key"] = option_key
+        if working.exists() or ep:
+            working.parent.mkdir(parents=True, exist_ok=True)
             working.write_text(json.dumps(ep, indent=2, ensure_ascii=False), encoding="utf-8")
             self._upload_working_json(stem, working)
+        active_meta = {
+            "selected_option_key": option_key,
+            "music_volume": float(ep.get("music_volume") or music_volume or 0.28),
+        }
+        active_file = opt_dir / "active_music.json"
+        active_file.write_text(json.dumps(active_meta, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            self._upload_file(active_file, f"output/{stem}/music_options/active_music.json", content_type="application/json")
+        except Exception:
+            pass
         return self._upload_file(dest, f"output/{stem}/{stem}_music.mp3", content_type="audio/mpeg")
 
     def assemble_and_hook(self, episode_json: str, viewer_runs: int = 3) -> str:

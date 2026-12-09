@@ -1,9 +1,10 @@
 """ADK tool wrappers connecting Shuden Stories QA/Critic to the standalone video_eval engine."""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable, TypeVar
 import json
 import pathlib
+import time
 
 from video_eval.adapters.shuden import (
     build_episode_eval_request,
@@ -14,6 +15,37 @@ from video_eval.music_critic import evaluate_music_previews
 from video_eval.runner import evaluate_and_compare_takes, evaluate_video
 
 PIPELINE_DIR = pathlib.Path(__file__).resolve().parents[3] / "pipeline"
+_T = TypeVar("_T")
+
+
+def _retry_transient_eval(fn: Callable[[], _T], attempts: int = 3) -> _T:
+    last_exc: Exception | None = None
+    for att in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            msg = f"{type(exc).__name__}: {exc}".lower()
+            is_transient = any(
+                tok in msg
+                for tok in (
+                    "server disconnected",
+                    "remoteprotocolerror",
+                    "connection reset",
+                    "connection aborted",
+                    "timed out",
+                    "timeout",
+                    "temporarily unavailable",
+                    "503",
+                    "502",
+                    "429",
+                )
+            )
+            if not is_transient or att >= attempts:
+                raise
+            time.sleep(3.0 * att)
+    assert last_exc is not None
+    raise last_exc
 
 
 def evaluate_shot_takes(
@@ -43,7 +75,7 @@ def evaluate_shot_takes(
         )
         for uri in take_gcs_uris
     ]
-    comparison = evaluate_and_compare_takes(requests, persist_gcp=persist_gcp)
+    comparison = _retry_transient_eval(lambda: evaluate_and_compare_takes(requests, persist_gcp=persist_gcp))
 
     if persist_gcp and comparison.reports:
         best = comparison.reports[0]
@@ -81,7 +113,7 @@ def evaluate_episode_video(
         reference_image_uris=reference_image_uris or [],
         viewer_runs=viewer_runs,
     )
-    report = evaluate_video(req, persist_gcp=persist_gcp)
+    report = _retry_transient_eval(lambda: evaluate_video(req, persist_gcp=persist_gcp))
     if persist_gcp:
         try:
             mirror_to_shuden_qa_runs(report, episode_id=episode_id, shot_number=None)
@@ -109,14 +141,58 @@ def evaluate_music_options(
         if sh.get("line") or (isinstance(sh.get("vo"), dict) and sh["vo"].get("text"))
     ]
 
-    report = evaluate_music_previews(
-        preview_gcs_uris,
-        episode_title=str(ep_data.get("title") or ep_path.stem),
-        episode_mood=str(ep_data.get("style") or ep_data.get("music") or ""),
-        episode_synopsis=str(ep_data.get("synopsis") or ep_data.get("hook") or ""),
-        dialogue_lines=dialogue_lines,
-        human_note=human_note,
+    report = _retry_transient_eval(
+        lambda: evaluate_music_previews(
+            preview_gcs_uris,
+            episode_title=str(ep_data.get("title") or ep_path.stem),
+            episode_mood=str(ep_data.get("style") or ep_data.get("music") or ""),
+            episode_synopsis=str(ep_data.get("synopsis") or ep_data.get("hook") or ""),
+            dialogue_lines=dialogue_lines,
+            human_note=human_note,
+        )
     )
+    dumped = report.model_dump()
+
+    # Persist full per-option Music Critic evaluation to local + GCS music_options/music_eval.json
+    stem = pathlib.Path(str(episode_json).split(":", 1)[-1]).stem
+    try:
+        from ..config import GCS_BUCKET, PROJECT_ID
+        from google.cloud import storage
+
+        bkt = storage.Client(project=PROJECT_ID).bucket(GCS_BUCKET)
+        eval_blob_path = f"output/{stem}/music_options/music_eval.json"
+        eval_blob = bkt.blob(eval_blob_path)
+        merged_ranking_by_key: dict[str, dict[str, Any]] = {}
+        if eval_blob.exists():
+            try:
+                prev_eval = json.loads(eval_blob.download_as_text(encoding="utf-8"))
+                for r_item in prev_eval.get("ranking") or []:
+                    if isinstance(r_item, dict) and r_item.get("option_key"):
+                        merged_ranking_by_key[str(r_item["option_key"])] = dict(r_item)
+            except Exception:
+                pass
+        for r_item in dumped.get("ranking") or []:
+            if isinstance(r_item, dict) and r_item.get("option_key"):
+                merged_ranking_by_key[str(r_item["option_key"])] = dict(r_item)
+        merged_ranking = sorted(
+            merged_ranking_by_key.values(),
+            key=lambda x: float(x.get("overall_score_0_10") or 0.0),
+            reverse=True,
+        )
+        persisted_eval = {
+            **dumped,
+            "episode_id": episode_id or stem,
+            "stem": stem,
+            "ranking": merged_ranking,
+        }
+        payload_txt = json.dumps(persisted_eval, indent=2, ensure_ascii=False)
+        local_opt_dir = PIPELINE_DIR / "output" / stem / "music_options"
+        local_opt_dir.mkdir(parents=True, exist_ok=True)
+        (local_opt_dir / "music_eval.json").write_text(payload_txt, encoding="utf-8")
+        if persist_gcp:
+            eval_blob.upload_from_string(payload_txt, content_type="application/json")
+    except Exception:  # noqa: BLE001
+        pass
 
     if persist_gcp and episode_id:
         try:
@@ -134,10 +210,11 @@ def evaluate_music_options(
                         "option_key": report.winner_option_key,
                         "recommended_volume": report.recommended_volume,
                         "rationale": report.rationale,
+                        "ranking": dumped.get("ranking", []),
                     }
                 ],
             )
         except Exception:  # noqa: BLE001
             pass
 
-    return report.model_dump()
+    return dumped
