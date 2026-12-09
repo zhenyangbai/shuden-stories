@@ -43,6 +43,13 @@ def gen(client, parts, ratio, dest):
                 config=types.GenerateContentConfig(response_modalities=["IMAGE"],
                                                    image_config=types.ImageConfig(aspect_ratio=ratio, **({'image_size': '2K'} if '_2k' in dest.name else {}))))
             data = next(p.inline_data.data for p in r.candidates[0].content.parts if p.inline_data)
+            if dest.suffix.lower() == ".png" and not data.startswith(b"\x89PNG"):
+                import io
+                from PIL import Image
+
+                buf = io.BytesIO()
+                Image.open(io.BytesIO(data)).convert("RGB").save(buf, format="PNG")
+                data = buf.getvalue()
             dest.parent.mkdir(exist_ok=True)
             dest.write_bytes(data)
             print(f"  ✓ {dest.relative_to(ROOT)}")

@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e04/opening.png",
   "music_options": {
     "opt_A_dawn_fragile": "Bittersweet morning-after indie film score: sparse close-mic felt piano, fragile solo cello line, warm room reverb, 64 BPM, tender vulnerability colliding with defensive panic, no vocals. Fill the whole 32+ seconds.",
     "opt_B_blue_gold_guitar": "Delicate fingerpicked acoustic and clean electric guitars with soft ambient pad, 68 BPM, quiet morning ache and unsaid feelings, no vocals. Fill the whole 32+ seconds.",

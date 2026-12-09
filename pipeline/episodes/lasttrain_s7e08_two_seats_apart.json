@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e08/opening.png",
   "music_options": {
     "opt_A_empty_seat_piano": "Lonely, aching nocturnal felt piano and distant solo cello instrumental, warm analog room tone, 64 BPM, two weeks of silence and undeniable pull across an empty bench, no vocals. Fill the whole 32+ seconds.",
     "opt_B_misty_platform": "Wistful Japanese indie drama score: delicate fingerpicked electric guitar, soft Rhodes pad, subtle heartbeat bass, 68 BPM, crumbling pride and quiet longing, no vocals. Fill the whole 32+ seconds.",

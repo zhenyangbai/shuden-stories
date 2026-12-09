@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e02/opening.png",
   "music_options": {
     "opt_A_no_strings_rhodes": "Slinky late-night indie R&B jazz instrumental: warm detuned Fender Rhodes, subtle muted bassline, clean guitar harmonics, soft rimshot groove, 80 BPM, flirty 'no-strings' pact and unspoken tension, no vocals. Fill the whole 32+ seconds.",
     "opt_B_kopitiam_groove": "Warm nocturnal lounge-indie instrumental: mellow electric guitar melody, Rhodes chords, upright bass, brushed snare, 76 BPM, playful guarded banter, no vocals. Fill the whole 32+ seconds.",

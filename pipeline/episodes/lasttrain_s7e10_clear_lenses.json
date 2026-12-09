@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e10/opening.png",
   "music_options": {
     "opt_A_clear_lenses_home": "Warm, radiant full-circle Japanese romance finale score: nostalgic Fender Rhodes, fingerpicked acoustic and clean electric guitars, gentle brushed groove, and tender warm strings, 76 BPM, playful intimacy and coming home together at midnight, no vocals. Fill the whole 32+ seconds.",
     "opt_B_viaduct_citypop_finale": "Dreamy late-night Japanese indie AOR finale instrumental: glassy electric piano, chorus-kissed guitar melody, warm bass, brushed snare, 78 BPM, effortless happiness under golden platform lights, no vocals. Fill the whole 32+ seconds.",

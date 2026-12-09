@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e06/opening.png",
   "music_options": {
     "opt_A_seawall_jealousy": "Tense, emotionally charged Japanese romance drama score: minor-key Rhodes and pulsing muted bass opening into an aching electric guitar and cello swell at 12s, 72 BPM, unspoken jealousy and sudden honesty, no vocals. Fill the whole 32+ seconds.",
     "opt_B_dark_water_noir": "Atmospheric nocturnal cinema score: moody piano chords, lush dark strings, slow brushed snare, 68 BPM, stung pride melting into confession, no vocals. Fill the whole 32+ seconds.",

@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e07/opening.png",
   "music_options": {
     "opt_A_footbridge_break": "Dramatic, heartbreaking Japanese TV romance climax score: sparse reverberant felt piano building into a soaring, tearful solo cello and warm string section at 14s, 64 BPM, exposed heartbreak and painful ultimatum, no vocals. Fill the whole 32+ seconds.",
     "opt_B_bougainvillea_elegy": "Emotional late-night cinema instrumental: weeping clean electric guitar notes, deep warm piano chords, subtle low pulse, 66 BPM, raw confrontation and silence, no vocals. Fill the whole 32+ seconds.",

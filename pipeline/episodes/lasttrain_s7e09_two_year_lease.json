@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e09/opening.png",
   "music_options": {
     "opt_A_lease_catharsis": "Deeply moving, romantic Japanese drama turning-point score: intimate felt piano opening into a warm, soaring cello, acoustic guitar, and lush string embrace at 14s, 70 BPM, decisive commitment and joyful tears in the rain, no vocals. Fill the whole 32+ seconds.",
     "opt_B_veranda_rain_bloom": "Warm cinematic indie romance instrumental: shimmering Rhodes electric piano, expressive clean guitar melody, soft brushed drums and strings, 74 BPM, disbelief turning into relief and love, no vocals. Fill the whole 32+ seconds.",

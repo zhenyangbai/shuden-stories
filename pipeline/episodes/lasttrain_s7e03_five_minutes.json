@@ -90,6 +90,7 @@
     "portraits/final/daichi_front.png",
     "portraits/final/yuna_front.png"
   ],
+  "first_frame_gcs_uri": "gs://shuden-stories-media/refs/refs_s7e03/opening.png",
   "music_options": {
     "opt_A_squall_tension": "Moody atmospheric Japanese romance score: minor-key felt piano and warm Rhodes, deep heartbeat bass pulse, aching solo cello entering softly at 16s, 68 BPM, rain-trapped doorstep temptation and restraint, no vocals. Fill the whole 32+ seconds.",
     "opt_B_doorstep_rain": "Sultry nocturnal cinema instrumental: reverberant clean electric guitar swells, warm electric piano, subtle ambient pad, 70 BPM, breathless proximity in a storm, no vocals. Fill the whole 32+ seconds.",

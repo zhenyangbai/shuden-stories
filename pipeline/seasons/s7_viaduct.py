@@ -1266,5 +1266,8 @@ _SCORE_SUITES = {
 }
 S.music_options.update(_SCORE_SUITES)
 
+for _name, _ep in S.eps:
+    _ep.setdefault("first_frame_gcs_uri", f"gs://shuden-stories-media/refs/{_ep['refs']}/opening.png")
+
 if __name__ == "__main__":
     S.main()
