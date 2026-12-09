@@ -1,7 +1,7 @@
 """Writers' Room / Ideation Studio backend for Shuden Stories.
 
 Uses Vertex AI (global) gemini-4-neon (Showrunner & refinement)
-for structured season/character/background/storyline generation, and gemini-nano-banana-2.1
+for structured season/character/background/storyline generation, and gemini-nano-banana-3
 for visual concept stills stored in GCS, with one-click persistence into BigQuery shuden_stories.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from youtube_publisher import (
 
 TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
 REFINE_MODEL = os.environ.get("IDEATION_REFINE_MODEL", "gemini-4-neon")
-IMAGE_MODEL = "gemini-nano-banana-2.1"
+IMAGE_MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-3")
 
 HOUSE_LOOK = (
     "Photorealistic live-action Japanese TV drama, shot on a digital cinema camera with a vintage 35mm prime lens, "
@@ -224,7 +224,7 @@ def generate_concept_image(
     prompt: str,
     ref_gcs_uris: list[str] | None = None,
 ) -> dict[str, str]:
-    """Generate a character portrait (3:4), background still (9:16), or episode starting frame (9:16) with Nano Banana 2.1 and store in GCS."""
+    """Generate a character portrait (3:4), background still (9:16), or episode starting frame (9:16) with Nano Banana 3 and store in GCS."""
     ratio = "3:4" if kind == "character" else "9:16"
     full_prompt = f"{HOUSE_LOOK}\n\n{prompt.strip()}"
 
@@ -1265,7 +1265,7 @@ def stream_concept_image(
     prompt: str,
     ref_gcs_uris: list[str] | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Stream Art Director (Nano Banana 2.1) concept image generation and GCS upload."""
+    """Stream Art Director (Nano Banana 3) concept image generation and GCS upload."""
     t0 = time.monotonic()
     ratio = "3:4" if kind == "character" else "9:16"
 

@@ -1,4 +1,4 @@
-"""YouTube channel art for The Last Train (Nano Banana 2.1)."""
+"""YouTube channel art for The Last Train (Nano Banana 3)."""
 from env import gcp_project
 import sys
 import os

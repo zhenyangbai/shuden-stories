@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nano Banana 2.1: Mio's portrait + one opening-frame reference per Last Train S1 episode.
+"""Nano Banana 3: Mio's portrait + one opening-frame reference per Last Train S1 episode.
 
 Writes portraits/mio_portrait_1.png and refs_s1eNN/opening.png (plus refs_s1e10b/opening.png).
 Existing files are kept — delete one to regenerate it.  Optional args: episode numbers, e.g. 3 7
@@ -16,7 +16,7 @@ from google import genai
 from google.genai import types
 
 ROOT = pathlib.Path(__file__).parent
-MODEL = "gemini-nano-banana-2.1"
+MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-3")
 FACES = {"Saki": ROOT / "portraits/final/saki_front.png", "Ren": ROOT / "portraits/final/ren_front.png",
          "Mio": ROOT / "portraits/final/mio_front.png",
          "Hana": ROOT / "portraits/final/hana_front.png", "Sota": ROOT / "portraits/final/sota_front.png",

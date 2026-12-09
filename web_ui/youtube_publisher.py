@@ -54,7 +54,7 @@ from services import (
 DEFAULT_CLIENT_ID = "875244194976-non762e7v5qm957p2jamej008pq8kisi.apps.googleusercontent.com"
 YOUTUBE_SECRET_ID = os.environ.get("YOUTUBE_OAUTH_SECRET_ID", "shuden-youtube-oauth")
 TEXT_MODEL = os.environ.get("IDEATION_MODEL", "gemini-4-neon")
-IMAGE_MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-2.1")
+IMAGE_MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-3")
 YOUTUBE_SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",

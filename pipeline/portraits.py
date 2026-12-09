@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make character reference photos for The Last Train with Nano Banana 2.1 (Vertex AI).
+"""Make character reference photos for The Last Train with Nano Banana 3 (Vertex AI).
 
 Feeds the episode-1 frames in portraits/sources/ so the faces match the existing renders.
 Writes portraits/<name>_<kind>_<n>.png — pick the best one per character for the refs folders.
@@ -14,7 +14,7 @@ from google.genai import types
 
 ROOT = pathlib.Path(__file__).parent
 SRC, OUT = ROOT / "portraits" / "sources", ROOT / "portraits"
-MODELS = ["gemini-nano-banana-2.1", "gemini-3.1-flash-image", "gemini-3-pro-image"]
+MODELS = ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3-pro-image"]
 VARIANTS = 2
 
 COMMON = ("Use the attached film stills ONLY to match this exact person's face, facial features, age, skin tone "

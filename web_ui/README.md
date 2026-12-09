@@ -17,5 +17,5 @@ A FastAPI + zero-dependency HTML/CSS/JS web application serving as both the **pu
 - `production_broadcast.py` — Multi-run SSE broadcast hub with incremental GCS checkpointing and cross-instance active run discovery.
 - `services.py` — BigQuery queries, GCS signed URL generation, `FINAL_GATE` Continuity Guide lock hook, and asset management.
 - `youtube_publisher.py` — OAuth YouTube Shorts uploader, custom 9:16 Reel Cover setter, and YouTube Analytics → BigQuery/GCS sync.
-- `ideation.py` — Streaming Writers' Room pitch generation (`gemini-4-neon`) + visual concept rendering (`gemini-nano-banana-2.1`) injected with Director Taste & YouTube Audience insights.
+- `ideation.py` — Streaming Writers' Room pitch generation (`gemini-4-neon`) + visual concept rendering (`gemini-nano-banana-3`) injected with Director Taste & YouTube Audience insights.
 - `static/index.html` — Single-file frontend built with modern CSS (`light-dark()`, `aspect-ratio`, container queries, native `<dialog>`, scroll-snap).

@@ -49,7 +49,7 @@ flowchart TB
 
   subgraph Compute["Serverless Media Compute & External APIs"]
     Jobs["Cloud Run Job — shuden-render-worker (Scale-to-0)<br/>prepare_keyframes · render_takes · revoice_take · vedit_take ·<br/>trim_extend_take · post_process · assemble_and_hook · eval_*"]
-    Vertex["Vertex AI Models (global)<br/>Gemini 4 Neon & Hydrogen · Omni 1.2 Flash · Nano Banana 2.1 ·<br/>Lyria · Gemini TTS · gemini-3.5-transcribe · gemini-decision-1"]
+    Vertex["Vertex AI Models (global)<br/>Gemini 4 Neon & Hydrogen · Omni 1.2 Flash · Nano Banana 3 ·<br/>Lyria · Gemini TTS · gemini-3.5-transcribe · gemini-decision-1"]
     YT["YouTube Data v3 & Analytics v2 APIs<br/>@shuden.stories Shorts Upload · 9:16 Reel Cover · Retention Sync"]
   end
 
@@ -115,7 +115,7 @@ stateDiagram-v2
 | **Continuity Guide Agent** | `agents/shuden_factory/continuity_agent.py` | `gemini-4-neon` + GCS/BQ | Maintains `seasons/<sN>/continuity_guide.json` (cast invariants, wardrobe timeline, prop ledger, emotional state) as episodes lock at `FINAL_GATE`. |
 | **Director Taste Memory** | `agents/shuden_factory/taste_memory.py` | `gemini-4-neon` + BigQuery | Distills implicit/explicit human overrides (`use_take`, `post_process`, `redo_shot`, `redo_music`) into `taste_preferences` injected into QA & Writers' Room. |
 | **4-Stage Video Eval Engine** | `video_eval/` | `ffmpeg` + `gemini-3.5-transcribe` + `gemini-4-neon` / `hydrogen` + `gemini-decision-1` | Evidence-grounded scoring, mouth-crop strips, verbatim Japanese ASR, multimodal specialist critics, and calibrated hard-gate probabilities. |
-| **Writers' Room & Showrunner** | `web_ui/ideation.py` + `antigravity-preview-09-2026` | `gemini-4-neon` + `gemini-nano-banana-2.1` | Streams season pitches informed by Continuity, Taste, and YouTube Audience retention; authors `seasons/*.py` & PRs. |
+| **Writers' Room & Showrunner** | `web_ui/ideation.py` + `antigravity-preview-09-2026` | `gemini-4-neon` + `gemini-nano-banana-3` | Streams season pitches informed by Continuity, Taste, and YouTube Audience retention; authors `seasons/*.py` & PRs. |
 | **Code Mender** | Google Cloud Security Agent | `shuden-ssm` (`us-central1`) | Continuously scans mirrored repo for vulnerabilities and opens tested remediation PRs. |
 
 ---

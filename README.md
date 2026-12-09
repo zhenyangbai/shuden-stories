@@ -46,7 +46,7 @@ flowchart TB
 
   subgraph Compute["Tier 3 · Serverless Media Compute & Models"]
     Job["Cloud Run Render Worker (shuden-render-worker · Scale-to-0)<br/>pipeline/ + video_eval/ + surgical repair steps + ffmpeg"]
-    Models["Vertex AI Models (global) & YouTube APIs<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 2.1<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
+    Models["Vertex AI Models (global) & YouTube APIs<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 3<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
   end
 
   subgraph Data["Tier 4 · GitOps, 10-Table Warehouse & Durable Lake"]

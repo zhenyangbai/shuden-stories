@@ -1,4 +1,4 @@
-"""New warm character candidates for The Last Train (Nano Banana 2.1). Writes portraits/v2/<name>_<n>.png."""
+"""New warm character candidates for The Last Train (Nano Banana 3). Writes portraits/v2/<name>_<n>.png."""
 from env import gcp_project
 import pathlib
 import time

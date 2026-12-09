@@ -1576,9 +1576,9 @@ def _stream_episode_production_inner(
                 "keyframes",
                 "running",
                 (
-                    f"Regenerating fresh starting frame (opening.png) + {total_shots + 1} keyframes (k0–k{total_shots}) with Nano Banana 2.1…"
+                    f"Regenerating fresh starting frame (opening.png) + {total_shots + 1} keyframes (k0–k{total_shots}) with Nano Banana 3…"
                     if (force_keyframes or keyframes_only)
-                    else f"Pre-generating {total_shots + 1} locked keyframes (k0–k{total_shots}) with Nano Banana 2.1 for parallel shot rendering…"
+                    else f"Pre-generating {total_shots + 1} locked keyframes (k0–k{total_shots}) with Nano Banana 3 for parallel shot rendering…"
                 ),
                 agent="Art Director",
                 progress_pct=25 if keyframes_only else 8,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Season 6 (路面電車 THE TRAM — Hong Kong) character candidates & location concept stills.
 
-Uses Nano Banana 2.1 (Vertex AI) via make_refs.gen().
+Uses Nano Banana 3 (Vertex AI) via make_refs.gen().
 Writes:
   portraits/s6/aoi_{1..4}.png        (3:4 candidate portraits for Aoi — tan skin, black glasses)
   portraits/s6/kohei_{1..4}.png      (3:4 candidate portraits for Kohei — small eyes, modest height/build)

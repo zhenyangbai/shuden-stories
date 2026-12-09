@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click to make Saki and Ren reference photos with Nano Banana 2.1 (~1 minute). Log: output/portraits.log
+# Double-click to make Saki and Ren reference photos with Nano Banana 3 (~1 minute). Log: output/portraits.log
 cd "$(dirname "$0")/.."
 for f in ../.env .env; do
   if [ -f "$f" ]; then set -a; source "$f"; set +a; fi

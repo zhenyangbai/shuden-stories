@@ -257,7 +257,7 @@ def first_frame(clip: pathlib.Path, dest: pathlib.Path):
     return _frame_png(clip, 0, dest.with_suffix(".png"))
 
 
-CLEAN_MODEL = "gemini-nano-banana-2.1"
+CLEAN_MODEL = os.environ.get("SHUDEN_IMAGE_MODEL", "gemini-nano-banana-3")
 
 
 def clean_handoff(client, ep, frame: pathlib.Path):

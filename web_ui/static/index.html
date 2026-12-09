@@ -2605,7 +2605,7 @@
               <span id="prod-flow-mode-badge" class="badge">Parallel Fan-Out 1 → 4</span>
             </div>
           </div>
-          <div id="prod-keyframes-note" class="meta">Locks character &amp; scene continuity frames with Nano Banana 2.1 before fanning out to the 4 shot loops.</div>
+          <div id="prod-keyframes-note" class="meta">Locks character &amp; scene continuity frames with Nano Banana 3 before fanning out to the 4 shot loops.</div>
           <div id="prod-kf-sets-bar" style="margin-block-start:0.4rem;display:flex;flex-direction:column;gap:0.45rem;" hidden></div>
           <div id="prod-refs-bar" class="prod-refs-bar" style="margin-block-start:0.35rem;" hidden></div>
         </div>
@@ -2908,7 +2908,7 @@
     <div class="panel admin-locked-page-card public-only">
       <span class="badge locked">Admin Access Only</span>
       <h2 style="margin:0;font-size:18px;">🔒 Writers' Room — Sign in as Admin to Access</h2>
-      <div class="meta" style="max-inline-size:68ch;font-size:13.5px;">This live multi-agent ideation studio queries the BigQuery Continuity Guide, Director Taste preferences, and YouTube Shorts retention insights, streams a 10-episode season blueprint from <code>gemini-4-neon</code>, and renders 16:9 key art &amp; cast portraits with <code>gemini-nano-banana-2.1</code>. You have to sign in as Admin to access Writers' Room.</div>
+      <div class="meta" style="max-inline-size:68ch;font-size:13.5px;">This live multi-agent ideation studio queries the BigQuery Continuity Guide, Director Taste preferences, and YouTube Shorts retention insights, streams a 10-episode season blueprint from <code>gemini-4-neon</code>, and renders 16:9 key art &amp; cast portraits with <code>gemini-nano-banana-3</code>. You have to sign in as Admin to access Writers' Room.</div>
       <button type="button" class="btn locked-admin-btn" data-open-admin-signin>🔒 Sign in as Admin to Access Writers' Room</button>
     </div>
 
@@ -2917,7 +2917,7 @@
       <div class="ep-row" style="margin-bottom:0.65rem;">
         <div>
           <h2 style="margin:0;font-size:16px;">Writers' Room — Season Ideation &amp; Live Agent Factory Demo</h2>
-          <div class="meta">Watch the agents query BigQuery continuity, stream a new season blueprint from Vertex AI (<code>gemini-4-neon</code>), validate canon, render visuals (<code>gemini-nano-banana-2.1</code>), and publish to BigQuery live.</div>
+          <div class="meta">Watch the agents query BigQuery continuity, stream a new season blueprint from Vertex AI (<code>gemini-4-neon</code>), validate canon, render visuals (<code>gemini-nano-banana-3</code>), and publish to BigQuery live.</div>
         </div>
         <span class="badge gate">Live Agent Stream</span>
       </div>
@@ -2983,7 +2983,7 @@
         </div>
         <div class="agent-node" data-agent="art_director" data-status="idle">
           <div class="agent-node-head"><span>4. Art Director</span><span class="pulse-dot"></span></div>
-          <div class="meta">Nano Banana 2.1 + GCS</div>
+          <div class="meta">Nano Banana 3 + GCS</div>
         </div>
         <div class="agent-node" data-agent="publisher" data-status="idle">
           <div class="agent-node-head"><span>5. BQ &amp; YT Publisher</span><span class="pulse-dot"></span></div>
@@ -3687,12 +3687,12 @@
         id: "showrunner",
         layer: "agents",
         icon: "gemini",
-        tags: ["Antigravity", "Gemini 4 Neon", "Nano Banana 2.1", "Writers' Room"],
+        tags: ["Antigravity", "Gemini 4 Neon", "Nano Banana 3", "Writers' Room"],
         name: "Writers' Room & Antigravity Showrunner",
         runtime: "ideation.py SSE + antigravity-preview-09-2026",
         region: "Vertex AI (global) + Interactions API",
         short: "Memory-grounded season ideation + PR-opening coding Showrunner",
-        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist + Taste & YouTube Retention Memory -> Showrunner gemini-4-neon -> Canon Checker -> Art Director gemini-nano-banana-2.1 -> BigQuery Publisher) with the Antigravity coding sandbox authoring seasons/*.py and episode specs.",
+        purpose: "Combines the live SSE Writers' Room pipeline (Continuity Archivist + Taste & YouTube Retention Memory -> Showrunner gemini-4-neon -> Canon Checker -> Art Director gemini-nano-banana-3 -> BigQuery Publisher) with the Antigravity coding sandbox authoring seasons/*.py and episode specs.",
       },
       {
         id: "codemender",
@@ -3720,12 +3720,12 @@
         id: "vertex_media",
         layer: "compute",
         icon: "vertex_ai",
-        tags: ["Gemini 4 Neon", "Omni 1.2 Flash", "Nano Banana 2.1", "Lyria", "TTS", "Decision-1"],
+        tags: ["Gemini 4 Neon", "Omni 1.2 Flash", "Nano Banana 3", "Lyria", "TTS", "Decision-1"],
         name: "Vertex AI Reasoning, Media, ASR & Decision Models",
-        runtime: "Gemini 4 Neon & Hydrogen · Omni 1.2 · Nano Banana 2.1 · Lyria · TTS · Transcribe · Decision-1",
+        runtime: "Gemini 4 Neon & Hydrogen · Omni 1.2 · Nano Banana 3 · Lyria · TTS · Transcribe · Decision-1",
         region: "global",
         short: "Reasoning, 8s Veo shots/inpaint/extend, k0–k4 art, Lyria score, TTS & gating",
-        purpose: "Called via IAM service accounts: Gemini 4 Neon (orchestration, keyframe/shot/finishing critics, taste distillation), Gemini 4 Hydrogen (blind viewer personas), Omni 1.2 Flash (8s shots, vedit inpaint, extend), Nano Banana 2.1 (portraits, k0–k4 keyframes, 16:9 banners, 9:16 covers), Lyria (score), Gemini TTS (voiceover & revoice), gemini-3.5-transcribe (ASR), and gemini-decision-1.",
+        purpose: "Called via IAM service accounts: Gemini 4 Neon (orchestration, keyframe/shot/finishing critics, taste distillation), Gemini 4 Hydrogen (blind viewer personas), Omni 1.2 Flash (8s shots, vedit inpaint, extend), Nano Banana 3 (portraits, k0–k4 keyframes, 16:9 banners, 9:16 covers), Lyria (score), Gemini TTS (voiceover & revoice), gemini-3.5-transcribe (ASR), and gemini-decision-1.",
       },
       {
         id: "github_ssm",
@@ -4957,7 +4957,7 @@
       }
       const itemId = kind === "character" ? (item.character_id || item.name) : (item.location_id || item.name);
       btn.disabled = true;
-      btn.textContent = "Rendering with Nano Banana 2.1…";
+      btn.textContent = "Rendering with Nano Banana 3…";
       openAgentConsole(false);
       try {
         const data = await streamPost(
@@ -5630,7 +5630,7 @@
         if (subEl) subEl.textContent = subTxt;
       }
       if (prodKeyframesNote) {
-        prodKeyframesNote.textContent = "Locks character & scene continuity frames with Nano Banana 2.1 before fanning out to the 4 shot loops.";
+        prodKeyframesNote.textContent = "Locks character & scene continuity frames with Nano Banana 3 before fanning out to the 4 shot loops.";
       }
       for (let i = 1; i <= 4; i++) {
         resetShotTileDOM(i, "Idle", "Clean state · Select an episode spec or start a run");

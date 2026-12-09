@@ -3576,7 +3576,7 @@ Read the Director's prompt for this 4-shot episode and choose the single best pi
 
 1. "update_story_spec" — Update the episode's JSON story spec (Showrunner Gemini 4 Neon) & sync to BigQuery/GCS (NO video/image/caption render yet):
    - Use ONLY when the Director explicitly asks to edit the story spec / script / shot prompts / wardrobe / setting before rendering (e.g. notes starting with "update story spec:" or "edit spec"). NEVER use "update_story_spec" to fix captions, subtitles, hook text, voiceover, or audio on an already-rendered video cut (use "post_process" instead so the video is actually re-burned!).
-2. "regen_keyframes" — Regenerate `opening.png` starting frame and `k0–k4` continuity keyframes with Nano Banana 2.1:
+2. "regen_keyframes" — Regenerate `opening.png` starting frame and `k0–k4` continuity keyframes with Nano Banana 3:
    - Use for: regenerating starting frames / keyframes (`k0–k4`), OR changing the look/staging/wardrobe/lighting/background of the starting frame(s).
    - Set `"update_spec_first": true` whenever the Director asks to CHANGE something in the starting frame/keyframes (so the spec is updated before Nano Banana renders the new frames); set `"update_spec_first": false` if they only ask to re-roll/regenerate keyframes as-is.
 3. "post_process" — Fast stem remix / subtitle re-burn / finishing pass (NO new video shot re-render or music generation):

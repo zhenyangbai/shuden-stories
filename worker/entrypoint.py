@@ -147,7 +147,7 @@ def handle_make_refs(bucket: storage.Bucket) -> list[str]:
 
 
 def handle_prepare_keyframes(bucket: storage.Bucket) -> list[str]:
-    """Pre-generate k0..kN keyframes with Nano Banana 2.1, upload to GCS refs/, and save patched working JSON."""
+    """Pre-generate k0..kN keyframes with Nano Banana 3, upload to GCS refs/, and save patched working JSON."""
     ep_rel = _require_env("EPISODE_JSON")
     force = _env("FORCE", "0") == "1"
     force_k0 = _env("FORCE_K0", "0") == "1"
