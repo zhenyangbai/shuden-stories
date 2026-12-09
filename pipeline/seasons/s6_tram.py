@@ -553,295 +553,343 @@ S.hooks[4] = "Eight minutes across.\nJust enough to breathe."
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Ep 5 — The Escalator (Central–Mid-Levels Escalator at night)
+# Ep 5 — Every Friday (Narrow neon-lit Wan Chai side-street steps outside a late-night corner store)
 # ---------------------------------------------------------------------------------------------------------------
 WEAR5 = (
-    "WARDROBE (identical in every shot): Aoi wears a navy sleeveless top under an open beige linen cardigan and her "
-    "thick black-rimmed rectangular glasses. Kohei wears an untucked muted sage-green linen overshirt over a plain "
-    "white T-shirt and dark chinos." + SCALE
+    "WARDROBE (identical in every shot): Aoi wears a fitted sleeveless dark-navy ribbed top with an open light-beige "
+    "linen cardigan draped over her shoulders and her thick black-rimmed rectangular glasses, holding a cold "
+    "condensation-beaded plain silver drink can. Kohei wears an untucked muted sage-green linen overshirt over a plain "
+    "white T-shirt and dark chinos, holding a cold condensation-beaded plain silver drink can." + SCALE
 )
-ESCALATOR = (
-    "Riding upward on the Central–Mid-Levels Escalator in Hong Kong at night under its curved overhead canopy and "
-    "warm fluorescent tube lights: stainless-steel sides and black rubber handrails frame the narrow escalator; "
-    "outside the open glass side panels, a steep atmospheric SoHo street glows in the humid night with authentic "
-    "readable Traditional Chinese Hong Kong neon signs (酒吧, 茶餐廳, 大押) in amber, emerald, and red drifting slowly "
-    "downward/backward as the escalator ascends. KOHEI stands on the LEFT one escalator step HIGHER than AOI on the "
-    "RIGHT, making him noticeably a full head taller than her at the start. FIXED CAMERA: a locked-off, eye-level, "
-    "frontal medium two-shot travelling smoothly upward with them; both seen from the thighs up, faces large and "
-    "clear. This exact angle never changes. " + NOBODY_ELSE
+FRIDAY_STEPS = (
+    "On the narrow rain-dampened stone curb steps outside a late-night Hong Kong corner store in Wan Chai at 12:45 AM: "
+    "warm tungsten shop light spills softly from the side while authentic readable Traditional Chinese Hong Kong neon "
+    "signs (酒吧, 茶餐廳, 大押) glow in amber, crimson, and emerald down the humid narrow lane behind them, reflecting "
+    "on wet asphalt. KOHEI stands on the LEFT and AOI stands on the RIGHT (6–8 cm shorter than him) close together "
+    "facing the camera. FIXED CAMERA: a locked-off, eye-level, straight-on frontal medium two-shot; both seen from the "
+    "waist up, faces large and clear. This exact angle never changes. " + NOBODY_ELSE
 )
 episode(
     5,
-    "escalator",
-    "Ep 5: The Escalator",
+    "friday",
+    "Ep 5: Every Friday",
     [KOHEI, AOI],
     WEAR5,
-    ESCALATOR,
-    "Early August, humid Friday night in SoHo / Mid-Levels, warm tube glow and glowing neon drifting past. MOOD: "
-    "playful, wry, quietly flirty.",
-    "On the ascending Central–Mid-Levels Escalator at night under warm overhead tube lights: Kohei stands on the left "
-    "ONE escalator step higher than Aoi on the right, resting one hand on the black rubber handrail and looking down "
-    "at the top of Aoi's head with quiet amusement, mouth closed; Aoi stands one step lower on the right in her thick "
-    "black glasses and beige linen cardigan, glancing up at him, mouth closed; glowing Hong Kong SoHo neon signs "
-    "(酒吧, 茶餐廳, 大押) visible outside the glass side panels.",
+    FRIDAY_STEPS,
+    "Early August, humid Friday past midnight in Wan Chai, warm neon reflections and electric unspoken tension. MOOD: "
+    "flirty, knowing, blurred-lines situationship conspiracy.",
+    "Outside a glowing Hong Kong corner store in Wan Chai after midnight: Kohei stands on the left in his sage-green "
+    "overshirt holding two cold condensation-beaded silver drink cans, handing one to Aoi with a slightly sheepish, "
+    "caught-out expression, mouth closed; Aoi stands close beside him on the right in her thick black glasses and navy "
+    "top under a beige linen cardigan, touching the can as she looks up at him with a knowing, teasing half-smile, "
+    "mouth closed; glowing Traditional Chinese Hong Kong neon signs (酒吧, 茶餐廳, 大押) on the damp alley behind them.",
     [
         {
             "prompt": (
                 UNCUT
-                + "The escalator hums steadily upward as SoHo neon drifts slowly down past the glass. [0-2s] Standing "
-                "one step higher, Kohei notices he's looking down at the top of Aoi's head and his small eyes crinkle "
-                "with quiet mischief. [2-5.5s] Kohei "
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Kohei hands the cold drink can to Aoi with an overly "
+                "casual shrug, trying to act like running into her after midnight is normal. [1.5-5.2s] Holding the can "
+                "without breaking eye contact, Aoi "
                 + SPEAK
-                + ", delivering one deadpan amused line; Aoi is SILENT. [5.5-8s] Aoi blinks up at him through her "
-                "black glasses, immediately catching on, lips closed. "
-                + LIPS_SILENT
-            ),
-            **talk("Kohei", "Aoi"),
-            "line": "…あ、景色がいいですね。",
-            "caption": "THE TRAM\nEp 5 · The Escalator\n\"…Oh, the view's pretty nice from up here.\"",
-            "caption_parts": [
-                [0.3, 2.3, "THE TRAM\nEp 5 · The Escalator"],
-                [2.1, 5.5, "\"…Oh, the view's pretty nice\nfrom up here.\""],
-            ],
-            "audio": "Steady mechanical hum of the Mid-Levels escalator, distant SoHo street ambience, his deadpan line. No other voices.",
-        },
-        {
-            "prompt": (
-                UNCUT
-                + "[0-1s] Aoi gives Kohei a wry, unimpressed half-smile from the lower step. [1-4.5s] Aoi "
-                + SPEAK
-                + ", teasing him briskly; Kohei is SILENT. [4.5-8s] Kohei chuckles silently, looking sheepishly "
-                "pleased with himself, lips closed. "
+                + ", calling him out with a sharp, amused half-smile; Kohei is SILENT. [5.2-8s] Kohei freezes, caught "
+                "red-handed, eyes darting nervously aside, lips closed. "
                 + LIPS_SILENT
             ),
             **talk("Aoi", "Kohei"),
-            "line": "一段上なだけで、調子に乗らないで。",
-            "caption": "\"Don't let one step go to your head.\"",
-            "caption_parts": [[1.1, 4.6, "\"Don't let one step\ngo to your head.\""]],
-            "audio": "Escalator hum, faint night breeze, her crisp teasing line. No other voices.",
+            "line": "ねえ。三週連続で終電逃す人、いる？",
+            "caption": "THE TRAM\nEp 5 · Every Friday\n\"Hey. Who misses the last tram three Fridays in a row?\"",
+            "caption_parts": [
+                [0.3, 2.2, "THE TRAM\nEp 5 · Every Friday"],
+                [1.6, 5.2, "\"Hey. Who misses the last tram\nthree Fridays in a row?\""],
+            ],
+            "audio": "Humid Hong Kong midnight alley ambience, soft metallic touch of cold cans, her teasing Japanese line. No other voices.",
         },
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-3.5s] With a casual shrug, Aoi "
-                "steps smoothly UP onto Kohei's exact escalator step right beside him so they are shoulder-to-shoulder "
-                "at their usual close height (Kohei just slightly taller again). [3.5-8s] Surprised by how close she "
-                "suddenly is on the narrow step, Kohei stiffens slightly while Aoi looks straight ahead with a calm "
-                "little smile." + THINK
-            ),
-            "mute": True,
-            "voiceover": vo_aoi("…でも、これくらいの高さのほうが落ち着く。", 4.0),
-            "caption": "(Aoi) \"…Still, I like this height better.\"",
-            "caption_parts": [[4.0, 7.6, "(Aoi, thinking) \"…Still, I like this height better.\""]],
-            "audio": "Soft footstep on metal escalator tread, steady escalator hum, SoHo ambience. No on-camera voices.",
-        },
-        {
-            "prompt": (
-                UNCUT
-                + "[0-1.5s] Standing shoulder-to-shoulder on the same step, Kohei glances sideways at Aoi. [1.5-5s] "
-                "Kohei "
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Kohei clears his throat, looking stubbornly down at "
+                "his cold can as his ears flush faintly. [1.5-5.0s] Kohei "
                 + SPEAK
-                + ", admitting it softly with a shy smile; Aoi is SILENT. [5-8s] Aoi grins, looking ahead as the "
-                "glowing neon drifts past them upward into the Mid-Levels night, lips closed. "
+                + ", defending himself weakly; Aoi is SILENT, watching him closely. [5.0-8s] Aoi tilts her head with a "
+                "slow, sceptical smirk behind her black glasses, clearly not buying a word of it, lips closed. "
                 + LIPS_SILENT
             ),
             **talk("Kohei", "Aoi"),
-            "line": "…やっぱり、こっちのほうがいいです。",
-            "caption": "\"…Actually, this is better.\"",
-            "caption_parts": [[1.6, 5.0, "\"…Actually, this is better.\""], [6.0, 7.95, tag(5)]],
-            "audio": "Escalator hum, distant city night, his quiet warm line. No other voices.",
+            "line": "…たまたま、残業が重なっただけです。",
+            "caption": "\"…Overtime just happened to run late again.\"",
+            "caption_parts": [[1.5, 5.0, "\"…Overtime just happened\nto run late again.\""]],
+            "audio": "Distant night traffic hum, humid breeze, his flustered polite excuse. No other voices.",
+        },
+        {
+            "prompt": (
+                UNCUT
+                + "NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Aoi steps half a pace closer "
+                "into Kohei's personal space and lightly clinks her cold silver can against his, holding his gaze two "
+                "inches closer than 'just friends' stand. [4-8s] Kohei's breath catches slightly, unable to step back "
+                "as warm neon shimmers across their faces." + THINK
+            ),
+            "mute": True,
+            "voiceover": vo_aoi("…私だって、わざと遅く出たのに。", 2.0),
+            "caption": "(Aoi, thinking) \"…Like I didn't leave work late on purpose too.\"",
+            "caption_parts": [[2.0, 6.2, "(Aoi, thinking) \"…Like I didn't leave work late\non purpose too.\""]],
+            "audio": "Crisp soft clink of aluminum cans, quiet midnight Hong Kong street ambience. No on-camera voices.",
+        },
+        {
+            "prompt": (
+                UNCUT
+                + "KOHEI on the LEFT, AOI on the RIGHT standing close. [0-1.5s] Aoi's teasing look softens into a "
+                "quiet, dangerous half-smile behind her black glasses. [1.5-5.0s] Aoi "
+                + SPEAK
+                + ", sealing their unspoken pact softly; Kohei is SILENT. [5.0-8s] Kohei looks back at her with a "
+                "helpless, quiet smile — both knowing they've crossed past coincidence, neither naming it, lips closed. "
+                + LIPS_SILENT
+            ),
+            **talk("Aoi", "Kohei"),
+            "line": "…じゃあ来週も、偶然ってことで。",
+            "caption": "\"…Then next Friday's a coincidence too.\"",
+            "caption_parts": [[1.5, 5.0, "\"…Then next Friday's\na coincidence too.\""], [6.0, 7.95, "THE TRAM · Ep 5"]],
+            "audio": "Warm humid night air, distant tram bell echo, her low conspiratorial line. No other voices.",
         },
     ],
     corner_tag="香港 · 8月",
+    portraits=["portraits/final/kohei_front.png", "portraits/final/aoi_front.png"],
 )
-S.hooks[5] = "One step higher.\nSuddenly he's tall."
+S.hooks[5] = "Three Fridays in a row.\nStill calling it coincidence."
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Ep 6 — Typhoon Shelter (Causeway Bay / Aberdeen typhoon shelter seawall at twilight before a storm)
+# Ep 6 — Just Colleagues (Rain-beaded SoHo / Central street canopy with red Hong Kong taxis & neon bokeh)
 # ---------------------------------------------------------------------------------------------------------------
 WEAR6 = (
-    "WARDROBE (identical in every shot): Aoi wears a breathable cream linen sleeveless top and dark-green linen "
-    "trousers, holding her thick black-rimmed rectangular glasses in her hands to wipe the humid mist off them in "
-    "shots 1–3 (putting them back on in shot 3). Kohei wears a light-grey short-sleeve cotton camp-collar shirt and "
-    "dark chinos." + SCALE
+    "WARDROBE (identical in every shot): Aoi wears a sleek deep-burgundy sleeveless blouse, dark tailored trousers, "
+    "small silver hoop earrings, and her thick black-rimmed rectangular glasses, holding a folded black umbrella. "
+    "Kohei wears a crisp dark-charcoal open-collar shirt with rolled sleeves and dark trousers." + SCALE
 )
-SHELTER = (
-    "Along the low concrete seawall of a Hong Kong typhoon shelter (Causeway Bay / Aberdeen) at eerie golden-violet "
-    "twilight just before a summer typhoon: calm glassy dark water behind them dotted with softly blurred moored "
-    "wooden sampans and warm glowing shoreline apartment blocks with distant Hong Kong neon reflections, heavy "
-    "amber-and-violet clouds overhead. KOHEI stands on the LEFT and AOI stands on the RIGHT beside the low seawall. "
-    "FIXED CAMERA: a locked-off, eye-level, frontal medium two-shot; both seen from the waist up, faces large and "
-    "clear. This exact angle never changes. " + NOBODY_ELSE
+TAXI_CANOPY = (
+    "Under a narrow rain-beaded glass street canopy in SoHo / Central Hong Kong late at night: behind them, a steep "
+    "wet asphalt street shimmers with blurred classic red-and-silver Hong Kong taxis and glowing crimson, amber, and "
+    "emerald Traditional Chinese neon signs (大押, 酒家, 茶餐廳) in creamy shallow-depth-of-field bokeh. KOHEI stands "
+    "on the LEFT and AOI stands close beside him on the RIGHT (6–8 cm shorter than him). FIXED CAMERA: a locked-off, "
+    "eye-level, frontal medium two-shot; both seen from the waist up, faces large and clear. This exact angle never "
+    "changes. " + NOBODY_ELSE
 )
 episode(
     6,
-    "shelter",
-    "Ep 6: Typhoon Shelter",
+    "redtaxi",
+    "Ep 6: Just Colleagues",
     [KOHEI, AOI],
     WEAR6,
-    SHELTER,
-    "Late August, eerie humid twilight stillness before a Signal 8 typhoon, warm amber-violet sky. MOOD: quiet, "
-    "unguarded, heart-skipping.",
-    "At a Hong Kong typhoon shelter seawall at golden-violet twilight: Kohei stands on the left in his grey "
-    "camp-collar shirt, looking quietly toward Aoi, mouth closed; Aoi stands on the right (slightly shorter than him), "
-    "having just taken off her thick black-rimmed glasses and holding them in her hands to wipe the humid mist from "
-    "the lenses with the hem of her linen top, squinting softly without her glasses, mouth closed; calm dark water, "
-    "moored wooden sampans, and glowing twilight skyline behind them.",
+    TAXI_CANOPY,
+    "Late August, humid midnight drizzle in Central, crimson taxi taillights and sharp unspoken jealousy. MOOD: "
+    "tense, magnetic, stung pride when neither has a right to be jealous.",
+    "Under a rain-beaded glass canopy on a wet Central Hong Kong street at night: Kohei stands on the left in his dark "
+    "charcoal rolled-sleeve shirt, jaw subtly tight and guarded, glancing slightly down and away, mouth closed; Aoi "
+    "stands close beside him on the right in her deep-burgundy sleeveless blouse and thick black glasses, holding a "
+    "folded dark umbrella and looking intently up at his face, mouth closed; blurred red Hong Kong taxis and glowing "
+    "Traditional Chinese neon signs (大押, 酒家) shimmering on the wet street behind them.",
     [
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS: both mouths stay closed. [0-4s] In the thick pre-storm humidity, Aoi carefully "
-                "wipes the mist off her black glasses with the hem of her shirt, squinting gently at the twilight "
-                "water. [4-8s] Kohei turns to look at her without her glasses for the first time and freezes quietly."
-            ),
-            "mute": True,
-            "audio": "Eerie pre-typhoon stillness, soft slap of water against wooden sampan hulls, distant creak of ropes. No voices.",
-        },
-        {
-            "prompt": (
-                UNCUT
-                + "[0-1.5s] Still looking at Aoi without her glasses, Kohei blinks, caught off guard. [1.5-5s] Before "
-                "he can stop himself, Kohei "
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Aoi searches Kohei's unusually stiff, guarded face "
+                "under the canopy after he saw her laughing outside a work dinner with a male colleague. [1.5-5.2s] "
+                "Keeping his tone stiffly polite and failing to hide the edge, Kohei "
                 + SPEAK
-                + ", blurting it out softly and honestly; Aoi is SILENT, blinking in surprise. [5-8s] Kohei "
-                "immediately realizes what he said, looks stiffly ahead, ears flushing, lips closed. "
+                + "; Aoi is SILENT. [5.2-8s] Aoi's eyes widen slightly behind her black glasses — stung and "
+                "electrified at once, lips closed. "
                 + LIPS_SILENT
             ),
             **talk("Kohei", "Aoi"),
-            "line": "…眼鏡なくても、きれいですね。",
-            "caption": "THE TRAM\nEp 6 · Typhoon Shelter\n\"…You look pretty without your glasses too.\"",
+            "line": "…さっきの人と、帰らなくてよかったんですか。",
+            "caption": "THE TRAM\nEp 6 · Just Colleagues\n\"…Shouldn't you have gone home with him instead?\"",
             "caption_parts": [
-                [0.3, 2.2, "THE TRAM\nEp 6 · Typhoon Shelter"],
-                [1.6, 5.1, "\"…You look pretty\nwithout your glasses too.\""],
+                [0.3, 2.2, "THE TRAM\nEp 6 · Just Colleagues"],
+                [1.6, 5.2, "\"…Shouldn't you have gone home\nwith him instead?\""],
             ],
-            "audio": "Quiet harbour water, distant wind, his quiet flustered confession. No other voices.",
+            "audio": "Light midnight rain tapping on glass canopy, wet Central street tyres in distance, his clipped tense line. No other voices.",
         },
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS: both mouths stay closed. [0-3.5s] Kohei stares rigidly straight ahead, mortified "
-                "and fidgeting slightly. [3.5-8s] Aoi looks at him for a beat, her surprise melting into a warm, shy "
-                "smile as she slips her thick black glasses back onto her face."
-            ),
-            "mute": True,
-            "audio": "Gentle water lapping against the seawall, rising pre-storm breeze. No voices.",
-        },
-        {
-            "prompt": (
-                UNCUT
-                + "[0-1.5s] Pushing her black glasses neatly up her nose, Aoi turns toward Kohei with a soft teasing "
-                "smile. [1.5-5s] Aoi "
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Aoi doesn't back down; her chin lifts a fraction, a "
+                "flash of hurt and challenge in her dark eyes. [1.5-5.1s] Aoi "
                 + SPEAK
-                + "; Kohei is SILENT. [5-8s] Kohei quickly shakes his head no, giving a tiny embarrassed smile as "
-                "his small eyes crinkle, lips closed. "
+                + ", calling his bluff directly; Kohei is SILENT. [5.1-8s] Kohei's breath catches; he looks sharply "
+                "away toward the wet neon street because they have no label to stand on, lips closed. "
                 + LIPS_SILENT
             ),
             **talk("Aoi", "Kohei"),
-            "line": "…今、聞こえなかったことにする？",
-            "caption": "\"…Should I pretend I didn't hear that?\"",
-            "caption_parts": [[1.6, 5.0, "\"…Should I pretend\nI didn't hear that?\""], [6.0, 7.95, tag(6)]],
-            "audio": "Water against sampans, warm pre-storm breeze, her soft teasing line. No other voices.",
+            "line": "ただの同僚だよ。…なに、怒ってるの？",
+            "caption": "\"He's just a colleague. …Wait, are you mad?\"",
+            "caption_parts": [[1.5, 5.1, "\"He's just a colleague.\n…Wait, are you mad?\""]],
+            "audio": "Soft rain on canopy, distant Hong Kong night traffic, her sharp direct question. No other voices.",
+        },
+        {
+            "prompt": (
+                UNCUT
+                + "NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Kohei clenches his jaw slightly, "
+                "then quietly reaches over and takes the wet folded umbrella from Aoi's fingers so she doesn't have to "
+                "carry it. [4-8s] Their fingers brush and linger a second too long in the warm red neon glow before he "
+                "pulls his hand back." + THINK
+            ),
+            "mute": True,
+            "voiceover": vo_kohei("付き合ってもないのに、何を言ってるんだ僕は。", 1.8),
+            "caption": "(Kohei, thinking) \"We're not even together… what right do I have?\"",
+            "caption_parts": [[1.8, 6.2, "(Kohei, thinking) \"We're not even together…\nwhat right do I have?\""]],
+            "audio": "Subtle rustle of umbrella fabric, rain pattering softly above, quiet night tension. No on-camera voices.",
+        },
+        {
+            "prompt": (
+                UNCUT
+                + "KOHEI on the LEFT holding her umbrella, AOI on the RIGHT. [0-1.5s] Kohei finally turns back and "
+                "looks straight down into Aoi's eyes, his defenses completely gone. [1.5-5.0s] Kohei "
+                + SPEAK
+                + ", low and disarmingly honest; Aoi is SILENT. [5.0-8s] Aoi's guarded expression melts completely, "
+                "her breath catching as red taxi lights blur past behind them, lips closed. "
+                + LIPS_SILENT
+            ),
+            **talk("Kohei", "Aoi"),
+            "line": "…嫌だっただけです。ごめんなさい。",
+            "caption": "\"…I just hated seeing it. Sorry.\"",
+            "caption_parts": [[1.5, 5.0, "\"…I just hated seeing it.\nSorry.\""], [6.0, 7.95, "THE TRAM · Ep 6"]],
+            "audio": "Soft midnight rain, warm urban hush, his quiet vulnerable confession. No other voices.",
         },
     ],
     corner_tag="香港 · 8月",
+    portraits=["portraits/final/kohei_front.png", "portraits/final/aoi_front.png"],
 )
-S.hooks[6] = "The city only slows down\nbefore a storm."
+S.hooks[6] = "We aren't even dating.\nSo why did he look away?"
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Ep 7 — Black Rain (Tiny dim-lit Hong Kong street-level laundromat during a Black Rainstorm warning)
+# Ep 7 — What Are We (Sheung Wan covered stone arcade landing during a 1 AM Black Rainstorm)
 # ---------------------------------------------------------------------------------------------------------------
 WEAR7 = (
-    "WARDROBE (identical in every shot): Aoi wears a soft charcoal cotton overshirt over a white tee and her thick "
-    "black-rimmed rectangular glasses, hair slightly damp at the edges. Kohei wears his slightly damp pale-blue "
-    "oxford shirt and dark chinos, holding a dark smartphone in one hand." + SCALE
+    "WARDROBE (identical in every shot): Aoi wears a charcoal cotton overshirt worn open over a fitted white top and "
+    "her thick black-rimmed rectangular glasses, stray hair wisps slightly damp from the storm. Kohei wears his "
+    "slightly damp pale-blue Oxford shirt with rolled sleeves and dark chinos, holding a folded grey cotton "
+    "handkerchief in one hand and his dark smartphone at his side." + SCALE
 )
-LAUNDROMAT = (
-    "Inside a tiny, dim-lit Hong Kong street-level self-service laundromat at night during a Black Rainstorm warning: "
-    "warm tungsten overhead bulb casting golden light inside, a low metal-and-wood bench running across the frame; "
-    "behind them, a wide rain-lashed glass shopfront showing sheets of torrential rain pouring onto the empty street "
-    "and glowing Traditional Chinese neon signs (洗衣, 押, 麵) blurred through the water; vintage washing machines "
-    "softly blurred at the sides. KOHEI sits on the LEFT and AOI sits on the RIGHT on the small bench. FIXED CAMERA: "
-    "a locked-off, eye-level, straight-on frontal medium two-shot; both seen from the thighs up, faces large and "
-    "clear. This exact angle never changes. " + NOBODY_ELSE
+STORM_ARCADE = (
+    "Sheltering inside a warm amber-lit Hong Kong covered stone colonnade landing (tong lau veranda archway) in Sheung "
+    "Wan at 1:05 AM during a Black Rainstorm warning: warm tungsten wall sconce casting intimate golden-amber shadow "
+    "inside; right behind the stone arch, sheets of torrential silver rain hammer down onto the empty steep street "
+    "where glowing Traditional Chinese neon signs (押, 茶餐廳, 麵) shimmer through the storm. KOHEI stands on the LEFT "
+    "and AOI stands dangerously close on the RIGHT (6–8 cm shorter than him). FIXED CAMERA: a locked-off, eye-level, "
+    "frontal medium two-shot; both seen from the waist up, faces large and clear. This exact angle never changes. "
+    + NOBODY_ELSE
 )
 episode(
     7,
-    "blackrain",
-    "Ep 7: Black Rain",
+    "whatarewe",
+    "Ep 7: What Are We",
     [KOHEI, AOI],
     WEAR7,
-    LAUNDROMAT,
-    "Early September, Black Rainstorm night, torrential rain hammering outside, quiet warm glow inside. MOOD: "
-    "hushed, heavy, deeply tender.",
-    "Inside a small warm-lit Hong Kong laundromat at night during a Black Rainstorm: Kohei sits on the left of the "
-    "bench looking down at his softly glowing smartphone in his hand, his face quietly falling, mouth closed; Aoi "
-    "sits beside him on the right in her thick black glasses, watching his expression with gentle concern, mouth "
-    "closed; sheets of torrential rain streaming down the glass shopfront behind them with glowing Hong Kong neon "
-    "signs outside.",
+    STORM_ARCADE,
+    "Early September, 1 AM Black Rainstorm trapping them together, torrential rain outside and Nowhere left to hide. "
+    "MOOD: dramatic, raw, heartbreaking situationship confrontation.",
+    "Inside a warm amber-lit Hong Kong stone colonnade archway at night during a torrential Black Rainstorm: Kohei "
+    "stands on the left in his slightly damp pale-blue rolled-sleeve shirt, holding a folded grey handkerchief near "
+    "Aoi's wrist and a dark phone at his side, looking intently at her, mouth closed; Aoi stands very close on the "
+    "right in her open charcoal overshirt and thick black glasses, her fingers lightly resting on Kohei's wrist to "
+    "stop him as she looks straight up into his eyes, mouth closed; heavy sheets of rain and glowing Hong Kong neon "
+    "signs (押, 茶餐廳, 麵) behind the archway.",
     [
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS: both mouths stay closed. [0-4s] Torrential rain hammers against the glass behind "
-                "them; Kohei stares silently at the message glowing on his phone, his expression sinking. [4-8s] He "
-                "switches the screen off, slips the phone slowly into his pocket, and stares ahead."
-            ),
-            "mute": True,
-            "audio": "Heavy drumming of torrential Black Rain on glass and street, quiet hum of a laundromat light. No voices.",
-        },
-        {
-            "prompt": (
-                UNCUT
-                + "[0-1.5s] Watching Kohei's quiet face, Aoi tilts her head gently. [1.5-4s] Aoi "
+                + "KOHEI on the LEFT, AOI on the RIGHT standing very close. [0-1.5s] As Kohei dabs rainwater from "
+                "Aoi's wrist with his handkerchief, Aoi gently catches his wrist to stop him, looking straight up into "
+                "his eyes. [1.5-5.3s] Tired of three months of pretending, Aoi "
                 + SPEAK
-                + ", asking softly and carefully; Kohei is SILENT. [4-8s] Kohei gives a slow, reluctant nod without "
-                "looking at her, lips closed. "
+                + ", quiet, brave, and unguarded; Kohei is SILENT. [5.3-8s] Kohei goes completely still as torrential "
+                "rain roars behind the stone arch, lips closed. "
                 + LIPS_SILENT
             ),
             **talk("Aoi", "Kohei"),
-            "line": "…東京から？",
-            "caption": "THE TRAM\nEp 7 · Black Rain\n\"…From Tokyo?\"",
+            "line": "…ねえ、私たちってさ。これ、何なんだろうね。",
+            "caption": "THE TRAM\nEp 7 · What Are We\n\"…Hey. What are we even doing, you and me?\"",
             "caption_parts": [
-                [0.3, 2.2, "THE TRAM\nEp 7 · Black Rain"],
-                [1.6, 4.1, "\"…From Tokyo?\""],
+                [0.3, 2.2, "THE TRAM\nEp 7 · What Are We"],
+                [1.6, 5.3, "\"…Hey. What are we even doing,\nyou and me?\""],
             ],
-            "audio": "Heavy rain outside the glass, quiet hum inside, her gentle soft question. No other voices.",
+            "audio": "Heavy drumming of Black Rainstorm outside the stone arch, her quiet brave question. No other voices.",
         },
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-8s] Kohei rests his forearms on "
-                "his knees, staring out at the pouring storm in heavy silence; Aoi watches him quietly, sensing he "
-                "isn't ready to say more." + THINK
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Kohei parts his lips slightly as if to pull her in, "
+                "then glances down at the dark smartphone in his other hand and stops himself, visibly torn. [1.5-5.2s] "
+                "Kohei "
+                + SPEAK
+                + ", his voice tight and restrained; Aoi is SILENT. [5.2-8s] Aoi slowly releases his wrist, a sharp "
+                "flicker of quiet hurt crossing her eyes behind her black glasses, lips closed. "
+                + LIPS_SILENT
             ),
-            "mute": True,
-            "voiceover": vo_kohei("春に異動かもしれないなんて、まだ言えない。", 1.5),
-            "caption": "(Kohei) \"I can't tell her yet… they might transfer me back in spring.\"",
-            "caption_parts": [
-                [1.5, 6.2, "(Kohei, thinking) \"I can't tell her yet…\nthey might transfer me back in spring.\""]
-            ],
-            "audio": "Steady torrential rain drumming outside, distant muffled thunder. No on-camera voices.",
+            **talk("Kohei", "Aoi"),
+            "line": "…今はまだ、ちゃんと答えられないです。",
+            "caption": "\"…Right now, I can't give you a fair answer.\"",
+            "caption_parts": [[1.5, 5.2, "\"…Right now, I can't give you\na fair answer.\""]],
+            "audio": "Torrential rain pouring outside, distant muffled thunder, his tight hesitant answer. No other voices.",
         },
         {
             "prompt": (
                 UNCUT
-                + "NOBODY SPEAKS: both mouths stay closed. [0-3s] Aoi doesn't press him; she quietly shifts a few "
-                "inches closer on the bench and leans her shoulder gently against Kohei's arm. [3-8s] Kohei blinks, "
-                "then closes his eyes for a second and lets his shoulders drop in quiet gratitude as the storm pours "
-                "outside."
+                + "NOBODY SPEAKS ON CAMERA: both mouths stay CLOSED and still. [0-4s] Aoi takes half a step back to "
+                "guard her pride, folding her arms lightly over her overshirt as crimson neon ripples across the rain "
+                "behind them. [4-8s] Kohei's hand twitches at his side, aching to reach for her and stopping an inch "
+                "short." + THINK
             ),
             "mute": True,
-            "caption": tag(7),
-            "caption_parts": [[6.0, 7.95, tag(7)]],
-            "audio": "Heavy rain drumming peacefully on the glass, warm quiet room tone. No voices.",
+            "voiceover": vo_kohei("春に東京へ戻されるかもしれないなんて、今言えるわけがない。", 1.8),
+            "caption": "(Kohei, thinking) \"How can I pull her in… if Tokyo calls me back in spring?\"",
+            "caption_parts": [[1.8, 6.4, "(Kohei, thinking) \"How can I pull her in…\nif Tokyo calls me back in spring?\""]],
+            "audio": "Steady roar of midnight downpour on asphalt, heavy emotional silence inside the arch. No on-camera voices.",
+        },
+        {
+            "prompt": (
+                UNCUT
+                + "KOHEI on the LEFT, AOI on the RIGHT. [0-1.5s] Aoi forces a small, brittle, heartbreakingly composed "
+                "half-smile behind her black glasses, refusing to let him see how much that stung. [1.5-5.2s] Aoi "
+                + SPEAK
+                + ", soft and devastating; Kohei is SILENT. [5.2-8s] Kohei stares at her, stricken and speechless, as "
+                "the Black Rainstorm hammers down between them, lips closed. "
+                + LIPS_SILENT
+            ),
+            **talk("Aoi", "Kohei"),
+            "line": "…ずるいよ、そういう優しい逃げ方。",
+            "caption": "\"…That's unfair—running away nicely like that.\"",
+            "caption_parts": [[1.5, 5.2, "\"…That's unfair—\nrunning away nicely like that.\""], [6.0, 7.95, "THE TRAM · Ep 7"]],
+            "audio": "Heavy rain drumming outside, quiet aching room tone, her soft cutting line. No other voices.",
         },
     ],
     corner_tag="香港 · 9月",
+    portraits=["portraits/final/kohei_front.png", "portraits/final/aoi_front.png"],
 )
-S.hooks[7] = "The whole city stopped.\nSo did we."
+S.hooks[7] = "Too close for friends.\nToo scared to ask why."
+
+S.music_options.update(
+    {
+        5: {
+            "opt_A_wanchai_groove": "Sultry 1990s Hong Kong midnight indie R&B jazz instrumental: warm Fender Rhodes chords, slinky muted bassline, chorus-kissed electric guitar lick, soft rimshot groove, 80 BPM, flirty late-night situationship tension, no vocals. Fill the whole 32+ seconds.",
+            "opt_B_neon_citypop": "Nocturnal Japanese-Hong Kong city-pop ballad instrumental: glassy analog electric piano, warm fretless bass, subtle brushed snare, dreamy guitar harmonics, 78 BPM, wry romantic conspiracy, no vocals. Fill the whole 32+ seconds.",
+            "opt_C_wkw_saxophone": "Moody Wong Kar-wai inspired late-night cinema score: smoky distant muted trumpet/sax phrase over warm Rhodes and upright bass, vinyl crackle warmth, 72 BPM, humid midnight allure, no vocals. Fill the whole 32+ seconds.",
+            "opt_D_intimate_guitar": "Close-mic fingerpicked electric and nylon guitars with warm analog pad and subtle heartbeat pulse, 76 BPM, playful yet magnetic unspoken attraction, no vocals. Fill the whole 32+ seconds.",
+        },
+        6: {
+            "opt_A_crimson_tension": "Moody nocturnal Hong Kong drama score: minor-key Fender Rhodes, tense quiet bass pulse, aching solo cello phrase swelling gently at 16s, 72 BPM, unspoken jealousy and magnetic pull in the rain, no vocals. Fill the whole 32+ seconds.",
+            "opt_B_rain_rhodes": "Cinematic late-night rain ballad instrumental: warm detuned felt piano, shimmering clean electric guitar swells, subtle ambient pad and soft sub-bass, 68 BPM, vulnerable and emotionally charged, no vocals. Fill the whole 32+ seconds.",
+            "opt_C_soho_noir": "Atmospheric 1990s Hong Kong neo-noir romance score: lush dark strings, Rhodes electric piano, slow brushed snare, 70 BPM, restrained longing and sudden honesty, no vocals. Fill the whole 32+ seconds.",
+            "opt_D_velvet_indie": "Bittersweet Japanese TV drama instrumental: expressive clean guitar melody over warm Rhodes and cello, 74 BPM, heart-skipping romantic tension, no vocals. Fill the whole 32+ seconds.",
+        },
+        7: {
+            "opt_A_blackrain_cello": "Dramatic, aching Japanese romance TV drama score: sparse close-mic felt piano opening into a soaring, heartbroken solo cello and warm string swell at 16s, 66 BPM, storm-trapped confession and bittersweet restraint, no vocals. Fill the whole 32+ seconds.",
+            "opt_B_midnight_storm": "Emotional Hong Kong cinema instrumental: moody reverberant piano, weeping clean electric guitar notes, deep warm pad, 68 BPM, raw vulnerability and unresolved heartbreak, no vocals. Fill the whole 32+ seconds.",
+            "opt_C_unsaid_strings": "Intimate chamber-indie drama score: fragile piano chords, tender violin and cello duet, subtle low pulse, 64 BPM, aching unspoken love, no vocals. Fill the whole 32+ seconds.",
+            "opt_D_neon_elegy": "Bittersweet late-night Rhodes and solo cello ballad, warm tape saturation, slow brushed cymbal swells, 70 BPM, lingering emotional cliffhanger, no vocals. Fill the whole 32+ seconds.",
+        },
+    }
+)
 
 
 # ---------------------------------------------------------------------------------------------------------------
