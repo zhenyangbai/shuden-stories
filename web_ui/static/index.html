@@ -109,7 +109,9 @@
       outline-offset: 2px;
     }
     .music-critic-panel {
-      padding: 0.68rem 0.78rem;
+      container: music-critic / inline-size;
+      padding-block: 0.68rem;
+      padding-inline: 0.78rem;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface);
@@ -119,9 +121,14 @@
     }
     .music-options-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      grid-template-columns: 1fr;
       gap: 0.55rem;
-      margin-top: 0.35rem;
+      margin-block-start: 0.35rem;
+    }
+    @container music-critic (inline-size > 480px) {
+      .music-options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .music-opt-card {
       padding: 0.58rem 0.65rem;
@@ -193,17 +200,111 @@
     }
     .video-preview-banner {
       display: flex;
-      align-items: center;
+      align-items: safe center;
       justify-content: space-between;
       gap: 0.45rem;
-      padding: 0.35rem 0.55rem;
-      margin-bottom: 0.4rem;
+      padding-block: 0.35rem;
+      padding-inline: 0.55rem;
+      margin-block-end: 0.4rem;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
       color: var(--brand);
       background: color-mix(in srgb, var(--brand) 12%, var(--surface));
       border: 1px solid color-mix(in srgb, var(--brand) 48%, var(--border));
+    }
+    .fg-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-inline-size: 0;
+      position: sticky;
+      inset-block-start: 0.85rem;
+    }
+    @media (max-width: 820px) {
+      .fg-left-col { position: static; }
+    }
+    .fg-source-bar {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      gap: 0.28rem;
+      margin-block-start: 0.42rem;
+    }
+    .fg-source-pill {
+      flex: 1 1 auto;
+      padding-block: 0.22rem;
+      padding-inline: 0.42rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .fg-source-pill:hover {
+      border-color: var(--brand);
+      color: var(--text);
+    }
+    .fg-source-pill.is-selected {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+    }
+    .fg-shots-dock {
+      padding-block: 0.62rem;
+      padding-inline: 0.68rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+    .fg-shot-row {
+      padding-block: 0.46rem;
+      padding-inline: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .fg-shot-row.is-previewing {
+      border-color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 6%, var(--bg));
+    }
+    .fg-take-select {
+      inline-size: 100%;
+      padding-block: 0.32rem;
+      padding-inline: 0.48rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .fg-take-select:focus-visible, .fg-source-pill:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .fg-take-reason {
+      font-size: 10.8px;
+      line-height: 1.35;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-clamp: 2;
+      overflow: clip;
     }
     .admin-locked-callout {
       border: 1px dashed color-mix(in srgb, var(--brand) 45%, var(--border));
@@ -7470,10 +7571,12 @@
       const card = el("div", { class: "panel", style: "background:var(--bg);margin-block-end:1rem;" });
       const grid = el("div", { class: "prod-approval-grid" });
 
-      // Left: 9:16 vertical video player
+      // Left column: Sticky 9:16 Monitor + Quick Source Switcher + Shot 1–4 Take Dropdown Dock
+      const leftCol = el("div", { class: "fg-left-col" });
       const stage = el("div", { class: "eval-video-stage" });
       let finalVideoSrc = item.video_url || mediaUrlForUri(item.final_uri || "", item._bust || "");
       let activePreviewOptKey = "";
+      let activePreviewShotNum = null;
       const previewBanner = el("div", { class: "video-preview-banner", hidden: "" });
       const previewBannerLabel = el("span", {});
       const backToFinalBtn = el(
@@ -7491,75 +7594,377 @@
           width: "360",
           height: "640",
           preload: "metadata",
+          style: "display:block;inline-size:100%;block-size:auto;aspect-ratio:9/16;",
           src: finalVideoSrc,
         });
         stage.appendChild(stageVideoEl);
       } else {
         stage.appendChild(el("div", { class: "empty" }, "Preview video will appear here once stitched."));
       }
-      grid.appendChild(stage);
 
-      // Right: Summary + Shot Iterations + Music + Human Actions
-      const info = el("div", { style: "display:flex;flex-direction:column;gap:0.75rem;min-inline-size:0;" });
-      const head = el("div", { class: "ep-row" });
-      head.appendChild(el("h3", { style: "margin:0;font-family:var(--font-display);font-size:1.15rem;" }, item.title || item.episode_id));
-      head.appendChild(el("span", { class: "badge gate" }, item.status || "FINAL_GATE"));
-      info.appendChild(head);
-
-      if (item.flagged_shots && item.flagged_shots.length) {
-        info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review carefully (use ↻ Redo on the individual shot card above if needed).`));
+      const sourceBar = el("div", { class: "fg-source-bar", role: "group", "aria-label": "Monitor video source" });
+      const finalSourcePill = el("button", { type: "button", class: "fg-source-pill is-selected" }, "★ Final (32s)");
+      sourceBar.appendChild(finalSourcePill);
+      const shotSourcePills = new Map();
+      for (const sn of [1, 2, 3, 4]) {
+        const sp = el("button", { type: "button", class: "fg-source-pill", title: `Preview Shot ${sn} selected take` }, `S${sn}`);
+        shotSourcePills.set(sn, sp);
+        sourceBar.appendChild(sp);
       }
+      stage.appendChild(sourceBar);
+      leftCol.appendChild(stage);
+
+      // Shot 1–4 Take Dropdown Dock directly beneath the 9:16 monitor (fills left-column space)
+      const shotsDock = el("div", { class: "fg-shots-dock" });
+      const shotsDockHdr = el("div", { style: "display:flex;align-items:safe center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;" });
+      shotsDockHdr.appendChild(el("span", { style: "font-weight:600;font-size:12px;" }, "🎬 Shot 1–4 Takes"));
+      const shotsDockHint = el("span", { class: "meta", style: "font-size:10.5px;" }, "Pick any take to preview or restitch");
+      shotsDockHdr.appendChild(shotsDockHint);
+      shotsDock.appendChild(shotsDockHdr);
+
+      const shotRestitchStatus = el("div", {
+        class: "meta",
+        role: "status",
+        "aria-live": "polite",
+        style: "font-size:11px;font-weight:600;color:var(--ok);",
+        hidden: "",
+      });
+      shotsDock.appendChild(shotRestitchStatus);
 
       const shotTakeSlotsByNum = new Map();
-      const sWrap = el("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;" });
+      const musicOptCardsByKey = new Map();
+
+      const pauseOtherCardMedia = (exceptEl) => {
+        for (const m of card.querySelectorAll("audio, video")) {
+          if (m !== exceptEl && !m.paused) {
+            try { m.pause(); } catch {}
+          }
+        }
+      };
+      if (stageVideoEl) {
+        stageVideoEl.addEventListener("play", () => pauseOtherCardMedia(stageVideoEl));
+      }
+
+      const syncSourcePills = () => {
+        finalSourcePill.classList.toggle("is-selected", !activePreviewOptKey && activePreviewShotNum == null);
+        for (const [sn, pill] of shotSourcePills) {
+          pill.classList.toggle("is-selected", activePreviewShotNum === sn);
+        }
+        for (const [sn, slot] of shotTakeSlotsByNum) {
+          slot.rowEl.classList.toggle("is-previewing", activePreviewShotNum === sn);
+          if (slot.previewBtn) {
+            slot.previewBtn.textContent = activePreviewShotNum === sn ? "↩ Final" : "▶ Preview";
+          }
+        }
+        for (const [k, entry] of musicOptCardsByKey) {
+          const match = k === activePreviewOptKey;
+          entry.cardEl.classList.toggle("is-previewing", match);
+          if (entry.previewBtn) entry.previewBtn.textContent = match ? "↩ Final Cut" : "▶ Preview on Video";
+        }
+      };
+
+      const restoreFinalCutVideo = () => {
+        activePreviewOptKey = "";
+        activePreviewShotNum = null;
+        previewBanner.hidden = true;
+        syncSourcePills();
+        if (stageVideoEl && finalVideoSrc) {
+          stageVideoEl.src = finalVideoSrc;
+          stageVideoEl.load();
+        }
+      };
+      backToFinalBtn.addEventListener("click", restoreFinalCutVideo);
+      finalSourcePill.addEventListener("click", () => {
+        restoreFinalCutVideo();
+        if (stageVideoEl) stageVideoEl.play().catch(() => {});
+      });
+
       const shotItems = (item.shots && item.shots.length)
         ? item.shots
         : [1, 2, 3, 4].map((sn) => ({ shot_number: sn, verdict: "", score_0_10: null, attempts: null }));
+      const safeEpSlug = String(item.episode_id || "ep").replace(/[^a-zA-Z0-9_-]/g, "_");
+
       for (const sh of shotItems) {
-        const box = el("div", {
-          style: `padding:0.5rem;border:1px solid ${sh.flagged_warning ? "var(--warn)" : "var(--border)"};border-radius:8px;background:var(--surface);`,
+        const sn = Number(sh.shot_number);
+        const selectId = `fg-take-sel-${safeEpSlug}-${sn}`;
+        const rowEl = el("div", {
+          class: "fg-shot-row",
+          style: sh.flagged_warning ? "border-color:var(--warn);" : "",
         });
-        const titleEl = el("div", { style: "font-weight:600;font-size:12.5px;" }, sh.verdict ? `Shot ${sh.shot_number} · ${sh.verdict}` : `Shot ${sh.shot_number}`);
-        const metaEl = el(
-          "div",
-          { class: "meta" },
-          sh.score_0_10 != null
-            ? `${Number(sh.score_0_10).toFixed(1)}/10`
-            : "Loading…"
+
+        const topRow = el("div", { style: "display:flex;align-items:safe center;justify-content:space-between;gap:0.35rem;flex-wrap:wrap;" });
+        const labelEl = el(
+          "label",
+          { for: selectId, style: "font-weight:600;font-size:11.8px;cursor:pointer;" },
+          sh.verdict ? `Shot ${sn} · ${sh.verdict}` : `Shot ${sn}`
         );
         const statsEl = el(
-          "div",
-          { class: "meta", style: "font-size:11px;margin-top:2px;" },
-          sh.attempts != null ? `${sh.attempts} ${sh.attempts === 1 ? "try" : "tries"}` : ""
+          "span",
+          { class: "meta", style: "font-size:10.5px;" },
+          sh.score_0_10 != null ? `${Number(sh.score_0_10).toFixed(1)}/10` : "Loading takes…"
         );
-        shotTakeSlotsByNum.set(Number(sh.shot_number), { titleEl, metaEl, statsEl, hasInlineScore: sh.score_0_10 != null, inlineScore: sh.score_0_10 });
-        box.append(titleEl, metaEl, statsEl);
-        sWrap.appendChild(box);
+        topRow.append(labelEl, statsEl);
+
+        const selectEl = el(
+          "select",
+          { id: selectId, name: `shot_${sn}_take`, class: "fg-take-select", disabled: "" },
+          el("option", { value: "" }, "Loading takes…")
+        );
+
+        const reasonEl = el("div", { class: "fg-take-reason", hidden: "" });
+        const actionRow = el("div", { style: "display:flex;align-items:safe center;justify-content:space-between;gap:0.35rem;flex-wrap:wrap;" });
+        const previewBtn = el(
+          "button",
+          { type: "button", class: "tab", style: "padding:0.14rem 0.45rem;font-size:10.5px;", disabled: "" },
+          "▶ Preview"
+        );
+        const useTakeBtn = el(
+          "button",
+          { type: "button", class: "btn admin-only", style: "padding:0.16rem 0.5rem;font-size:10.8px;", disabled: "" },
+          "✓ Active Take"
+        );
+        const lockedTakeBtn = el(
+          "button",
+          { type: "button", class: "btn locked-admin-btn public-only", style: "padding:0.14rem 0.44rem;font-size:10.2px;", hidden: "" },
+          "🔒 Admin to Switch"
+        );
+        lockedTakeBtn.addEventListener("click", () => promptAdminSignIn(`switch Shot ${sn} to an alternate take`));
+
+        actionRow.append(previewBtn, useTakeBtn, lockedTakeBtn);
+        rowEl.append(topRow, selectEl, reasonEl, actionRow);
+        shotsDock.appendChild(rowEl);
+
+        shotTakeSlotsByNum.set(sn, {
+          sn,
+          rowEl,
+          labelEl,
+          statsEl,
+          selectEl,
+          reasonEl,
+          previewBtn,
+          useTakeBtn,
+          lockedTakeBtn,
+          takesByUri: new Map(),
+          activeUri: "",
+          hasInlineScore: sh.score_0_10 != null,
+          inlineScore: sh.score_0_10,
+        });
       }
-      info.appendChild(sWrap);
+      leftCol.appendChild(shotsDock);
+      grid.appendChild(leftCol);
+
+      // Right: Header + Shot Health Summary + Eval Summary + 2x2 Music Critic + YouTube + Director Actions
+      const info = el("div", { style: "display:flex;flex-direction:column;gap:0.75rem;min-inline-size:0;" });
+      const head = el("div", { class: "ep-row", style: "flex-wrap:wrap;gap:0.5rem;" });
+      head.appendChild(el("h3", { style: "margin:0;font-family:var(--font-display);font-size:1.15rem;" }, item.title || item.episode_id));
+      const headRight = el("div", { style: "display:flex;align-items:safe center;gap:0.4rem;flex-wrap:wrap;" });
+      const shotHealthBadge = el("span", { class: "meta", style: "font-size:11.5px;" }, "");
+      headRight.append(shotHealthBadge, el("span", { class: "badge gate" }, item.status || "FINAL_GATE"));
+      head.appendChild(headRight);
+      info.appendChild(head);
+
+      if (item.flagged_shots && item.flagged_shots.length) {
+        info.appendChild(el("div", { class: "status-banner", style: "border-color:var(--warn);color:var(--warn);" }, `Warning: Shot(s) ${item.flagged_shots.join(", ")} hit retry cap and used best-take fallback. Review takes in the left dock.`));
+      }
+
+      const previewSelectedShotTake = (sn) => {
+        const slot = shotTakeSlotsByNum.get(sn);
+        if (!slot || !stageVideoEl) return;
+        const chosenUri = slot.selectEl.value;
+        const tk = slot.takesByUri.get(chosenUri);
+        if (!tk) return;
+        const tkUrl = tk.url || mediaUrlForUri(tk.uri);
+        if (!tkUrl) return;
+        pauseOtherCardMedia(stageVideoEl);
+        activePreviewOptKey = "";
+        activePreviewShotNum = sn;
+        const scTxt = tk.score_0_10 != null ? ` · ${Number(tk.score_0_10).toFixed(1)}/10` : "";
+        const vdTxt = tk.verdict ? ` ${tk.verdict}` : "";
+        previewBannerLabel.textContent = `Inspecting Shot ${sn} · Take #${tk.take_number}${scTxt}${vdTxt}`;
+        previewBanner.hidden = false;
+        syncSourcePills();
+        stageVideoEl.src = tkUrl;
+        stageVideoEl.load();
+        stageVideoEl.play().catch(() => {});
+      };
+
+      for (const [sn, pill] of shotSourcePills) {
+        pill.addEventListener("click", () => {
+          if (activePreviewShotNum === sn) {
+            restoreFinalCutVideo();
+          } else {
+            previewSelectedShotTake(sn);
+          }
+        });
+      }
+
+      const hydrateTakesDock = (tData, bannerMsg = "") => {
+        if (!tData || !tData.shots) return;
+        if (bannerMsg) {
+          shotRestitchStatus.hidden = false;
+          shotRestitchStatus.style.color = "var(--ok)";
+          shotRestitchStatus.textContent = bannerMsg;
+        }
+        const scores = [];
+        let totalTakesAll = 0;
+
+        for (const [snStr, sInfo] of Object.entries(tData.shots)) {
+          const sn = Number(snStr);
+          const slot = shotTakeSlotsByNum.get(sn);
+          if (!slot) continue;
+          const takes = Array.isArray(sInfo.takes) ? sInfo.takes : [];
+          totalTakesAll += takes.length;
+          slot.takesByUri.clear();
+          const actTk = takes.find((t) => t.is_active) || takes[0] || null;
+          slot.activeUri = actTk ? actTk.uri : "";
+
+          const verdictTxt = actTk?.verdict || "";
+          slot.labelEl.textContent = verdictTxt ? `Shot ${sn} · ${verdictTxt}` : `Shot ${sn}`;
+          const scoreVal = actTk?.score_0_10 ?? (slot.hasInlineScore ? slot.inlineScore : null);
+          if (scoreVal != null) scores.push(Number(scoreVal));
+          const tries = Number(sInfo.total_tries || 1);
+          const statsParts = [];
+          if (scoreVal != null) statsParts.push(`${Number(scoreVal).toFixed(1)}/10`);
+          if (takes.length) statsParts.push(`${takes.length} ${takes.length === 1 ? "take" : "takes"}`);
+          if (tries > 1) statsParts.push(`${tries} tries`);
+          slot.statsEl.textContent = statsParts.join(" · ") || "—";
+
+          const pill = shotSourcePills.get(sn);
+          if (pill) {
+            pill.textContent = scoreVal != null ? `S${sn} · ${Number(scoreVal).toFixed(1)}` : `S${sn}`;
+          }
+
+          slot.selectEl.replaceChildren();
+          if (!takes.length) {
+            slot.selectEl.appendChild(el("option", { value: "" }, "No individual takes archived"));
+            slot.selectEl.disabled = true;
+            slot.previewBtn.disabled = true;
+            slot.useTakeBtn.disabled = true;
+            continue;
+          }
+
+          slot.selectEl.removeAttribute("disabled");
+          slot.previewBtn.removeAttribute("disabled");
+
+          const formatTakeOptionText = (tk) => {
+            const prefix = tk.is_active ? "★ Active · " : "";
+            const sc = tk.score_0_10 != null ? ` · ${Number(tk.score_0_10).toFixed(1)}/10` : "";
+            const vd = tk.verdict ? ` (${tk.verdict})` : "";
+            const tr = tries > 1 ? ` [Try ${tk.try_number}]` : "";
+            return `${prefix}Take #${tk.take_number}${sc}${vd}${tr}`;
+          };
+
+          if (tries > 1) {
+            const byTry = new Map();
+            for (const tk of takes) {
+              slot.takesByUri.set(tk.uri, tk);
+              const tNum = Number(tk.try_number || 1);
+              if (!byTry.has(tNum)) byTry.set(tNum, []);
+              byTry.get(tNum).push(tk);
+            }
+            for (const [tNum, grpTakes] of [...byTry.entries()].sort((a, b) => b[0] - a[0])) {
+              const og = el("optgroup", { label: tNum === tries ? `Try ${tNum} (Latest)` : `Try ${tNum}` });
+              for (const tk of grpTakes) {
+                const optEl = el("option", { value: tk.uri }, formatTakeOptionText(tk));
+                if (tk.uri === slot.activeUri) optEl.selected = true;
+                og.appendChild(optEl);
+              }
+              slot.selectEl.appendChild(og);
+            }
+          } else {
+            for (const tk of takes) {
+              slot.takesByUri.set(tk.uri, tk);
+              const optEl = el("option", { value: tk.uri }, formatTakeOptionText(tk));
+              if (tk.uri === slot.activeUri) optEl.selected = true;
+              slot.selectEl.appendChild(optEl);
+            }
+          }
+
+          const syncSlotSelectedState = () => {
+            const selUri = slot.selectEl.value;
+            const selTk = slot.takesByUri.get(selUri);
+            if (selTk && selTk.reason) {
+              slot.reasonEl.hidden = false;
+              slot.reasonEl.textContent = selTk.reason;
+              slot.reasonEl.title = selTk.reason;
+            } else {
+              slot.reasonEl.hidden = true;
+              slot.reasonEl.textContent = "";
+            }
+            const isDiff = Boolean(selTk && selUri !== slot.activeUri);
+            slot.useTakeBtn.disabled = !isDiff;
+            slot.useTakeBtn.className = `btn admin-only${isDiff ? " primary" : ""}`;
+            slot.useTakeBtn.textContent = isDiff ? `✓ Use #${selTk.take_number} & Restitch` : `✓ Active (#${selTk?.take_number ?? "?"})`;
+            slot.lockedTakeBtn.hidden = !isDiff;
+          };
+          syncSlotSelectedState();
+
+          slot.selectEl.onchange = () => {
+            syncSlotSelectedState();
+            previewSelectedShotTake(sn);
+          };
+          slot.previewBtn.onclick = () => {
+            if (activePreviewShotNum === sn) {
+              restoreFinalCutVideo();
+            } else {
+              previewSelectedShotTake(sn);
+            }
+          };
+          slot.useTakeBtn.onclick = async () => {
+            const selUri = slot.selectEl.value;
+            const selTk = slot.takesByUri.get(selUri);
+            if (!selTk || selUri === slot.activeUri) return;
+            for (const b of shotsDock.querySelectorAll("button, select")) b.disabled = true;
+            slot.useTakeBtn.textContent = "Restitching (~8s)…";
+            shotRestitchStatus.hidden = false;
+            shotRestitchStatus.style.color = "var(--muted)";
+            shotRestitchStatus.textContent = `Promoting Shot ${sn} · Take #${selTk.take_number} & restitching Final Cut…`;
+            try {
+              const resp = await fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/takes/select`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ shot_number: sn, take_uri: selUri }),
+              });
+              const rJson = await resp.json().catch(() => ({}));
+              if (!resp.ok) throw new Error(rJson.detail || resp.statusText);
+              if (rJson.video_url) {
+                finalVideoSrc = rJson.video_url;
+              } else if (rJson.final_uri) {
+                finalVideoSrc = mediaUrlForUri(rJson.final_uri, String(Date.now()));
+              }
+              restoreFinalCutVideo();
+              const msg = `✓ Shot ${sn} switched to Take #${selTk.take_number} — Final Cut video refreshed!`;
+              if (rJson.takes) {
+                hydrateTakesDock(rJson.takes, msg);
+              } else {
+                shotRestitchStatus.style.color = "var(--ok)";
+                shotRestitchStatus.textContent = msg;
+              }
+            } catch (err) {
+              shotRestitchStatus.hidden = false;
+              shotRestitchStatus.style.color = "var(--danger)";
+              shotRestitchStatus.textContent = `Take restitch failed: ${err.message}`;
+              for (const b of shotsDock.querySelectorAll("select")) b.disabled = false;
+              for (const [, sl] of shotTakeSlotsByNum) {
+                sl.previewBtn.disabled = false;
+                sl.useTakeBtn.disabled = sl.selectEl.value === sl.activeUri;
+              }
+              slot.useTakeBtn.textContent = `✓ Retry #${selTk.take_number}`;
+            }
+          };
+        }
+
+        if (scores.length) {
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          shotHealthBadge.textContent = `${scores.length} shots · avg ${avg.toFixed(1)}/10 · ${totalTakesAll} takes`;
+        }
+      };
+
       if (item.episode_id) {
         fetch(`/api/production/episodes/${encodeURIComponent(item.episode_id)}/takes`)
           .then((r) => (r.ok ? r.json() : null))
           .then((tData) => {
-            if (!tData || !tData.shots) return;
-            for (const [snStr, sInfo] of Object.entries(tData.shots)) {
-              const slot = shotTakeSlotsByNum.get(Number(snStr));
-              if (!slot) continue;
-              const actTk = (sInfo.takes || []).find((t) => t.is_active);
-              if (!slot.hasInlineScore && actTk && actTk.verdict) {
-                slot.titleEl.textContent = `Shot ${snStr} · ${actTk.verdict}`;
-              }
-              const scoreVal = slot.hasInlineScore ? slot.inlineScore : actTk?.score_0_10;
-              const scPart = scoreVal != null ? `${Number(scoreVal).toFixed(1)}/10` : "";
-              const usedPart = actTk ? `Used #${actTk.take_number}` : "";
-              slot.metaEl.textContent = [scPart, usedPart].filter(Boolean).join(" · ") || "—";
-              if (sInfo.take_count) {
-                const tries = Number(sInfo.total_tries || 1);
-                const takesLbl = `${sInfo.take_count} ${sInfo.take_count === 1 ? "take" : "takes"}`;
-                const triesLbl = `${tries} ${tries === 1 ? "try" : "tries"}`;
-                slot.statsEl.textContent = `${takesLbl} · ${triesLbl}`;
-              }
-            }
+            if (tData && tData.shots) hydrateTakesDock(tData);
           })
           .catch(() => {});
       }
@@ -7600,33 +8005,7 @@
         if (!mData || !mData.available || !Array.isArray(mData.options) || !mData.options.length) return;
         musicOptionsBox.hidden = false;
         musicOptionsBox.replaceChildren();
-
-        const pauseOtherCardMedia = (exceptEl) => {
-          for (const m of card.querySelectorAll("audio, video")) {
-            if (m !== exceptEl && !m.paused) {
-              try { m.pause(); } catch {}
-            }
-          }
-        };
-        if (stageVideoEl && !stageVideoEl.dataset.boundExclusivePlay) {
-          stageVideoEl.dataset.boundExclusivePlay = "1";
-          stageVideoEl.addEventListener("play", () => pauseOtherCardMedia(stageVideoEl));
-        }
-
-        const optCardsByKey = new Map();
-        const restoreFinalCutVideo = () => {
-          activePreviewOptKey = "";
-          previewBanner.hidden = true;
-          for (const [, entry] of optCardsByKey) {
-            entry.cardEl.classList.remove("is-previewing");
-            if (entry.previewBtn) entry.previewBtn.textContent = "▶ Preview on Video";
-          }
-          if (stageVideoEl && finalVideoSrc) {
-            stageVideoEl.src = finalVideoSrc;
-            stageVideoEl.load();
-          }
-        };
-        backToFinalBtn.onclick = restoreFinalCutVideo;
+        musicOptCardsByKey.clear();
 
         const detailsWrap = el("details", { open: "" });
         const summaryRow = el("summary", {
@@ -7772,14 +8151,11 @@
                 return;
               }
               pauseOtherCardMedia(stageVideoEl);
+              activePreviewShotNum = null;
               activePreviewOptKey = opt.option_key;
-              for (const [k, entry] of optCardsByKey) {
-                const match = k === opt.option_key;
-                entry.cardEl.classList.toggle("is-previewing", match);
-                if (entry.previewBtn) entry.previewBtn.textContent = match ? "↩ Final Cut" : "▶ Preview on Video";
-              }
               previewBannerLabel.textContent = `Previewing ${opt.label} (raw preview cut)`;
               previewBanner.hidden = false;
+              syncSourcePills();
               stageVideoEl.src = opt.preview_video_url;
               stageVideoEl.load();
               stageVideoEl.play().catch(() => {});
@@ -7883,7 +8259,7 @@
 
           ctlRow.append(volWrap, useTrackBtn, lockedSwitchBtn);
           optCard.appendChild(ctlRow);
-          optCardsByKey.set(opt.option_key, { cardEl: optCard, previewBtn });
+          musicOptCardsByKey.set(opt.option_key, { cardEl: optCard, previewBtn });
           optsGrid.appendChild(optCard);
         }
 

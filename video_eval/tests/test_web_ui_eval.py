@@ -999,3 +999,20 @@ def test_music_options_endpoints_and_labels() -> None:
         assert res2.status_code == 200
         assert res2.json()["active_option_key"] == "opt_A_wanchai_groove"
         mock_sel.assert_called_once_with("s6e05", option_key="opt_A_wanchai_groove", music_volume=0.26)
+
+    with patch.object(
+        web_app,
+        "select_episode_shot_take",
+        return_value={"status": "OK", "episode_id": "s6e07", "shot_number": 4, "take_name": "shot04_take4.mp4"},
+    ) as mock_take_sel:
+        res3 = client.post(
+            "/api/production/episodes/s6e07/takes/select",
+            json={"shot_number": 4, "take_uri": "gs://shuden-stories-media/output/lasttrain_s6e07_whatarewe/takes/shot04_take4.mp4"},
+        )
+        assert res3.status_code == 200
+        assert res3.json()["take_name"] == "shot04_take4.mp4"
+        mock_take_sel.assert_called_once_with(
+            "s6e07",
+            shot_number=4,
+            take_uri="gs://shuden-stories-media/output/lasttrain_s6e07_whatarewe/takes/shot04_take4.mp4",
+        )

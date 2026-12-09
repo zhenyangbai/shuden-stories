@@ -1837,13 +1837,20 @@ def list_episode_takes(episode_key: str) -> dict[str, Any]:
                 active_take_uri = tk["uri"]
                 active_take_number = tnum
             t_try = try_by_tnum.get(tnum, 1)
+            tk_uri = str(tk["uri"] or "")
+            if tk_uri.startswith(f"gs://{GCS_BUCKET}/"):
+                tk_bpath = tk_uri[len(f"gs://{GCS_BUCKET}/") :]
+                tk_url = _proxy_media_url(GCS_BUCKET, tk_bpath)
+            else:
+                tk_url = f"/api/local-media?path={urllib.parse.quote(tk_uri, safe='')}"
             enriched.append(
                 {
                     "take_number": tnum,
                     "try_number": t_try,
                     "is_latest_try": t_try == total_tries,
                     "name": tk["name"],
-                    "uri": tk["uri"],
+                    "uri": tk_uri,
+                    "url": tk_url,
                     "size_bytes": int(tk.get("size_bytes") or 0),
                     "is_active": is_act,
                     "score_0_10": ev_info.get("score_0_10"),
@@ -4060,4 +4067,143 @@ def select_episode_music_option(
         "final_uri": final_uri,
         "video_url": video_url,
         "music_options": updated_opts,
+    }
+
+
+def select_episode_shot_take(
+    episode_key: str,
+    *,
+    shot_number: int,
+    take_uri: str,
+) -> dict[str, Any]:
+    """Promote a specific rendered shot take to shotNN.mp4 and fast-restitch (<10s locally) with existing music & captions."""
+    import shutil as _shutil
+    import time as _time
+
+    ep_id, src_stem, _, _ = _resolve_episode_refs_info(episode_key)
+    sc = storage.Client(project=PROJECT_ID)
+    bucket = sc.bucket(GCS_BUCKET)
+    bq_client = _bq()
+
+    source_json = f"episodes/{src_stem}.json"
+    shot_count = 4
+    try:
+        rows = list(
+            bq_client.query(
+                f"SELECT source_json, shot_count FROM {_table('episodes')} WHERE episode_id = @id LIMIT 1",
+                job_config=bigquery.QueryJobConfig(
+                    query_parameters=[bigquery.ScalarQueryParameter("id", "STRING", ep_id)]
+                ),
+            ).result()
+        )
+        if rows:
+            if rows[0].get("source_json"):
+                source_json = str(rows[0]["source_json"])
+            if rows[0].get("shot_count"):
+                shot_count = int(rows[0]["shot_count"])
+    except Exception:
+        pass
+
+    if shot_number < 1 or shot_number > max(shot_count, 12):
+        raise ValueError(f"Invalid shot_number {shot_number}.")
+
+    clean_uri = str(take_uri or "").strip()
+    take_fname = pathlib.Path(clean_uri).name
+    expected_prefix = f"shot{shot_number:02d}_take"
+    if not take_fname.lower().startswith(expected_prefix) or not take_fname.lower().endswith(".mp4"):
+        raise ValueError(f"Take '{take_fname}' does not belong to Shot {shot_number}.")
+
+    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    local_out_dir = repo_root / "pipeline" / "output" / src_stem
+    local_take_path = local_out_dir / "takes" / take_fname
+    gcs_take_blob = bucket.blob(f"output/{src_stem}/takes/{take_fname}")
+    gcs_prom_path = f"output/{src_stem}/shot{shot_number:02d}.mp4"
+
+    if not gcs_take_blob.exists() and not local_take_path.exists():
+        raise ValueError(f"Take file '{take_fname}' not found for {ep_id}.")
+
+    # Promote in GCS (or upload local take to GCS first if local-only)
+    if gcs_take_blob.exists():
+        bucket.copy_blob(gcs_take_blob, bucket, gcs_prom_path)
+    elif local_take_path.exists():
+        gcs_take_blob.upload_from_filename(str(local_take_path), content_type="video/mp4")
+        bucket.blob(gcs_prom_path).upload_from_filename(str(local_take_path), content_type="video/mp4")
+
+    from shuden_factory.production_loop import CloudRunBackend, LocalPipelineBackend
+
+    is_cloud = bool(os.environ.get("K_SERVICE"))
+    if is_cloud:
+        be: Any = CloudRunBackend()
+    else:
+        be = LocalPipelineBackend()
+        local_out_dir.mkdir(parents=True, exist_ok=True)
+        be.load_episode_spec(source_json)
+        # Ensure promoted take is copied into local shotNN.mp4
+        local_prom_shot = local_out_dir / f"shot{shot_number:02d}.mp4"
+        if local_take_path.exists():
+            _shutil.copy2(local_take_path, local_prom_shot)
+        else:
+            bucket.blob(gcs_prom_path).download_to_filename(str(local_prom_shot))
+        # Ensure sibling shots, music MP3, and voiceovers exist locally so drama.py only restitches
+        for sn in range(1, shot_count + 1):
+            if sn == shot_number:
+                continue
+            sib = local_out_dir / f"shot{sn:02d}.mp4"
+            if not sib.exists():
+                gsib = bucket.blob(f"output/{src_stem}/shot{sn:02d}.mp4")
+                if gsib.exists():
+                    gsib.download_to_filename(str(sib))
+        local_music = local_out_dir / f"{src_stem}_music.mp3"
+        if not local_music.exists():
+            gmus = bucket.blob(f"output/{src_stem}/{src_stem}_music.mp3")
+            if gmus.exists():
+                gmus.download_to_filename(str(local_music))
+        local_vo_dir = local_out_dir / "voiceovers"
+        for vblob in sc.list_blobs(GCS_BUCKET, prefix=f"output/{src_stem}/voiceovers/"):
+            vname = vblob.name.rsplit("/", 1)[-1]
+            if vname:
+                local_vo_dir.mkdir(parents=True, exist_ok=True)
+                lv = local_vo_dir / vname
+                if not lv.exists():
+                    vblob.download_to_filename(str(lv))
+
+    final_uri = be.assemble_and_hook(source_json)
+
+    try:
+        bq_client.query(
+            f"UPDATE {_table('episodes')} SET final_gcs_uri = @furi, updated_at = CURRENT_TIMESTAMP() WHERE episode_id = @id",
+            job_config=bigquery.QueryJobConfig(
+                query_parameters=[
+                    bigquery.ScalarQueryParameter("furi", "STRING", final_uri),
+                    bigquery.ScalarQueryParameter("id", "STRING", ep_id),
+                ]
+            ),
+        ).result()
+    except Exception:
+        pass
+
+    try:
+        from shuden_factory.taste_memory import record_taste_preference
+
+        record_taste_preference(
+            episode_id=ep_id,
+            signal_type="take_override",
+            shot_number=shot_number,
+            chosen_uri=f"gs://{GCS_BUCKET}/output/{src_stem}/takes/{take_fname}",
+            director_note=f"Human Director promoted {take_fname} for Shot {shot_number} at FINAL_GATE.",
+        )
+    except Exception:
+        pass
+
+    bust = int(_time.time() * 1000)
+    bpath = final_uri.split(f"gs://{GCS_BUCKET}/", 1)[-1] if final_uri.startswith(f"gs://{GCS_BUCKET}/") else f"output/{src_stem}/{src_stem}_hook.mp4"
+    video_url = f"{_proxy_media_url(GCS_BUCKET, bpath)}&v={bust}"
+    return {
+        "status": "OK",
+        "episode_id": ep_id,
+        "shot_number": shot_number,
+        "take_name": take_fname,
+        "final_uri": final_uri,
+        "video_url": video_url,
+        "takes": list_episode_takes(ep_id),
     }

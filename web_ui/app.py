@@ -67,6 +67,7 @@ from services import (
     purge_unused_episode_takes,
     select_episode_keyframes,
     select_episode_music_option,
+    select_episode_shot_take,
     submit_video_eval,
     submit_video_eval_stream,
     update_episode_story_spec,
@@ -229,6 +230,11 @@ class AssetPurgeRequest(BaseModel):
 class SelectMusicOptionRequest(BaseModel):
     option_key: str = Field(..., min_length=1, max_length=160)
     music_volume: float | None = Field(default=None, ge=0.02, le=0.80)
+
+
+class SelectShotTakeRequest(BaseModel):
+    shot_number: int = Field(..., ge=1, le=12)
+    take_uri: str = Field(..., min_length=3, max_length=2000)
 
 
 @app.get("/api/auth/status")
@@ -941,6 +947,28 @@ def api_production_episode_takes(episode_id: str) -> dict:
     """List all rendered takes across all attempts for every shot of an episode, with eval scores & active status."""
     try:
         return list_episode_takes(episode_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/production/episodes/{episode_id}/takes/select")
+def api_production_select_shot_take(
+    episode_id: str,
+    payload: SelectShotTakeRequest,
+    _admin: str = Depends(require_admin),
+) -> dict:
+    """Promote a specific rendered take for one shot and fast-restitch the FINAL_GATE cut."""
+    ep_key = production_hub._canonical_episode_key({"episode_id": episode_id}) or episode_id.strip().lower()
+    if ep_key in production_hub._active_runs:
+        raise HTTPException(status_code=409, detail=f"Cannot switch shot takes while {episode_id} has an active production run.")
+    try:
+        return select_episode_shot_take(
+            episode_id,
+            shot_number=payload.shot_number,
+            take_uri=payload.take_uri,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
