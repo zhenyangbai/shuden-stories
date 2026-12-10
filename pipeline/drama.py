@@ -156,12 +156,20 @@ if __name__ == "__main__":
             print(f"TAKE_SAVED {sn}_take{start + t}.mp4")
         import tts   # make the voice-over files too, so previews can include them
         for i, sh in enumerate(ep["shots"]):
+            if only_shot and i + 1 != only_shot:
+                continue
             v = sh.get("voiceover")
             if v:
                 st = v.get("style", "")
-                tts.synth(f"{st} {v['text']}" if st.startswith("[") else v["text"], v.get("voice", "Leda"),
-                          None if st.startswith("[") else (st or None),
-                          out_dir / "voiceovers" / f"vo_shot{i + 1:02d}_{v.get('voice', 'Leda')}.wav")
+                tts.synth(
+                    f"{st} {v['text']}" if st.startswith("[") else v["text"],
+                    v.get("voice", "Leda"),
+                    None if st.startswith("[") else (st or None),
+                    out_dir / "voiceovers" / f"vo_shot{i + 1:02d}_{v.get('voice', 'Leda')}.wav",
+                    prefer_omni=str(v.get("engine") or "omni").lower() != "tts",
+                    character_desc=str(ep.get("character") or ""),
+                    caption=str(sh.get("caption") or ""),
+                )
         sys.exit()
     engine.main()
     if any(sh.get("voiceover") for sh in ep["shots"]):   # inner thoughts mixed in afterwards (no mouth movement)

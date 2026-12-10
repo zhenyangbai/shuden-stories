@@ -8,6 +8,7 @@ plus captions & hook in seconds—without re-rendering video or Lyria tracks.
 """
 from __future__ import annotations
 
+import array
 import base64
 import json
 import os
@@ -42,8 +43,8 @@ class VoiceoverUpdate(BaseModel):
         description="Exact Japanese inner-voiceover line to synthesize. Leave empty to keep existing text when only changing engine, voice, timing, or gain.",
     )
     engine: Literal["tts", "omni"] = Field(
-        default="tts",
-        description="'tts' (Gemini TTS, fast default) or 'omni' (Gemini Omni 1.2 Flash audio extraction when the Director explicitly asks for Gemini Omni / Omni voice).",
+        default="omni",
+        description="'omni' (Gemini Omni 1.2 Flash audio extraction, default primary inner voice with automatic TTS fallback) or 'tts' (Gemini TTS, only when the Director explicitly asks for TTS instead of Omni).",
     )
     voice: str = Field(
         default="",
@@ -261,9 +262,9 @@ def _fallback_plan(
         plan.video_brightness = round(max(-0.15, plan.video_brightness - 0.05), 2)
         changes.append(f"brightness {plan.video_brightness:.2f}")
 
-    # Inner voiceover regeneration / engine switch fallback
+    # Inner voiceover regeneration / engine switch fallback (defaults to Gemini Omni first, falling back to TTS)
     if any(k in low for k in ("inner voice", "voiceover", "voice-over", "inner thought", "monologue")):
-        engine: Literal["tts", "omni"] = "omni" if "omni" in low else "tts"
+        engine: Literal["tts", "omni"] = "tts" if ("tts" in low and "omni" not in low) else "omni"
         m_sn = re.search(r"shot\s*#?(\d)\b", low)
         sn = int(m_sn.group(1)) if m_sn else 1
         m_txt = re.search(r"(?:to|line|text|say)\s*[:：]?\s*[「\"']?([^\"'」\n]+)[」\"']?", instruction, re.I)
@@ -273,7 +274,7 @@ def _fallback_plan(
         if any(w in low for w in ("remove", "delete", "no inner voice", "mute inner voice")):
             plan.voiceover_updates = [VoiceoverUpdate(shot_number=sn, remove=True)]
             changes.append(f"removed Shot {sn} inner voiceover")
-        elif new_txt or engine == "omni" or any(w in low for w in ("regen", "re-record", "redo", "change", "update", "extract")):
+        elif new_txt or "omni" in low or "tts" in low or any(w in low for w in ("regen", "re-record", "redo", "change", "update", "extract")):
             plan.voiceover_updates = [VoiceoverUpdate(shot_number=sn, text=new_txt, engine=engine)]
             changes.append(f"regenerated Shot {sn} inner voiceover via {engine.upper()}")
 
@@ -360,6 +361,55 @@ def _synth_voiceover_tts(
     raise RuntimeError(f"Gemini TTS voiceover synthesis failed: {last_err}")
 
 
+_FEMALE_TTS_VOICES = {
+    "aoede", "leda", "kore", "zephyr", "sulafat", "callirrhoe", "laomedeia",
+    "despina", "autonoe", "erinome", "vindemiatrix", "pulcherrima", "achernar", "chertan",
+}
+
+
+def _infer_omni_actor_profile(voice: str, style: str, character_desc: str, caption: str) -> tuple[str, str]:
+    low_meta = f"{style} {caption}".lower()
+    if any(w in low_meta for w in ("woman", "female", "girl", "her ")):
+        is_female = True
+    elif any(w in low_meta for w in ("man", "male", "boy", "his ")):
+        is_female = False
+    else:
+        is_female = (voice or "").strip().lower() in _FEMALE_TTS_VOICES
+
+    actor_label = "young Japanese woman (late 20s)" if is_female else "young Japanese man (late 20s)"
+    char_voice_hint = ""
+    if character_desc:
+        m_cap = re.search(r"\(([A-Za-z]+)", caption or "")
+        target_name = m_cap.group(1).upper() if m_cap else ""
+        blocks = re.split(r"(?=\b[A-Z]{3,}\s*\()", character_desc)
+        chosen_block = ""
+        if target_name:
+            chosen_block = next((b for b in blocks if b.lstrip().upper().startswith(target_name)), "")
+        if not chosen_block:
+            gender_kw = ("woman", "female") if is_female else ("man", "male")
+            chosen_block = next((b for b in blocks if any(g in b.lower() for g in gender_kw)), "")
+        if chosen_block:
+            m_v = re.search(r"Voice:\s*([^.]+\.)", chosen_block)
+            char_voice_hint = m_v.group(0).strip() if m_v else chosen_block[:280].strip()
+    return actor_label, char_voice_hint
+
+
+def _wav_duration_and_peak(path: pathlib.Path) -> tuple[float, int]:
+    with wave.open(str(path), "rb") as wf:
+        nframes = wf.getnframes()
+        rate = wf.getframerate() or 48000
+        sampwidth = wf.getsampwidth()
+        raw = wf.readframes(nframes)
+    secs = nframes / rate if rate else 0.0
+    if sampwidth == 2 and raw:
+        samples = array.array("h")
+        samples.frombytes(raw[: len(raw) - (len(raw) % 2)])
+        peak = max((abs(s) for s in samples), default=0)
+    else:
+        peak = 1000 if raw else 0
+    return secs, peak
+
+
 def _synth_voiceover_omni(
     *,
     text: str,
@@ -368,17 +418,20 @@ def _synth_voiceover_omni(
     dest: pathlib.Path,
     ffmpeg_bin: str,
     log: Callable[[str], None],
+    voice: str = "",
+    caption: str = "",
 ) -> pathlib.Path:
     """Generate a studio-isolated Japanese inner-voiceover clip with Gemini Omni 1.2 Flash and extract its audio WAV."""
     clean_text = text.strip()
     if not clean_text:
         raise ValueError("Cannot synthesize empty Omni voiceover text.")
 
-    voice_persona = style.strip("[] ").strip() or "soft, intimate, understated Japanese inner monologue, quiet close-mic whisper"
-    char_hint = f"\nCHARACTER VOICE CONTEXT: {character_desc[:400]}" if character_desc else ""
+    actor_label, char_voice_hint = _infer_omni_actor_profile(voice, style, character_desc, caption)
+    voice_persona = style.strip("[] ").strip() or f"soft, intimate, understated Japanese inner monologue by a {actor_label}, quiet close-mic whisper"
+    char_hint = f"\nCHARACTER VOICE CONTEXT: {actor_label}. {char_voice_hint or character_desc[:320]}".strip()
     prompt = (
         "STUDIO VOICE-OVER BOOTH RECORDING (audio extraction only): "
-        "A still, dimly lit, soundproof Japanese voice-acting studio booth with a close-up studio condenser microphone. "
+        f"A solo {actor_label} voice actor in a still, dimly lit, soundproof Japanese voice-acting studio booth with a close-up studio condenser microphone. "
         "AUDIO REQUIREMENT (CRITICAL): Completely silent room tone — ZERO background music, ZERO ambience, ZERO wind, "
         "ZERO traffic, ZERO sound effects, ZERO extra words before or after the line. "
         f"DELIVERY STYLE: {voice_persona}.{char_hint}\n"
@@ -399,6 +452,7 @@ def _synth_voiceover_omni(
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     raw_mp4 = dest.with_suffix(".omni_src.mp4")
+    trimmed_wav = dest.with_suffix(".trimmed.wav")
     try:
         if getattr(vid, "data", None):
             raw_mp4.write_bytes(base64.b64decode(vid.data))
@@ -414,7 +468,6 @@ def _synth_voiceover_omni(
             raise RuntimeError("Gemini Omni generated clip has no audio stream.")
 
         # Extract clean 48 kHz mono WAV with rumble cut + gentle leading/trailing silence trim
-        trimmed_wav = dest.with_suffix(".trimmed.wav")
         subprocess.run(
             [
                 ffmpeg_bin, "-y", "-loglevel", "error",
@@ -425,26 +478,18 @@ def _synth_voiceover_omni(
             ],
             check=True,
         )
-        secs = _ffprobe_duration(trimmed_wav)
-        if secs >= 0.45:
-            trimmed_wav.replace(dest)
-        else:
-            trimmed_wav.unlink(missing_ok=True)
-            subprocess.run(
-                [
-                    ffmpeg_bin, "-y", "-loglevel", "error",
-                    "-i", str(raw_mp4),
-                    "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le",
-                    "-af", "highpass=f=85",
-                    str(dest),
-                ],
-                check=True,
-            )
-            secs = _ffprobe_duration(dest)
+        secs, peak = _wav_duration_and_peak(trimmed_wav)
+        max_secs = max(7.0, 2.2 + 0.45 * len(clean_text))
+        if secs < 0.35 or peak < 600:
+            raise RuntimeError(f"Gemini Omni output contained no audible speech ({secs:.2f}s, peak={peak}).")
+        if secs > max_secs:
+            raise RuntimeError(f"Gemini Omni output exceeded max line duration ({secs:.1f}s > {max_secs:.1f}s).")
+        trimmed_wav.replace(dest)
         log(f"[Post-Prod Engineer] Extracted Gemini Omni inner voiceover audio ({secs:.1f}s WAV).")
         return dest
     finally:
         raw_mp4.unlink(missing_ok=True)
+        trimmed_wav.unlink(missing_ok=True)
 
 
 def _voiceover_stem_name(shot_idx: int, vo: dict[str, Any]) -> str:
@@ -516,7 +561,7 @@ MIXING GUIDELINES:
 - `duck_music_under_speech`: set true if Director asks to duck music during dialogue or keep music loud in pauses without covering voices.
 - `voiceover_updates`: YOU CAN DIRECTLY REGENERATE, ADD, UPDATE, OR REMOVE INNER VOICEOVER STEMS!
   - Whenever the Director asks to change, fix pronunciation of, add, re-record, or remove an inner voiceover / inner thought (e.g. "change the inner voice to きょう、英語も広東語も、全部ダメだった。", "extract the inner voice from gemini omni", "use gemini omni for shot 1 voiceover", "make shot 1 inner voice use Charon", "remove the inner voiceover"), add an entry to `voiceover_updates` targeting the matching `shot_number` (if no shot number is named, target the existing `has_inner_voiceover=true` shot, or Shot 1).
-  - Set `engine="tts"` by default (fast Gemini TTS). Set `engine="omni"` whenever the Director explicitly asks for Gemini Omni / Omni audio extraction.
+  - Set `engine="omni"` by default (Gemini Omni 1.2 Flash is our primary inner-voice engine and automatically falls back to Gemini TTS on error). Only set `engine="tts"` if the Director explicitly requests Gemini TTS instead of Omni.
   - Only set `text` if changing or adding the Japanese line (leave `""` to keep the existing text when only switching engine/voice/gain/at).
   - Only set `caption_en` if the Director also wants the English subtitle changed; leave `""` for pronunciation-only kana tweaks (e.g. 今日 → きょう).
   - Leave `voiceover_updates: []` for pure mix/volume/color/hook requests!
@@ -933,14 +978,29 @@ def run_post_process(
             stem_fname = _voiceover_stem_name(idx, vo_dict)
             local_vp = tmp / stem_fname
             if vo_dict["engine"] == "omni":
-                _synth_voiceover_omni(
-                    text=str(vo_dict["text"]),
-                    style=str(vo_dict.get("style") or ""),
-                    character_desc=str(ep_spec.get("character") or ""),
-                    dest=local_vp,
-                    ffmpeg_bin=ff,
-                    log=_log,
-                )
+                try:
+                    _synth_voiceover_omni(
+                        text=str(vo_dict["text"]),
+                        voice=str(vo_dict.get("voice") or "Puck"),
+                        style=str(vo_dict.get("style") or ""),
+                        character_desc=str(ep_spec.get("character") or ""),
+                        caption=str(sh.get("caption") or ""),
+                        dest=local_vp,
+                        ffmpeg_bin=ff,
+                        log=_log,
+                    )
+                except Exception as omni_exc:  # noqa: BLE001
+                    _log(f"[Post-Prod Engineer] Gemini Omni inner voice failed ({omni_exc}); falling back to Gemini TTS…")
+                    vo_dict["engine"] = "tts"
+                    stem_fname = _voiceover_stem_name(idx, vo_dict)
+                    local_vp = tmp / stem_fname
+                    _synth_voiceover_tts(
+                        text=str(vo_dict["text"]),
+                        voice=str(vo_dict.get("voice") or "Puck"),
+                        style=str(vo_dict.get("style") or ""),
+                        dest=local_vp,
+                        log=_log,
+                    )
             else:
                 _synth_voiceover_tts(
                     text=str(vo_dict["text"]),
@@ -992,6 +1052,39 @@ def run_post_process(
                                 vblob.upload_from_filename(str(local_vo_cand), content_type="audio/wav")
                             except Exception:
                                 pass
+                        else:
+                            # Synthesize missing inner voiceover on the fly (Omni primary -> TTS fallback)
+                            _log(f"[Post-Prod Engineer] Synthesizing missing Shot {idx + 1} inner voiceover (Omni primary → TTS fallback)…")
+                            gen_fname = f"vo_shot{idx + 1:02d}_omni.wav"
+                            vp = tmp / gen_fname
+                            try:
+                                _synth_voiceover_omni(
+                                    text=str(vo["text"]),
+                                    voice=str(vo.get("voice") or "Puck"),
+                                    style=str(vo.get("style") or ""),
+                                    character_desc=str(ep_spec.get("character") or ""),
+                                    caption=str(sh.get("caption") or ""),
+                                    dest=vp,
+                                    ffmpeg_bin=ff,
+                                    log=_log,
+                                )
+                                vo["engine"] = "omni"
+                            except Exception as omni_exc:  # noqa: BLE001
+                                _log(f"[Post-Prod Engineer] Gemini Omni inner voice failed ({omni_exc}); falling back to Gemini TTS…")
+                                vname = str(vo.get("voice") or "Puck")
+                                gen_fname = f"vo_shot{idx + 1:02d}_{vname}.wav"
+                                vp = tmp / gen_fname
+                                _synth_voiceover_tts(
+                                    text=str(vo["text"]),
+                                    voice=vname,
+                                    style=str(vo.get("style") or ""),
+                                    dest=vp,
+                                    log=_log,
+                                )
+                            bucket.blob(f"output/{src_stem}/voiceovers/{gen_fname}").upload_from_filename(
+                                str(vp), content_type="audio/wav"
+                            )
+                            fresh_vo_files[idx] = (gen_fname, vp)
                 if vp is not None and vp.exists():
                     gain = float(vo.get("gain", 1.0)) * float(plan.voiceover_volume)
                     vo_entries.append((vp, t_acc + float(vo.get("at", 0.0)), gain))

@@ -36,16 +36,26 @@ def test_voiceover_stem_name_tts_and_omni() -> None:
 def test_fallback_plan_voiceover_tts_and_omni() -> None:
     base = PostProcessPlan()
 
-    p_tts = _fallback_plan(
+    p_default = _fallback_plan(
         "change the inner voice to きょう、英語も広東語も、全部ダメだった。",
         base,
         silent_shots=[1, 3],
         available_music_keys=[],
     )
+    assert len(p_default.voiceover_updates) == 1
+    assert p_default.voiceover_updates[0].shot_number == 1
+    assert p_default.voiceover_updates[0].engine == "omni"
+    assert p_default.voiceover_updates[0].text == "きょう、英語も広東語も、全部ダメだった。"
+
+    p_tts = _fallback_plan(
+        "change shot 3 inner voice using tts to きょう、英語も広東語も、全部ダメだった。",
+        base,
+        silent_shots=[1, 3],
+        available_music_keys=[],
+    )
     assert len(p_tts.voiceover_updates) == 1
-    assert p_tts.voiceover_updates[0].shot_number == 1
+    assert p_tts.voiceover_updates[0].shot_number == 3
     assert p_tts.voiceover_updates[0].engine == "tts"
-    assert p_tts.voiceover_updates[0].text == "きょう、英語も広東語も、全部ダメだった。"
 
     p_omni = _fallback_plan(
         "extract shot 2 inner voice from gemini omni",
@@ -151,3 +161,55 @@ def test_format_ass_text_never_emits_double_backslash_before_newline() -> None:
 
     # Stray trailing backslash at end of line or end of string is stripped cleanly
     assert _format_ass_text("THE TRAM\\") == "THE TRAM"
+
+
+def test_pipeline_tts_tries_omni_first_and_falls_back_to_tts(tmp_path: pathlib.Path, monkeypatch) -> None:
+    pipeline_dir = ROOT / "pipeline"
+    if str(pipeline_dir) not in sys.path:
+        sys.path.insert(0, str(pipeline_dir))
+    import tts as pipeline_tts
+
+    char_desc = (
+        "DAICHI (man): 29-year-old Japanese man. Voice: gentle late-20s Japanese man, low warm Osaka baritone. "
+        "YUNA (woman): 28-year-old Japanese woman. Voice: clear, warm late-20s Tokyo woman's alto."
+    )
+    actor_f, hint_f = pipeline_tts._infer_actor_context("Aoede", "", character_desc=char_desc, caption='(Yuna, thinking) "…"')
+    assert "woman" in actor_f
+    assert "Tokyo woman's alto" in hint_f
+
+    actor_m, hint_m = pipeline_tts._infer_actor_context("Puck", "", character_desc=char_desc, caption='(Daichi, thinking) "…"')
+    assert "man" in actor_m
+    assert "Osaka baritone" in hint_m
+
+    # 1. When Omni succeeds, synth() uses synth_omni and never calls synth_tts
+    dest_ok = tmp_path / "vo_omni_ok.wav"
+    calls: list[str] = []
+
+    def _fake_omni_ok(text, voice, style, dest, **kw):
+        calls.append("omni")
+        pathlib.Path(dest).write_bytes(b"OMNI_WAV")
+        return pathlib.Path(dest)
+
+    def _fake_tts(text, voice, style, dest):
+        calls.append("tts")
+        pathlib.Path(dest).write_bytes(b"TTS_WAV")
+        return pathlib.Path(dest)
+
+    monkeypatch.setattr(pipeline_tts, "synth_omni", _fake_omni_ok)
+    monkeypatch.setattr(pipeline_tts, "synth_tts", _fake_tts)
+    out1 = pipeline_tts.synth("[softly] 嘘。…まだ行かないで。", "Aoede", None, dest_ok, character_desc=char_desc)
+    assert out1.read_bytes() == b"OMNI_WAV"
+    assert calls == ["omni"]
+
+    # 2. When Omni raises (e.g. silent clip or API failure), synth() cleanly falls back to synth_tts
+    calls.clear()
+    dest_fb = tmp_path / "vo_fallback.wav"
+
+    def _fake_omni_fail(*a, **kw):
+        calls.append("omni_fail")
+        raise RuntimeError("Gemini Omni audio was silent")
+
+    monkeypatch.setattr(pipeline_tts, "synth_omni", _fake_omni_fail)
+    out2 = pipeline_tts.synth("[softly] 嘘。…まだ行かないで。", "Aoede", None, dest_fb, character_desc=char_desc)
+    assert out2.read_bytes() == b"TTS_WAV"
+    assert calls == ["omni_fail", "tts"]

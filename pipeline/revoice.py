@@ -86,7 +86,7 @@ def main(ep_path, shot_n, take, manual=None, dest_out=None):
         k += 1
         st = rv.get("style", "")
         raw = tts.synth(f"{st} {text}" if st.startswith("[") else text, rv.get("voice", "Charon"), None,
-                        vo / f"rv_shot{n:02d}_{k}_{take.stem}.wav")
+                        vo / f"rv_shot{n:02d}_{k}_{take.stem}.wav", prefer_omni=False)
         trimmed = tmp / f"t{k}.wav"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-af",
                         "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_threshold=-45dB:stop_duration=0.2",
