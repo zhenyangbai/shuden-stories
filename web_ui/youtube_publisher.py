@@ -1689,7 +1689,7 @@ def ensure_season_youtube_playlist(
                 "snippet": {
                     "title": final_title,
                     "description": final_desc,
-                    "defaultLanguage": "en",
+                    "defaultLanguage": "ja",
                 },
                 "status": {"privacyStatus": privacy},
             }
@@ -1710,7 +1710,7 @@ def ensure_season_youtube_playlist(
                 "snippet": {
                     "title": final_title,
                     "description": final_desc,
-                    "defaultLanguage": "en",
+                    "defaultLanguage": "ja",
                 },
                 "status": {"privacyStatus": privacy},
             }
@@ -2086,7 +2086,8 @@ def upload_episode_to_youtube(
                 "description": yt_desc,
                 "tags": tags,
                 "categoryId": "22",
-                "defaultLanguage": "en",
+                "defaultLanguage": "ja",
+                "defaultAudioLanguage": "ja",
             },
             "status": {
                 "privacyStatus": privacy_status if privacy_status in {"public", "unlisted", "private"} else "public",
