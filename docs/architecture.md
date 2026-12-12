@@ -28,78 +28,25 @@ The **Shuden Stories Agent Factory** autonomously writes, art-directs, renders, 
 
 ## 2. System Topology
 
-```mermaid
-flowchart TB
-  Human["Human Showrunner / Creative Director"] --> WebUI["Cloud Run Web UI — shuden-web-ui (IAP, asia-southeast1)<br/>Shorts Showcase · Live Studio · Season Queue · FINAL_GATE"]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/system-architecture.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/system-architecture-light.png" />
+  <img alt="Shuden Stories — System Topology" src="assets/system-architecture.png" />
+</picture>
 
-  subgraph Orchestration["Autonomous Agent Factory (ADK + Gemini 4 Neon)"]
-    Sup["SeasonQueueSupervisor + Unified ADK root_agent<br/>Bounded Concurrency · GCS Checkpoint Resume"]
-    Art["art_director_agent + keyframe_critic.py<br/>k0–k4 Cast/Wardrobe Gate · SHA-256 Cache · --only-kf"]
-    ShotLoop["shot_production_loop (LoopAgent max_iterations=5)<br/>director_agent ↔ qa_critic_agent + shot_repair_agent.py"]
-    Finish["finishing_director_agent + finishing_director.py<br/>Bounded Self-Healing Cut (<=2 Passes) + Monotonic Guard"]
-    Eval["4-Stage Video Evaluation Engine (video_eval)<br/>ffmpeg Signals · ASR · Parallel Gemini 4 Critics · Decision-1"]
-    Memory["Closed-Loop Memory Layer<br/>continuity_agent · taste_memory · youtube_publisher Analytics"]
-    Show["Writers' Room SSE + Antigravity Showrunner<br/>antigravity-preview-09-2026 + Gemini 4 Neon"]
-  end
-
-  WebUI <-->|"Live SSE · Queue Control · Gate Decisions"| Sup
-  WebUI <-->|"Live Pitching & Concept Art"| Show
-  Sup --> Art --> ShotLoop --> Finish
-  Art & ShotLoop & Finish --> Eval
-
-  subgraph Compute["Serverless Media Compute & External APIs"]
-    Jobs["Cloud Run Job — shuden-render-worker (Scale-to-0)<br/>prepare_keyframes · render_takes · revoice_take · vedit_take ·<br/>trim_extend_take · post_process · assemble_and_hook · eval_*"]
-    Vertex["Vertex AI Models (global)<br/>Gemini 4 Neon & Hydrogen · Omni 1.2 Flash · Nano Banana 3 ·<br/>Lyria · Gemini TTS · gemini-3.5-transcribe · gemini-decision-1"]
-    YT["YouTube Data v3 & Analytics v2 APIs<br/>@shuden.stories Shorts Upload · 9:16 Reel Cover · Retention Sync"]
-  end
-
-  Art & ShotLoop & Finish -->|"Direct IAM / Local Subprocess"| Jobs
-  Jobs --> Vertex
-  Eval --> Vertex
-  WebUI -->|"Publish Approved Cut + 9:16 Cover"| YT
-  YT -->|"Views, Likes & Avg View %"| Memory
-  WebUI -->|"FINAL_GATE Lock + Taste Signals"| Memory
-  Memory -->|"Inject Continuity, Taste & Audience Hooks"| Show & Art & Eval
-
-  subgraph Data["GitOps, 10-Table BigQuery Warehouse & GCS Lake"]
-    BQ["BigQuery: shuden-stories.shuden_stories (10 Tables)<br/>seasons · characters · episodes · shots · qa_runs · video_eval_* ·<br/>production_tasks · taste_preferences · youtube_analytics"]
-    GCS["GCS: gs://shuden-stories-media (asia-southeast1)<br/>portraits/ · refs/ (+ sets/v*) · output/ · final/ ·<br/>production_runs/ · seasons/*/continuity_guide.json · memory/"]
-    GH["GitHub (zhenyangbai/shuden-stories)"] -->|"WIF Mirror"| SSM["Secure Source Manager (shuden-ssm)"]
-    CM["Code Mender (Security Agent)"] -->|"SARIF Scan & Patch PRs"| SSM
-    SSM -->|"Cloud Build"| WebUI & Jobs
-  end
-
-  Show -->|"PRs: seasons/*.py, episodes/*.json"| GH
-  Sup & Eval & Memory & WebUI <--> BQ
-  Jobs & Sup & Memory & WebUI <--> GCS
-```
+> Editable Figma source: [Dark (Midnight Lantern)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=3-20) · [Light (Warm Paper)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=7-79) · Vector SVGs: [`dark.svg`](assets/system-architecture.svg) · [`light.svg`](assets/system-architecture-light.svg)
 
 ---
 
 ## 3. Autonomous Episode Lifecycle & Closed-Loop Gates
 
-```mermaid
-stateDiagram-v2
-  [*] --> QUEUED: SeasonQueueSupervisor / Live Studio Start
-  QUEUED --> KEYFRAME_GATE: Load Season Continuity Guide + Taste Notes
-  KEYFRAME_GATE --> KEYFRAME_REPAIR: keyframe_critic flags cast/wardrobe/bg bleed
-  KEYFRAME_REPAIR --> KEYFRAME_GATE: make_refs.py --only-kf first_bad..k4 (<=2 rounds)
-  KEYFRAME_GATE --> PARALLEL_SHOTS: k0–k4 PASS (cached in critic_pass.json)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/episode-lifecycle.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/episode-lifecycle-light.png" />
+  <img alt="Shuden Stories — Autonomous Episode Lifecycle" src="assets/episode-lifecycle.png" />
+</picture>
 
-  PARALLEL_SHOTS --> SHOT_QA: Render 4 shots in parallel (or resume promoted GCS shots)
-  SHOT_QA --> SURGICAL_REPAIR: Shot fails hard gate or score < threshold (attempt < 5)
-  SURGICAL_REPAIR --> SHOT_QA: plan_shot_repair -> revoice | vedit | trim+extend | rewrite
-  SHOT_QA --> MUSIC_AND_STITCH: All 4 shots promoted (or best-take fallback)
-
-  MUSIC_AND_STITCH --> EPISODE_EVAL: Lyria score + hook burn-in + 4-stage episode eval
-  EPISODE_EVAL --> FINISHING_HEAL: Score < 8.0 or mix/shot issue (pass <= 2)
-  FINISHING_HEAL --> EPISODE_EVAL: post_process_mix | redo_music | repair_single_shot (Monotonic Guard)
-  EPISODE_EVAL --> FINAL_GATE: Cut passes or best backup restored
-
-  FINAL_GATE --> PUBLISHED: Human approves -> YouTube Shorts + 9:16 Reel Cover
-  PUBLISHED --> MEMORY_SYNC: Update Continuity Guide + Taste Rules + YT Analytics
-  MEMORY_SYNC --> [*]
-```
+> Editable Figma source: [Dark (Midnight Lantern)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=4-43) · [Light (Warm Paper)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=7-564) · Vector SVGs: [`dark.svg`](assets/episode-lifecycle.svg) · [`light.svg`](assets/episode-lifecycle-light.svg)
 
 ---
 

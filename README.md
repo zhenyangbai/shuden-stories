@@ -27,49 +27,15 @@ This repository showcases the end-to-end creative pipeline, multi-agent orchestr
 
 Shuden Stories runs as a closed-loop **Autonomous Agent Factory** powered by **Antigravity** and **Gemini 4 Neon (`gemini-4-neon`)**, backed by Vertex AI media models, serverless Cloud Run compute, durable GCS checkpointing, and closed-loop Director Taste + YouTube Audience memory.
 
-```mermaid
-flowchart TB
-  subgraph Control["Tier 1 · Showcase, Control & Queue Surface (Cloud Run · IAP)"]
-    Web["Cloud Run Web UI (shuden-web-ui)<br/>9:16 Shorts Showcase · Live Production Studio · Autonomous Season Queue"]
-    Gate["Human FINAL_GATE + YouTube Shorts Publisher<br/>Custom 9:16 Reel Cover · Analytics Sync"]
-  end
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-architecture.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/system-architecture-light.png" />
+  <img alt="Shuden Stories — System Architecture" src="docs/assets/system-architecture.png" />
+</picture>
 
-  subgraph Agents["Tier 2 · Autonomous Multi-Agent Runtimes (ADK + Gemini 4 Neon)"]
-    Sup["Season Queue Supervisor & Unified ADK Orchestrator<br/>Bounded Concurrency · GCS Checkpoint Resume"]
-    Art["Art Director & Keyframe Critic (k0–k4)<br/>SHA-256 Pass Cache · Surgical --only-kf Chaining"]
-    Loop["Parallel 4-Shot Loop + Diagnostic Shot Repair Agent<br/>revoice · vedit · trim+extend · rewrite_and_rerender (5-Retry Cap)"]
-    Fin["Self-Healing Finishing Director<br/>post_process_mix · redo_music · repair_single_shot · Monotonic Score Guard"]
-    VE["4-Stage Video Evaluation Engine (video_eval)<br/>ffmpeg Signals · ASR · Gemini 4 Critics · Decision-1"]
-    Mem["Closed-Loop Continuity, Taste & YT Memory<br/>Season Continuity Guide · Implicit/Explicit Taste Rules · Audience Retention"]
-    SR["Writers' Room & Antigravity Showrunner<br/>antigravity-preview-09-2026 + Gemini 4 Neon"]
-  end
+> Editable Figma source: [Dark (Midnight Lantern)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=3-20) · [Light (Warm Paper)](https://www.figma.com/design/Ymf25TwMwqDQvMgfTFcSbp?node-id=7-79) · Vector SVGs: [`dark.svg`](docs/assets/system-architecture.svg) · [`light.svg`](docs/assets/system-architecture-light.svg)
 
-  subgraph Compute["Tier 3 · Serverless Media Compute & Models"]
-    Job["Cloud Run Render Worker (shuden-render-worker · Scale-to-0)<br/>pipeline/ + video_eval/ + surgical repair steps + ffmpeg"]
-    Models["Vertex AI Models (global) & YouTube APIs<br/>Gemini 4 Neon · Omni 1.2 Flash · Nano Banana 3<br/>Lyria · Gemini TTS · Transcribe · Decision-1"]
-  end
-
-  subgraph Data["Tier 4 · GitOps, 10-Table Warehouse & Durable Lake"]
-    BQ["BigQuery (shuden_stories · 10 Tables)<br/>seasons, characters, episodes, shots, qa_runs, video_eval_*,<br/>production_tasks, taste_preferences, youtube_analytics"]
-    GCS["Cloud Storage (gs://shuden-stories-media)<br/>portraits, refs/sets, takes, finals, production_runs/,<br/>seasons/*/continuity_guide.json, memory/youtube_insights.json"]
-    Git["GitHub → Secure Source Manager + Cloud Build + CodeMender"]
-  end
-
-  Web --> Sup
-  Sup --> Art --> Loop --> Fin --> Gate
-  Art & Loop & Fin --> VE
-  Art & Loop & Fin --> Job
-  Job --> Models
-  Gate -->|"Lock Canon, Taste & YT Views"| Mem
-  Mem -->|"Inject Guide, Taste & Retention"| SR & Art & VE
-  Web --> SR
-  SR --> Git
-  Sup & VE & Mem <--> BQ
-  Job & Sup & Mem <--> GCS
-  Web <--> BQ & GCS
-```
-
-See [`docs/architecture.md`](docs/architecture.md) for the full technical design document.
+See [`docs/architecture.md`](docs/architecture.md) for the full technical design document and autonomous episode lifecycle diagram.
 
 ---
 
